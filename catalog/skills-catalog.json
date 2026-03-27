@@ -1,0 +1,642 @@
+{
+  "generated_at": "2026-03-25T00:00:00Z",
+  "version": "0.1.0",
+  "inventory": {
+    "public_ready_count": 64,
+    "vendor_dependent_count": 3,
+    "roadmap_count": 2
+  },
+  "skills": [
+    {
+      "name": "android",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/android/SKILL.md"
+    },
+    {
+      "name": "aspnet-core",
+      "status": "public-ready",
+      "category": "backend-ai-apps",
+      "packs": [
+        "backend-ai-apps"
+      ],
+      "public_path": "skills/aspnet-core/SKILL.md"
+    },
+    {
+      "name": "best-minds",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design",
+        "context-systems"
+      ],
+      "public_path": "skills/best-minds/SKILL.md"
+    },
+    {
+      "name": "better-icons",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/better-icons/SKILL.md"
+    },
+    {
+      "name": "brainstorming",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "product-design"
+      ],
+      "public_path": "skills/brainstorming/SKILL.md"
+    },
+    {
+      "name": "chatgpt-apps",
+      "status": "public-ready",
+      "category": "backend-ai-apps",
+      "packs": [
+        "backend-ai-apps"
+      ],
+      "public_path": "skills/chatgpt-apps/SKILL.md"
+    },
+    {
+      "name": "chrome-ext-architect",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/chrome-ext-architect/SKILL.md"
+    },
+    {
+      "name": "cloudflare-deploy",
+      "status": "vendor-dependent",
+      "category": "deploy-ops",
+      "packs": [],
+      "public_path": null
+    },
+    {
+      "name": "compose-skill",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/compose-skill/SKILL.md"
+    },
+    {
+      "name": "context-compression",
+      "status": "public-ready",
+      "category": "context-systems",
+      "packs": [
+        "context-systems"
+      ],
+      "public_path": "skills/context-compression/SKILL.md"
+    },
+    {
+      "name": "context-fundamentals",
+      "status": "public-ready",
+      "category": "context-systems",
+      "packs": [
+        "context-systems"
+      ],
+      "public_path": "skills/context-fundamentals/SKILL.md"
+    },
+    {
+      "name": "creating-skills",
+      "status": "public-ready",
+      "category": "skill-authoring",
+      "packs": [
+        "skill-authoring"
+      ],
+      "public_path": "skills/creating-skills/SKILL.md"
+    },
+    {
+      "name": "develop-web-game",
+      "status": "public-ready",
+      "category": "automation-and-testing",
+      "packs": [
+        "automation-and-testing"
+      ],
+      "public_path": "skills/develop-web-game/SKILL.md"
+    },
+    {
+      "name": "doc",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-data-core"
+      ],
+      "public_path": "skills/doc/SKILL.md"
+    },
+    {
+      "name": "figma",
+      "status": "vendor-dependent",
+      "category": "roadmap",
+      "packs": [],
+      "public_path": null
+    },
+    {
+      "name": "figma-implement-design",
+      "status": "vendor-dependent",
+      "category": "roadmap",
+      "packs": [],
+      "public_path": null
+    },
+    {
+      "name": "find-skills",
+      "status": "public-ready",
+      "category": "skill-authoring",
+      "packs": [
+        "skill-authoring"
+      ],
+      "public_path": "skills/find-skills/SKILL.md"
+    },
+    {
+      "name": "fixing-accessibility",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/fixing-accessibility/SKILL.md"
+    },
+    {
+      "name": "fixing-motion-performance",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/fixing-motion-performance/SKILL.md"
+    },
+    {
+      "name": "frontend-design",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/frontend-design/SKILL.md"
+    },
+    {
+      "name": "gh-address-comments",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "release-quality"
+      ],
+      "public_path": "skills/gh-address-comments/SKILL.md"
+    },
+    {
+      "name": "gh-fix-ci",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "release-quality"
+      ],
+      "public_path": "skills/gh-fix-ci/SKILL.md"
+    },
+    {
+      "name": "git-commit",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow"
+      ],
+      "public_path": "skills/git-commit/SKILL.md"
+    },
+    {
+      "name": "github-pr-creation",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow"
+      ],
+      "public_path": "skills/github-pr-creation/SKILL.md"
+    },
+    {
+      "name": "github-pr-merge",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow"
+      ],
+      "public_path": "skills/github-pr-merge/SKILL.md"
+    },
+    {
+      "name": "github-pr-review",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "release-quality"
+      ],
+      "public_path": "skills/github-pr-review/SKILL.md"
+    },
+    {
+      "name": "imagegen",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-media"
+      ],
+      "public_path": "skills/imagegen/SKILL.md"
+    },
+    {
+      "name": "ios",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/ios/SKILL.md"
+    },
+    {
+      "name": "jupyter-notebook",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-data-core"
+      ],
+      "public_path": "skills/jupyter-notebook/SKILL.md"
+    },
+    {
+      "name": "linear",
+      "status": "public-ready",
+      "category": "knowledge-ops",
+      "packs": [
+        "knowledge-ops"
+      ],
+      "public_path": "skills/linear/SKILL.md"
+    },
+    {
+      "name": "macos",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/macos/SKILL.md"
+    },
+    {
+      "name": "memory-systems",
+      "status": "public-ready",
+      "category": "context-systems",
+      "packs": [
+        "context-systems"
+      ],
+      "public_path": "skills/memory-systems/SKILL.md"
+    },
+    {
+      "name": "netlify-deploy",
+      "status": "public-ready",
+      "category": "deploy-ops",
+      "packs": [
+        "deploy-ops"
+      ],
+      "public_path": "skills/netlify-deploy/SKILL.md"
+    },
+    {
+      "name": "notion-knowledge-capture",
+      "status": "public-ready",
+      "category": "knowledge-ops",
+      "packs": [
+        "knowledge-ops"
+      ],
+      "public_path": "skills/notion-knowledge-capture/SKILL.md"
+    },
+    {
+      "name": "notion-meeting-intelligence",
+      "status": "public-ready",
+      "category": "knowledge-ops",
+      "packs": [
+        "knowledge-ops"
+      ],
+      "public_path": "skills/notion-meeting-intelligence/SKILL.md"
+    },
+    {
+      "name": "notion-research-documentation",
+      "status": "public-ready",
+      "category": "knowledge-ops",
+      "packs": [
+        "knowledge-ops"
+      ],
+      "public_path": "skills/notion-research-documentation/SKILL.md"
+    },
+    {
+      "name": "notion-spec-to-implementation",
+      "status": "public-ready",
+      "category": "knowledge-ops",
+      "packs": [
+        "knowledge-ops"
+      ],
+      "public_path": "skills/notion-spec-to-implementation/SKILL.md"
+    },
+    {
+      "name": "openai-docs",
+      "status": "public-ready",
+      "category": "backend-ai-apps",
+      "packs": [
+        "backend-ai-apps"
+      ],
+      "public_path": "skills/openai-docs/SKILL.md"
+    },
+    {
+      "name": "pdf",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-data-core"
+      ],
+      "public_path": "skills/pdf/SKILL.md"
+    },
+    {
+      "name": "planning-with-files",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "context-systems",
+        "skill-authoring"
+      ],
+      "public_path": "skills/planning-with-files/SKILL.md"
+    },
+    {
+      "name": "playwright",
+      "status": "public-ready",
+      "category": "automation-and-testing",
+      "packs": [
+        "automation-and-testing"
+      ],
+      "public_path": "skills/playwright/SKILL.md"
+    },
+    {
+      "name": "playwright-interactive",
+      "status": "roadmap",
+      "category": "automation-and-testing",
+      "packs": [],
+      "public_path": null
+    },
+    {
+      "name": "react-best-practices",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/react-best-practices/SKILL.md"
+    },
+    {
+      "name": "receiving-code-review",
+      "status": "public-ready",
+      "category": "release-quality",
+      "packs": [
+        "release-quality"
+      ],
+      "public_path": "skills/receiving-code-review/SKILL.md"
+    },
+    {
+      "name": "render-deploy",
+      "status": "public-ready",
+      "category": "deploy-ops",
+      "packs": [
+        "deploy-ops"
+      ],
+      "public_path": "skills/render-deploy/SKILL.md"
+    },
+    {
+      "name": "requesting-code-review",
+      "status": "public-ready",
+      "category": "release-quality",
+      "packs": [
+        "release-quality"
+      ],
+      "public_path": "skills/requesting-code-review/SKILL.md"
+    },
+    {
+      "name": "saas-site-research",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/saas-site-research/SKILL.md"
+    },
+    {
+      "name": "saas-site-system",
+      "status": "roadmap",
+      "category": "roadmap",
+      "packs": [],
+      "public_path": null
+    },
+    {
+      "name": "screenshot",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-data-core"
+      ],
+      "public_path": "skills/screenshot/SKILL.md"
+    },
+    {
+      "name": "security-best-practices",
+      "status": "public-ready",
+      "category": "release-quality",
+      "packs": [
+        "release-quality",
+        "security-quality"
+      ],
+      "public_path": "skills/security-best-practices/SKILL.md"
+    },
+    {
+      "name": "security-ownership-map",
+      "status": "public-ready",
+      "category": "security-quality",
+      "packs": [
+        "security-quality"
+      ],
+      "public_path": "skills/security-ownership-map/SKILL.md"
+    },
+    {
+      "name": "security-threat-model",
+      "status": "public-ready",
+      "category": "security-quality",
+      "packs": [
+        "security-quality"
+      ],
+      "public_path": "skills/security-threat-model/SKILL.md"
+    },
+    {
+      "name": "sentry",
+      "status": "public-ready",
+      "category": "knowledge-ops",
+      "packs": [
+        "knowledge-ops"
+      ],
+      "public_path": "skills/sentry/SKILL.md"
+    },
+    {
+      "name": "skill-creator",
+      "status": "public-ready",
+      "category": "skill-authoring",
+      "packs": [
+        "skill-authoring"
+      ],
+      "public_path": "skills/skill-creator/SKILL.md"
+    },
+    {
+      "name": "slides",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-data-core"
+      ],
+      "public_path": "skills/slides/SKILL.md"
+    },
+    {
+      "name": "sora",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-media"
+      ],
+      "public_path": "skills/sora/SKILL.md"
+    },
+    {
+      "name": "speech",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-media"
+      ],
+      "public_path": "skills/speech/SKILL.md"
+    },
+    {
+      "name": "spreadsheet",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-data-core"
+      ],
+      "public_path": "skills/spreadsheet/SKILL.md"
+    },
+    {
+      "name": "subagent-driven-development",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow"
+      ],
+      "public_path": "skills/subagent-driven-development/SKILL.md"
+    },
+    {
+      "name": "swiftui-expert-skill",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/swiftui-expert-skill/SKILL.md"
+    },
+    {
+      "name": "systematic-debugging",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "release-quality"
+      ],
+      "public_path": "skills/systematic-debugging/SKILL.md"
+    },
+    {
+      "name": "test-driven-development",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "release-quality"
+      ],
+      "public_path": "skills/test-driven-development/SKILL.md"
+    },
+    {
+      "name": "theme-factory",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design"
+      ],
+      "public_path": "skills/theme-factory/SKILL.md"
+    },
+    {
+      "name": "transcribe",
+      "status": "public-ready",
+      "category": "docs-media",
+      "packs": [
+        "docs-media"
+      ],
+      "public_path": "skills/transcribe/SKILL.md"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "status": "public-ready",
+      "category": "product-design",
+      "packs": [
+        "product-design",
+        "platform-apps"
+      ],
+      "public_path": "skills/ui-ux-pro-max/SKILL.md"
+    },
+    {
+      "name": "using-git-worktrees",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow"
+      ],
+      "public_path": "skills/using-git-worktrees/SKILL.md"
+    },
+    {
+      "name": "vercel-deploy",
+      "status": "public-ready",
+      "category": "deploy-ops",
+      "packs": [
+        "deploy-ops"
+      ],
+      "public_path": "skills/vercel-deploy/SKILL.md"
+    },
+    {
+      "name": "verification-before-completion",
+      "status": "public-ready",
+      "category": "engineering-workflow",
+      "packs": [
+        "engineering-workflow",
+        "release-quality",
+        "skill-authoring"
+      ],
+      "public_path": "skills/verification-before-completion/SKILL.md"
+    },
+    {
+      "name": "winui-app",
+      "status": "public-ready",
+      "category": "platform-apps",
+      "packs": [
+        "platform-apps"
+      ],
+      "public_path": "skills/winui-app/SKILL.md"
+    },
+    {
+      "name": "yeet",
+      "status": "roadmap",
+      "category": "roadmap",
+      "packs": [],
+      "public_path": null
+    }
+  ]
+}

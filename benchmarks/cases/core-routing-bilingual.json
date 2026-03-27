@@ -1,0 +1,65 @@
+{
+  "id": "core-routing-bilingual",
+  "title_en": "Core routing - bilingual",
+  "title_zh": "核心路由 · 双语",
+  "kind": "routing",
+  "pack": "multi-pack",
+  "cases": [
+    {
+      "id": "route-zh-01",
+      "language": "zh-CN",
+      "prompt": "这个任务会跨很多轮，帮我把 task plan、findings 和 progress 落盘维护起来。",
+      "expected_skill": "planning-with-files",
+      "expected_pack": "engineering-workflow"
+    },
+    {
+      "id": "route-en-01",
+      "language": "en",
+      "prompt": "The bug is flaky and I do not know why yet. Debug the root cause before proposing a fix.",
+      "expected_skill": "systematic-debugging",
+      "expected_pack": "release-quality"
+    },
+    {
+      "id": "route-zh-02",
+      "language": "zh-CN",
+      "prompt": "联网研究 3-5 个同类 SaaS 官网，看看首页结构、价值表达和 CTA 怎么做。",
+      "expected_skill": "saas-site-research",
+      "expected_pack": "product-design"
+    },
+    {
+      "id": "route-en-02",
+      "language": "en",
+      "prompt": "This React page already exists. I need help with rendering cost, caching, and data-fetching hygiene rather than a redesign.",
+      "expected_skill": "react-best-practices",
+      "expected_pack": "product-design"
+    },
+    {
+      "id": "route-zh-03",
+      "language": "zh-CN",
+      "prompt": "为什么 agent 聊久了会失忆？context budget 应该怎么设计？",
+      "expected_skill": "context-fundamentals",
+      "expected_pack": "context-systems"
+    },
+    {
+      "id": "route-en-03",
+      "language": "en",
+      "prompt": "I need the app flow, safe areas, and touch targets figured out before we implement the mobile screens.",
+      "expected_skill": "ui-ux-pro-max",
+      "expected_pack": "platform-apps"
+    },
+    {
+      "id": "route-zh-04",
+      "language": "zh-CN",
+      "prompt": "先别说做完，给我一轮最终验收，确认改动已经被验证。",
+      "expected_skill": "verification-before-completion",
+      "expected_pack": "release-quality"
+    },
+    {
+      "id": "route-en-04",
+      "language": "en",
+      "prompt": "Can you find an existing skill for Chrome extension architecture and tell me if it is worth installing before we add anything new?",
+      "expected_skill": "find-skills",
+      "expected_pack": "skill-authoring"
+    }
+  ]
+}

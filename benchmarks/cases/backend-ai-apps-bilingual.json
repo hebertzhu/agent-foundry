@@ -1,0 +1,33 @@
+{
+  "id": "backend-ai-apps-bilingual",
+  "title_en": "Backend and AI apps routing - bilingual",
+  "title_zh": "后端与 AI 应用 · 双语路由",
+  "kind": "routing",
+  "pack": "backend-ai-apps",
+  "cases": [
+    {
+      "id": "ba-01",
+      "language": "zh-CN",
+      "prompt": "帮我搭一个 ASP.NET Core Minimal API，并按现在推荐的 Program.cs 和中间件方式组织。",
+      "expected_skill": "aspnet-core"
+    },
+    {
+      "id": "ba-02",
+      "language": "en",
+      "prompt": "Scaffold a ChatGPT app with an MCP server, a widget UI, and the closest official Apps SDK example as the starting point.",
+      "expected_skill": "chatgpt-apps"
+    },
+    {
+      "id": "ba-03",
+      "language": "zh-CN",
+      "prompt": "查一下官方 OpenAI 文档，给我现在最合适的模型和升级 GPT-5.4 的注意事项。",
+      "expected_skill": "openai-docs"
+    },
+    {
+      "id": "ba-04",
+      "language": "en",
+      "prompt": "Review this Blazor Web App structure and tell me whether the current app model and middleware pipeline are aligned with current ASP.NET Core guidance.",
+      "expected_skill": "aspnet-core"
+    }
+  ]
+}

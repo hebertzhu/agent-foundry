@@ -1,0 +1,27 @@
+{
+  "workflow_id": "skill-pack-maintenance",
+  "result": "passed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Use the generated skill-pack-maintenance guidance and run the maintenance proof loop in the repository root without modifying files.",
+  "task_prompt_excerpt_zh": "按生成的 skill-pack-maintenance workflow guidance，在仓库根目录执行维护证明循环，不修改文件。",
+  "observed_surface": {
+    "asset_type": "workflow-rule",
+    "entry_path": ".cursor/rules/agent-foundry-workflow-skill-pack-maintenance.mdc"
+  },
+  "observed_steps": [
+    "Read the generated Cursor workflow rule for skill-pack-maintenance.",
+    "Read the generated Codex workflow skill paired with skill-pack-maintenance.",
+    "Ran maintenance_doctor.py --changed-skill planning-with-files and captured downstream review surfaces plus benchmark suites to revisit.",
+    "Ran benchmark_doctor.py and observed status ok.",
+    "Ran release_doctor.py and observed status ok.",
+    "Read catalog/skills-catalog.json, catalog/packs.json, docs/BENCHMARKS.md, README.md, and docs/SUPPORT_MATRIX.md, then summarized wording drift only for that scoped review."
+  ],
+  "output_paths": [
+    ".cursor/rules/agent-foundry-workflow-skill-pack-maintenance.mdc",
+    "workflows/runs/cursor-workflow-session-v3/TRANSCRIPT.md"
+  ],
+  "transcript_ref": "workflows/runs/cursor-workflow-session-v3/TRANSCRIPT.md",
+  "notes_en": "Real Cursor Agent CLI session evidence for skill-pack-maintenance. A live WSL-hosted Cursor Agent run loaded the generated rule and paired Codex workflow skill, executed the maintenance / benchmark / release doctors successfully, and completed a scoped manual review of the requested downstream surfaces without modifying files.",
+  "notes_zh": "这是 skill-pack-maintenance 的真实 Cursor Agent CLI 会话证据。真实的 WSL 宿主运行加载了生成的 Cursor rule 与配套 Codex workflow skill，成功执行了 maintenance / benchmark / release doctor，并在不修改文件的前提下完成了指定下游面的限定范围人工复核。",
+  "status": "committed-real-session"
+}

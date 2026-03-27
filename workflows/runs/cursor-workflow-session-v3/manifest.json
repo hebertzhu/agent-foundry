@@ -1,0 +1,17 @@
+{
+  "run_id": "cursor-workflow-session-v3",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-27T00:00:00Z",
+  "status": "committed-real-session",
+  "evidence_type": "semi-automated-host-run",
+  "host": "cursor",
+  "support_level": "generated",
+  "notes_en": "Real Cursor Agent CLI session evidence for `skill-pack-maintenance`. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, the maintenance proof loop completed successfully, and the requested downstream surfaces were reviewed without modifying files.",
+  "notes_zh": "这是 `skill-pack-maintenance` 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，维护证明链路已成功执行，并在不修改文件的前提下复核了指定下游面。",
+  "workflow_results": [
+    {
+      "workflow_id": "skill-pack-maintenance",
+      "file": "skill-pack-maintenance.json"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "bundle_id": "example-scorecard-bundle",
+  "generated_at": "2026-03-26T16:22:19Z",
+  "status": "illustrative-example",
+  "evidence_class": "illustrative-example",
+  "kind": "simulated-benchmark-bundle",
+  "counts_toward_maturity": false,
+  "hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "suite_refs": [
+    "automation-and-testing-bilingual",
+    "backend-ai-apps-bilingual",
+    "context-systems-bilingual",
+    "core-routing-bilingual",
+    "deploy-ops-bilingual",
+    "docs-data-core-bilingual",
+    "docs-media-bilingual",
+    "engineering-workflow",
+    "knowledge-ops-bilingual",
+    "platform-apps-bilingual",
+    "product-design-bilingual",
+    "release-quality-bilingual",
+    "security-quality-bilingual",
+    "skill-authoring-bilingual"
+  ],
+  "scorecard": "../../results/example-scorecard.json",
+  "report": "../../results/example-report.md",
+  "purpose_en": "Public simulated benchmark bundle for validating scorecard/report shape and showing the benchmark product surface before real host output is available. Primary assets: `example-scorecard.json` and `example-report.md`.",
+  "purpose_zh": "在暂时没有真实宿主输出时，用于校验 scorecard / report 结构并展示 benchmark 产品面的公开模拟包。核心资产：`example-scorecard.json` 与 `example-report.md`。",
+  "claims_en": [
+    "Shows the benchmark scorecard schema and report layout.",
+    "Validates pack and suite aggregation shape.",
+    "Demonstrates the public benchmark documentation flow."
+  ],
+  "claims_zh": [
+    "展示 benchmark scorecard 的 schema 与报告版式。",
+    "校验 pack 与 suite 聚合结构。",
+    "演示公开 benchmark 文档链路。"
+  ],
+  "non_claims_en": [
+    "Does not prove real host behavior.",
+    "Does not count toward evidence maturity.",
+    "Does not replace manual or automated host runs."
+  ],
+  "non_claims_zh": [
+    "不证明真实宿主行为。",
+    "不计入证据成熟度。",
+    "不能替代 manual 或 automated host runs。"
+  ],
+  "report_zh": "../../results/example-report.zh-CN.md"
+}

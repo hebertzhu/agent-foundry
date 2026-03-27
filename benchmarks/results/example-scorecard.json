@@ -1,0 +1,292 @@
+{
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-25T00:00:00Z",
+  "status": "illustrative-example",
+  "summary": {
+    "cases_total": 71,
+    "cases_passed": 67,
+    "pass_rate": 0.944,
+    "note_en": "Example scorecard only. Replace with real benchmark runs once host-specific evaluation is wired in.",
+    "note_zh": "当前是示例 scorecard。等接入宿主侧真实评测后，再替换成真实 benchmark 结果。"
+  },
+  "pack_scores": [
+    {
+      "name": "engineering-workflow",
+      "cases_total": 8,
+      "cases_passed": 7,
+      "pass_rate": 0.875,
+      "delta_vs_baseline": 0.18,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "product-design",
+      "cases_total": 6,
+      "cases_passed": 5,
+      "pass_rate": 0.833,
+      "delta_vs_baseline": 0.16,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "context-systems",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.25,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "release-quality",
+      "cases_total": 4,
+      "cases_passed": 3,
+      "pass_rate": 0.75,
+      "delta_vs_baseline": 0.11,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "platform-apps",
+      "cases_total": 7,
+      "cases_passed": 6,
+      "pass_rate": 0.857,
+      "delta_vs_baseline": 0.14,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "backend-ai-apps",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.2,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "automation-and-testing",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.19,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "docs-data-core",
+      "cases_total": 6,
+      "cases_passed": 6,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.17,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "docs-media",
+      "cases_total": 8,
+      "cases_passed": 8,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.18,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "deploy-ops",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.18,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "knowledge-ops",
+      "cases_total": 6,
+      "cases_passed": 6,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.17,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "security-quality",
+      "cases_total": 3,
+      "cases_passed": 3,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.19,
+      "status": "illustrative-example"
+    },
+    {
+      "name": "skill-authoring",
+      "cases_total": 3,
+      "cases_passed": 3,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.22,
+      "status": "illustrative-example"
+    }
+  ],
+  "host_scores": [
+    {
+      "host": "codex",
+      "support_level": "first-class",
+      "status": "adapter-implemented",
+      "notes": "Native pack copy flow implemented."
+    },
+    {
+      "host": "claude",
+      "support_level": "first-class",
+      "status": "adapter-implemented",
+      "notes": "Native pack copy flow implemented."
+    },
+    {
+      "host": "copilot",
+      "support_level": "first-class",
+      "status": "adapter-implemented",
+      "notes": "Skill folder export plus lowercase mirror implemented."
+    },
+    {
+      "host": "cursor",
+      "support_level": "generated",
+      "status": "adapter-implemented",
+      "notes": "Cursor rules export implemented."
+    },
+    {
+      "host": "gemini-cli",
+      "support_level": "generated",
+      "status": "adapter-implemented",
+      "notes": "Context export implemented."
+    }
+  ],
+  "suite_scores": [
+    {
+      "id": "core-routing-bilingual",
+      "title": "Core routing - bilingual",
+      "pack": "multi-pack",
+      "kind": "routing",
+      "cases_total": 8,
+      "cases_passed": 7,
+      "pass_rate": 0.875,
+      "delta_vs_baseline": 0.17
+    },
+    {
+      "id": "engineering-workflow",
+      "title": "Engineering workflow chains",
+      "pack": "engineering-workflow",
+      "kind": "workflow",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.21
+    },
+    {
+      "id": "product-design-bilingual",
+      "title": "Product design routing - bilingual",
+      "pack": "product-design",
+      "kind": "routing",
+      "cases_total": 6,
+      "cases_passed": 5,
+      "pass_rate": 0.833,
+      "delta_vs_baseline": 0.16
+    },
+    {
+      "id": "context-systems-bilingual",
+      "title": "Context systems - bilingual",
+      "pack": "context-systems",
+      "kind": "routing",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.25
+    },
+    {
+      "id": "release-quality-bilingual",
+      "title": "Release quality routing - bilingual",
+      "pack": "release-quality",
+      "kind": "routing",
+      "cases_total": 4,
+      "cases_passed": 3,
+      "pass_rate": 0.75,
+      "delta_vs_baseline": 0.11
+    },
+    {
+      "id": "platform-apps-bilingual",
+      "title": "Platform apps routing - bilingual",
+      "pack": "platform-apps",
+      "kind": "routing",
+      "cases_total": 7,
+      "cases_passed": 6,
+      "pass_rate": 0.857,
+      "delta_vs_baseline": 0.14
+    },
+    {
+      "id": "backend-ai-apps-bilingual",
+      "title": "Backend and AI apps routing - bilingual",
+      "pack": "backend-ai-apps",
+      "kind": "routing",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.2
+    },
+    {
+      "id": "automation-and-testing-bilingual",
+      "title": "Automation and testing routing - bilingual",
+      "pack": "automation-and-testing",
+      "kind": "routing",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.19
+    },
+    {
+      "id": "docs-data-core-bilingual",
+      "title": "Docs and data core routing - bilingual",
+      "pack": "docs-data-core",
+      "kind": "routing",
+      "cases_total": 6,
+      "cases_passed": 6,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.17
+    },
+    {
+      "id": "docs-media-bilingual",
+      "title": "Docs and media routing - bilingual",
+      "pack": "docs-media",
+      "kind": "routing",
+      "cases_total": 8,
+      "cases_passed": 8,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.18
+    },
+    {
+      "id": "deploy-ops-bilingual",
+      "title": "Deploy ops routing - bilingual",
+      "pack": "deploy-ops",
+      "kind": "routing",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.18
+    },
+    {
+      "id": "knowledge-ops-bilingual",
+      "title": "Knowledge ops routing - bilingual",
+      "pack": "knowledge-ops",
+      "kind": "routing",
+      "cases_total": 6,
+      "cases_passed": 6,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.17
+    },
+    {
+      "id": "security-quality-bilingual",
+      "title": "Security quality routing - bilingual",
+      "pack": "security-quality",
+      "kind": "routing",
+      "cases_total": 3,
+      "cases_passed": 3,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.19
+    },
+    {
+      "id": "skill-authoring-bilingual",
+      "title": "Skill authoring routing - bilingual",
+      "pack": "skill-authoring",
+      "kind": "routing",
+      "cases_total": 3,
+      "cases_passed": 3,
+      "pass_rate": 1.0,
+      "delta_vs_baseline": 0.22
+    }
+  ]
+}

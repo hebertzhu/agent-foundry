@@ -1,0 +1,17 @@
+{
+  "run_id": "codex-workflow-session-v2",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-26T19:00:50Z",
+  "status": "committed-real-session",
+  "evidence_type": "manual-transcript-review",
+  "host": "codex",
+  "support_level": "generated",
+  "notes_en": "Real Codex desktop session evidence for `release-evidence-check`. The workflow skill export succeeded, release and benchmark doctors passed, and the recommended cross-host dry-runs were executed.",
+  "notes_zh": "这是 `release-evidence-check` 的真实 Codex desktop 会话证据。workflow skill 导出成功，release 与 benchmark doctor 通过，并实际执行了推荐的跨宿主 dry-run。",
+  "workflow_results": [
+    {
+      "workflow_id": "release-evidence-check",
+      "file": "release-evidence-check.json"
+    }
+  ]
+}

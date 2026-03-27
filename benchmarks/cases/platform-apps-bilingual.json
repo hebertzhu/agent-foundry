@@ -1,0 +1,51 @@
+{
+  "id": "platform-apps-bilingual",
+  "title_en": "Platform apps routing - bilingual",
+  "title_zh": "平台应用 · 双语路由",
+  "kind": "routing",
+  "pack": "platform-apps",
+  "cases": [
+    {
+      "id": "pa-01",
+      "language": "zh-CN",
+      "prompt": "做 iOS 界面规则审查，safe area 和 Dynamic Type 应该怎么处理？",
+      "expected_skill": "ios"
+    },
+    {
+      "id": "pa-02",
+      "language": "en",
+      "prompt": "Should this Mac app use a sidebar, toolbar, or menu-bar flow for multi-window workflows?",
+      "expected_skill": "macos"
+    },
+    {
+      "id": "pa-03",
+      "language": "zh-CN",
+      "prompt": "做 Android 导航设计时，bottom nav、rail 还是 drawer 更合适？",
+      "expected_skill": "android"
+    },
+    {
+      "id": "pa-04",
+      "language": "en",
+      "prompt": "Implement this screen in SwiftUI with modern state handling and view composition.",
+      "expected_skill": "swiftui-expert-skill"
+    },
+    {
+      "id": "pa-05",
+      "language": "zh-CN",
+      "prompt": "用 Compose Multiplatform 实现这个界面，并把状态管理也定下来。",
+      "expected_skill": "compose-skill"
+    },
+    {
+      "id": "pa-06",
+      "language": "en",
+      "prompt": "Bootstrap a native Windows desktop app with WinUI 3 and sane theming, layout, and navigation defaults.",
+      "expected_skill": "winui-app"
+    },
+    {
+      "id": "pa-07",
+      "language": "zh-CN",
+      "prompt": "规划浏览器扩展架构，popup、content script、service worker 怎么拆？",
+      "expected_skill": "chrome-ext-architect"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "deploy-ops",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Preview-first deployment workflows for Vercel, Netlify, and Render.",
+  "summary_zh": "面向 Vercel、Netlify 与 Render 的预览优先部署工作流。",
+  "skills": [
+    "netlify-deploy",
+    "render-deploy",
+    "vercel-deploy"
+  ],
+  "benchmark_suites": [
+    "deploy-ops-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}

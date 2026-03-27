@@ -1,0 +1,26 @@
+{
+  "workflow_id": "benchmark-refresh",
+  "result": "passed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Run the Codex workflow for real and record the evidence.",
+  "task_prompt_excerpt_zh": "我现在就在用codex，你来真实地运行一下",
+  "observed_surface": {
+    "asset_type": "generated-workflow-skill",
+    "entry_path": ".codex/skills/agent-foundry-workflow-benchmark-refresh/SKILL.md"
+  },
+  "observed_steps": [
+    "Exported the workflow-specific Codex skill via install_pack.py.",
+    "Read the generated workflow SKILL.md surface for benchmark-refresh.",
+    "Ran benchmark_doctor.py and observed status ok.",
+    "Ran aggregate_benchmark_runs.py to refresh the manual Codex scorecard.",
+    "Ran build_benchmark_report.py to regenerate the benchmark report."
+  ],
+  "output_paths": [
+    "benchmarks/results/sample-manual-codex-scorecard.json",
+    "benchmarks/results/sample-manual-codex-report.md"
+  ],
+  "transcript_ref": "workflows/runs/codex-workflow-session-v1/TRANSCRIPT.md",
+  "notes_en": "Real Codex desktop session evidence for benchmark-refresh. The workflow exported successfully and refreshed the committed manual Codex benchmark scorecard/report assets.",
+  "notes_zh": "这是 benchmark-refresh 的真实 Codex desktop 会话证据。workflow 已成功导出，并刷新了已提交的手工 Codex benchmark scorecard/report 资产。",
+  "status": "committed-real-session"
+}

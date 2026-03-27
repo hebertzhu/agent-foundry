@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-03-25T00:00:00Z",
+  "version": "0.1.0",
+  "hosts": [
+    {
+      "name": "codex",
+      "level": "first-class",
+      "adapter_type": "native-copy",
+      "target_root": ".codex/skills",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "workflow-skill-export",
+      "workflow_target_root": ".codex/skills/agent-foundry-workflow-<workflow>",
+      "generated_files": [],
+      "notes_en": "Copies public skill folders directly into the Codex skills directory.",
+      "notes_zh": "直接把公共 skill 目录复制到 Codex 的 skills 目录。",
+      "workflow_notes_en": "Generates workflow-specific Codex skills from `workflows/`, including `SKILL.md` and optional `agents/openai.yaml` metadata.",
+      "workflow_notes_zh": "把 `workflows/` 里的工作流资产生成为 Codex workflow skills，并附带 `SKILL.md` 与可选的 `agents/openai.yaml` 元数据。"
+    },
+    {
+      "name": "claude",
+      "level": "first-class",
+      "adapter_type": "native-copy",
+      "target_root": ".claude/skills",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "commands-markdown-export",
+      "workflow_target_root": ".claude/commands/agent-foundry",
+      "generated_files": [],
+      "notes_en": "Copies public skill folders into the Claude Code skills directory.",
+      "notes_zh": "把公共 skill 目录复制到 Claude Code 的 skills 目录。",
+      "workflow_notes_en": "Generates project slash commands from workflow assets into `.claude/commands/agent-foundry`.",
+      "workflow_notes_zh": "把 workflow 资产生成为 `.claude/commands/agent-foundry` 下的项目级 slash commands。"
+    },
+    {
+      "name": "copilot",
+      "level": "first-class",
+      "adapter_type": "native-copy-with-lowercase-mirror",
+      "target_root": ".github/skills",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "custom-agent-export",
+      "workflow_target_root": ".github/agents",
+      "generated_files": [
+        "skill.md"
+      ],
+      "notes_en": "Copies the skill folder and mirrors `SKILL.md` to `skill.md` for GitHub-oriented layouts.",
+      "notes_zh": "复制 skill 目录，并把 `SKILL.md` 镜像为 `skill.md` 以兼容 GitHub 导向布局。",
+      "workflow_notes_en": "Generates reusable Copilot custom agent profiles from workflow assets into `.github/agents`.",
+      "workflow_notes_zh": "把 workflow 资产生成为 `.github/agents` 下可复用的 Copilot custom agent profiles。"
+    },
+    {
+      "name": "cursor",
+      "level": "generated",
+      "adapter_type": "rules-export",
+      "target_root": ".cursor/rules",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "workflow-rules-export",
+      "workflow_target_root": ".cursor/rules/agent-foundry-workflow-<workflow>.mdc",
+      "generated_files": [
+        "agent-foundry-<skill>.mdc"
+      ],
+      "notes_en": "Generates Cursor rules from public skill descriptions and workflow summaries.",
+      "notes_zh": "根据公共 skill 的描述与工作流摘要生成 Cursor rules。",
+      "workflow_notes_en": "Generates workflow-specific Cursor rules from `workflows/` into `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`.",
+      "workflow_notes_zh": "把 `workflows/` 里的工作流资产生成为 `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`。"
+    },
+    {
+      "name": "gemini-cli",
+      "level": "generated",
+      "adapter_type": "context-export",
+      "target_root": ".gemini",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "context-export",
+      "workflow_target_root": ".gemini/GEMINI.md",
+      "generated_files": [
+        "GEMINI.md"
+      ],
+      "notes_en": "Generates a Gemini CLI context file from the selected pack summary.",
+      "notes_zh": "根据所选 pack 的摘要生成 Gemini CLI 的上下文文件。",
+      "workflow_notes_en": "Exports workflow guidance into `.gemini/GEMINI.md` together with the selected skill context.",
+      "workflow_notes_zh": "把 workflow 指引和所选 skill 上下文一起导出到 `.gemini/GEMINI.md`。"
+    },
+    {
+      "name": "windsurf",
+      "level": "planned",
+      "adapter_type": "tbd",
+      "target_root": null,
+      "workflow_support_level": "planned",
+      "workflow_adapter_type": "tbd",
+      "workflow_target_root": null,
+      "generated_files": [],
+      "notes_en": "Documented target only; public adapter not committed yet.",
+      "notes_zh": "当前只做目标占位，尚未提交公开 adapter。",
+      "workflow_notes_en": "Workflow packaging is planned but not publicly implemented.",
+      "workflow_notes_zh": "workflow 打包已列入计划，但还没有公开实现。"
+    },
+    {
+      "name": "jetbrains-copilot",
+      "level": "planned",
+      "adapter_type": "tbd",
+      "target_root": null,
+      "workflow_support_level": "planned",
+      "workflow_adapter_type": "tbd",
+      "workflow_target_root": null,
+      "generated_files": [],
+      "notes_en": "Waiting for a stable public adapter pattern for JetBrains agent workflows.",
+      "notes_zh": "等待 JetBrains agent workflows 的稳定公共适配模式。",
+      "workflow_notes_en": "Workflow packaging is waiting for a stable public JetBrains agent pattern.",
+      "workflow_notes_zh": "workflow 打包在等待更稳定的 JetBrains 公共 agent 模式。"
+    },
+    {
+      "name": "cline-roo",
+      "level": "planned",
+      "adapter_type": "tbd",
+      "target_root": null,
+      "workflow_support_level": "planned",
+      "workflow_adapter_type": "tbd",
+      "workflow_target_root": null,
+      "generated_files": [],
+      "notes_en": "Planned through a future prompt-export layer.",
+      "notes_zh": "计划通过后续 prompt-export 层接入。",
+      "workflow_notes_en": "Workflow packaging is planned through a future export layer.",
+      "workflow_notes_zh": "workflow 打包计划通过后续导出层接入。"
+    }
+  ]
+}

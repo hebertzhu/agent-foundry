@@ -1,0 +1,186 @@
+{
+  "status": "illustrative-example",
+  "generated_at": "2026-03-27T00:00:00Z",
+  "repos": [
+    {
+      "id": "agent-foundry",
+      "name": "agent-foundry",
+      "influence_note_en": "Product quality currently outpaces community reach."
+    },
+    {
+      "id": "superpowers",
+      "name": "superpowers",
+      "influence_note_en": "Community momentum and visibility are currently stronger."
+    }
+  ],
+  "scores": [
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "benchmark-evidence",
+      "score": 8.7,
+      "evidence_paths": [
+        "docs/BENCHMARK_RUNS.md",
+        "scripts/benchmark_doctor.py",
+        "benchmarks/runs/sample-manual-codex/manifest.json"
+      ],
+      "note_en": "The repo now has 14 benchmark suites, committed run manifests, aggregation, and report generation.",
+      "note_zh": "当前仓库已经具备 14 套 benchmark suites、已提交 run manifests、聚合脚本和报告生成链路。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "install-upgrade",
+      "score": 9.2,
+      "evidence_paths": [
+        "scripts/install_pack.py",
+        "release/release-manifest.json",
+        "docs/INSTALL.md"
+      ],
+      "note_en": "Pack installs, receipts, and upgrade-safe defaults now cover 13 stable packs with a consistent contract.",
+      "note_zh": "pack 安装、install receipt 和安全升级默认值已经覆盖 13 个 stable packs，并保持统一契约。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "workflow-glue",
+      "score": 9.2,
+      "evidence_paths": [
+        "catalog/workflows.json",
+        "catalog/hosts.json",
+        "scripts/install_pack.py",
+        "scripts/workflow_glue_doctor.py",
+        "scripts/build_workflow_glue_evidence_report.py",
+        "docs/WORKFLOW_GLUE_EVIDENCE.md",
+        "workflows/benchmark-refresh/COMMAND.md",
+        "docs/WORKFLOW_GLUE.md",
+        "docs/SUPPORT_MATRIX.md"
+      ],
+      "note_en": "Workflow glue is now explicit, exportable, smoke-tested, and evidence-backed across Codex, Claude Code, Copilot, Cursor, and Gemini CLI.",
+      "note_zh": "workflow glue 现在已经覆盖 Codex、Claude Code、Copilot、Cursor 和 Gemini CLI，且具备导出、dry-run smoke test 与独立 evidence 页面。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "maintenance",
+      "score": 9.0,
+      "evidence_paths": [
+        "scripts/maintenance_doctor.py",
+        "scripts/release_doctor.py",
+        "scripts/workflow_glue_doctor.py",
+        ".github/workflows/validate-agent-foundry.yml"
+      ],
+      "note_en": "Repository doctors and CI checks now cover release, benchmark, workflow packaging smoke tests, and placeholder-text regression guardrails.",
+      "note_zh": "仓库级 doctor 与 CI 现在已经覆盖 release、benchmark、workflow packaging smoke test，以及占位符/乱码回归护栏。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "coverage-depth",
+      "score": 9.3,
+      "evidence_paths": [
+        "catalog/packs.json",
+        "catalog/skills-catalog.json",
+        "skills/"
+      ],
+      "note_en": "Coverage now spans engineering, product, context, platform, backend/AI apps, docs/media, automation/testing, deploy ops, knowledge ops, and security.",
+      "note_zh": "当前覆盖已经横跨工程、产品、上下文、平台、后端/AI apps、文档/媒体、自动化/测试、部署、知识运营和安全。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "cross-host-portability",
+      "score": 8.6,
+      "evidence_paths": [
+        "catalog/hosts.json",
+        "docs/SUPPORT_MATRIX.md",
+        "scripts/install_pack.py",
+        "docs/WORKFLOW_GLUE_EVIDENCE.md"
+      ],
+      "note_en": "Cross-host support is explicit, with native or generated skill install and generated workflow packaging now covering all currently implemented workflow hosts.",
+      "note_zh": "跨宿主支持已经显式分层；skills 安装和 workflow packaging 现在已经覆盖当前已实现的 workflow 宿主。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "docs-onboarding",
+      "score": 9.2,
+      "evidence_paths": [
+        "README.md",
+        "README.zh-CN.md",
+        "CONTRIBUTING.md"
+      ],
+      "note_en": "Bilingual product docs, install paths, support tiers, and benchmark docs are unusually complete for a public skills repo.",
+      "note_zh": "对一个公开 skills 仓来说，中英双语产品文档、安装路径、支持分层和 benchmark 文档已经相当完整。"
+    },
+    {
+      "repo_id": "agent-foundry",
+      "axis_id": "community-flywheel",
+      "score": 6.8,
+      "evidence_paths": [
+        "docs/COMMUNITY.md",
+        "docs/ROADMAP.md",
+        ".github/ISSUE_TEMPLATE"
+      ],
+      "note_en": "The repo has the scaffolding for community contribution, but not yet the same network effects.",
+      "note_zh": "仓库已经有社区协作骨架，但外部网络效应还没有完全形成。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "benchmark-evidence",
+      "score": 5.5,
+      "evidence_paths": [],
+      "note_en": "The public shape is strong, but benchmark evidence is less explicit in the repo surface.",
+      "note_zh": "公开形态很强，但 benchmark 证据在仓库表面没有那么显式。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "install-upgrade",
+      "score": 6.5,
+      "evidence_paths": [],
+      "note_en": "The workflow OS concept is strong, but the pack-style install and upgrade contract is less formalized.",
+      "note_zh": "workflow OS 的产品感很强，但 pack 式安装/升级契约没有这么显式。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "workflow-glue",
+      "score": 9.0,
+      "evidence_paths": [],
+      "note_en": "Hooks, commands, agents, and workflow packaging are a clear strength.",
+      "note_zh": "hooks、commands、agents 和 workflow packaging 是它的明显强项。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "maintenance",
+      "score": 7.0,
+      "evidence_paths": [],
+      "note_en": "Maintenance conventions exist, but the public doctor-style validation surface is less explicit.",
+      "note_zh": "维护约定存在，但像 doctor 这种公开校验面没有这么显式。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "coverage-depth",
+      "score": 8.0,
+      "evidence_paths": [],
+      "note_en": "Engineering and workflow coverage are broad and practical.",
+      "note_zh": "工程和 workflow 覆盖面广，而且非常实战。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "cross-host-portability",
+      "score": 7.5,
+      "evidence_paths": [],
+      "note_en": "The repo spans several host surfaces, but the portability contract is less explicitly tiered.",
+      "note_zh": "它覆盖多个宿主面，但可迁移契约没有这么分层显式。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "docs-onboarding",
+      "score": 8.0,
+      "evidence_paths": [],
+      "note_en": "The public repo is approachable and strong on narrative onboarding.",
+      "note_zh": "公开仓比较易上手，叙事式 onboarding 很强。"
+    },
+    {
+      "repo_id": "superpowers",
+      "axis_id": "community-flywheel",
+      "score": 8.5,
+      "evidence_paths": [],
+      "note_en": "Community awareness and momentum are currently stronger.",
+      "note_zh": "当前社区认知和势能仍然更强。"
+    }
+  ]
+}

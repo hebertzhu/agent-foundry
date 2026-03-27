@@ -1,0 +1,27 @@
+{
+  "workflow_id": "skill-pack-maintenance",
+  "result": "passed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Complete the remaining real Codex workflow session for skill-pack maintenance.",
+  "task_prompt_excerpt_zh": "按 skill-pack-maintenance workflow guidance，在仓库根目录执行维护审计闭环，并限制在只读复核范围内。",
+  "observed_surface": {
+    "asset_type": "generated-workflow-skill",
+    "entry_path": ".codex/skills/agent-foundry-workflow-skill-pack-maintenance/SKILL.md"
+  },
+  "observed_steps": [
+    "Exported the workflow-specific Codex skill via install_pack.py.",
+    "Read the generated workflow SKILL.md surface for skill-pack-maintenance.",
+    "Ran maintenance_doctor.py --changed-skill planning-with-files and captured downstream review surfaces.",
+    "Ran benchmark_doctor.py and observed status ok.",
+    "Ran release_doctor.py and observed status ok.",
+    "Reviewed catalog/skills-catalog.json, catalog/packs.json, docs/BENCHMARKS.md, README.md, and docs/COMPARISON.md for wording or surface drift."
+  ],
+  "output_paths": [
+    ".codex/skills/agent-foundry-workflow-skill-pack-maintenance/SKILL.md",
+    ".agent-foundry/receipts/codex-ad-hoc-export.json"
+  ],
+  "transcript_ref": "workflows/runs/codex-workflow-session-v3/TRANSCRIPT.md",
+  "notes_en": "Real Codex desktop session evidence for skill-pack-maintenance. The workflow exported successfully, maintenance/benchmark/release doctors passed, and the linked downstream surfaces were reviewed.",
+  "notes_zh": "这是 skill-pack-maintenance 的真实 Codex desktop 会话证据。workflow 已成功导出，maintenance / benchmark / release doctor 已通过，并复核了关联下游面。",
+  "status": "committed-real-session"
+}

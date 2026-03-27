@@ -1,0 +1,28 @@
+{
+  "workflow_id": "release-evidence-check",
+  "result": "passed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Run the next real Cursor workflow session and capture release-proof evidence.",
+  "task_prompt_excerpt_zh": "按 release-evidence-check workflow guidance，在仓库根目录执行真实 Cursor release 证据闭环。",
+  "observed_surface": {
+    "asset_type": "workflow-rule",
+    "entry_path": ".cursor/rules/agent-foundry-workflow-release-evidence-check.mdc"
+  },
+  "observed_steps": [
+    "Exported the workflow-specific Cursor rule via install_pack.py.",
+    "Ran a live Cursor Agent CLI session in WSL against the repository root with Auto model and trusted workspace access.",
+    "Observed the agent read the generated Cursor workflow rule and the generated Codex workflow skill before execution.",
+    "Observed the agent run release_doctor.py, benchmark_doctor.py, and the codex / cursor / gemini-cli install_pack dry-runs in the repository root.",
+    "Observed all five workflow commands complete successfully and the final Cursor Agent summary explicitly state that benchmark reports were not refreshed in the same change set."
+  ],
+  "output_paths": [
+    ".cursor/rules/agent-foundry-workflow-release-evidence-check.mdc",
+    ".agent-foundry/receipts/codex-engineering-workflow.json",
+    ".agent-foundry/receipts/cursor-product-design.json",
+    ".agent-foundry/receipts/gemini-cli-skill-authoring.json"
+  ],
+  "transcript_ref": "workflows/runs/cursor-workflow-session-v1/TRANSCRIPT.md",
+  "notes_en": "Real Cursor Agent CLI session evidence for release-evidence-check. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, release and benchmark doctors returned ok, all recommended dry-runs succeeded, and benchmark reports were not refreshed in the same session.",
+  "notes_zh": "这是 release-evidence-check 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，release 与 benchmark doctor 都返回 ok，推荐的 dry-run 全部成功，但同一会话里没有刷新 benchmark 报告。",
+  "status": "committed-real-session"
+}

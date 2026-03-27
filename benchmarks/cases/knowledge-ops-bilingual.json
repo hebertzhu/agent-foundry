@@ -1,0 +1,45 @@
+{
+  "id": "knowledge-ops-bilingual",
+  "title_en": "Knowledge ops routing - bilingual",
+  "title_zh": "知识运营 · 双语路由",
+  "kind": "routing",
+  "pack": "knowledge-ops",
+  "cases": [
+    {
+      "id": "ko-01",
+      "language": "zh-CN",
+      "prompt": "把这段讨论整理成 Notion 里的决策记录，并挂到相关 wiki 下面。",
+      "expected_skill": "notion-knowledge-capture"
+    },
+    {
+      "id": "ko-02",
+      "language": "en",
+      "prompt": "Prepare a Notion pre-read for tomorrow's planning meeting using the previous notes, open risks, and expected decisions.",
+      "expected_skill": "notion-meeting-intelligence"
+    },
+    {
+      "id": "ko-03",
+      "language": "zh-CN",
+      "prompt": "去 Notion 里搜一下过去关于这个功能的资料，整理成一份有引用的对比报告。",
+      "expected_skill": "notion-research-documentation"
+    },
+    {
+      "id": "ko-04",
+      "language": "en",
+      "prompt": "Turn this Notion PRD into an implementation plan and linked execution tasks with clear assumptions.",
+      "expected_skill": "notion-spec-to-implementation"
+    },
+    {
+      "id": "ko-05",
+      "language": "zh-CN",
+      "prompt": "帮我看一下这个 Linear 团队本周高优先级 issue，顺手把需要推进的状态和负责人整理一下。",
+      "expected_skill": "linear"
+    },
+    {
+      "id": "ko-06",
+      "language": "en",
+      "prompt": "Summarize the top unresolved Sentry issues from prod in the last 24 hours and tell me which one should be investigated first.",
+      "expected_skill": "sentry"
+    }
+  ]
+}

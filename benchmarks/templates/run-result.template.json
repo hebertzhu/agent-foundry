@@ -1,0 +1,15 @@
+{
+  "suite_id": "core-routing-bilingual",
+  "status": "manual-run",
+  "cases": [
+    {
+      "case_id": "route-zh-01",
+      "result": "passed",
+      "baseline_result": "failed",
+      "observed_skill": "planning-with-files",
+      "observed_pack": "engineering-workflow",
+      "notes_en": "Observed routing matched the expected skill and pack.",
+      "notes_zh": "实际路由命中了预期 skill 与 pack。"
+    }
+  ]
+}

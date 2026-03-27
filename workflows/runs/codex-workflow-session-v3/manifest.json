@@ -1,0 +1,17 @@
+{
+  "run_id": "codex-workflow-session-v3",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-26T19:04:23Z",
+  "status": "committed-real-session",
+  "evidence_type": "manual-transcript-review",
+  "host": "codex",
+  "support_level": "generated",
+  "notes_en": "Real Codex desktop session evidence for `skill-pack-maintenance`. The workflow skill export succeeded, maintenance/benchmark/release doctors passed, and the linked downstream surfaces were manually reviewed.",
+  "notes_zh": "这是 `skill-pack-maintenance` 的真实 Codex desktop 会话证据。workflow skill 导出成功，maintenance / benchmark / release doctor 通过，并人工审查了关联下游面。",
+  "workflow_results": [
+    {
+      "workflow_id": "skill-pack-maintenance",
+      "file": "skill-pack-maintenance.json"
+    }
+  ]
+}

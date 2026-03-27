@@ -1,0 +1,26 @@
+{
+  "workflow_id": "release-evidence-check",
+  "result": "passed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Run the next real Codex workflow session and capture release-proof evidence.",
+  "task_prompt_excerpt_zh": "按 release-evidence-check workflow guidance，在仓库根目录执行公开 release 证据闭环。",
+  "observed_surface": {
+    "asset_type": "generated-workflow-skill",
+    "entry_path": ".codex/skills/agent-foundry-workflow-release-evidence-check/SKILL.md"
+  },
+  "observed_steps": [
+    "Exported the workflow-specific Codex skill via install_pack.py.",
+    "Read the generated workflow SKILL.md surface for release-evidence-check.",
+    "Ran release_doctor.py and observed status ok.",
+    "Ran benchmark_doctor.py and observed status ok.",
+    "Ran install_pack.py dry-runs for codex engineering-workflow, cursor product-design, and gemini-cli skill-authoring."
+  ],
+  "output_paths": [
+    ".codex/skills/agent-foundry-workflow-release-evidence-check/SKILL.md",
+    ".agent-foundry/receipts/codex-ad-hoc-export.json"
+  ],
+  "transcript_ref": "workflows/runs/codex-workflow-session-v2/TRANSCRIPT.md",
+  "notes_en": "Real Codex desktop session evidence for release-evidence-check. The workflow exported successfully, release and benchmark doctors passed, and the recommended cross-host dry-runs completed.",
+  "notes_zh": "这是 release-evidence-check 的真实 Codex desktop 会话证据。workflow 已成功导出，release 与 benchmark doctor 已通过，推荐的跨宿主 dry-run 也已完成。",
+  "status": "committed-real-session"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "automation-and-testing",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Browser automation and specialized testing loops for UI flows and web games.",
+  "summary_zh": "面向 UI 流程与 Web 游戏的浏览器自动化与专项测试循环。",
+  "skills": [
+    "playwright",
+    "develop-web-game"
+  ],
+  "benchmark_suites": [
+    "automation-and-testing-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot"
+  ],
+  "portable": true
+}

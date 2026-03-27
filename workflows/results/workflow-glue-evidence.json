@@ -1,0 +1,434 @@
+{
+  "generated_at": "2026-03-27T05:00:42Z",
+  "repo_version": "0.1.0",
+  "workflow_count": 3,
+  "workflow_ids": [
+    "benchmark-refresh",
+    "release-evidence-check",
+    "skill-pack-maintenance"
+  ],
+  "doctor": {
+    "workflow_count": 3,
+    "generated_workflow_host_count": 5,
+    "smoke_test_hosts": 5,
+    "status": "ok",
+    "issues": []
+  },
+  "real_session_runs": [
+    {
+      "run_id": "codex-workflow-session-v1",
+      "path": "runs/codex-workflow-session-v1",
+      "host": "codex",
+      "support_level": "generated",
+      "evidence_type": "manual-transcript-review",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "benchmark-refresh"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "benchmark-refresh",
+          "result": "passed"
+        }
+      ],
+      "result_counts": {
+        "passed": 1
+      },
+      "run_outcome": "passed",
+      "notes_en": "Real Codex desktop session evidence for `benchmark-refresh`. The workflow skill export succeeded and benchmark scorecard/report assets were regenerated.",
+      "notes_zh": "这是 `benchmark-refresh` 的真实 Codex desktop 会话证据。workflow skill 导出成功，并已重新生成 benchmark scorecard/report 资产。"
+    },
+    {
+      "run_id": "codex-workflow-session-v2",
+      "path": "runs/codex-workflow-session-v2",
+      "host": "codex",
+      "support_level": "generated",
+      "evidence_type": "manual-transcript-review",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "release-evidence-check"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "release-evidence-check",
+          "result": "passed"
+        }
+      ],
+      "result_counts": {
+        "passed": 1
+      },
+      "run_outcome": "passed",
+      "notes_en": "Real Codex desktop session evidence for `release-evidence-check`. The workflow skill export succeeded, release and benchmark doctors passed, and the recommended cross-host dry-runs were executed.",
+      "notes_zh": "这是 `release-evidence-check` 的真实 Codex desktop 会话证据。workflow skill 导出成功，release 与 benchmark doctor 通过，并实际执行了推荐的跨宿主 dry-run。"
+    },
+    {
+      "run_id": "codex-workflow-session-v3",
+      "path": "runs/codex-workflow-session-v3",
+      "host": "codex",
+      "support_level": "generated",
+      "evidence_type": "manual-transcript-review",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "skill-pack-maintenance"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "skill-pack-maintenance",
+          "result": "passed"
+        }
+      ],
+      "result_counts": {
+        "passed": 1
+      },
+      "run_outcome": "passed",
+      "notes_en": "Real Codex desktop session evidence for `skill-pack-maintenance`. The workflow skill export succeeded, maintenance/benchmark/release doctors passed, and the linked downstream surfaces were manually reviewed.",
+      "notes_zh": "这是 `skill-pack-maintenance` 的真实 Codex desktop 会话证据。workflow skill 导出成功，maintenance / benchmark / release doctor 通过，并人工审查了关联下游面。"
+    },
+    {
+      "run_id": "copilot-workflow-session-v1",
+      "path": "runs/copilot-workflow-session-v1",
+      "host": "copilot",
+      "support_level": "generated",
+      "evidence_type": "manual-transcript-review",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "release-evidence-check"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "release-evidence-check",
+          "result": "failed"
+        }
+      ],
+      "result_counts": {
+        "failed": 1
+      },
+      "run_outcome": "failed",
+      "notes_en": "Real GitHub Copilot CLI session evidence for `release-evidence-check`. The workflow agent profile export succeeded, but the live Copilot request was denied by organization policy before the workflow could execute.",
+      "notes_zh": "这是 `release-evidence-check` 的真实 GitHub Copilot CLI 会话证据。workflow agent profile 导出成功，但 live Copilot 请求在执行前就被组织策略拒绝。"
+    },
+    {
+      "run_id": "cursor-workflow-session-v1",
+      "path": "runs/cursor-workflow-session-v1",
+      "host": "cursor",
+      "support_level": "generated",
+      "evidence_type": "semi-automated-host-run",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "release-evidence-check"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "release-evidence-check",
+          "result": "passed"
+        }
+      ],
+      "result_counts": {
+        "passed": 1
+      },
+      "run_outcome": "passed",
+      "notes_en": "Real Cursor Agent CLI session evidence for `release-evidence-check`. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, the release proof loop completed successfully, and benchmark reports were not refreshed in the same session.",
+      "notes_zh": "这是 `release-evidence-check` 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，release 证据闭环已成功执行，但同一会话里没有刷新 benchmark 报告。"
+    },
+    {
+      "run_id": "cursor-workflow-session-v2",
+      "path": "runs/cursor-workflow-session-v2",
+      "host": "cursor",
+      "support_level": "generated",
+      "evidence_type": "semi-automated-host-run",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "benchmark-refresh"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "benchmark-refresh",
+          "result": "passed"
+        }
+      ],
+      "result_counts": {
+        "passed": 1
+      },
+      "run_outcome": "passed",
+      "notes_en": "Real Cursor Agent CLI session evidence for `benchmark-refresh`. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, the benchmark refresh sequence completed successfully, and the refreshed assets still represent manual evidence rather than broader semi-automated coverage.",
+      "notes_zh": "这是 `benchmark-refresh` 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，benchmark 刷新链已成功执行，但刷新出来的资产仍属于 manual 证据，而不是更广的半自动覆盖。"
+    },
+    {
+      "run_id": "cursor-workflow-session-v3",
+      "path": "runs/cursor-workflow-session-v3",
+      "host": "cursor",
+      "support_level": "generated",
+      "evidence_type": "semi-automated-host-run",
+      "status": "committed-real-session",
+      "workflow_ids": [
+        "skill-pack-maintenance"
+      ],
+      "workflow_count": 1,
+      "workflow_results": [
+        {
+          "workflow_id": "skill-pack-maintenance",
+          "result": "passed"
+        }
+      ],
+      "result_counts": {
+        "passed": 1
+      },
+      "run_outcome": "passed",
+      "notes_en": "Real Cursor Agent CLI session evidence for `skill-pack-maintenance`. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, the maintenance proof loop completed successfully, and the requested downstream surfaces were reviewed without modifying files.",
+      "notes_zh": "这是 `skill-pack-maintenance` 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，维护证明链路已成功执行，并在不修改文件的前提下复核了指定下游面。"
+    }
+  ],
+  "draft_session_runs": [],
+  "official_references": [
+    "https://developers.openai.com/codex/skills",
+    "https://developers.openai.com/codex/guides/agents-md",
+    "https://docs.anthropic.com/en/docs/claude-code/slash-commands",
+    "https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file",
+    "https://docs.cursor.com/en/context/rules",
+    "https://github.com/google-gemini/gemini-cli"
+  ],
+  "hosts": [
+    {
+      "name": "codex",
+      "level": "first-class",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "workflow-skill-export",
+      "workflow_target_root": ".codex/skills/agent-foundry-workflow-<workflow>",
+      "workflow_notes_en": "Generates workflow-specific Codex skills from `workflows/`, including `SKILL.md` and optional `agents/openai.yaml` metadata.",
+      "workflow_notes_zh": "把 `workflows/` 里的工作流资产生成为 Codex workflow skills，并附带 `SKILL.md` 与可选的 `agents/openai.yaml` 元数据。",
+      "smoke_test_status": "ok",
+      "selected_workflows": [
+        "benchmark-refresh",
+        "release-evidence-check",
+        "skill-pack-maintenance"
+      ],
+      "sample_actions": [
+        {
+          "type": "generate-workflow",
+          "name": "benchmark-refresh",
+          "path": ".codex/skills/agent-foundry-workflow-benchmark-refresh",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": [],
+          "generated_files": [
+            "SKILL.md",
+            "agents/openai.yaml"
+          ]
+        },
+        {
+          "type": "generate-workflow",
+          "name": "release-evidence-check",
+          "path": ".codex/skills/agent-foundry-workflow-release-evidence-check",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": [],
+          "generated_files": [
+            "SKILL.md",
+            "agents/openai.yaml"
+          ]
+        },
+        {
+          "type": "generate-workflow",
+          "name": "skill-pack-maintenance",
+          "path": ".codex/skills/agent-foundry-workflow-skill-pack-maintenance",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": [],
+          "generated_files": [
+            "SKILL.md",
+            "agents/openai.yaml"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "claude",
+      "level": "first-class",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "commands-markdown-export",
+      "workflow_target_root": ".claude/commands/agent-foundry",
+      "workflow_notes_en": "Generates project slash commands from workflow assets into `.claude/commands/agent-foundry`.",
+      "workflow_notes_zh": "把 workflow 资产生成为 `.claude/commands/agent-foundry` 下的项目级 slash commands。",
+      "smoke_test_status": "ok",
+      "selected_workflows": [
+        "benchmark-refresh",
+        "release-evidence-check",
+        "skill-pack-maintenance"
+      ],
+      "sample_actions": [
+        {
+          "type": "generate-workflow",
+          "name": "benchmark-refresh",
+          "path": ".claude/commands/agent-foundry/benchmark-refresh.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "release-evidence-check",
+          "path": ".claude/commands/agent-foundry/release-evidence-check.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "skill-pack-maintenance",
+          "path": ".claude/commands/agent-foundry/skill-pack-maintenance.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        }
+      ]
+    },
+    {
+      "name": "copilot",
+      "level": "first-class",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "custom-agent-export",
+      "workflow_target_root": ".github/agents",
+      "workflow_notes_en": "Generates reusable Copilot custom agent profiles from workflow assets into `.github/agents`.",
+      "workflow_notes_zh": "把 workflow 资产生成为 `.github/agents` 下可复用的 Copilot custom agent profiles。",
+      "smoke_test_status": "ok",
+      "selected_workflows": [
+        "benchmark-refresh",
+        "release-evidence-check",
+        "skill-pack-maintenance"
+      ],
+      "sample_actions": [
+        {
+          "type": "generate-workflow",
+          "name": "benchmark-refresh",
+          "path": ".github/agents/agent-foundry-benchmark-refresh.agent.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "release-evidence-check",
+          "path": ".github/agents/agent-foundry-release-evidence-check.agent.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "skill-pack-maintenance",
+          "path": ".github/agents/agent-foundry-skill-pack-maintenance.agent.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        }
+      ]
+    },
+    {
+      "name": "cursor",
+      "level": "generated",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "workflow-rules-export",
+      "workflow_target_root": ".cursor/rules/agent-foundry-workflow-<workflow>.mdc",
+      "workflow_notes_en": "Generates workflow-specific Cursor rules from `workflows/` into `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`.",
+      "workflow_notes_zh": "把 `workflows/` 里的工作流资产生成为 `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`。",
+      "smoke_test_status": "ok",
+      "selected_workflows": [
+        "benchmark-refresh",
+        "release-evidence-check",
+        "skill-pack-maintenance"
+      ],
+      "sample_actions": [
+        {
+          "type": "generate-workflow",
+          "name": "benchmark-refresh",
+          "path": ".cursor/rules/agent-foundry-workflow-benchmark-refresh.mdc",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "release-evidence-check",
+          "path": ".cursor/rules/agent-foundry-workflow-release-evidence-check.mdc",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "skill-pack-maintenance",
+          "path": ".cursor/rules/agent-foundry-workflow-skill-pack-maintenance.mdc",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        }
+      ]
+    },
+    {
+      "name": "gemini-cli",
+      "level": "generated",
+      "workflow_support_level": "generated",
+      "workflow_adapter_type": "context-export",
+      "workflow_target_root": ".gemini/GEMINI.md",
+      "workflow_notes_en": "Exports workflow guidance into `.gemini/GEMINI.md` together with the selected skill context.",
+      "workflow_notes_zh": "把 workflow 指引和所选 skill 上下文一起导出到 `.gemini/GEMINI.md`。",
+      "smoke_test_status": "ok",
+      "selected_workflows": [
+        "benchmark-refresh",
+        "release-evidence-check",
+        "skill-pack-maintenance"
+      ],
+      "sample_actions": [
+        {
+          "type": "generate",
+          "name": "engineering-workflow",
+          "path": ".gemini/GEMINI.md",
+          "existed_before": false,
+          "backup_path": null
+        }
+      ]
+    },
+    {
+      "name": "windsurf",
+      "level": "planned",
+      "workflow_support_level": "planned",
+      "workflow_adapter_type": "tbd",
+      "workflow_target_root": null,
+      "workflow_notes_en": "Workflow packaging is planned but not publicly implemented.",
+      "workflow_notes_zh": "workflow 打包已列入计划，但还没有公开实现。",
+      "smoke_test_status": "planned",
+      "selected_workflows": [],
+      "sample_actions": []
+    },
+    {
+      "name": "jetbrains-copilot",
+      "level": "planned",
+      "workflow_support_level": "planned",
+      "workflow_adapter_type": "tbd",
+      "workflow_target_root": null,
+      "workflow_notes_en": "Workflow packaging is waiting for a stable public JetBrains agent pattern.",
+      "workflow_notes_zh": "workflow 打包在等待更稳定的 JetBrains 公共 agent 模式。",
+      "smoke_test_status": "planned",
+      "selected_workflows": [],
+      "sample_actions": []
+    },
+    {
+      "name": "cline-roo",
+      "level": "planned",
+      "workflow_support_level": "planned",
+      "workflow_adapter_type": "tbd",
+      "workflow_target_root": null,
+      "workflow_notes_en": "Workflow packaging is planned through a future export layer.",
+      "workflow_notes_zh": "workflow 打包计划通过后续导出层接入。",
+      "smoke_test_status": "planned",
+      "selected_workflows": [],
+      "sample_actions": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "knowledge-ops",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Connected knowledge and operations workflows for Notion, Linear, and Sentry.",
+  "summary_zh": "面向 Notion、Linear 与 Sentry 的连接型知识与运营工作流。",
+  "skills": [
+    "linear",
+    "notion-knowledge-capture",
+    "notion-meeting-intelligence",
+    "notion-research-documentation",
+    "notion-spec-to-implementation",
+    "sentry"
+  ],
+  "benchmark_suites": [
+    "knowledge-ops-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}

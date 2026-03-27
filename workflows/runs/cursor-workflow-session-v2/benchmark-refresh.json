@@ -1,0 +1,26 @@
+{
+  "workflow_id": "benchmark-refresh",
+  "result": "passed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Run the next real Cursor benchmark workflow session and capture refreshed benchmark evidence.",
+  "task_prompt_excerpt_zh": "按 benchmark-refresh workflow guidance，在仓库根目录刷新 benchmark 证据并明确汇报剩余缺口。",
+  "observed_surface": {
+    "asset_type": "workflow-rule",
+    "entry_path": ".cursor/rules/agent-foundry-workflow-benchmark-refresh.mdc"
+  },
+  "observed_steps": [
+    "Exported the workflow-specific Cursor rule via install_pack.py.",
+    "Ran a live Cursor Agent CLI session in WSL against the repository root with Auto model and trusted workspace access.",
+    "Observed the agent read the generated Cursor benchmark workflow rule and the generated Codex benchmark workflow skill before execution.",
+    "Observed the agent run benchmark_doctor.py, aggregate_benchmark_runs.py, and build_benchmark_report.py in the repository root.",
+    "Observed the final Cursor Agent summary classify the refreshed sample benchmark outputs as manual evidence and explicitly call out remaining failures, partial results, and narrow manifest coverage."
+  ],
+  "output_paths": [
+    "benchmarks/results/sample-manual-codex-scorecard.json",
+    "benchmarks/results/sample-manual-codex-report.md"
+  ],
+  "transcript_ref": "workflows/runs/cursor-workflow-session-v2/TRANSCRIPT.md",
+  "notes_en": "Real Cursor Agent CLI session evidence for benchmark-refresh. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, benchmark_doctor returned ok, the sample manual Codex scorecard/report were refreshed, and the host explicitly reported that the evidence class remains manual with open quality gaps.",
+  "notes_zh": "这是 benchmark-refresh 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，benchmark_doctor 返回 ok，样例 manual Codex 的 scorecard/report 已刷新，而且宿主明确说明这条证据仍属于 manual，质量缺口尚未消失。",
+  "status": "committed-real-session"
+}

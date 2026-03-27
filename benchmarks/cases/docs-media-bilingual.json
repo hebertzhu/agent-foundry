@@ -1,0 +1,57 @@
+{
+  "id": "docs-media-bilingual",
+  "title_en": "Docs and media routing - bilingual",
+  "title_zh": "文档与媒体 · 双语路由",
+  "kind": "routing",
+  "pack": "docs-media",
+  "cases": [
+    {
+      "id": "dm-01",
+      "language": "zh-CN",
+      "prompt": "帮我新建一个结构清晰的 Jupyter Notebook，用来做这个实验的探索和记录。",
+      "expected_skill": "jupyter-notebook"
+    },
+    {
+      "id": "dm-02",
+      "language": "en",
+      "prompt": "Turn this deck outline into an editable PowerPoint with charts and speaker-ready layout.",
+      "expected_skill": "slides"
+    },
+    {
+      "id": "dm-03",
+      "language": "zh-CN",
+      "prompt": "给这份 Word 文档做版式修订，并检查渲染后的页面排版有没有问题。",
+      "expected_skill": "doc"
+    },
+    {
+      "id": "dm-04",
+      "language": "en",
+      "prompt": "Generate a polished hero image for the landing page and keep space for headline text on the right.",
+      "expected_skill": "imagegen"
+    },
+    {
+      "id": "dm-05",
+      "language": "zh-CN",
+      "prompt": "把这段产品介绍生成一版中文旁白音频，语气要稳一点，适合演示视频。",
+      "expected_skill": "speech"
+    },
+    {
+      "id": "dm-06",
+      "language": "en",
+      "prompt": "Transcribe this interview recording and add speaker labels if the model can separate them cleanly.",
+      "expected_skill": "transcribe"
+    },
+    {
+      "id": "dm-07",
+      "language": "zh-CN",
+      "prompt": "用 Sora 生成一个 8 秒的产品动效短片，后面如果效果差异不大再做 remix。",
+      "expected_skill": "sora"
+    },
+    {
+      "id": "dm-08",
+      "language": "en",
+      "prompt": "Review this PDF visually and tell me whether the layout, tables, and pagination are safe to ship.",
+      "expected_skill": "pdf"
+    }
+  ]
+}

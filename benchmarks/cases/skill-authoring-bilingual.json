@@ -1,0 +1,27 @@
+{
+  "id": "skill-authoring-bilingual",
+  "title_en": "Skill authoring routing - bilingual",
+  "title_zh": "skill 构建 · 双语路由",
+  "kind": "routing",
+  "pack": "skill-authoring",
+  "cases": [
+    {
+      "id": "sa-01",
+      "language": "zh-CN",
+      "prompt": "帮我新建一个 skill，把 frontmatter、触发描述和结构都搭好。",
+      "expected_skill": "creating-skills"
+    },
+    {
+      "id": "sa-02",
+      "language": "en",
+      "prompt": "We already have a draft skill. I want a benchmark set and trigger evals before rewriting it again.",
+      "expected_skill": "skill-creator"
+    },
+    {
+      "id": "sa-03",
+      "language": "zh-CN",
+      "prompt": "帮我找适合这个任务的 skill，并评估值不值得装。",
+      "expected_skill": "find-skills"
+    }
+  ]
+}

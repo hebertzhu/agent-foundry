@@ -1,0 +1,33 @@
+{
+  "id": "context-systems-bilingual",
+  "title_en": "Context systems - bilingual",
+  "title_zh": "上下文体系 · 双语路由",
+  "kind": "routing",
+  "pack": "context-systems",
+  "cases": [
+    {
+      "id": "ctx-01",
+      "language": "zh-CN",
+      "prompt": "把这段超长对话压缩成运行摘要，保留任务连续性和后续执行上下文。",
+      "expected_skill": "context-compression"
+    },
+    {
+      "id": "ctx-02",
+      "language": "en",
+      "prompt": "I want this agent to remember my preferences and project facts across future sessions.",
+      "expected_skill": "memory-systems"
+    },
+    {
+      "id": "ctx-03",
+      "language": "zh-CN",
+      "prompt": "为什么 prompt 越堆越差？context budget 到底应该怎么分？",
+      "expected_skill": "context-fundamentals"
+    },
+    {
+      "id": "ctx-04",
+      "language": "en",
+      "prompt": "This migration will take days. Put the findings and milestones on disk so the thread can recover cleanly.",
+      "expected_skill": "planning-with-files"
+    }
+  ]
+}

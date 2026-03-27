@@ -1,0 +1,30 @@
+{
+  "name": "release-quality",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Pre-merge quality gates, review handling, and secure-default checks.",
+  "summary_zh": "面向合并前质量闸门、review 处理与安全默认值检查。",
+  "skills": [
+    "systematic-debugging",
+    "test-driven-development",
+    "verification-before-completion",
+    "requesting-code-review",
+    "receiving-code-review",
+    "github-pr-review",
+    "gh-fix-ci",
+    "gh-address-comments",
+    "security-best-practices"
+  ],
+  "benchmark_suites": [
+    "engineering-workflow",
+    "release-quality-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}

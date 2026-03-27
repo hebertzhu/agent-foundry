@@ -1,0 +1,26 @@
+{
+  "name": "context-systems",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Context architecture for long tasks, compression, and durable memory design.",
+  "summary_zh": "面向长任务、压缩与长期记忆设计的上下文体系。",
+  "skills": [
+    "planning-with-files",
+    "context-fundamentals",
+    "context-compression",
+    "memory-systems",
+    "best-minds"
+  ],
+  "benchmark_suites": [
+    "core-routing-bilingual",
+    "context-systems-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}

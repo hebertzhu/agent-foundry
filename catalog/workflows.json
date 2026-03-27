@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-03-25T00:00:00Z",
+  "version": "0.1.0",
+  "workflows": [
+    {
+      "id": "benchmark-refresh",
+      "status": "public-ready",
+      "kind": "command-sequence",
+      "summary_en": "Refresh benchmark evidence from committed run manifests and regenerate reports.",
+      "summary_zh": "从已提交的 run manifests 刷新 benchmark 证据并重生成报告。",
+      "entry_file": "workflows/benchmark-refresh/COMMAND.md",
+      "entry_file_zh": "workflows/benchmark-refresh/COMMAND.zh-CN.md",
+      "recommended_scripts": [
+        "scripts/benchmark_doctor.py",
+        "scripts/aggregate_benchmark_runs.py",
+        "scripts/build_benchmark_report.py"
+      ],
+      "manual_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ]
+    },
+    {
+      "id": "release-evidence-check",
+      "status": "public-ready",
+      "kind": "command-sequence",
+      "summary_en": "Run the public release proof loop before saying a pack or repo change is ready.",
+      "summary_zh": "在宣称 pack 或仓库改动 ready 之前，执行公开 release 证据闭环。",
+      "entry_file": "workflows/release-evidence-check/COMMAND.md",
+      "entry_file_zh": "workflows/release-evidence-check/COMMAND.zh-CN.md",
+      "recommended_scripts": [
+        "scripts/release_doctor.py",
+        "scripts/benchmark_doctor.py",
+        "scripts/install_pack.py",
+        "scripts/build_benchmark_report.py"
+      ],
+      "manual_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ]
+    },
+    {
+      "id": "skill-pack-maintenance",
+      "status": "public-ready",
+      "kind": "command-sequence",
+      "summary_en": "Audit downstream pack, catalog, and benchmark impact after editing a public skill.",
+      "summary_zh": "修改 public skill 后，审查下游 pack、catalog 与 benchmark 影响。",
+      "entry_file": "workflows/skill-pack-maintenance/COMMAND.md",
+      "entry_file_zh": "workflows/skill-pack-maintenance/COMMAND.zh-CN.md",
+      "recommended_scripts": [
+        "scripts/maintenance_doctor.py",
+        "scripts/benchmark_doctor.py",
+        "scripts/release_doctor.py"
+      ],
+      "manual_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "run_id": "cursor-workflow-session-v1",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-27T00:00:00Z",
+  "status": "committed-real-session",
+  "evidence_type": "semi-automated-host-run",
+  "host": "cursor",
+  "support_level": "generated",
+  "notes_en": "Real Cursor Agent CLI session evidence for `release-evidence-check`. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, the release proof loop completed successfully, and benchmark reports were not refreshed in the same session.",
+  "notes_zh": "这是 `release-evidence-check` 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，release 证据闭环已成功执行，但同一会话里没有刷新 benchmark 报告。",
+  "workflow_results": [
+    {
+      "workflow_id": "release-evidence-check",
+      "file": "release-evidence-check.json"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "bundle_id": "{{bundle_id}}",
+  "generated_at": "{{generated_at}}",
+  "status": "illustrative-example",
+  "evidence_class": "illustrative-example",
+  "kind": "simulated-benchmark-bundle",
+  "counts_toward_maturity": false,
+  "hosts": [
+    "{{host_1}}"
+  ],
+  "suite_refs": [
+    "{{suite_id_1}}"
+  ],
+  "scorecard": "../../results/example-scorecard.json",
+  "report": "../../results/example-report.md",
+  "report_zh": "../../results/example-report.zh-CN.md",
+  "purpose_en": "{{purpose_en}}",
+  "purpose_zh": "{{purpose_zh}}",
+  "claims_en": [
+    "{{claim_en_1}}"
+  ],
+  "claims_zh": [
+    "{{claim_zh_1}}"
+  ],
+  "non_claims_en": [
+    "{{non_claim_en_1}}"
+  ],
+  "non_claims_zh": [
+    "{{non_claim_zh_1}}"
+  ]
+}

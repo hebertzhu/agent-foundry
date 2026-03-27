@@ -1,0 +1,25 @@
+{
+  "workflow_id": "release-evidence-check",
+  "result": "failed",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "Add the next real second-host workflow evidence using GitHub Copilot CLI.",
+  "task_prompt_excerpt_zh": "好，直接开补",
+  "observed_surface": {
+    "asset_type": "custom-agent-profile",
+    "entry_path": ".github/agents/agent-foundry-release-evidence-check.agent.md"
+  },
+  "observed_steps": [
+    "Exported the workflow-specific Copilot agent profile via install_pack.py.",
+    "Read the generated .github/agents/agent-foundry-release-evidence-check.agent.md file.",
+    "Attempted a live copilot -p request against the generated workflow asset.",
+    "Observed a policy warning followed by Access denied by policy settings from Copilot CLI."
+  ],
+  "output_paths": [
+    ".github/agents/agent-foundry-release-evidence-check.agent.md",
+    ".agent-foundry/receipts/copilot-ad-hoc-export.json"
+  ],
+  "transcript_ref": "workflows/runs/copilot-workflow-session-v1/TRANSCRIPT.md",
+  "notes_en": "Real GitHub Copilot CLI session evidence for release-evidence-check. The workflow profile exported successfully, but the live host request was blocked by organization policy before execution.",
+  "notes_zh": "这是 release-evidence-check 的真实 GitHub Copilot CLI 会话证据。workflow profile 已成功导出，但 live 宿主请求在执行前被组织策略拦截。",
+  "status": "committed-real-session"
+}

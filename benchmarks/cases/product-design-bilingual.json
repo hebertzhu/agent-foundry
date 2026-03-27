@@ -1,0 +1,45 @@
+{
+  "id": "product-design-bilingual",
+  "title_en": "Product design routing - bilingual",
+  "title_zh": "产品设计 · 双语路由",
+  "kind": "routing",
+  "pack": "product-design",
+  "cases": [
+    {
+      "id": "pd-01",
+      "language": "zh-CN",
+      "prompt": "先联网研究同类产品官网怎么做，再给我一份结构、文案和 CTA 建议。",
+      "expected_skill": "saas-site-research"
+    },
+    {
+      "id": "pd-02",
+      "language": "en",
+      "prompt": "Redesign this landing page hero and feature grid with stronger hierarchy and better CTA placement.",
+      "expected_skill": "frontend-design"
+    },
+    {
+      "id": "pd-03",
+      "language": "zh-CN",
+      "prompt": "不改结构，只给现有页面统一一套品牌视觉和主题系统。",
+      "expected_skill": "theme-factory"
+    },
+    {
+      "id": "pd-04",
+      "language": "en",
+      "prompt": "The page is mostly fine, but I need an accessibility-specific pass for keyboard flow, ARIA, and contrast.",
+      "expected_skill": "fixing-accessibility"
+    },
+    {
+      "id": "pd-05",
+      "language": "zh-CN",
+      "prompt": "这个页面动画有点卡，帮我审查动效性能瓶颈。",
+      "expected_skill": "fixing-motion-performance"
+    },
+    {
+      "id": "pd-06",
+      "language": "en",
+      "prompt": "We need real YouTube and LinkedIn-style icons instead of emojis so the product cards are more recognizable.",
+      "expected_skill": "better-icons"
+    }
+  ]
+}

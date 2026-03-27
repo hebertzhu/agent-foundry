@@ -1,0 +1,17 @@
+{
+  "run_id": "<run-id>",
+  "repo_version": "0.1.0",
+  "generated_at": "<generated-at-utc>",
+  "status": "draft-prep",
+  "evidence_type": "manual-transcript-review",
+  "host": "codex",
+  "support_level": "generated",
+  "notes_en": "Draft scaffold for a workflow session run. Replace with real evidence before committing.",
+  "notes_zh": "workflow session run 的草稿骨架。提交前请替换成真实证据。",
+  "workflow_results": [
+    {
+      "workflow_id": "benchmark-refresh",
+      "file": "benchmark-refresh.json"
+    }
+  ]
+}

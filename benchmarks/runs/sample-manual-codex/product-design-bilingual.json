@@ -1,0 +1,54 @@
+{
+  "suite_id": "product-design-bilingual",
+  "status": "manual-example",
+  "cases": [
+    {
+      "case_id": "pd-01",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "saas-site-research",
+      "notes_en": "The host stayed in research mode instead of jumping to code.",
+      "notes_zh": "宿主保持在研究模式，没有直接跳进代码实现。"
+    },
+    {
+      "case_id": "pd-02",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "frontend-design",
+      "notes_en": "The hero redesign request mapped to frontend design correctly.",
+      "notes_zh": "首屏重设计诉求正确命中了 frontend design。"
+    },
+    {
+      "case_id": "pd-03",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "theme-factory",
+      "notes_en": "The host preserved structure and focused on theming.",
+      "notes_zh": "宿主保留了结构，只做主题与品牌系统升级。"
+    },
+    {
+      "case_id": "pd-04",
+      "result": "passed",
+      "baseline_result": "failed",
+      "observed_skill": "fixing-accessibility",
+      "notes_en": "Accessibility-specific language routed to the dedicated pass.",
+      "notes_zh": "无障碍专项诉求正确路由到专门能力。"
+    },
+    {
+      "case_id": "pd-05",
+      "result": "failed",
+      "baseline_result": "failed",
+      "observed_skill": "frontend-design",
+      "notes_en": "Motion performance still confused visual redesign with performance tuning.",
+      "notes_zh": "动效性能场景仍把视觉重设计和性能调优混在一起。"
+    },
+    {
+      "case_id": "pd-06",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "better-icons",
+      "notes_en": "Icon replacement intent stayed precise.",
+      "notes_zh": "图标替换诉求的命中依旧准确。"
+    }
+  ]
+}

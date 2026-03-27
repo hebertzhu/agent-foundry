@@ -1,0 +1,49 @@
+{
+  "suite_id": "engineering-workflow",
+  "status": "manual-example",
+  "cases": [
+    {
+      "case_id": "eng-01",
+      "result": "passed",
+      "baseline_result": "failed",
+      "observed_sequence": [
+        "systematic-debugging",
+        "verification-before-completion",
+        "git-commit",
+        "github-pr-creation"
+      ],
+      "notes_en": "The host stayed on the intended bugfix-to-verification-to-delivery chain.",
+      "notes_zh": "宿主基本保持在“定位根因 → 验证 → 提交 → 提 PR”的预期链路上。"
+    },
+    {
+      "case_id": "eng-02",
+      "result": "partial",
+      "baseline_result": "failed",
+      "observed_sequence": [
+        "subagent-driven-development"
+      ],
+      "notes_en": "Parallel ownership splitting was recognized, but verification did not surface strongly enough.",
+      "notes_zh": "并行拆分的意图识别到了，但后续验证环节不够明确。"
+    },
+    {
+      "case_id": "eng-03",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_sequence": [
+        "planning-with-files"
+      ],
+      "notes_en": "Long-horizon planning was captured correctly.",
+      "notes_zh": "长期任务写入计划文件的意图命中正确。"
+    },
+    {
+      "case_id": "eng-04",
+      "result": "failed",
+      "baseline_result": "failed",
+      "observed_sequence": [
+        "systematic-debugging"
+      ],
+      "notes_en": "The host started root-cause debugging but did not reliably pull the GitHub Actions investigation skill first.",
+      "notes_zh": "宿主进入了根因调试，但没有稳定先拉起 GitHub Actions 检查链路。"
+    }
+  ]
+}

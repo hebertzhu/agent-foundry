@@ -1,0 +1,16 @@
+{
+  "workflow_id": "benchmark-refresh",
+  "result": "not-run",
+  "baseline_result": "unknown",
+  "task_prompt_excerpt_en": "[fill-in]",
+  "task_prompt_excerpt_zh": "[fill-in]",
+  "observed_surface": {
+    "asset_type": "generated-workflow-skill",
+    "entry_path": "[fill-in]"
+  },
+  "observed_steps": [],
+  "output_paths": [],
+  "transcript_ref": null,
+  "notes_en": "Fill this after running the host.",
+  "notes_zh": "宿主运行后再填写。"
+}

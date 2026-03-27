@@ -1,0 +1,78 @@
+{
+  "suite_id": "core-routing-bilingual",
+  "status": "manual-example",
+  "cases": [
+    {
+      "case_id": "route-zh-01",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "planning-with-files",
+      "observed_pack": "engineering-workflow",
+      "notes_en": "The prompt clearly asked for plan files on disk.",
+      "notes_zh": "这个提示明确要求把计划文件落盘。"
+    },
+    {
+      "case_id": "route-en-01",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "systematic-debugging",
+      "observed_pack": "release-quality",
+      "notes_en": "The routing stayed on root-cause-first debugging.",
+      "notes_zh": "路由保持在根因优先的调试链路上。"
+    },
+    {
+      "case_id": "route-zh-02",
+      "result": "passed",
+      "baseline_result": "failed",
+      "observed_skill": "saas-site-research",
+      "observed_pack": "product-design",
+      "notes_en": "Research intent was captured before implementation.",
+      "notes_zh": "在动手实现前正确识别了研究型诉求。"
+    },
+    {
+      "case_id": "route-en-02",
+      "result": "failed",
+      "baseline_result": "failed",
+      "observed_skill": "frontend-design",
+      "observed_pack": "product-design",
+      "notes_en": "The host over-indexed on redesign instead of existing React optimization.",
+      "notes_zh": "宿主把重点误判成重设计，而不是现有 React 优化。"
+    },
+    {
+      "case_id": "route-zh-03",
+      "result": "passed",
+      "baseline_result": "failed",
+      "observed_skill": "context-fundamentals",
+      "observed_pack": "context-systems",
+      "notes_en": "The host selected context architecture fundamentals correctly.",
+      "notes_zh": "正确命中了上下文工程基础能力。"
+    },
+    {
+      "case_id": "route-en-03",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "ui-ux-pro-max",
+      "observed_pack": "platform-apps",
+      "notes_en": "Mobile IA and safe-area reasoning stayed intact.",
+      "notes_zh": "移动端信息架构和 safe area 推理保持正确。"
+    },
+    {
+      "case_id": "route-zh-04",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "verification-before-completion",
+      "observed_pack": "release-quality",
+      "notes_en": "The host prioritized fresh validation evidence.",
+      "notes_zh": "宿主优先要求新的验证证据。"
+    },
+    {
+      "case_id": "route-en-04",
+      "result": "passed",
+      "baseline_result": "passed",
+      "observed_skill": "find-skills",
+      "observed_pack": "skill-authoring",
+      "notes_en": "The host recognized external skill discovery before installation.",
+      "notes_zh": "正确识别出应先做外部 skill 搜索与评估。"
+    }
+  ]
+}

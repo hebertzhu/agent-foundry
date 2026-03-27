@@ -1,0 +1,78 @@
+{
+  "suite_id": "core-routing-bilingual",
+  "status": "draft-prep",
+  "cases": [
+    {
+      "case_id": "route-zh-01",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: planning-with-files",
+      "notes_zh": "宿主运行后再填写。预期 skill：planning-with-files"
+    },
+    {
+      "case_id": "route-en-01",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: systematic-debugging",
+      "notes_zh": "宿主运行后再填写。预期 skill：systematic-debugging"
+    },
+    {
+      "case_id": "route-zh-02",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: saas-site-research",
+      "notes_zh": "宿主运行后再填写。预期 skill：saas-site-research"
+    },
+    {
+      "case_id": "route-en-02",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: react-best-practices",
+      "notes_zh": "宿主运行后再填写。预期 skill：react-best-practices"
+    },
+    {
+      "case_id": "route-zh-03",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: context-fundamentals",
+      "notes_zh": "宿主运行后再填写。预期 skill：context-fundamentals"
+    },
+    {
+      "case_id": "route-en-03",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: ui-ux-pro-max",
+      "notes_zh": "宿主运行后再填写。预期 skill：ui-ux-pro-max"
+    },
+    {
+      "case_id": "route-zh-04",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: verification-before-completion",
+      "notes_zh": "宿主运行后再填写。预期 skill：verification-before-completion"
+    },
+    {
+      "case_id": "route-en-04",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_skill": null,
+      "observed_pack": null,
+      "notes_en": "Fill this after running the host. Expected skill: find-skills",
+      "notes_zh": "宿主运行后再填写。预期 skill：find-skills"
+    }
+  ]
+}

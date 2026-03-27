@@ -1,0 +1,111 @@
+{
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-25T00:00:00Z",
+  "status": "manual-example",
+  "benchmark_type": "manual-transcript-review",
+  "summary": {
+    "cases_total": 18,
+    "cases_passed": 14,
+    "cases_failed": 3,
+    "cases_partial": 1,
+    "cases_not_run": 0,
+    "pass_rate": 0.778,
+    "baseline_cases_passed": 10,
+    "baseline_pass_rate": 0.556,
+    "delta_vs_baseline": 0.222,
+    "note_en": "Aggregated from 1 benchmark manifest(s).",
+    "note_zh": "由 1 个 benchmark manifest 聚合生成。"
+  },
+  "pack_scores": [
+    {
+      "name": "engineering-workflow",
+      "host": "codex",
+      "cases_total": 4,
+      "cases_passed": 2,
+      "cases_failed": 1,
+      "cases_partial": 1,
+      "cases_not_run": 0,
+      "pass_rate": 0.5,
+      "baseline_cases_passed": 1,
+      "baseline_pass_rate": 0.25,
+      "delta_vs_baseline": 0.25,
+      "status": "manual-example"
+    },
+    {
+      "name": "product-design",
+      "host": "codex",
+      "cases_total": 6,
+      "cases_passed": 5,
+      "cases_failed": 1,
+      "cases_partial": 0,
+      "cases_not_run": 0,
+      "pass_rate": 0.833,
+      "baseline_cases_passed": 4,
+      "baseline_pass_rate": 0.667,
+      "delta_vs_baseline": 0.167,
+      "status": "manual-example"
+    }
+  ],
+  "host_scores": [
+    {
+      "host": "codex",
+      "support_level": "first-class",
+      "status": "manual-example",
+      "benchmark_type": "manual-transcript-review",
+      "notes": "Sample manual Codex run committed to verify the aggregation pipeline."
+    }
+  ],
+  "suite_scores": [
+    {
+      "id": "core-routing-bilingual",
+      "title": "Core routing - bilingual",
+      "pack": "multi-pack",
+      "kind": "routing",
+      "host": "codex",
+      "status": "manual-example",
+      "cases_total": 8,
+      "cases_passed": 7,
+      "cases_failed": 1,
+      "cases_partial": 0,
+      "cases_not_run": 0,
+      "baseline_cases_passed": 5,
+      "pass_rate": 0.875,
+      "baseline_pass_rate": 0.625,
+      "delta_vs_baseline": 0.25
+    },
+    {
+      "id": "engineering-workflow",
+      "title": "Engineering workflow chains",
+      "pack": "engineering-workflow",
+      "kind": "workflow",
+      "host": "codex",
+      "status": "manual-example",
+      "cases_total": 4,
+      "cases_passed": 2,
+      "cases_failed": 1,
+      "cases_partial": 1,
+      "cases_not_run": 0,
+      "baseline_cases_passed": 1,
+      "pass_rate": 0.5,
+      "baseline_pass_rate": 0.25,
+      "delta_vs_baseline": 0.25
+    },
+    {
+      "id": "product-design-bilingual",
+      "title": "Product design routing - bilingual",
+      "pack": "product-design",
+      "kind": "routing",
+      "host": "codex",
+      "status": "manual-example",
+      "cases_total": 6,
+      "cases_passed": 5,
+      "cases_failed": 1,
+      "cases_partial": 0,
+      "cases_not_run": 0,
+      "baseline_cases_passed": 4,
+      "pass_rate": 0.833,
+      "baseline_pass_rate": 0.667,
+      "delta_vs_baseline": 0.167
+    }
+  ]
+}

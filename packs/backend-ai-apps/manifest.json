@@ -1,0 +1,21 @@
+{
+  "name": "backend-ai-apps",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Backend and AI app framework workflows grounded in official docs and reusable scaffolds.",
+  "summary_zh": "基于官方文档与可复用脚手架的后端与 AI 应用框架工作流。",
+  "skills": [
+    "aspnet-core",
+    "chatgpt-apps",
+    "openai-docs"
+  ],
+  "benchmark_suites": [
+    "backend-ai-apps-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot"
+  ],
+  "portable": true
+}

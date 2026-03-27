@@ -1,0 +1,45 @@
+{
+  "id": "docs-data-core-bilingual",
+  "title_en": "Docs and data core routing - bilingual",
+  "title_zh": "文档与数据核心 · 双语路由",
+  "kind": "routing",
+  "pack": "docs-data-core",
+  "cases": [
+    {
+      "id": "dd-01",
+      "language": "zh-CN",
+      "prompt": "帮我改一个 .docx 文档的版式和内容，尽量保持排版稳定。",
+      "expected_skill": "doc"
+    },
+    {
+      "id": "dd-02",
+      "language": "en",
+      "prompt": "Review this PDF for layout fidelity and extract the key content without losing page structure.",
+      "expected_skill": "pdf"
+    },
+    {
+      "id": "dd-03",
+      "language": "zh-CN",
+      "prompt": "帮我新建一个实验型 Jupyter Notebook，先给出合适的 Notebook 结构。",
+      "expected_skill": "jupyter-notebook"
+    },
+    {
+      "id": "dd-04",
+      "language": "en",
+      "prompt": "Create a PowerPoint deck from this outline and keep the output editable.",
+      "expected_skill": "slides"
+    },
+    {
+      "id": "dd-05",
+      "language": "zh-CN",
+      "prompt": "分析这个 Excel 表，必要时补公式和格式，让它更适合汇报。",
+      "expected_skill": "spreadsheet"
+    },
+    {
+      "id": "dd-06",
+      "language": "en",
+      "prompt": "Take a screenshot of the current desktop window and save it for review.",
+      "expected_skill": "screenshot"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "run_id": "<run-id>",
+  "repo_version": "0.1.0",
+  "generated_at": "<generated-at-utc>",
+  "status": "manual-run",
+  "benchmark_type": "manual-transcript-review",
+  "host": "codex",
+  "support_level": "first-class",
+  "notes_en": "Manual run manifest for a single host benchmark pass.",
+  "notes_zh": "单宿主 benchmark 手工运行 manifest。",
+  "suite_results": [
+    {
+      "suite_id": "core-routing-bilingual",
+      "file": "core-routing-bilingual.json"
+    }
+  ]
+}

@@ -1,0 +1,333 @@
+{
+  "generated_at": "2026-03-25T00:00:00Z",
+  "version": "0.1.0",
+  "packs": [
+    {
+      "name": "engineering-workflow",
+      "status": "stable",
+      "summary_en": "Core planning, debugging, CI, review, and delivery loop for day-to-day engineering work.",
+      "summary_zh": "面向日常工程执行的规划、调试、CI、评审与交付主线。",
+      "skills": [
+        "brainstorming",
+        "planning-with-files",
+        "using-git-worktrees",
+        "systematic-debugging",
+        "test-driven-development",
+        "verification-before-completion",
+        "subagent-driven-development",
+        "git-commit",
+        "github-pr-creation",
+        "github-pr-review",
+        "github-pr-merge",
+        "gh-fix-ci",
+        "gh-address-comments"
+      ],
+      "benchmark_suites": [
+        "core-routing-bilingual",
+        "engineering-workflow",
+        "release-quality-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/engineering-workflow/manifest.json"
+    },
+    {
+      "name": "product-design",
+      "status": "stable",
+      "summary_en": "Research-first product, UI, motion, copy, and icon workflow for public-facing surfaces.",
+      "summary_zh": "面向公开界面的研究优先产品、UI、动效、文案与图标工作流。",
+      "skills": [
+        "saas-site-research",
+        "frontend-design",
+        "react-best-practices",
+        "theme-factory",
+        "fixing-accessibility",
+        "fixing-motion-performance",
+        "better-icons",
+        "best-minds",
+        "ui-ux-pro-max"
+      ],
+      "benchmark_suites": [
+        "core-routing-bilingual",
+        "product-design-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/product-design/manifest.json"
+    },
+    {
+      "name": "context-systems",
+      "status": "stable",
+      "summary_en": "Context architecture for long tasks, compression, and durable memory design.",
+      "summary_zh": "面向长任务、压缩与长期记忆设计的上下文体系。",
+      "skills": [
+        "planning-with-files",
+        "context-fundamentals",
+        "context-compression",
+        "memory-systems",
+        "best-minds"
+      ],
+      "benchmark_suites": [
+        "core-routing-bilingual",
+        "context-systems-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/context-systems/manifest.json"
+    },
+    {
+      "name": "release-quality",
+      "status": "stable",
+      "summary_en": "Pre-merge quality gates, review handling, and secure-default checks.",
+      "summary_zh": "面向合并前质量闸门、review 处理与安全默认值检查。",
+      "skills": [
+        "systematic-debugging",
+        "test-driven-development",
+        "verification-before-completion",
+        "requesting-code-review",
+        "receiving-code-review",
+        "github-pr-review",
+        "gh-fix-ci",
+        "gh-address-comments",
+        "security-best-practices"
+      ],
+      "benchmark_suites": [
+        "engineering-workflow",
+        "release-quality-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/release-quality/manifest.json"
+    },
+    {
+      "name": "platform-apps",
+      "status": "stable",
+      "summary_en": "Cross-platform app decision pack for mobile, desktop, and browser-extension products.",
+      "summary_zh": "面向移动端、桌面端与浏览器扩展产品的跨平台决策 pack。",
+      "skills": [
+        "ios",
+        "macos",
+        "android",
+        "swiftui-expert-skill",
+        "compose-skill",
+        "winui-app",
+        "chrome-ext-architect",
+        "ui-ux-pro-max"
+      ],
+      "benchmark_suites": [
+        "platform-apps-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/platform-apps/manifest.json"
+    },
+    {
+      "name": "security-quality",
+      "status": "stable",
+      "summary_en": "Threat modeling, secure defaults, and ownership-aware security review.",
+      "summary_zh": "面向威胁建模、安全默认值与归属感知的安全质量 pack。",
+      "skills": [
+        "security-best-practices",
+        "security-threat-model",
+        "security-ownership-map"
+      ],
+      "benchmark_suites": [
+        "security-quality-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/security-quality/manifest.json"
+    },
+    {
+      "name": "skill-authoring",
+      "status": "stable",
+      "summary_en": "Create, benchmark, and safely extend the skill system itself.",
+      "summary_zh": "创建、benchmark 并安全扩展 skill 系统本身。",
+      "skills": [
+        "creating-skills",
+        "skill-creator",
+        "find-skills",
+        "planning-with-files",
+        "verification-before-completion"
+      ],
+      "benchmark_suites": [
+        "skill-authoring-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/skill-authoring/manifest.json"
+    },
+    {
+      "name": "docs-media",
+      "status": "stable",
+      "summary_en": "Document, notebook, slide, spreadsheet, screenshot, image, speech, transcription, and video workflows.",
+      "summary_zh": "面向文档、Notebook、幻灯片、表格、截图、图像、语音、转录与视频的工作流。",
+      "skills": [
+        "doc",
+        "pdf",
+        "jupyter-notebook",
+        "slides",
+        "spreadsheet",
+        "screenshot",
+        "speech",
+        "transcribe",
+        "imagegen",
+        "sora"
+      ],
+      "benchmark_suites": [
+        "docs-media-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot"
+      ],
+      "installable_manifest": "packs/docs-media/manifest.json"
+    },
+    {
+      "name": "knowledge-ops",
+      "status": "stable",
+      "summary_en": "Connected knowledge and operations workflows for Notion, Linear, and Sentry.",
+      "summary_zh": "面向 Notion、Linear 与 Sentry 的连接型知识与运营工作流。",
+      "skills": [
+        "linear",
+        "notion-knowledge-capture",
+        "notion-meeting-intelligence",
+        "notion-research-documentation",
+        "notion-spec-to-implementation",
+        "sentry"
+      ],
+      "benchmark_suites": [
+        "knowledge-ops-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/knowledge-ops/manifest.json"
+    },
+    {
+      "name": "deploy-ops",
+      "status": "stable",
+      "summary_en": "Preview-first deployment workflows for Vercel, Netlify, and Render.",
+      "summary_zh": "面向 Vercel、Netlify 与 Render 的预览优先部署工作流。",
+      "skills": [
+        "netlify-deploy",
+        "render-deploy",
+        "vercel-deploy"
+      ],
+      "benchmark_suites": [
+        "deploy-ops-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/deploy-ops/manifest.json"
+    },
+    {
+      "name": "automation-and-testing",
+      "status": "stable",
+      "summary_en": "Browser automation and specialized testing loops for UI flows and web games.",
+      "summary_zh": "面向 UI 流程与 Web 游戏的浏览器自动化与专项测试循环。",
+      "skills": [
+        "playwright",
+        "develop-web-game"
+      ],
+      "benchmark_suites": [
+        "automation-and-testing-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot"
+      ],
+      "installable_manifest": "packs/automation-and-testing/manifest.json"
+    },
+    {
+      "name": "backend-ai-apps",
+      "status": "stable",
+      "summary_en": "Backend and AI app framework workflows grounded in official docs and reusable scaffolds.",
+      "summary_zh": "基于官方文档与可复用脚手架的后端与 AI 应用框架工作流。",
+      "skills": [
+        "aspnet-core",
+        "chatgpt-apps",
+        "openai-docs"
+      ],
+      "benchmark_suites": [
+        "backend-ai-apps-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot"
+      ],
+      "installable_manifest": "packs/backend-ai-apps/manifest.json"
+    },
+    {
+      "name": "docs-data-core",
+      "status": "stable",
+      "summary_en": "Document, PDF, notebook, slide, spreadsheet, and screenshot workflows for core productivity tasks.",
+      "summary_zh": "面向文档、PDF、Notebook、幻灯片、表格与截图等核心生产力任务的工作流。",
+      "skills": [
+        "doc",
+        "pdf",
+        "jupyter-notebook",
+        "slides",
+        "spreadsheet",
+        "screenshot"
+      ],
+      "benchmark_suites": [
+        "docs-data-core-bilingual"
+      ],
+      "recommended_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "installable_manifest": "packs/docs-data-core/manifest.json"
+    }
+  ]
+}

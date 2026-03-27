@@ -1,0 +1,17 @@
+{
+  "run_id": "cursor-workflow-session-v2",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-27T00:00:00Z",
+  "status": "committed-real-session",
+  "evidence_type": "semi-automated-host-run",
+  "host": "cursor",
+  "support_level": "generated",
+  "notes_en": "Real Cursor Agent CLI session evidence for `benchmark-refresh`. The generated workflow rule was loaded in a live WSL-hosted Cursor Agent run, the benchmark refresh sequence completed successfully, and the refreshed assets still represent manual evidence rather than broader semi-automated coverage.",
+  "notes_zh": "这是 `benchmark-refresh` 的真实 Cursor Agent CLI 会话证据。生成的 workflow rule 已在 WSL 中的真实 Cursor Agent 会话里被加载，benchmark 刷新链已成功执行，但刷新出来的资产仍属于 manual 证据，而不是更广的半自动覆盖。",
+  "workflow_results": [
+    {
+      "workflow_id": "benchmark-refresh",
+      "file": "benchmark-refresh.json"
+    }
+  ]
+}

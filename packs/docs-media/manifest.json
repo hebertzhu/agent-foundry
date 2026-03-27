@@ -1,0 +1,28 @@
+{
+  "name": "docs-media",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Document, notebook, slide, spreadsheet, screenshot, image, speech, transcription, and video workflows.",
+  "summary_zh": "面向文档、Notebook、幻灯片、表格、截图、图像、语音、转录与视频的工作流。",
+  "skills": [
+    "doc",
+    "pdf",
+    "jupyter-notebook",
+    "slides",
+    "spreadsheet",
+    "screenshot",
+    "imagegen",
+    "speech",
+    "transcribe",
+    "sora"
+  ],
+  "benchmark_suites": [
+    "docs-media-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot"
+  ],
+  "portable": true
+}

@@ -1,0 +1,30 @@
+.agent-foundry/
+.codex/
+.claude/
+.cursor/
+.gemini/
+af-workflow-promote-*/
+task_plan.md
+findings.md
+progress.md
+workflows/runs/**/raw-session.jsonl
+workflows/drafts/**/raw-session.jsonl
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+.env.*
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/

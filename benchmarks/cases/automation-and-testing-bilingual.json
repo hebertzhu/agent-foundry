@@ -1,0 +1,33 @@
+{
+  "id": "automation-and-testing-bilingual",
+  "title_en": "Automation and testing routing - bilingual",
+  "title_zh": "自动化与测试 · 双语路由",
+  "kind": "routing",
+  "pack": "automation-and-testing",
+  "cases": [
+    {
+      "id": "at-01",
+      "language": "zh-CN",
+      "prompt": "我想从终端驱动真实浏览器，把这个表单流程走一遍并截图留证据。",
+      "expected_skill": "playwright"
+    },
+    {
+      "id": "at-02",
+      "language": "en",
+      "prompt": "Automate this browser flow from the terminal, re-snapshot after navigation, and capture the final state.",
+      "expected_skill": "playwright"
+    },
+    {
+      "id": "at-03",
+      "language": "zh-CN",
+      "prompt": "继续做这个 HTML/JS 小游戏，每改一轮都要自动跑输入、看截图、查控制台报错。",
+      "expected_skill": "develop-web-game"
+    },
+    {
+      "id": "at-04",
+      "language": "en",
+      "prompt": "Iterate on this web game with a tight implement-test-observe loop and verify each gameplay change with the Playwright client.",
+      "expected_skill": "develop-web-game"
+    }
+  ]
+}

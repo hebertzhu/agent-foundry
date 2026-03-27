@@ -1,0 +1,410 @@
+{
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-27T05:22:56Z",
+  "summary": {
+    "committed_run_count": 1,
+    "simulated_bundle_count": 1,
+    "suite_coverage_count": 3,
+    "suite_total": 14,
+    "suite_coverage_rate": 0.214,
+    "workflow_suite_coverage_count": 1,
+    "supported_host_count_with_evidence": 1,
+    "supported_host_total": 5,
+    "supported_host_coverage_rate": 0.2,
+    "first_class_host_count_with_evidence": 1,
+    "generated_host_count_with_evidence": 0,
+    "scorecard_count": 2,
+    "report_count": 2,
+    "strongest_evidence_class": "manual-transcript-review",
+    "current_maturity_level": "bronze"
+  },
+  "maturity_levels": {
+    "bronze": [
+      {
+        "name": "committed-runs",
+        "passed": true,
+        "requirement_en": "At least 1 committed benchmark run manifest.",
+        "requirement_zh": "至少有 1 个已提交的 benchmark run manifest。"
+      },
+      {
+        "name": "first-class-host",
+        "passed": true,
+        "requirement_en": "At least 1 first-class host has committed benchmark evidence.",
+        "requirement_zh": "至少有 1 个 first-class 宿主具备已提交 benchmark 证据。"
+      },
+      {
+        "name": "suite-coverage",
+        "passed": true,
+        "requirement_en": "At least 2 suites are covered by committed runs.",
+        "requirement_zh": "至少有 2 套 suite 被已提交 run 覆盖。"
+      },
+      {
+        "name": "generated-output",
+        "passed": true,
+        "requirement_en": "At least 1 scorecard and 1 human-readable report are committed.",
+        "requirement_zh": "至少提交了 1 份 scorecard 和 1 份可读报告。"
+      }
+    ],
+    "silver": [
+      {
+        "name": "committed-runs",
+        "passed": false,
+        "requirement_en": "At least 2 committed benchmark runs exist.",
+        "requirement_zh": "至少有 2 个已提交 benchmark runs。"
+      },
+      {
+        "name": "supported-hosts",
+        "passed": false,
+        "requirement_en": "At least 2 implemented hosts have committed benchmark evidence.",
+        "requirement_zh": "至少有 2 个已实现宿主具备已提交 benchmark 证据。"
+      },
+      {
+        "name": "suite-coverage",
+        "passed": false,
+        "requirement_en": "At least 4 suites are covered by committed runs.",
+        "requirement_zh": "至少有 4 套 suite 被已提交 run 覆盖。"
+      },
+      {
+        "name": "workflow-suite",
+        "passed": true,
+        "requirement_en": "At least 1 workflow suite is covered by committed runs.",
+        "requirement_zh": "至少有 1 套 workflow suite 被已提交 run 覆盖。"
+      },
+      {
+        "name": "semi-automated-or-better",
+        "passed": false,
+        "requirement_en": "Strongest committed evidence is semi-automated host run or better.",
+        "requirement_zh": "最强的已提交证据至少达到 semi-automated host run。"
+      }
+    ],
+    "gold": [
+      {
+        "name": "committed-runs",
+        "passed": false,
+        "requirement_en": "At least 3 committed benchmark runs exist.",
+        "requirement_zh": "至少有 3 个已提交 benchmark runs。"
+      },
+      {
+        "name": "supported-hosts",
+        "passed": false,
+        "requirement_en": "At least 3 implemented hosts have committed benchmark evidence.",
+        "requirement_zh": "至少有 3 个已实现宿主具备已提交 benchmark 证据。"
+      },
+      {
+        "name": "suite-coverage",
+        "passed": false,
+        "requirement_en": "At least 8 suites are covered by committed runs.",
+        "requirement_zh": "至少有 8 套 suite 被已提交 run 覆盖。"
+      },
+      {
+        "name": "host-mix",
+        "passed": false,
+        "requirement_en": "Evidence includes both first-class and generated hosts.",
+        "requirement_zh": "证据同时覆盖 first-class 与 generated 宿主。"
+      },
+      {
+        "name": "automated-adapter",
+        "passed": false,
+        "requirement_en": "Strongest committed evidence is automated adapter run.",
+        "requirement_zh": "最强的已提交证据达到 automated adapter run。"
+      }
+    ]
+  },
+  "committed_runs": [
+    {
+      "run_id": "sample-manual-codex",
+      "host": "codex",
+      "support_level": "first-class",
+      "status": "manual-example",
+      "benchmark_type": "manual-transcript-review",
+      "suite_count": 3,
+      "cases_total": 18,
+      "suite_ids": [
+        "core-routing-bilingual",
+        "product-design-bilingual",
+        "engineering-workflow"
+      ],
+      "packs_covered": [
+        "engineering-workflow",
+        "multi-pack",
+        "product-design"
+      ],
+      "kinds": [
+        "routing",
+        "workflow"
+      ],
+      "notes_en": "Sample manual Codex run committed to verify the aggregation pipeline.",
+      "notes_zh": "用于验证聚合流水线的 Codex 手工样例运行。",
+      "manifest_path": "benchmarks/runs/sample-manual-codex/manifest.json"
+    }
+  ],
+  "simulated_bundles": [
+    {
+      "bundle_id": "example-scorecard-bundle",
+      "evidence_class": "illustrative-example",
+      "tier": "simulated",
+      "counts_toward_maturity": false,
+      "hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ],
+      "suite_count": 14,
+      "scorecard": "../../results/example-scorecard.json",
+      "report": "../../results/example-report.md",
+      "report_zh": "../../results/example-report.zh-CN.md",
+      "purpose_en": "Public simulated benchmark bundle for validating scorecard/report shape and showing the benchmark product surface before real host output is available. Primary assets: `example-scorecard.json` and `example-report.md`.",
+      "purpose_zh": "在暂时没有真实宿主输出时，用于校验 scorecard / report 结构并展示 benchmark 产品面的公开模拟包。核心资产：`example-scorecard.json` 与 `example-report.md`。",
+      "manifest_path": "benchmarks/simulated/example-scorecard-bundle/manifest.json"
+    }
+  ],
+  "host_coverage": [
+    {
+      "host": "claude",
+      "support_level": "first-class",
+      "committed_run_count": 0,
+      "suite_count": 0,
+      "cases_total": 0,
+      "highest_evidence_class": null,
+      "benchmark_types": [],
+      "notes_en": "Copies public skill folders into the Claude Code skills directory.",
+      "notes_zh": "把公共 skill 目录复制到 Claude Code 的 skills 目录。"
+    },
+    {
+      "host": "codex",
+      "support_level": "first-class",
+      "committed_run_count": 1,
+      "suite_count": 3,
+      "cases_total": 18,
+      "highest_evidence_class": "manual-transcript-review",
+      "benchmark_types": [
+        "manual-transcript-review"
+      ],
+      "notes_en": "Copies public skill folders directly into the Codex skills directory.",
+      "notes_zh": "直接把公共 skill 目录复制到 Codex 的 skills 目录。"
+    },
+    {
+      "host": "copilot",
+      "support_level": "first-class",
+      "committed_run_count": 0,
+      "suite_count": 0,
+      "cases_total": 0,
+      "highest_evidence_class": null,
+      "benchmark_types": [],
+      "notes_en": "Copies the skill folder and mirrors `SKILL.md` to `skill.md` for GitHub-oriented layouts.",
+      "notes_zh": "复制 skill 目录，并把 `SKILL.md` 镜像为 `skill.md` 以兼容 GitHub 导向布局。"
+    },
+    {
+      "host": "cursor",
+      "support_level": "generated",
+      "committed_run_count": 0,
+      "suite_count": 0,
+      "cases_total": 0,
+      "highest_evidence_class": null,
+      "benchmark_types": [],
+      "notes_en": "Generates Cursor rules from public skill descriptions and workflow summaries.",
+      "notes_zh": "根据公共 skill 的描述与工作流摘要生成 Cursor rules。"
+    },
+    {
+      "host": "gemini-cli",
+      "support_level": "generated",
+      "committed_run_count": 0,
+      "suite_count": 0,
+      "cases_total": 0,
+      "highest_evidence_class": null,
+      "benchmark_types": [],
+      "notes_en": "Generates a Gemini CLI context file from the selected pack summary.",
+      "notes_zh": "根据所选 pack 的摘要生成 Gemini CLI 的上下文文件。"
+    }
+  ],
+  "suite_coverage": [
+    {
+      "suite_id": "automation-and-testing-bilingual",
+      "title_en": "Automation and testing routing - bilingual",
+      "title_zh": "自动化与测试 · 双语路由",
+      "pack": "automation-and-testing",
+      "kind": "routing",
+      "cases_total": 4,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "backend-ai-apps-bilingual",
+      "title_en": "Backend and AI apps routing - bilingual",
+      "title_zh": "后端与 AI 应用 · 双语路由",
+      "pack": "backend-ai-apps",
+      "kind": "routing",
+      "cases_total": 4,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "context-systems-bilingual",
+      "title_en": "Context systems - bilingual",
+      "title_zh": "上下文体系 · 双语路由",
+      "pack": "context-systems",
+      "kind": "routing",
+      "cases_total": 4,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "core-routing-bilingual",
+      "title_en": "Core routing - bilingual",
+      "title_zh": "核心路由 · 双语",
+      "pack": "multi-pack",
+      "kind": "routing",
+      "cases_total": 8,
+      "run_ids": [
+        "sample-manual-codex"
+      ],
+      "hosts": [
+        "codex"
+      ],
+      "evidence_classes": [
+        "manual-transcript-review"
+      ]
+    },
+    {
+      "suite_id": "deploy-ops-bilingual",
+      "title_en": "Deploy ops routing - bilingual",
+      "title_zh": "部署工作流 · 双语路由",
+      "pack": "deploy-ops",
+      "kind": "routing",
+      "cases_total": 4,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "docs-data-core-bilingual",
+      "title_en": "Docs and data core routing - bilingual",
+      "title_zh": "文档与数据核心 · 双语路由",
+      "pack": "docs-data-core",
+      "kind": "routing",
+      "cases_total": 6,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "docs-media-bilingual",
+      "title_en": "Docs and media routing - bilingual",
+      "title_zh": "文档与媒体 · 双语路由",
+      "pack": "docs-media",
+      "kind": "routing",
+      "cases_total": 8,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "engineering-workflow",
+      "title_en": "Engineering workflow chains",
+      "title_zh": "工程工作流链路",
+      "pack": "engineering-workflow",
+      "kind": "workflow",
+      "cases_total": 4,
+      "run_ids": [
+        "sample-manual-codex"
+      ],
+      "hosts": [
+        "codex"
+      ],
+      "evidence_classes": [
+        "manual-transcript-review"
+      ]
+    },
+    {
+      "suite_id": "knowledge-ops-bilingual",
+      "title_en": "Knowledge ops routing - bilingual",
+      "title_zh": "知识运营 · 双语路由",
+      "pack": "knowledge-ops",
+      "kind": "routing",
+      "cases_total": 6,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "platform-apps-bilingual",
+      "title_en": "Platform apps routing - bilingual",
+      "title_zh": "平台应用 · 双语路由",
+      "pack": "platform-apps",
+      "kind": "routing",
+      "cases_total": 7,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "product-design-bilingual",
+      "title_en": "Product design routing - bilingual",
+      "title_zh": "产品设计 · 双语路由",
+      "pack": "product-design",
+      "kind": "routing",
+      "cases_total": 6,
+      "run_ids": [
+        "sample-manual-codex"
+      ],
+      "hosts": [
+        "codex"
+      ],
+      "evidence_classes": [
+        "manual-transcript-review"
+      ]
+    },
+    {
+      "suite_id": "release-quality-bilingual",
+      "title_en": "Release quality routing - bilingual",
+      "title_zh": "发布质量 · 双语路由",
+      "pack": "release-quality",
+      "kind": "routing",
+      "cases_total": 4,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "security-quality-bilingual",
+      "title_en": "Security quality routing - bilingual",
+      "title_zh": "安全质量 · 双语路由",
+      "pack": "security-quality",
+      "kind": "routing",
+      "cases_total": 3,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    },
+    {
+      "suite_id": "skill-authoring-bilingual",
+      "title_en": "Skill authoring routing - bilingual",
+      "title_zh": "skill 构建 · 双语路由",
+      "pack": "skill-authoring",
+      "kind": "routing",
+      "cases_total": 3,
+      "run_ids": [],
+      "hosts": [],
+      "evidence_classes": []
+    }
+  ],
+  "next_priorities": [
+    {
+      "priority_en": "Add a second committed run for another implemented host such as `claude` or `copilot`.",
+      "priority_zh": "给另一个已实现宿主（如 `claude` 或 `copilot`）补第 2 个已提交 run。"
+    },
+    {
+      "priority_en": "Promote one manual run to `semi-automated-host-run` so evidence is stronger than transcript review.",
+      "priority_zh": "把至少 1 个手工 run 提升为 `semi-automated-host-run`，让证据强度超过 transcript review。"
+    },
+    {
+      "priority_en": "Add one generated-host benchmark run for `cursor` or `gemini-cli` to prove portability.",
+      "priority_zh": "给 `cursor` 或 `gemini-cli` 补 1 个 generated-host benchmark run，证明可迁移性。"
+    }
+  ]
+}

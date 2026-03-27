@@ -1,0 +1,17 @@
+{
+  "run_id": "codex-workflow-session-v1",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-26T18:50:51Z",
+  "status": "committed-real-session",
+  "evidence_type": "manual-transcript-review",
+  "host": "codex",
+  "support_level": "generated",
+  "notes_en": "Real Codex desktop session evidence for `benchmark-refresh`. The workflow skill export succeeded and benchmark scorecard/report assets were regenerated.",
+  "notes_zh": "这是 `benchmark-refresh` 的真实 Codex desktop 会话证据。workflow skill 导出成功，并已重新生成 benchmark scorecard/report 资产。",
+  "workflow_results": [
+    {
+      "workflow_id": "benchmark-refresh",
+      "file": "benchmark-refresh.json"
+    }
+  ]
+}

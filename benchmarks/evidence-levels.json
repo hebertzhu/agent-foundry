@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-03-26T00:00:00Z",
+  "version": "0.1.0",
+  "levels": [
+    {
+      "id": "illustrative-example",
+      "tier": "simulated",
+      "counts_toward_maturity": false,
+      "claim_strength": "structure-only",
+      "summary_en": "Illustrative or simulated benchmark assets for pipeline validation, docs, and public demos.",
+      "summary_zh": "用于流水线校验、文档和公开展示的说明型 / 模拟 benchmark 资产。"
+    },
+    {
+      "id": "manual-transcript-review",
+      "tier": "manual",
+      "counts_toward_maturity": true,
+      "claim_strength": "human-reviewed",
+      "summary_en": "A human reviewed real host behavior and marked each case.",
+      "summary_zh": "由人工审阅真实宿主行为后逐 case 标注的证据。"
+    },
+    {
+      "id": "semi-automated-host-run",
+      "tier": "semi-real",
+      "counts_toward_maturity": true,
+      "claim_strength": "scripted-execution",
+      "summary_en": "Host execution is scripted, but scoring still includes manual judgment.",
+      "summary_zh": "宿主执行已脚本化，但评分仍包含人工判断。"
+    },
+    {
+      "id": "automated-adapter-run",
+      "tier": "real",
+      "counts_toward_maturity": true,
+      "claim_strength": "fully-reproducible",
+      "summary_en": "Execution and scoring are both reproducible through the adapter.",
+      "summary_zh": "执行与评分都能通过 adapter 完整复现。"
+    }
+  ]
+}

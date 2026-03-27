@@ -1,0 +1,33 @@
+{
+  "id": "deploy-ops-bilingual",
+  "title_en": "Deploy ops routing - bilingual",
+  "title_zh": "部署工作流 · 双语路由",
+  "kind": "routing",
+  "pack": "deploy-ops",
+  "cases": [
+    {
+      "id": "do-01",
+      "language": "zh-CN",
+      "prompt": "帮我把这个 Next.js 项目先发一个 Vercel 预览链接，不要直接上生产。",
+      "expected_skill": "vercel-deploy"
+    },
+    {
+      "id": "do-02",
+      "language": "en",
+      "prompt": "Link this repo to the right Netlify site and create a preview deploy before we promote it.",
+      "expected_skill": "netlify-deploy"
+    },
+    {
+      "id": "do-03",
+      "language": "zh-CN",
+      "prompt": "给这个仓库补一个 Render 的 render.yaml，并生成可以直接打开的 Blueprint Dashboard 链接。",
+      "expected_skill": "render-deploy"
+    },
+    {
+      "id": "do-04",
+      "language": "en",
+      "prompt": "We need a reproducible Render deployment path for this repo, so review the app shape and set up the blueprint-based flow instead of an ad-hoc deploy.",
+      "expected_skill": "render-deploy"
+    }
+  ]
+}

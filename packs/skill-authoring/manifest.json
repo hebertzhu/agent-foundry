@@ -1,0 +1,25 @@
+{
+  "name": "skill-authoring",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Create, benchmark, and safely extend the skill system itself.",
+  "summary_zh": "创建、benchmark 并安全扩展 skill 系统本身。",
+  "skills": [
+    "creating-skills",
+    "skill-creator",
+    "find-skills",
+    "planning-with-files",
+    "verification-before-completion"
+  ],
+  "benchmark_suites": [
+    "skill-authoring-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}

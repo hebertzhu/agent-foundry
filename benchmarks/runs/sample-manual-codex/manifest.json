@@ -1,0 +1,25 @@
+{
+  "run_id": "sample-manual-codex",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-25T00:00:00Z",
+  "status": "manual-example",
+  "benchmark_type": "manual-transcript-review",
+  "host": "codex",
+  "support_level": "first-class",
+  "notes_en": "Sample manual Codex run committed to verify the aggregation pipeline.",
+  "notes_zh": "用于验证聚合流水线的 Codex 手工样例运行。",
+  "suite_results": [
+    {
+      "suite_id": "core-routing-bilingual",
+      "file": "core-routing-bilingual.json"
+    },
+    {
+      "suite_id": "product-design-bilingual",
+      "file": "product-design-bilingual.json"
+    },
+    {
+      "suite_id": "engineering-workflow",
+      "file": "engineering-workflow.json"
+    }
+  ]
+}

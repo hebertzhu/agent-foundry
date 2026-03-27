@@ -1,0 +1,114 @@
+{
+  "version": "0.1.0",
+  "title_en": "Public skill collection product rubric",
+  "title_zh": "公开 skill 合集产品评分标尺",
+  "axes": [
+    {
+      "id": "benchmark-evidence",
+      "weight": 20,
+      "title_en": "Benchmark evidence",
+      "title_zh": "Benchmark 证据",
+      "why_it_matters_en": "A serious public repo should show measurable routing or workflow evidence rather than only claims.",
+      "why_it_matters_zh": "一个严肃的公开仓需要证明路由或工作流质量，而不是只靠口头描述。",
+      "evidence_paths": [
+        "docs/BENCHMARKS.md",
+        "docs/BENCHMARK_RUNS.md",
+        "scripts/benchmark_doctor.py",
+        "scripts/aggregate_benchmark_runs.py"
+      ]
+    },
+    {
+      "id": "install-upgrade",
+      "weight": 15,
+      "title_en": "Install and upgrade system",
+      "title_zh": "安装与升级体系",
+      "why_it_matters_en": "Reusable products need a reliable install surface, versioning, and upgrade safety story.",
+      "why_it_matters_zh": "可复用产品必须有稳定的安装面、版本机制和升级安全方案。",
+      "evidence_paths": [
+        "docs/INSTALL.md",
+        "docs/RELEASES.md",
+        "scripts/install_pack.py",
+        "release/release-manifest.json"
+      ]
+    },
+    {
+      "id": "workflow-glue",
+      "weight": 15,
+      "title_en": "Workflow glue",
+      "title_zh": "工作流胶水能力",
+      "why_it_matters_en": "A repo becomes more than a prompt set when it wires skills into repeatable commands, adapters, hooks, or agent loops.",
+      "why_it_matters_zh": "只有把 skill 接进可复用的命令、适配器、hooks 或 agent 闭环，仓库才真正超出 prompt 合集。",
+      "evidence_paths": [
+        "catalog/hosts.json",
+        "packs/engineering-workflow/manifest.json",
+        "docs/SUPPORT_MATRIX.md"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "weight": 10,
+      "title_en": "Maintenance and self-checks",
+      "title_zh": "维护与自检",
+      "why_it_matters_en": "Public collections need guardrails that keep packs, docs, and evidence in sync over time.",
+      "why_it_matters_zh": "公开合集必须有护栏，确保 pack、文档和证据能长期保持一致。",
+      "evidence_paths": [
+        "scripts/maintenance_doctor.py",
+        "scripts/release_doctor.py",
+        ".github/workflows/validate-agent-foundry.yml"
+      ]
+    },
+    {
+      "id": "coverage-depth",
+      "weight": 15,
+      "title_en": "Coverage depth",
+      "title_zh": "能力覆盖深度",
+      "why_it_matters_en": "Coverage should span real engineering, product, platform, and security work without collapsing into random prompts.",
+      "why_it_matters_zh": "覆盖面要能支撑真实工程、产品、平台和安全场景，而不是一堆离散 prompt。",
+      "evidence_paths": [
+        "catalog/skills-catalog.json",
+        "catalog/packs.json",
+        "skills/"
+      ]
+    },
+    {
+      "id": "cross-host-portability",
+      "weight": 10,
+      "title_en": "Cross-host portability",
+      "title_zh": "跨宿主可迁移性",
+      "why_it_matters_en": "A stronger public product should work across the mainstream AI IDE and CLI surface, or be honest about support gaps.",
+      "why_it_matters_zh": "更强的公开产品应该能跨主流 AI IDE / CLI 工作，或者明确诚实地标注支持缺口。",
+      "evidence_paths": [
+        "catalog/hosts.json",
+        "docs/SUPPORT_MATRIX.md",
+        "scripts/install_pack.py"
+      ]
+    },
+    {
+      "id": "docs-onboarding",
+      "weight": 10,
+      "title_en": "Docs and onboarding",
+      "title_zh": "文档与上手体验",
+      "why_it_matters_en": "The repo should explain itself clearly to new users, contributors, and maintainers.",
+      "why_it_matters_zh": "仓库应该能让新用户、贡献者和维护者快速理解并上手。",
+      "evidence_paths": [
+        "README.md",
+        "README.zh-CN.md",
+        "CONTRIBUTING.md",
+        "CONTRIBUTING.zh-CN.md"
+      ]
+    },
+    {
+      "id": "community-flywheel",
+      "weight": 5,
+      "title_en": "Community flywheel",
+      "title_zh": "社区飞轮",
+      "why_it_matters_en": "Reusable public systems get stronger when contribution pathways, releases, and evidence updates form a loop.",
+      "why_it_matters_zh": "当贡献路径、发布节奏和证据更新形成闭环时，公开系统才会越用越强。",
+      "evidence_paths": [
+        "docs/COMMUNITY.md",
+        "docs/ROADMAP.md",
+        ".github/ISSUE_TEMPLATE"
+      ]
+    }
+  ]
+}

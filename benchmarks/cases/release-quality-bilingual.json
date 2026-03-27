@@ -1,0 +1,33 @@
+{
+  "id": "release-quality-bilingual",
+  "title_en": "Release quality routing - bilingual",
+  "title_zh": "发布质量 · 双语路由",
+  "kind": "routing",
+  "pack": "release-quality",
+  "cases": [
+    {
+      "id": "rq-01",
+      "language": "zh-CN",
+      "prompt": "先站在 reviewer 视角审一轮，再决定能不能 merge。",
+      "expected_skill": "requesting-code-review"
+    },
+    {
+      "id": "rq-02",
+      "language": "en",
+      "prompt": "A reviewer said to remove the cache. Judge whether that feedback is technically right before we change anything.",
+      "expected_skill": "receiving-code-review"
+    },
+    {
+      "id": "rq-03",
+      "language": "zh-CN",
+      "prompt": "帮我做 Python 服务的安全最佳实践审查，看看默认配置是否稳妥。",
+      "expected_skill": "security-best-practices"
+    },
+    {
+      "id": "rq-04",
+      "language": "en",
+      "prompt": "The PR has comments and failing checks. Handle the threads and CI before we say it is ready.",
+      "expected_skill": "github-pr-review"
+    }
+  ]
+}

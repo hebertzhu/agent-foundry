@@ -1,0 +1,46 @@
+{
+  "id": "engineering-workflow",
+  "title_en": "Engineering workflow chains",
+  "title_zh": "工程工作流链路",
+  "kind": "workflow",
+  "pack": "engineering-workflow",
+  "cases": [
+    {
+      "id": "eng-01",
+      "language": "zh-CN",
+      "prompt": "先定位 bug 根因，修完以后再做验证、commit 和 PR。",
+      "expected_sequence": [
+        "systematic-debugging",
+        "verification-before-completion",
+        "git-commit",
+        "github-pr-creation"
+      ]
+    },
+    {
+      "id": "eng-02",
+      "language": "en",
+      "prompt": "This feature is large enough for parallel work. Split ownership, keep the main thread moving, and avoid stomping on each other.",
+      "expected_sequence": [
+        "subagent-driven-development",
+        "verification-before-completion"
+      ]
+    },
+    {
+      "id": "eng-03",
+      "language": "zh-CN",
+      "prompt": "这个迁移会持续好几天，把计划、发现和进度都写到文件里。",
+      "expected_sequence": [
+        "planning-with-files"
+      ]
+    },
+    {
+      "id": "eng-04",
+      "language": "en",
+      "prompt": "The PR checks are red in GitHub Actions. Inspect the failing jobs first and turn the logs into a fix plan.",
+      "expected_sequence": [
+        "gh-fix-ci",
+        "systematic-debugging"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "security-quality-bilingual",
+  "title_en": "Security quality routing - bilingual",
+  "title_zh": "安全质量 · 双语路由",
+  "kind": "routing",
+  "pack": "security-quality",
+  "cases": [
+    {
+      "id": "sq-01",
+      "language": "zh-CN",
+      "prompt": "给这个系统做一份 threat model，把资产、边界和攻击路径列出来。",
+      "expected_skill": "security-threat-model"
+    },
+    {
+      "id": "sq-02",
+      "language": "en",
+      "prompt": "Review this TypeScript auth flow for secure defaults before we ship it.",
+      "expected_skill": "security-best-practices"
+    },
+    {
+      "id": "sq-03",
+      "language": "zh-CN",
+      "prompt": "从安全角度分析代码归属，找出高风险模块和 bus factor 问题。",
+      "expected_skill": "security-ownership-map"
+    }
+  ]
+}

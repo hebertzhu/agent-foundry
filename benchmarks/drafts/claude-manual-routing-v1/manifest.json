@@ -1,0 +1,21 @@
+{
+  "run_id": "claude-manual-routing-v1",
+  "repo_version": "0.1.0",
+  "generated_at": "2026-03-25T00:00:00Z",
+  "status": "draft-prep",
+  "benchmark_type": "manual-transcript-review",
+  "host": "claude",
+  "support_level": "first-class",
+  "notes_en": "Draft scaffold for a claude benchmark run. Replace with real evidence before committing.",
+  "notes_zh": "claude benchmark run 的草稿骨架。提交前请替换成真实证据。",
+  "suite_results": [
+    {
+      "suite_id": "core-routing-bilingual",
+      "file": "core-routing-bilingual.json"
+    },
+    {
+      "suite_id": "engineering-workflow",
+      "file": "engineering-workflow.json"
+    }
+  ]
+}

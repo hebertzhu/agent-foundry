@@ -1,0 +1,72 @@
+name: validate-agent-foundry
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate release readiness
+        run: python scripts/release_doctor.py
+
+      - name: Validate benchmark assets
+        run: python scripts/benchmark_doctor.py
+
+      - name: Validate workflow glue assets
+        run: python scripts/workflow_glue_doctor.py
+
+      - name: Aggregate committed sample benchmark run
+        run: python scripts/aggregate_benchmark_runs.py --manifest benchmarks/runs/sample-manual-codex/manifest.json --output benchmarks/results/sample-manual-codex-scorecard.json
+
+      - name: Build example benchmark report
+        run: python scripts/build_benchmark_report.py --input benchmarks/results/example-scorecard.json --output benchmarks/results/example-report.md
+
+      - name: Build sample benchmark report
+        run: python scripts/build_benchmark_report.py --input benchmarks/results/sample-manual-codex-scorecard.json --output benchmarks/results/sample-manual-codex-report.md
+
+      - name: Build example comparison report
+        run: python scripts/build_comparison_report.py --rubric benchmarks/comparison/product-rubric.json --input benchmarks/comparison/examples/agent-foundry-vs-superpowers.example.json --output benchmarks/comparison/examples/agent-foundry-vs-superpowers.example.md
+
+      - name: Dry-run install for Codex
+        run: python scripts/install_pack.py --host codex --pack engineering-workflow --target . --dry-run
+
+      - name: Dry-run backend and AI apps install for Codex
+        run: python scripts/install_pack.py --host codex --pack backend-ai-apps --target . --dry-run
+
+      - name: Dry-run docs and data core install for Codex
+        run: python scripts/install_pack.py --host codex --pack docs-data-core --target . --dry-run
+
+      - name: Dry-run docs and media install for Codex
+        run: python scripts/install_pack.py --host codex --pack docs-media --target . --dry-run
+
+      - name: Dry-run automation and testing install for Codex
+        run: python scripts/install_pack.py --host codex --pack automation-and-testing --target . --dry-run
+
+      - name: Dry-run deploy ops install for Codex
+        run: python scripts/install_pack.py --host codex --pack deploy-ops --target . --dry-run
+
+      - name: Dry-run knowledge ops install for Codex
+        run: python scripts/install_pack.py --host codex --pack knowledge-ops --target . --dry-run
+
+      - name: Dry-run workflow export for Claude Code
+        run: python scripts/install_pack.py --host claude --pack engineering-workflow --target . --include-workflows --dry-run
+
+      - name: Dry-run workflow export for GitHub Copilot
+        run: python scripts/install_pack.py --host copilot --pack engineering-workflow --target . --include-workflows --dry-run
+
+      - name: Dry-run export for Cursor
+        run: python scripts/install_pack.py --host cursor --pack product-design --target . --dry-run
+
+      - name: Dry-run export for Gemini CLI
+        run: python scripts/install_pack.py --host gemini-cli --pack skill-authoring --target . --dry-run

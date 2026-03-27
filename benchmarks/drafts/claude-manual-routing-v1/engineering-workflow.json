@@ -1,0 +1,38 @@
+{
+  "suite_id": "engineering-workflow",
+  "status": "draft-prep",
+  "cases": [
+    {
+      "case_id": "eng-01",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_sequence": [],
+      "notes_en": "Fill this after running the host. Expected sequence: systematic-debugging -> verification-before-completion -> git-commit -> github-pr-creation",
+      "notes_zh": "宿主运行后再填写。预期序列：systematic-debugging -> verification-before-completion -> git-commit -> github-pr-creation"
+    },
+    {
+      "case_id": "eng-02",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_sequence": [],
+      "notes_en": "Fill this after running the host. Expected sequence: subagent-driven-development -> verification-before-completion",
+      "notes_zh": "宿主运行后再填写。预期序列：subagent-driven-development -> verification-before-completion"
+    },
+    {
+      "case_id": "eng-03",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_sequence": [],
+      "notes_en": "Fill this after running the host. Expected sequence: planning-with-files",
+      "notes_zh": "宿主运行后再填写。预期序列：planning-with-files"
+    },
+    {
+      "case_id": "eng-04",
+      "result": "not-run",
+      "baseline_result": "unknown",
+      "observed_sequence": [],
+      "notes_en": "Fill this after running the host. Expected sequence: gh-fix-ci -> systematic-debugging",
+      "notes_zh": "宿主运行后再填写。预期序列：gh-fix-ci -> systematic-debugging"
+    }
+  ]
+}

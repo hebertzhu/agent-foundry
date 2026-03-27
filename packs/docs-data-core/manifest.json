@@ -1,0 +1,26 @@
+{
+  "name": "docs-data-core",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Document, PDF, notebook, slide, spreadsheet, and screenshot workflows for core productivity tasks.",
+  "summary_zh": "面向文档、PDF、Notebook、幻灯片、表格与截图的核心生产力工作流。",
+  "skills": [
+    "doc",
+    "pdf",
+    "jupyter-notebook",
+    "slides",
+    "spreadsheet",
+    "screenshot"
+  ],
+  "benchmark_suites": [
+    "docs-data-core-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}

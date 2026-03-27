@@ -1,0 +1,23 @@
+{
+  "name": "security-quality",
+  "version": "0.1.0",
+  "release_state": "stable",
+  "summary_en": "Threat modeling, secure defaults, and ownership-aware security review.",
+  "summary_zh": "面向威胁建模、安全默认值与归属感知的安全质量 pack。",
+  "skills": [
+    "security-best-practices",
+    "security-threat-model",
+    "security-ownership-map"
+  ],
+  "benchmark_suites": [
+    "security-quality-bilingual"
+  ],
+  "recommended_hosts": [
+    "codex",
+    "claude",
+    "copilot",
+    "cursor",
+    "gemini-cli"
+  ],
+  "portable": true
+}
