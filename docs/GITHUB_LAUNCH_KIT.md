@@ -44,10 +44,9 @@ Use these as the default GitHub topics:
 
 `A reusable, benchmarkable skill system for AI IDEs and CLIs.`
 
-### Source brief and template
+### Recommended final asset
 
-- Brief: `docs/SOCIAL_PREVIEW_BRIEF.md`
-- Starter asset: `docs/assets/social-preview-template.svg`
+- `docs/assets/social-preview-premium.png`
 
 ## README hero
 

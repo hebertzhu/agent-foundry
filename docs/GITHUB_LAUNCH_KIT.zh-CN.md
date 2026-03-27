@@ -44,10 +44,9 @@
 
 `A reusable, benchmarkable skill system for AI IDEs and CLIs.`
 
-### 源文件与方案说明
+### 推荐最终封面
 
-- Brief：`docs/SOCIAL_PREVIEW_BRIEF.zh-CN.md`
-- 起步源文件：`docs/assets/social-preview-template.svg`
+- `docs/assets/social-preview-premium.png`
 
 ## README 首屏
 
