@@ -9,7 +9,7 @@
 ![Docs](https://img.shields.io/badge/docs-bilingual-green)
 ![Status](https://img.shields.io/badge/status-public--ready-success)
 
-[English](./README.md) · [安装](./docs/INSTALL.zh-CN.md) · [支持矩阵](./docs/SUPPORT_MATRIX.zh-CN.md) · [Benchmark 证据](./docs/BENCHMARK_EVIDENCE.zh-CN.md) · [Workflow 证据](./docs/WORKFLOW_GLUE_EVIDENCE.zh-CN.md) · [对比](./docs/COMPARISON.zh-CN.md) · [GitHub 发布包](./docs/GITHUB_LAUNCH_KIT.zh-CN.md)
+[English](./README.md) · [安装](./docs/INSTALL.zh-CN.md) · [支持矩阵](./docs/SUPPORT_MATRIX.zh-CN.md) · [Benchmark 证据](./docs/BENCHMARK_EVIDENCE.zh-CN.md)
 
 Agent Foundry 不是“再多一点 prompts”的合集，而是把零散 prompt、一次性 workflow 和宿主适配，整理成一套可公开复用的系统。
 
@@ -26,9 +26,6 @@ Agent Foundry 不是“再多一点 prompts”的合集，而是把零散 prompt
 - [先安装一个 pack](./docs/INSTALL.zh-CN.md)
 - [先看支持矩阵](./docs/SUPPORT_MATRIX.zh-CN.md)
 - [先看 benchmark 证据](./docs/BENCHMARK_EVIDENCE.zh-CN.md)
-- [先看 workflow 证据](./docs/WORKFLOW_GLUE_EVIDENCE.zh-CN.md)
-- [再看公开对比标准](./docs/COMPARISON.zh-CN.md)
-- [直接复制 GitHub About / Topics / 发布文案](./docs/GITHUB_LAUNCH_KIT.zh-CN.md)
 
 ## 为什么做这个
 

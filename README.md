@@ -9,7 +9,7 @@ A cross-host, benchmarkable skill system for AI IDEs and CLIs.
 ![Docs](https://img.shields.io/badge/docs-bilingual-green)
 ![Status](https://img.shields.io/badge/status-public--ready-success)
 
-[简体中文](./README.zh-CN.md) · [Install](./docs/INSTALL.md) · [Support Matrix](./docs/SUPPORT_MATRIX.md) · [Benchmark Evidence](./docs/BENCHMARK_EVIDENCE.md) · [Workflow Evidence](./docs/WORKFLOW_GLUE_EVIDENCE.md) · [Comparison](./docs/COMPARISON.md) · [GitHub Launch Kit](./docs/GITHUB_LAUNCH_KIT.md)
+[简体中文](./README.zh-CN.md) · [Install](./docs/INSTALL.md) · [Support Matrix](./docs/SUPPORT_MATRIX.md) · [Benchmark Evidence](./docs/BENCHMARK_EVIDENCE.md)
 
 Agent Foundry turns scattered prompts and one-off workflows into a reusable public system for AI IDEs and CLIs.
 
@@ -26,9 +26,6 @@ It helps you build agents that are easier to:
 - [Install a pack](./docs/INSTALL.md)
 - [Check support levels](./docs/SUPPORT_MATRIX.md)
 - [Review benchmark evidence](./docs/BENCHMARK_EVIDENCE.md)
-- [Review workflow evidence](./docs/WORKFLOW_GLUE_EVIDENCE.md)
-- [Compare against other public collections](./docs/COMPARISON.md)
-- [Copy GitHub About / Topics / launch copy](./docs/GITHUB_LAUNCH_KIT.md)
 
 ## Why it exists
 
