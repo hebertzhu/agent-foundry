@@ -26,6 +26,7 @@ It helps you build agents that are easier to:
 - [Install a pack](./docs/INSTALL.md)
 - [Check support levels](./docs/SUPPORT_MATRIX.md)
 - [Review benchmark evidence](./docs/BENCHMARK_EVIDENCE.md)
+- [Maintain an agent harness](./docs/AGENT_HARNESS.md)
 
 ## Why it exists
 
@@ -53,6 +54,8 @@ Current public product surfaces:
 - `workflows/`
 - `benchmarks/`
 - `docs/`
+
+The public agent harness model is documented in [`docs/AGENT_HARNESS.md`](./docs/AGENT_HARNESS.md). Use it when converting root instructions, skills, hooks, tool configuration, custom agents, or local workflow habits into portable public assets.
 
 Current public-ready packs include:
 
@@ -191,6 +194,13 @@ python scripts/release_doctor.py
 ```bash
 python scripts/workflow_glue_doctor.py
 python scripts/build_workflow_glue_evidence_report.py
+```
+
+### Maintain portable agent harness assets
+
+```bash
+python scripts/install_pack.py --list-workflows
+python scripts/workflow_glue_doctor.py
 ```
 
 ### Scaffold the next real workflow session draft

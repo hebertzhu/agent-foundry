@@ -26,6 +26,7 @@ Agent Foundry 不是“再多一点 prompts”的合集，而是把零散 prompt
 - [先安装一个 pack](./docs/INSTALL.zh-CN.md)
 - [先看支持矩阵](./docs/SUPPORT_MATRIX.zh-CN.md)
 - [先看 benchmark 证据](./docs/BENCHMARK_EVIDENCE.zh-CN.md)
+- [维护 agent harness](./docs/AGENT_HARNESS.zh-CN.md)
 
 ## 为什么做这个
 
@@ -53,6 +54,8 @@ Agent Foundry 更强调一整套系统能力：
 - `workflows/`
 - `benchmarks/`
 - `docs/`
+
+公开 agent harness 模型见 [`docs/AGENT_HARNESS.zh-CN.md`](./docs/AGENT_HARNESS.zh-CN.md)。当你要把根指令、skills、hooks、tool 配置、custom agents 或本地 workflow 习惯转换成可移植公开资产时，优先按这里收口。
 
 当前 public-ready packs 包括：
 
@@ -208,6 +211,13 @@ python scripts/release_doctor.py
 ```bash
 python scripts/workflow_glue_doctor.py
 python scripts/build_workflow_glue_evidence_report.py
+```
+
+### 维护可移植 agent harness 资产
+
+```bash
+python scripts/install_pack.py --list-workflows
+python scripts/workflow_glue_doctor.py
 ```
 
 ### 搭下一条真实 workflow session 草稿

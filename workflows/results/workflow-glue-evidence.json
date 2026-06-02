@@ -1,14 +1,15 @@
 {
-  "generated_at": "2026-03-27T05:00:42Z",
+  "generated_at": "2026-06-02T13:52:03Z",
   "repo_version": "0.1.0",
-  "workflow_count": 3,
+  "workflow_count": 4,
   "workflow_ids": [
     "benchmark-refresh",
+    "agent-harness-maintenance",
     "release-evidence-check",
     "skill-pack-maintenance"
   ],
   "doctor": {
-    "workflow_count": 3,
+    "workflow_count": 4,
     "generated_workflow_host_count": 5,
     "smoke_test_hosts": 5,
     "status": "ok",
@@ -189,7 +190,7 @@
     "https://developers.openai.com/codex/skills",
     "https://developers.openai.com/codex/guides/agents-md",
     "https://docs.anthropic.com/en/docs/claude-code/slash-commands",
-    "https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file",
+    "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents",
     "https://docs.cursor.com/en/context/rules",
     "https://github.com/google-gemini/gemini-cli"
   ],
@@ -205,6 +206,7 @@
       "smoke_test_status": "ok",
       "selected_workflows": [
         "benchmark-refresh",
+        "agent-harness-maintenance",
         "release-evidence-check",
         "skill-pack-maintenance"
       ],
@@ -213,6 +215,18 @@
           "type": "generate-workflow",
           "name": "benchmark-refresh",
           "path": ".codex/skills/agent-foundry-workflow-benchmark-refresh",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": [],
+          "generated_files": [
+            "SKILL.md",
+            "agents/openai.yaml"
+          ]
+        },
+        {
+          "type": "generate-workflow",
+          "name": "agent-harness-maintenance",
+          "path": ".codex/skills/agent-foundry-workflow-agent-harness-maintenance",
           "existed_before": false,
           "backup_path": null,
           "legacy_backups": [],
@@ -258,6 +272,7 @@
       "smoke_test_status": "ok",
       "selected_workflows": [
         "benchmark-refresh",
+        "agent-harness-maintenance",
         "release-evidence-check",
         "skill-pack-maintenance"
       ],
@@ -266,6 +281,14 @@
           "type": "generate-workflow",
           "name": "benchmark-refresh",
           "path": ".claude/commands/agent-foundry/benchmark-refresh.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "agent-harness-maintenance",
+          "path": ".claude/commands/agent-foundry/agent-harness-maintenance.md",
           "existed_before": false,
           "backup_path": null,
           "legacy_backups": []
@@ -299,6 +322,7 @@
       "smoke_test_status": "ok",
       "selected_workflows": [
         "benchmark-refresh",
+        "agent-harness-maintenance",
         "release-evidence-check",
         "skill-pack-maintenance"
       ],
@@ -307,6 +331,14 @@
           "type": "generate-workflow",
           "name": "benchmark-refresh",
           "path": ".github/agents/agent-foundry-benchmark-refresh.agent.md",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "agent-harness-maintenance",
+          "path": ".github/agents/agent-foundry-agent-harness-maintenance.agent.md",
           "existed_before": false,
           "backup_path": null,
           "legacy_backups": []
@@ -340,6 +372,7 @@
       "smoke_test_status": "ok",
       "selected_workflows": [
         "benchmark-refresh",
+        "agent-harness-maintenance",
         "release-evidence-check",
         "skill-pack-maintenance"
       ],
@@ -348,6 +381,14 @@
           "type": "generate-workflow",
           "name": "benchmark-refresh",
           "path": ".cursor/rules/agent-foundry-workflow-benchmark-refresh.mdc",
+          "existed_before": false,
+          "backup_path": null,
+          "legacy_backups": []
+        },
+        {
+          "type": "generate-workflow",
+          "name": "agent-harness-maintenance",
+          "path": ".cursor/rules/agent-foundry-workflow-agent-harness-maintenance.mdc",
           "existed_before": false,
           "backup_path": null,
           "legacy_backups": []
@@ -381,6 +422,7 @@
       "smoke_test_status": "ok",
       "selected_workflows": [
         "benchmark-refresh",
+        "agent-harness-maintenance",
         "release-evidence-check",
         "skill-pack-maintenance"
       ],

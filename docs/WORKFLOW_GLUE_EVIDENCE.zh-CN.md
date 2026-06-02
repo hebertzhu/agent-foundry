@@ -2,9 +2,9 @@
 
 [English](./WORKFLOW_GLUE_EVIDENCE.md)
 
-- 生成时间: `2026-03-27T05:00:42Z`
+- 生成时间: `2026-06-02T13:52:03Z`
 - 仓库版本: `0.1.0`
-- 工作流数量: `3`
+- 工作流数量: `4`
 - doctor 状态: `ok`
 - 已 smoke test 的 generated 宿主数: `5`
 - 真实会话 runs: `7`
@@ -41,12 +41,13 @@
 - 适配方式: `workflow-skill-export`
 - 导出目标: `.codex/skills/agent-foundry-workflow-<workflow>`
 - Smoke test: `ok`
-- 工作流数量: `3`
+- 工作流数量: `4`
 - 说明: 把 `workflows/` 里的工作流资产生成为 Codex workflow skills，并附带 `SKILL.md` 与可选的 `agents/openai.yaml` 元数据。
 
 #### 示例导出路径
 
 - `benchmark-refresh` → `.codex/skills/agent-foundry-workflow-benchmark-refresh` （生成 `SKILL.md, agents/openai.yaml`）
+- `agent-harness-maintenance` → `.codex/skills/agent-foundry-workflow-agent-harness-maintenance` （生成 `SKILL.md, agents/openai.yaml`）
 - `release-evidence-check` → `.codex/skills/agent-foundry-workflow-release-evidence-check` （生成 `SKILL.md, agents/openai.yaml`）
 - `skill-pack-maintenance` → `.codex/skills/agent-foundry-workflow-skill-pack-maintenance` （生成 `SKILL.md, agents/openai.yaml`）
 
@@ -55,12 +56,13 @@
 - 适配方式: `commands-markdown-export`
 - 导出目标: `.claude/commands/agent-foundry`
 - Smoke test: `ok`
-- 工作流数量: `3`
+- 工作流数量: `4`
 - 说明: 把 workflow 资产生成为 `.claude/commands/agent-foundry` 下的项目级 slash commands。
 
 #### 示例导出路径
 
 - `benchmark-refresh` → `.claude/commands/agent-foundry/benchmark-refresh.md`
+- `agent-harness-maintenance` → `.claude/commands/agent-foundry/agent-harness-maintenance.md`
 - `release-evidence-check` → `.claude/commands/agent-foundry/release-evidence-check.md`
 - `skill-pack-maintenance` → `.claude/commands/agent-foundry/skill-pack-maintenance.md`
 
@@ -69,12 +71,13 @@
 - 适配方式: `custom-agent-export`
 - 导出目标: `.github/agents`
 - Smoke test: `ok`
-- 工作流数量: `3`
+- 工作流数量: `4`
 - 说明: 把 workflow 资产生成为 `.github/agents` 下可复用的 Copilot custom agent profiles。
 
 #### 示例导出路径
 
 - `benchmark-refresh` → `.github/agents/agent-foundry-benchmark-refresh.agent.md`
+- `agent-harness-maintenance` → `.github/agents/agent-foundry-agent-harness-maintenance.agent.md`
 - `release-evidence-check` → `.github/agents/agent-foundry-release-evidence-check.agent.md`
 - `skill-pack-maintenance` → `.github/agents/agent-foundry-skill-pack-maintenance.agent.md`
 
@@ -83,12 +86,13 @@
 - 适配方式: `workflow-rules-export`
 - 导出目标: `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`
 - Smoke test: `ok`
-- 工作流数量: `3`
+- 工作流数量: `4`
 - 说明: 把 `workflows/` 里的工作流资产生成为 `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`。
 
 #### 示例导出路径
 
 - `benchmark-refresh` → `.cursor/rules/agent-foundry-workflow-benchmark-refresh.mdc`
+- `agent-harness-maintenance` → `.cursor/rules/agent-foundry-workflow-agent-harness-maintenance.mdc`
 - `release-evidence-check` → `.cursor/rules/agent-foundry-workflow-release-evidence-check.mdc`
 - `skill-pack-maintenance` → `.cursor/rules/agent-foundry-workflow-skill-pack-maintenance.mdc`
 
@@ -97,7 +101,7 @@
 - 适配方式: `context-export`
 - 导出目标: `.gemini/GEMINI.md`
 - Smoke test: `ok`
-- 工作流数量: `3`
+- 工作流数量: `4`
 - 说明: 把 workflow 指引和所选 skill 上下文一起导出到 `.gemini/GEMINI.md`。
 
 #### 示例导出路径
@@ -142,7 +146,7 @@
 - <https://developers.openai.com/codex/skills>
 - <https://developers.openai.com/codex/guides/agents-md>
 - <https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- <https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file>
+- <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents>
 - <https://docs.cursor.com/en/context/rules>
 - <https://github.com/google-gemini/gemini-cli>
 

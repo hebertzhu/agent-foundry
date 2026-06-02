@@ -24,6 +24,28 @@
       ]
     },
     {
+      "id": "agent-harness-maintenance",
+      "status": "public-ready",
+      "kind": "command-sequence",
+      "summary_en": "Maintain portable agent harness assets across root instructions, skills, hooks, tools, workflow glue, and evidence.",
+      "summary_zh": "维护可移植 agent harness 资产，覆盖根指令、skills、hooks、tools、workflow glue 与证据。",
+      "entry_file": "workflows/agent-harness-maintenance/COMMAND.md",
+      "entry_file_zh": "workflows/agent-harness-maintenance/COMMAND.zh-CN.md",
+      "recommended_scripts": [
+        "scripts/workflow_glue_doctor.py",
+        "scripts/maintenance_doctor.py",
+        "scripts/release_doctor.py",
+        "scripts/install_pack.py"
+      ],
+      "manual_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ]
+    },
+    {
       "id": "release-evidence-check",
       "status": "public-ready",
       "kind": "command-sequence",

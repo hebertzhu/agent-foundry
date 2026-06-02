@@ -12,7 +12,7 @@ OFFICIAL_REFERENCES = [
     "https://developers.openai.com/codex/skills",
     "https://developers.openai.com/codex/guides/agents-md",
     "https://docs.anthropic.com/en/docs/claude-code/slash-commands",
-    "https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file",
+    "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents",
     "https://docs.cursor.com/en/context/rules",
     "https://github.com/google-gemini/gemini-cli",
 ]

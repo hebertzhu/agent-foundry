@@ -13,6 +13,8 @@ REQUIRED_DOCS = [
     "docs/GITHUB_LAUNCH_KIT.zh-CN.md",
     "docs/INSTALL.md",
     "docs/INSTALL.zh-CN.md",
+    "docs/AGENT_HARNESS.md",
+    "docs/AGENT_HARNESS.zh-CN.md",
     "docs/BENCHMARKS.md",
     "docs/BENCHMARKS.zh-CN.md",
     "docs/BENCHMARK_RUNS.md",

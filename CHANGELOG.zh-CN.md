@@ -4,6 +4,13 @@
 
 这里记录 Agent Foundry 的公开版本变更。
 
+## Unreleased
+
+### 新增
+
+- 新增可移植 agent harness maintenance workflow，覆盖公开根指令、skills / rules、hooks / guards、tool 配置、workflow glue 与 evidence。
+- 新增中英文 `AGENT_HARNESS` 文档，用于把本地 agent workflow 做法转换成中性的公开资产，并避免私有上下文泄漏。
+
 ## 0.1.0 - 2026-03-25
 
 Agent Foundry 的首次公开发布版本。

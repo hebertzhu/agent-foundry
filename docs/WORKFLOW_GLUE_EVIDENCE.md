@@ -2,9 +2,9 @@
 
 [简体中文](./WORKFLOW_GLUE_EVIDENCE.zh-CN.md)
 
-- Generated at: `2026-03-27T05:00:42Z`
+- Generated at: `2026-06-02T13:52:03Z`
 - Repo version: `0.1.0`
-- Workflow count: `3`
+- Workflow count: `4`
 - Doctor status: `ok`
 - Smoke-tested generated hosts: `5`
 - Real session runs: `7`
@@ -41,12 +41,13 @@ Real session evidence here can include both **successful execution evidence** an
 - Adapter type: `workflow-skill-export`
 - Export target: `.codex/skills/agent-foundry-workflow-<workflow>`
 - Smoke test: `ok`
-- Workflow count: `3`
+- Workflow count: `4`
 - Notes: Generates workflow-specific Codex skills from `workflows/`, including `SKILL.md` and optional `agents/openai.yaml` metadata.
 
 #### Sample exported paths
 
 - `benchmark-refresh` → `.codex/skills/agent-foundry-workflow-benchmark-refresh` (generates `SKILL.md, agents/openai.yaml`)
+- `agent-harness-maintenance` → `.codex/skills/agent-foundry-workflow-agent-harness-maintenance` (generates `SKILL.md, agents/openai.yaml`)
 - `release-evidence-check` → `.codex/skills/agent-foundry-workflow-release-evidence-check` (generates `SKILL.md, agents/openai.yaml`)
 - `skill-pack-maintenance` → `.codex/skills/agent-foundry-workflow-skill-pack-maintenance` (generates `SKILL.md, agents/openai.yaml`)
 
@@ -55,12 +56,13 @@ Real session evidence here can include both **successful execution evidence** an
 - Adapter type: `commands-markdown-export`
 - Export target: `.claude/commands/agent-foundry`
 - Smoke test: `ok`
-- Workflow count: `3`
+- Workflow count: `4`
 - Notes: Generates project slash commands from workflow assets into `.claude/commands/agent-foundry`.
 
 #### Sample exported paths
 
 - `benchmark-refresh` → `.claude/commands/agent-foundry/benchmark-refresh.md`
+- `agent-harness-maintenance` → `.claude/commands/agent-foundry/agent-harness-maintenance.md`
 - `release-evidence-check` → `.claude/commands/agent-foundry/release-evidence-check.md`
 - `skill-pack-maintenance` → `.claude/commands/agent-foundry/skill-pack-maintenance.md`
 
@@ -69,12 +71,13 @@ Real session evidence here can include both **successful execution evidence** an
 - Adapter type: `custom-agent-export`
 - Export target: `.github/agents`
 - Smoke test: `ok`
-- Workflow count: `3`
+- Workflow count: `4`
 - Notes: Generates reusable Copilot custom agent profiles from workflow assets into `.github/agents`.
 
 #### Sample exported paths
 
 - `benchmark-refresh` → `.github/agents/agent-foundry-benchmark-refresh.agent.md`
+- `agent-harness-maintenance` → `.github/agents/agent-foundry-agent-harness-maintenance.agent.md`
 - `release-evidence-check` → `.github/agents/agent-foundry-release-evidence-check.agent.md`
 - `skill-pack-maintenance` → `.github/agents/agent-foundry-skill-pack-maintenance.agent.md`
 
@@ -83,12 +86,13 @@ Real session evidence here can include both **successful execution evidence** an
 - Adapter type: `workflow-rules-export`
 - Export target: `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`
 - Smoke test: `ok`
-- Workflow count: `3`
+- Workflow count: `4`
 - Notes: Generates workflow-specific Cursor rules from `workflows/` into `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`.
 
 #### Sample exported paths
 
 - `benchmark-refresh` → `.cursor/rules/agent-foundry-workflow-benchmark-refresh.mdc`
+- `agent-harness-maintenance` → `.cursor/rules/agent-foundry-workflow-agent-harness-maintenance.mdc`
 - `release-evidence-check` → `.cursor/rules/agent-foundry-workflow-release-evidence-check.mdc`
 - `skill-pack-maintenance` → `.cursor/rules/agent-foundry-workflow-skill-pack-maintenance.mdc`
 
@@ -97,7 +101,7 @@ Real session evidence here can include both **successful execution evidence** an
 - Adapter type: `context-export`
 - Export target: `.gemini/GEMINI.md`
 - Smoke test: `ok`
-- Workflow count: `3`
+- Workflow count: `4`
 - Notes: Exports workflow guidance into `.gemini/GEMINI.md` together with the selected skill context.
 
 #### Sample exported paths
@@ -142,7 +146,7 @@ Scaffold a new draft run under `workflows/drafts/`, fill it from real host behav
 - <https://developers.openai.com/codex/skills>
 - <https://developers.openai.com/codex/guides/agents-md>
 - <https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- <https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file>
+- <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents>
 - <https://docs.cursor.com/en/context/rules>
 - <https://github.com/google-gemini/gemini-cli>
 

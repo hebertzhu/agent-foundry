@@ -22,6 +22,7 @@
 
 ## 当前包含的工作流
 
+- `agent-harness-maintenance`
 - `benchmark-refresh`
 - `release-evidence-check`
 - `skill-pack-maintenance`
@@ -52,7 +53,7 @@ python scripts/build_workflow_glue_evidence_report.py
 - Codex skills：<https://developers.openai.com/codex/skills>
 - Codex AGENTS.md：<https://developers.openai.com/codex/guides/agents-md>
 - Claude Code slash commands：<https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- GitHub Copilot custom agent files：<https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file>
+- GitHub Copilot custom agents：<https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents>
 
 ## 为什么这一步重要
 
@@ -61,6 +62,7 @@ python scripts/build_workflow_glue_evidence_report.py
 - 可复用的命令序列
 - 更明确的维护闭环
 - 更清晰的公开证据刷新路径
+- 覆盖根指令、skills、hooks、tools、workflow glue 与 evidence 的可移植 agent harness 维护循环
 - 生成式 Codex workflow skills
 - 独立的 workflow glue 证据页面
 

@@ -22,6 +22,7 @@ They do **not** automatically upgrade a host from `planned` to `first-class` sup
 
 ## Included workflows
 
+- `agent-harness-maintenance`
 - `benchmark-refresh`
 - `release-evidence-check`
 - `skill-pack-maintenance`
@@ -52,7 +53,7 @@ See also: [`WORKFLOW_GLUE_EVIDENCE.md`](./WORKFLOW_GLUE_EVIDENCE.md) and [`WORKF
 - Codex skills: <https://developers.openai.com/codex/skills>
 - Codex AGENTS.md: <https://developers.openai.com/codex/guides/agents-md>
 - Claude Code slash commands: <https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- GitHub Copilot custom agent files: <https://docs.github.com/en/copilot/customizing-copilot/creating-custom-instructions-for-github-copilot#creating-a-custom-agent-file>
+- GitHub Copilot custom agents: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents>
 
 ## Why this matters
 
@@ -61,6 +62,7 @@ Compared with stronger workflow-oriented public repos, this layer closes part of
 - reusable command sequences
 - explicit maintenance loops
 - clearer public evidence refresh paths
+- a portable agent harness maintenance loop for instructions, skills, hooks, tools, workflow glue, and evidence
 - generated Codex workflow skills
 - a dedicated workflow glue evidence report
 

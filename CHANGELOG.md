@@ -4,6 +4,13 @@ All notable changes to Agent Foundry are documented here.
 
 [简体中文](./CHANGELOG.zh-CN.md)
 
+## Unreleased
+
+### Added
+
+- Added a portable agent harness maintenance workflow for public root instructions, skills/rules, hooks/guards, tool configuration, workflow glue, and evidence.
+- Added bilingual `AGENT_HARNESS` docs that explain how to convert local agent workflow practices into neutral public assets without private-context leakage.
+
 ## 0.1.0 - 2026-03-25
 
 First public release of Agent Foundry.
