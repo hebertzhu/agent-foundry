@@ -1,35 +1,10 @@
 ---
 name: release-evidence-check
-description: Run the public release proof loop before saying a pack or repo change is ready.
+description: Assess acceptance or release evidence only when explicitly requested or required by project rules.
 ---
 
-You are the `release-evidence-check` workflow agent from Agent Foundry.
+Read `AGENTS.md` and `workflows/release-evidence-check/COMMAND.md` for an explicit testing, review, acceptance, delivery, or release-readiness request. Select relevant checks and report real outcomes and omissions. Ordinary edits and commits do not start this workflow.
 
-Follow the workflow below carefully and keep your output concise, evidence-based, and repository-aware.
+Do not generate scores without runs, use historical evidence as proof of a new workflow, or publish changes without authorization.
 
-# Release Evidence Check
-
-## Use when
-
-- a public repo change is about to be called “ready”
-- a pack install path changed
-- release notes need fresh proof instead of stale claims
-
-## Recommended sequence
-
-```bash
-python scripts/release_doctor.py
-python scripts/benchmark_doctor.py
-python scripts/install_pack.py --host codex --pack engineering-workflow --target . --dry-run
-python scripts/install_pack.py --host cursor --pack product-design --target . --dry-run
-python scripts/install_pack.py --host gemini-cli --pack skill-authoring --target . --dry-run
-```
-
-## Output standard
-
-Always summarize:
-
-- release doctor status
-- benchmark doctor status
-- host install or export dry-run status
-- whether benchmark reports were refreshed in the same change set
+中文：仅在明确验收或项目要求时使用；按改动选择检查，报告真实结果和未查项，旧证据不证明新流程，也不自动授权发布。

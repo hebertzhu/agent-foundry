@@ -1,30 +1,13 @@
-# Skill Pack Maintenance
+# Skill Pack 维护
 
-## 什么时候用
+[English](./COMMAND.md)
 
-- 某个 public skill 被修改了
-- 某个 pack manifest 被修改了
-- skill 描述变化已经足以影响路由或 benchmark cases
+用于公开 skill 的触发条件、行为或 pack 成员关系变更。
 
-## 推荐流程
+读取 skill，以及 `catalog/skills-catalog.json`、`catalog/packs.json` 和受影响 `packs/*/manifest.json` 中的条目。只同步受影响的成员关系和双语描述，核对 README、支持矩阵及 benchmark 范围中过时的声明。
 
-```bash
-python scripts/maintenance_doctor.py --changed-skill planning-with-files
-python scripts/benchmark_doctor.py
-python scripts/release_doctor.py
-```
+区分能力可用与实际调用。把 skill 移出日常包，不代表删除其独立能力，也不授权在其他任务中调用。
 
-然后手动检查这些关联面：
+不因为一次修改就运行全部 doctors、重算分数或刷新发布证据。用户要求检查时，选择相关资产；旧运行结果作为历史记录保留，不重写为符合新预期的结果。
 
-- `catalog/skills-catalog.json`
-- `catalog/packs.json`
-- `docs/BENCHMARKS.md`
-- `README.md`
-
-## 输出标准
-
-至少要说明：
-
-- 受影响的下游 packs 有哪些
-- benchmark suites 或 sample runs 是否需要刷新
-- README 或 comparison docs 是否需要同步改口径
+说明受影响的 skills、packs、路由变化及已跑或未跑的检查。

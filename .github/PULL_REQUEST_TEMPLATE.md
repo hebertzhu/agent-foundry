@@ -1,17 +1,11 @@
-## What changed
+## Change / 改动
 
-## Why it matters
+What changed and why? / 改了什么，为什么？
 
-## Evidence
+## Checks / 检查
 
-- [ ] benchmark asset added or updated
-- [ ] install / upgrade behavior checked
-- [ ] maintenance impact reviewed
-- [ ] bilingual docs reviewed
-- [ ] no private context leaked
+List checks actually run and their results; say when none ran. / 写实际检查及结果；没跑就说明。
 
-## Agent Foundry fit
+## Scope / 边界
 
-- [ ] this change strengthens a reusable public capability
-- [ ] this change does not overclaim host support
-- [ ] this change keeps examples generic and privacy-safe
+Note remaining limitations, support claims, and any private content excluded. / 说明剩余限制、支持范围及排除的私有内容。

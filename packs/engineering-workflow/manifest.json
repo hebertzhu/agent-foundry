@@ -2,28 +2,18 @@
   "name": "engineering-workflow",
   "version": "0.1.0",
   "release_state": "stable",
-  "summary_en": "Core planning, debugging, CI, review, and delivery loop for day-to-day engineering work.",
-  "summary_zh": "面向日常工程执行的规划、调试、CI、评审与交付主线。",
+  "summary_en": "A small set of on-demand engineering capabilities; no automatic planning, testing, or delivery chain.",
+  "summary_zh": "精简的按需工程能力，不自动串联规划、测试或交付。",
   "skills": [
     "brainstorming",
-    "planning-with-files",
-    "using-git-worktrees",
     "systematic-debugging",
-    "test-driven-development",
-    "verification-before-completion",
-    "subagent-driven-development",
     "git-commit",
     "github-pr-creation",
     "github-pr-review",
-    "github-pr-merge",
     "gh-fix-ci",
     "gh-address-comments"
   ],
-  "benchmark_suites": [
-    "core-routing-bilingual",
-    "engineering-workflow",
-    "release-quality-bilingual"
-  ],
+  "benchmark_suites": [],
   "recommended_hosts": [
     "codex",
     "claude",
@@ -31,5 +21,10 @@
     "cursor",
     "gemini-cli"
   ],
-  "portable": true
+  "portable": true,
+  "historical_benchmark_suites": [
+    "core-routing-bilingual",
+    "engineering-workflow",
+    "release-quality-bilingual"
+  ]
 }

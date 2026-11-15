@@ -2,6 +2,12 @@
 
 [简体中文](./BENCHMARKS.zh-CN.md)
 
+## Scope after the new-era refactor
+
+The suites and runs below describe the earlier workflow. They are optional evaluation assets, not required steps for everyday changes. No benchmark was executed or score refreshed for this refactor, and earlier scores do not establish quality or speed improvements for the new workflow.
+
+The smaller `engineering-workflow` pack has no current benchmark suite attached; its previous suite links are retained as `historical_benchmark_suites`. Old cases may expect capabilities now exported separately. Evaluate revised routing explicitly before making a new performance claim. Do not rewrite historical run results to match changed triggers.
+
 ## Why benchmarks matter
 
 This repo treats skill quality as something that should be **measured**, not just described.

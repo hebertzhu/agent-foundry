@@ -2,6 +2,12 @@
 
 [English](./BENCHMARKS.md)
 
+## 新时代改版后的范围
+
+以下 suites 和 runs 描述旧工作流，是可选评测资产，不是日常修改必经步骤。本次重构没有运行 benchmark 或刷新分数，旧分数不证明新工作流的质量或速度提升。
+
+精简后的 `engineering-workflow` 包暂不绑定当前评测套件，旧套件关系以 `historical_benchmark_suites` 保留。旧案例可能依赖现已独立导出的能力，作新的性能声明前应明确评测新路由，不重写历史运行结果来迎合新触发条件。
+
 ## 为什么 benchmark 很重要
 
 这个仓库把 skill 质量当成**可衡量的东西**，而不是只靠描述来证明。

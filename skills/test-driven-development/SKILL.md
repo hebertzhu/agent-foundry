@@ -1,24 +1,23 @@
 ---
 name: test-driven-development
-description: "用于测试先行实现：当要实现功能或修复一个已清楚的问题，并且可以先写 failing test 再写生产代码时使用。Prefer `systematic-debugging` when 根因仍未知，Prefer `verification-before-completion` for 最终验收与完成声明。"
+description: "Use a test-first loop when the user or project explicitly calls for TDD. Not automatic for implementation. 用于明确要求的测试先行开发，不自动套用于所有实现。"
 user-invocable: true
 ---
 
 # test-driven-development
 
-## Intent
-- 用于测试先行实现：当要实现功能或修复一个已清楚的问题，并且可以先写 failing test 再写生产代码时使用。Prefer `systematic-debugging` when 根因仍未知，Prefer `verification-before-completion` for 最终验收与完成声明。
+## English
 
-## Default operating pattern
-1. Capture the actual engineering goal and the next decision that matters.
-2. Inspect the current code, tests, branch state, or CI context before acting.
-3. Take the smallest next action that reduces uncertainty or advances delivery.
-4. Collect fresh evidence before claiming progress.
-5. Summarize status, risks, and the next recommended step.
+Use when test-first implementation is part of the request or an applicable project rule. Identify observable behavior and write a meaningful failing test, then implement the smallest change that makes it pass. Refactor only within scope and while preserving the requested behavior.
 
-## Pack fit
-- Included in: `engineering-workflow`, `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+Do not add tests that merely mirror the implementation or tests for reversible wording changes. If the failure cannot yet be specified, diagnose the actual uncertainty before inventing a test. TDD does not start an independent review, release, commit, or publication chain.
 
-## Boundary
-- Do not force TDD when the behavior cannot yet be specified meaningfully.
+Report what the tests establish, actual results, and any limits.
+
+## 中文
+
+用户或适用项目规则明确要求测试先行时使用。先确定可观察行为，写有意义的失败测试，再做使其通过的最小修改；只在范围内重构并保持目标行为。
+
+不写只复述实现的测试，也不为可逆措辞修改加测试。失败行为尚不能明确时，先处理实际歧义，不编造测试。TDD 不自动启动独立审查、发布、提交或公开流程。
+
+说明测试能证明什么、实际结果和限制。

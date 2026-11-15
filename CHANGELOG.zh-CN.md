@@ -6,6 +6,14 @@
 
 ## Unreleased
 
+### 调整 — 新时代工作流
+
+- 默认改为直接实现、能力按需使用，移除自动门禁链。
+- 新增双语执行约定及中性的项目指令示例。
+- 精简日常工程包并收窄 skill 触发条件，进阶能力可单独使用。
+- 简化维护、贡献模板及按范围手动触发的 GitHub 验证。
+- 历史证据与尚未实测的本次改版分开，不导入或更新用户配置。
+
 ### 新增
 
 - 新增可移植 agent harness maintenance workflow，覆盖公开根指令、skills / rules、hooks / guards、tool 配置、workflow glue 与 evidence。

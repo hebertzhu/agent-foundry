@@ -1,26 +1,11 @@
-# Release Evidence Check
+# Acceptance and Release Evidence
 
-## Use when
+[简体中文](./COMMAND.zh-CN.md)
 
-- a public repo change is about to be called “ready”
-- a pack install path changed
-- release notes need fresh proof instead of stale claims
+Use only when the user requests testing, review, acceptance, delivery, or release readiness, or when an applicable project requirement calls for it. An ordinary edit or commit request does not by itself start this workflow.
 
-## Recommended sequence
+Identify the intended claim and affected surface. Run required project checks and the smallest relevant additional checks. A workflow catalog change, an installer change, and a runtime integration need different evidence; do not make them all run the same repository-wide chain.
 
-```bash
-python scripts/release_doctor.py
-python scripts/benchmark_doctor.py
-python scripts/install_pack.py --host codex --pack engineering-workflow --target . --dry-run
-python scripts/install_pack.py --host cursor --pack product-design --target . --dry-run
-python scripts/install_pack.py --host gemini-cli --pack skill-authoring --target . --dry-run
-```
+Available tools include `scripts/release_doctor.py`, `scripts/benchmark_doctor.py`, and `scripts/workflow_glue_doctor.py`. Read their scope before selecting one: some invoke other checks or export dry-runs. Use install/export dry-runs only when installation behavior is part of the acceptance request. Generate reports only when requested, using actual run data.
 
-## Output standard
-
-Always summarize:
-
-- release doctor status
-- benchmark doctor status
-- host install or export dry-run status
-- whether benchmark reports were refreshed in the same change set
+Report exact checks and outcomes, skipped checks and limitations. Old, simulated, or manual evidence must retain its original scope. Acceptance does not authorize commit, push, merge, deployment, or publication unless included in the user's authorization.

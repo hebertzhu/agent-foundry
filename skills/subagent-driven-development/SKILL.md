@@ -1,24 +1,23 @@
 ---
 name: subagent-driven-development
-description: "用于把较大的工程任务拆成可并行的子任务：当任务明确较大、用户希望你并行推进，或者前端/后端/文档/测试等责任可以清晰拆开时使用。Prefer `planning-with-files` when 任务还没拆清；Combine with `using-git-worktrees` when 需要独立工作区，Combine with `verification-before-completion` when 子任务完成后要统一收口；Do not use for 小任务、强耦合单点问题或当前下一步被单个阻塞点卡住的任务。"
+description: "Delegate independent work only when requested or required by applicable instructions. Task size alone is not a trigger. 用于明确要求的并行委派，任务大本身不触发。"
 user-invocable: true
 ---
 
 # subagent-driven-development
 
-## Intent
-- 用于把较大的工程任务拆成可并行的子任务：当任务明确较大、用户希望你并行推进，或者前端/后端/文档/测试等责任可以清晰拆开时使用。Prefer `planning-with-files` when 任务还没拆清；Combine with `using-git-worktrees` when 需要独立工作区，Combine with `verification-before-completion` when 子任务完成后要统一收口；Do not use for 小任务、强耦合单点问题或当前下一步被单个阻塞点卡住的任务。
+## English
 
-## Default operating pattern
-1. Capture the actual engineering goal and the next decision that matters.
-2. Inspect the current code, tests, branch state, or CI context before acting.
-3. Take the smallest next action that reduces uncertainty or advances delivery.
-4. Collect fresh evidence before claiming progress.
-5. Summarize status, risks, and the next recommended step.
+Use when the user or applicable project instructions request delegation or parallel agents. Split only work with independent ownership, clear inputs and outputs, and a bounded scope. Assign explicit files or responsibilities and protect shared changes.
 
-## Pack fit
-- Included in: `engineering-workflow`
-- Keep examples generic, privacy-safe, and portable across hosts.
+Keep coordination in the main task. Integrate results, resolve overlaps, and report incomplete work. A subagent's suggestion does not expand authorization. Do not send messages to external people or unrelated chats as a side effect of delegation.
 
-## Boundary
-- Do not use for tightly coupled single-threaded work or tiny tasks.
+Do not automatically create worktrees, launch nested reviewers, or run verification chains. Apply the same requested checks and publication boundaries as in a single-agent task.
+
+## 中文
+
+用户或适用项目指令明确要求委派、并行 agent 时使用。只拆分职责独立、输入输出清楚、范围有限的工作；明确文件或责任归属，保护共享改动。
+
+主任务负责协调、整合和解决冲突，报告未完成项。子代理建议不扩大授权，委派不附带向外部人员或无关会话发消息。
+
+不自动创建 worktree、层层启动审查者或运行验证链，检查和发布边界与单 agent 任务一致。

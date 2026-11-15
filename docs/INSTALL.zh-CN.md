@@ -1,144 +1,67 @@
-# 安装、升级与回滚
+# 使用、安装与升级
 
 [English](./INSTALL.md)
 
-## 支持的安装方式
+## 不安装也能开始
 
-- **Pack 安装**：把一组经过整理的技能包安装到目标宿主
-- **单独导出 skill**：只导出部分 skill
-- **生成式 adapter 输出**：对没有原生 skill 机制的宿主，生成派生文件
+阅读[新时代工作流](../workflows/new-era/COMMAND.zh-CN.md)。需要时将[简短项目指令示例](../examples/codex/AGENTS.zh-CN.md)融合进已有项目指令，不替换用户全局指令，也不复制其配置目录。
 
-## 当前可安装的稳定 packs
+工作流可直接作为项目约定使用。导出宿主资产是可选操作，不代表已经验证对应宿主运行兼容性。
 
-- `engineering-workflow`
-- `product-design`
-- `context-systems`
-- `release-quality`
-- `platform-apps`
-- `backend-ai-apps`
-- `docs-data-core`
-- `docs-media`
-- `automation-and-testing`
-- `deploy-ops`
-- `knowledge-ops`
-- `security-quality`
-- `skill-authoring`
+## 只导出需要的内容
 
-## 当前已实现的宿主目标
+现有导出器写入明确指定的项目。以下是供读者主动调用的命令，不是阅读或修改本仓库时会自动执行的步骤。
 
-- **First-class 安装宿主**：`codex`、`claude`、`copilot`
-- **Generated 适配宿主**：`cursor`、`gemini-cli`
-
-## 安装一个 pack
+只导出工作流：
 
 ```bash
-python scripts/install_pack.py --host codex --pack engineering-workflow --target /path/to/project
+python scripts/install_pack.py --host codex --target /path/to/project --workflow new-era
 ```
 
-## 给已实现的 workflow 宿主导出 workflow glue
-
-Codex：
+只导出一个 skill：
 
 ```bash
-python scripts/install_pack.py --host codex --pack engineering-workflow --target /path/to/project --include-workflows
+python scripts/install_pack.py --host codex --target /path/to/project --skill systematic-debugging
 ```
 
-Claude Code：
+导出精简日常包：
 
 ```bash
-python scripts/install_pack.py --host claude --pack engineering-workflow --target /path/to/project --include-workflows
+python scripts/install_pack.py --host codex --target /path/to/project --pack engineering-workflow
 ```
 
-GitHub Copilot：
+日常包包含七项按需能力：头脑风暴、诊断、提交、PR 创建、PR 审查、CI 故障处理和 PR 评论处理，各自保留触发条件和授权边界。规划、worktree、TDD、最终验证、委派和合并可单独使用，不是强制实现阶段。
+
+使用 `--list-packs`、`--list-hosts` 或 `--list-workflows` 查看目录。`--skill` 和 `--workflow` 可重复指定。`--include-workflows` 会把所有维护工作流一起导出，日常使用只需显式选定目标工作流。
+
+## 现有导出路径
+
+| 宿主 | Skills | 工作流输出 |
+|---|---|---|
+| Codex | `.codex/skills/` | `.codex/skills/agent-foundry-workflow-<workflow>/` |
+| Claude Code | `.claude/skills/` | `.claude/commands/agent-foundry/` |
+| GitHub Copilot | `.github/skills/` | `.github/agents/` |
+| Cursor | 生成的 `.cursor/rules/` 文件 | 生成的工作流规则 |
+| Gemini CLI | 生成的 `.gemini/GEMINI.md` | 合并到同一上下文文件 |
+
+以上是本仓库导出器已实现的路径。本次不迁移路径，也不声称它们是所有宿主版本的最新推荐路径，详见[支持矩阵](./SUPPORT_MATRIX.zh-CN.md)。导出内容不含全局 hooks、MCP 凭据、模型或 provider 设置、认证状态和会话数据。
+
+## 升级与回滚
+
+目标存在时，导出器默认拒绝覆盖。明确使用 `--force` 替换时，才备份被覆盖目标，并在 `.agent-foundry/` 下写安装回执。这是覆盖保护，不是日常开发备份步骤。
 
 ```bash
-python scripts/install_pack.py --host copilot --pack engineering-workflow --target /path/to/project --include-workflows
+python scripts/install_pack.py --host codex --target /path/to/project --workflow new-era --force
 ```
 
-Cursor：
+强制导出只替换选中的目标，不清理旧安装内容。Skill 移出 pack 只影响新导出，不改变已有用户安装。采用新行为前，单独核对旧项目指令和导出；未经授权不删除文件。
+
+成功安装后，可按回执回滚：
 
 ```bash
-python scripts/install_pack.py --host cursor --pack engineering-workflow --target /path/to/project --include-workflows
+python scripts/rollback_install.py --receipt /path/to/project/.agent-foundry/receipts/codex-ad-hoc-export.json
 ```
 
-Gemini CLI：
+指定 pack 时，回执文件名使用 pack 名而不是 `ad-hoc-export`。仍识别旧 `.skills-public/` 回执。回执和备份属于本地安装状态，可能带绝对路径，不应进入公开提交。
 
-```bash
-python scripts/install_pack.py --host gemini-cli --pack engineering-workflow --target /path/to/project --include-workflows
-```
-
-如果你只想导出 workflow 资产，不导出 skills：
-
-```bash
-python scripts/install_pack.py --host claude --target /path/to/project --workflow benchmark-refresh
-```
-
-## 升级一个 pack
-
-使用同一命令，加上 `--force`：
-
-```bash
-python scripts/install_pack.py --host codex --pack engineering-workflow --target /path/to/project --force
-```
-
-现在强制升级会先把被覆盖目标备份到 `.agent-foundry/backups/<host>-<pack>/`，并把备份路径写进 install receipt。
-
-旧的 `.skills-public/...` 回执和备份路径仍然支持回滚兼容。
-
-## 回滚一次成功安装
-
-可以直接用 install receipt：
-
-```bash
-python scripts/rollback_install.py --receipt /path/to/project/.agent-foundry/receipts/codex-engineering-workflow.json
-```
-
-`.agent-foundry/` 应视为本地安装状态目录，用来保存 receipt 和备份。除非你明确要发布已经脱敏的样例，否则不要把它提交到公开仓库。
-
-也可以用 host + pack 自动推断 receipt：
-
-```bash
-python scripts/rollback_install.py --target /path/to/project --host codex --pack engineering-workflow
-```
-
-## 查看可用 packs 与 hosts
-
-```bash
-python scripts/install_pack.py --list-packs
-python scripts/install_pack.py --list-hosts
-```
-
-## 各宿主说明
-
-### Codex
-
-- 把 skill 目录安装到 `.codex/skills`
-- 会把 workflow 生成为 `.codex/skills/agent-foundry-workflow-<workflow>/`
-- 生成的 workflow skill 包含 `SKILL.md` 和面向 Codex app 的 `agents/openai.yaml` 元数据
-
-### Claude Code
-
-- 把 skill 目录安装到 `.claude/skills`
-
-### GitHub Copilot
-
-- 把 skill 目录安装到 `.github/skills`
-
-### Cursor
-
-- 从 public skills 生成 `.cursor/rules/*.mdc`
-- 从 workflow glue 生成 `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`
-
-### Gemini CLI
-
-- 从选中 skills 生成 `.gemini/GEMINI.md` 片段
-- 也可以把选中的 workflow glue 合并导出到 `.gemini/GEMINI.md`
-
-## 安全升级原则
-
-- 不加 `--force` 就不覆盖
-- 先打印将创建哪些文件
-- 优先生成派生产物，不去修改无关配置
-- 成功的非 dry-run 安装会写入 install receipt
-- `--force` 覆盖前先做备份
-- 回滚以 install receipt 为唯一可信来源
+本分支重构公开源资产，不在用户机器上执行以上安装或升级命令。

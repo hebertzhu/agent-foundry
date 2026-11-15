@@ -1,5 +1,7 @@
 # Workflow Glue 证据
 
+> 历史范围：本文描述旧版工作流，其中的分数、支持声明和发布文案没有为新时代改版重新验证。当前行为见[新版工作流](../workflows/new-era/COMMAND.zh-CN.md)。
+
 [English](./WORKFLOW_GLUE_EVIDENCE.md)
 
 - 生成时间: `2026-06-02T13:52:03Z`

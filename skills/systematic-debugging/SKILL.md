@@ -1,24 +1,23 @@
 ---
 name: systematic-debugging
-description: "用于根因诊断：当 bug、测试失败或异常行为需要先做 root-cause analysis，再决定怎么修时使用。Prefer `test-driven-development` when 修复路径已清晰到可以先写 failing test，Prefer `verification-before-completion` when 实现已完成、准备宣称成功。"
+description: "Diagnose an actual blocking error or an explicitly requested failure investigation. Does not start post-fix acceptance. 用于真实阻塞或明确故障诊断，不自动追加修复后验收。"
 user-invocable: true
 ---
 
 # systematic-debugging
 
-## Intent
-- 用于根因诊断：当 bug、测试失败或异常行为需要先做 root-cause analysis，再决定怎么修时使用。Prefer `test-driven-development` when 修复路径已清晰到可以先写 failing test，Prefer `verification-before-completion` when 实现已完成、准备宣称成功。
+## English
 
-## Default operating pattern
-1. Capture the actual engineering goal and the next decision that matters.
-2. Inspect the current code, tests, branch state, or CI context before acting.
-3. Take the smallest next action that reduces uncertainty or advances delivery.
-4. Collect fresh evidence before claiming progress.
-5. Summarize status, risks, and the next recommended step.
+Capture the original error, trigger, and relevant environment. Follow the failing data or call path, compare with a working case, and form a falsifiable cause. Use the smallest observation or reversible diagnostic experiment that distinguishes the likely causes.
 
-## Pack fit
-- Included in: `engineering-workflow`, `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+Fix the established cause within scope. Do not mask an unknown cause with unrelated changes, arbitrary delays, or fallback behavior. Retry only when new evidence or a changed hypothesis warrants it. Stop once the current blocker is resolved; add regression tests, builds, review, or broader acceptance only when requested or required by the project.
 
-## Boundary
-- Do not use only to rubber-stamp a fix that is already implemented.
+Report the cause supported by evidence, actions taken, and what remains unknown.
+
+## 中文
+
+记录原始错误、触发条件和相关环境，沿失败的数据流或调用链定位，与正常情况比较，提出可证伪原因。选择能区分原因的最小观察或可回退诊断实验。
+
+在范围内修正已定位原因，不用无关改动、任意等待或兜底掩盖未知原因。有新证据或新假设才重试。解除当前阻塞后停止；用户要求或项目明确要求时才追加回归测试、构建、审查或广泛验收。
+
+报告有证据支持的原因、采取的动作和未知部分。

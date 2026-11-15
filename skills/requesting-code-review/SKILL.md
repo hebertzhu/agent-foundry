@@ -1,24 +1,19 @@
 ---
 name: requesting-code-review
-description: "用于在实现过程中主动发起一次中间代码审查：当第一版已经写出来、准备开 PR 前先自审，或者用户说“先帮我 review 一下这版”“先站在 reviewer 角度挑问题”“先别 merge，先审一轮”时使用。Prefer `verification-before-completion` when 还没完成基本验证；Prefer `github-pr-review` when 已经有 live PR 评论线程；Combine with `receiving-code-review` when 审查后要判断哪些建议值得改；Do not use for 需求还没成形或根因未明的 bug 诊断。"
+description: "Review an implementation or local diff when explicitly requested. Not an automatic implementation phase. 用于明确要求的实现或本地 diff 审查，不是自动附加阶段。"
 user-invocable: true
 ---
 
 # requesting-code-review
 
-## Intent
-- 用于在实现过程中主动发起一次中间代码审查：当第一版已经写出来、准备开 PR 前先自审，或者用户说“先帮我 review 一下这版”“先站在 reviewer 角度挑问题”“先别 merge，先审一轮”时使用。Prefer `verification-before-completion` when 还没完成基本验证；Prefer `github-pr-review` when 已经有 live PR 评论线程；Combine with `receiving-code-review` when 审查后要判断哪些建议值得改；Do not use for 需求还没成形或根因未明的 bug 诊断。
+## English
 
-## Default operating pattern
-1. Collect the current diff, review feedback, or readiness question.
-2. Separate objective issues from style preferences and duplicated concerns.
-3. Recommend concrete code changes, replies, or follow-up checks.
-4. Verify the final state before marking the work ready.
-5. Summarize remaining risks and ownership clearly.
+Use when the user requests a review of an implementation or local diff. Read enough surrounding code to establish concrete issues and their impact. Prioritize correctness and actionable risks; distinguish evidence from preferences.
 
-## Pack fit
-- Included in: `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+Return findings with locations and practical consequences. If no actionable issue is established, say so. Do not add tests, edit the change, start another reviewer, or post feedback externally unless authorized. Read live PR feedback with the appropriate GitHub skill when that is the actual request.
 
-## Boundary
-- Do not use for live GitHub review threads that already exist.
+## 中文
+
+用户明确要求审查实现或本地 diff 时使用。阅读足够的周边代码，确认具体问题与影响，优先报告正确性和可行动风险，区分证据与偏好。
+
+指出发现位置与实际后果；没有确认可行动问题就直说。未经授权不加测试、不修改、不再找一位审查者，也不向外发布反馈。实际任务是读取 live PR 反馈时使用对应 GitHub skill。

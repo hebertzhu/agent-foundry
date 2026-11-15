@@ -1,69 +1,29 @@
-# Workflow Glue
+# 工作流
 
 [English](./WORKFLOW_GLUE.md)
 
-## 这一层是什么
+默认入口是[新时代 Agent Foundry 工作流](../workflows/new-era/COMMAND.zh-CN.md)，定义任务行为，不强制串行命令链。旧维护 ID 为导出兼容保留，但已移除宽泛的自动门禁链。
 
-仓库现在在 `workflows/` 下补了一层小型的 **workflow glue** 资产。
+| 工作流 | 使用时机 |
+|---|---|
+| `new-era` | 按需要选择能力的日常实现。 |
+| `agent-harness-maintenance` | 更新可复用的公开指令、工具和工作流资产。 |
+| `skill-pack-maintenance` | 同步受影响的 skill、pack 和目录条目。 |
+| `release-evidence-check` | 明确验收、审查、测试、交付或必需检查。 |
+| `benchmark-refresh` | 明确评测或证据刷新。 |
 
-它的作用，是把仓库从“skill pack 合集”往“可复用操作面”推进一步。
+双语源路径见 `catalog/workflows.json`。安装或导出不等于启动工作流，实际执行由当前用户要求和适用项目规则决定。
 
-## 重要范围说明
-
-这些 workflow 资产当前是：
-
-- **public-ready**
-- **可复制迁移**
-- **当前已实现的 workflow 宿主都可导出**
-
-目前这指的是：Codex、Claude Code、GitHub Copilot、Cursor、Gemini CLI 都已有明确的 workflow 导出目标。
-
-它们**不会**自动把某个 host 从 `planned` 升级成 `first-class` 支持。它们是带明确导出层的可复用工作流资产，不代表每个宿主都拥有同等级的原生命令面。
-
-## 当前包含的工作流
-
-- `agent-harness-maintenance`
-- `benchmark-refresh`
-- `release-evidence-check`
-- `skill-pack-maintenance`
-
-机器可读索引见 `catalog/workflows.json`。
-
-## 校验命令
+## 导出
 
 ```bash
-python scripts/workflow_glue_doctor.py
-python scripts/build_workflow_glue_evidence_report.py
+python scripts/install_pack.py --host codex --target /path/to/project --workflow new-era
 ```
 
-## 当前导出路径
+导出器可生成 Codex skills、Claude Code 项目命令、GitHub Copilot agent profiles、Cursor rules 或 Gemini CLI context。生成资产是提示或指令，不证明原生执行或强制约束。路径与限制见[安装说明](./INSTALL.zh-CN.md)和[支持矩阵](./SUPPORT_MATRIX.zh-CN.md)。
 
-- Codex：`.codex/skills/agent-foundry-workflow-<workflow>/`
-- Cursor：`.cursor/rules/agent-foundry-workflow-<workflow>.mdc`
-- Gemini CLI：`.gemini/GEMINI.md`
-- Claude Code：`.claude/commands/agent-foundry/*.md`
-- GitHub Copilot：`.github/agents/*.agent.md`
+## 可选检查
 
-旧的 `skills-public` workflow 前缀仍然保留回滚兼容，但新的导出路径统一使用 `agent-foundry`。
+用户明确要求验收时，先读工具作用域，再选择相关工具。`workflow_glue_doctor.py` 包含导出 dry-run，`release_doctor.py` 评估更广的发布资产，两者都不是自动修改步骤。GitHub 验证改为手动触发，只检查一个选定范围，不重新生成报告。
 
-另见：[`WORKFLOW_GLUE_EVIDENCE.zh-CN.md`](./WORKFLOW_GLUE_EVIDENCE.zh-CN.md) 与 [`WORKFLOW_EVIDENCE_PLAYBOOK.zh-CN.md`](./WORKFLOW_EVIDENCE_PLAYBOOK.zh-CN.md)
-
-## 官方依据
-
-- Codex skills：<https://developers.openai.com/codex/skills>
-- Codex AGENTS.md：<https://developers.openai.com/codex/guides/agents-md>
-- Claude Code slash commands：<https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- GitHub Copilot custom agents：<https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents>
-
-## 为什么这一步重要
-
-和更强调 workflow 的公开仓相比，这一层补上了部分差距：
-
-- 可复用的命令序列
-- 更明确的维护闭环
-- 更清晰的公开证据刷新路径
-- 覆盖根指令、skills、hooks、tools、workflow glue 与 evidence 的可移植 agent harness 维护循环
-- 生成式 Codex workflow skills
-- 独立的 workflow glue 证据页面
-
-下一步应该是把 generated 支持扩到更多 planned 宿主，并补更强的真实会话级证据，而不是继续只堆 Markdown。
+旧[工作流证据](./WORKFLOW_GLUE_EVIDENCE.zh-CN.md)记录上一版，不证明新执行约定或修改后的触发条件。历史结果与新评测请求分别处理。

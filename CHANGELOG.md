@@ -6,6 +6,14 @@ All notable changes to Agent Foundry are documented here.
 
 ## Unreleased
 
+### Changed — New-era workflow
+
+- Replace the default gate chain with direct implementation and task-specific capabilities.
+- Add a bilingual workflow contract and neutral project instruction examples.
+- Reduce the everyday engineering pack and narrow skill triggers; keep advanced capabilities available separately.
+- Simplify maintenance, contribution templates, and manually scoped GitHub validation.
+- Keep historical evidence distinct from this unmeasured revision. No user configuration is imported or updated.
+
 ### Added
 
 - Added a portable agent harness maintenance workflow for public root instructions, skills/rules, hooks/guards, tool configuration, workflow glue, and evidence.

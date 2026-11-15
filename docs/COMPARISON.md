@@ -1,5 +1,7 @@
 # Comparison Framework
 
+> Historical scope: this document describes the earlier workflow revision. Its scores, support claims, and launch copy have not been revalidated for the new-era refactor. See [the current workflow](../workflows/new-era/COMMAND.md).
+
 [简体中文](./COMPARISON.zh-CN.md)
 
 ## Scope

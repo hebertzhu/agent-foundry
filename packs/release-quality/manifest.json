@@ -2,8 +2,8 @@
   "name": "release-quality",
   "version": "0.1.0",
   "release_state": "stable",
-  "summary_en": "Pre-merge quality gates, review handling, and secure-default checks.",
-  "summary_zh": "面向合并前质量闸门、review 处理与安全默认值检查。",
+  "summary_en": "Optional testing, review, and security capabilities for explicit acceptance or project requirements.",
+  "summary_zh": "供明确验收或项目要求使用的可选测试、审查与安全能力。",
   "skills": [
     "systematic-debugging",
     "test-driven-development",

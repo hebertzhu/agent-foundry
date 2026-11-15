@@ -1,26 +1,11 @@
-# Release Evidence Check
+# 验收与发布证据
 
-## 什么时候用
+[English](./COMMAND.md)
 
-- 某个公开仓改动准备被宣称为“ready”
-- pack 的安装路径发生变化
-- release notes 需要新的证据，而不是复用旧说法
+仅在用户要求测试、审查、验收、交付、发布就绪评估，或适用项目规则要求时使用。普通修改或提交请求本身不启动此工作流。
 
-## 推荐流程
+确定要支撑的声明和受影响产品面，执行项目必需检查及最小相关补充检查。工作流目录修改、安装器修改和运行时集成需要不同证据，不统一启动全仓链。
 
-```bash
-python scripts/release_doctor.py
-python scripts/benchmark_doctor.py
-python scripts/install_pack.py --host codex --pack engineering-workflow --target . --dry-run
-python scripts/install_pack.py --host cursor --pack product-design --target . --dry-run
-python scripts/install_pack.py --host gemini-cli --pack skill-authoring --target . --dry-run
-```
+可选工具包括 `scripts/release_doctor.py`、`scripts/benchmark_doctor.py` 和 `scripts/workflow_glue_doctor.py`。选择前先读作用域：部分脚本会调用其他检查或导出 dry-run。只有验收涉及安装行为时才用安装或导出 dry-run；仅在用户要求时用实际运行数据生成报告。
 
-## 输出标准
-
-至少要总结：
-
-- release doctor 状态
-- benchmark doctor 状态
-- 各宿主 install / export dry-run 状态
-- 这次改动里是否同步刷新了 benchmark 报告
+报告具体检查、结果、跳过项和限制。旧版、模拟或手动证据保持原有适用范围。除非用户授权已包含，验收不自动授权提交、push、合并、部署或发布。

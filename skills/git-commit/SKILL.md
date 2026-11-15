@@ -1,24 +1,23 @@
 ---
 name: git-commit
-description: "用于 git 提交：当用户要 commit、提交代码、保存当前改动、stage 并提交时使用。按 Conventional Commits 生成提交信息；Combine with `verification-before-completion` when 提交前需要新鲜验证证据；Prefer `github-pr-creation` when 下一步是直接开 PR。"
+description: "Stage and commit the authorized changes using repository conventions. Does not authorize push or PR creation. 用于已授权的暂存和提交，不自动授权 push 或 PR。"
 user-invocable: true
 ---
 
 # git-commit
 
-## Intent
-- 用于 git 提交：当用户要 commit、提交代码、保存当前改动、stage 并提交时使用。按 Conventional Commits 生成提交信息；Combine with `verification-before-completion` when 提交前需要新鲜验证证据；Prefer `github-pr-creation` when 下一步是直接开 PR。
+## English
 
-## Default operating pattern
-1. Capture the actual engineering goal and the next decision that matters.
-2. Inspect the current code, tests, branch state, or CI context before acting.
-3. Take the smallest next action that reduces uncertainty or advances delivery.
-4. Collect fresh evidence before claiming progress.
-5. Summarize status, risks, and the next recommended step.
+Confirm that a commit is within authorization. Inspect repository status, the relevant diff, the staged files, and recent commit conventions. Stage only the requested change and preserve unrelated edits and nested repositories.
 
-## Pack fit
-- Included in: `engineering-workflow`
-- Keep examples generic, privacy-safe, and portable across hosts.
+Write a message describing the concrete behavior, following the repository's format. Do not impose Conventional Commits if the project does not use them. Follow required checks and hooks; an ordinary commit request does not add a separate verification or review pipeline. Never bypass hooks to make a commit succeed.
 
-## Boundary
-- Do not commit unrelated changes just to clear the working tree.
+Report the commit ID and remaining local changes. A local commit does not authorize push, PR, merge, or deployment.
+
+## 中文
+
+确认提交在授权范围内，核对仓库状态、相关 diff、暂存文件和近期提交惯例。只暂存本次要求的改动，保留无关修改和嵌套仓库。
+
+提交信息写清具体行为，遵守仓库格式；项目未使用时不强加 Conventional Commits。遵守必需检查与 hooks，普通提交请求不追加独立验证或审查链，不绕过 hooks 换取成功。
+
+报告提交 ID 和剩余本地改动。本地提交不自动授权 push、PR、合并或部署。

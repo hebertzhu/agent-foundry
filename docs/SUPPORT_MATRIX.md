@@ -2,6 +2,12 @@
 
 [简体中文](./SUPPORT_MATRIX.zh-CN.md)
 
+## New-era workflow scope
+
+The [new-era contract](../workflows/new-era/COMMAND.md) can be read and adapted manually. The paths below describe the existing exporter implementation, not a fresh runtime validation of this revision. This update does not change global Codex settings or install hooks, MCP servers, or credentials. Earlier session evidence applies to the earlier workflow; no new host-support claim is made here.
+
+Direct pack installation and generated workflow packaging are separate capabilities. Neither automatically activates a workflow. Planned hosts remain planned.
+
 ## Support levels
 
 - **First-class**: native or direct pack install workflow exists

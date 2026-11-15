@@ -1,69 +1,29 @@
-# Workflow Glue
+# Workflows
 
 [简体中文](./WORKFLOW_GLUE.zh-CN.md)
 
-## What this layer is
+The default is the [New Era Agent Foundry Workflow](../workflows/new-era/COMMAND.md). It defines task behavior without a mandatory command sequence. The old maintenance IDs remain for export compatibility, with their broad automatic gate chains removed.
 
-The repo now ships a small **workflow glue** layer under `workflows/`.
+| Workflow | When to use |
+|---|---|
+| `new-era` | Everyday implementation with capabilities selected by need. |
+| `agent-harness-maintenance` | Update reusable public instructions, tools, and workflow assets. |
+| `skill-pack-maintenance` | Synchronize affected skill, pack, and catalog entries. |
+| `release-evidence-check` | Explicit acceptance, review, testing, delivery, or required checks. |
+| `benchmark-refresh` | Explicit evaluation or evidence-refresh work. |
 
-These are host-neutral command assets that help turn the repo from “a skill pack collection” into “a reusable operating surface”.
+See `catalog/workflows.json` for bilingual source paths. Installing or exporting workflows does not activate them. Current user instructions and applicable project requirements determine which work to perform.
 
-## Important scope note
-
-These workflow assets are currently:
-
-- **public-ready**
-- **portable by copy**
-- **exportable across all currently implemented workflow hosts**
-
-Today that means explicit workflow export targets for Codex, Claude Code, GitHub Copilot, Cursor, and Gemini CLI.
-
-They do **not** automatically upgrade a host from `planned` to `first-class` support. They are reusable workflow assets with explicit export layers, not a claim that every host has the same native command surface.
-
-## Included workflows
-
-- `agent-harness-maintenance`
-- `benchmark-refresh`
-- `release-evidence-check`
-- `skill-pack-maintenance`
-
-See `catalog/workflows.json` for the machine-readable index.
-
-## Validation
+## Export
 
 ```bash
-python scripts/workflow_glue_doctor.py
-python scripts/build_workflow_glue_evidence_report.py
+python scripts/install_pack.py --host codex --target /path/to/project --workflow new-era
 ```
 
-## Export paths
+The exporter can generate Codex skills, Claude Code project commands, GitHub Copilot agent profiles, Cursor rules, or Gemini CLI context. Generated assets are prompts or instructions, not proof of native execution or enforcement. Paths and limitations are in [installation](./INSTALL.md) and the [support matrix](./SUPPORT_MATRIX.md).
 
-- Codex: `.codex/skills/agent-foundry-workflow-<workflow>/`
-- Cursor: `.cursor/rules/agent-foundry-workflow-<workflow>.mdc`
-- Gemini CLI: `.gemini/GEMINI.md`
-- Claude Code: `.claude/commands/agent-foundry/*.md`
-- GitHub Copilot: `.github/agents/*.agent.md`
+## Optional checks
 
-Legacy `skills-public` workflow prefixes remain rollback-compatible, but new exports use `agent-foundry`.
+For an explicit acceptance request, choose a relevant tool after reading its scope. `workflow_glue_doctor.py` includes export dry-runs; `release_doctor.py` assesses broader release assets. Neither is an automatic edit step. The GitHub validation workflow is manually dispatched and checks one selected scope without regenerating reports.
 
-See also: [`WORKFLOW_GLUE_EVIDENCE.md`](./WORKFLOW_GLUE_EVIDENCE.md) and [`WORKFLOW_EVIDENCE_PLAYBOOK.md`](./WORKFLOW_EVIDENCE_PLAYBOOK.md)
-
-## Official references
-
-- Codex skills: <https://developers.openai.com/codex/skills>
-- Codex AGENTS.md: <https://developers.openai.com/codex/guides/agents-md>
-- Claude Code slash commands: <https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- GitHub Copilot custom agents: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents>
-
-## Why this matters
-
-Compared with stronger workflow-oriented public repos, this layer closes part of the gap by adding:
-
-- reusable command sequences
-- explicit maintenance loops
-- clearer public evidence refresh paths
-- a portable agent harness maintenance loop for instructions, skills, hooks, tools, workflow glue, and evidence
-- generated Codex workflow skills
-- a dedicated workflow glue evidence report
-
-The next step after this is broader generated support for planned hosts and deeper real-session evidence, not just more Markdown.
+Earlier [workflow evidence](./WORKFLOW_GLUE_EVIDENCE.md) records the previous workflow revision. It does not validate the new operating contract or revised triggers. Keep historical results distinct from new evaluation requests.

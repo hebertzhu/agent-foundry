@@ -26,45 +26,12 @@ def main() -> int:
     review_files = {
         "README.md",
         "README.zh-CN.md",
-        "CONTRIBUTING.md",
-        "CONTRIBUTING.zh-CN.md",
         "catalog/skills-catalog.json",
         "catalog/packs.json",
-        "catalog/hosts.json",
         "docs/BENCHMARKS.md",
         "docs/BENCHMARKS.zh-CN.md",
-        "docs/BENCHMARK_EVIDENCE.md",
-        "docs/BENCHMARK_EVIDENCE.zh-CN.md",
-        "docs/SIMULATED_BENCHMARKS.md",
-        "docs/SIMULATED_BENCHMARKS.zh-CN.md",
-        "docs/COMMUNITY.md",
-        "docs/COMMUNITY.zh-CN.md",
-        "docs/INSTALL.md",
-        "docs/INSTALL.zh-CN.md",
-        "docs/WORKFLOW_GLUE.md",
-        "docs/WORKFLOW_GLUE.zh-CN.md",
-        "docs/WORKFLOW_GLUE_EVIDENCE.md",
-        "docs/WORKFLOW_GLUE_EVIDENCE.zh-CN.md",
-        "docs/WORKFLOW_EVIDENCE_PLAYBOOK.md",
-        "docs/WORKFLOW_EVIDENCE_PLAYBOOK.zh-CN.md",
         "docs/SUPPORT_MATRIX.md",
         "docs/SUPPORT_MATRIX.zh-CN.md",
-        "scripts/refresh_simulated_benchmark_surface.py",
-        "scripts/build_workflow_glue_evidence_report.py",
-        "scripts/scaffold_workflow_session_run.py",
-        "scripts/draft_workflow_session_doctor.py",
-        "scripts/update_workflow_session_result.py",
-        "scripts/install_pack.py",
-        "scripts/build_benchmark_report.py",
-        "scripts/maintenance_doctor.py",
-        "scripts/workflow_glue_doctor.py",
-        "benchmarks/results/example-scorecard.json",
-        "benchmarks/results/example-report.md",
-        "benchmarks/results/example-report.zh-CN.md",
-        "benchmarks/simulated/example-scorecard-bundle/manifest.json",
-        "workflows/results/workflow-glue-evidence.json",
-        "workflows/drafts/README.md",
-        "workflows/runs/README.md",
     }
     touched_packs = set(args.changed_pack)
     benchmark_suites = set()
@@ -108,16 +75,8 @@ def main() -> int:
         "changed_hosts": args.changed_host,
         "review_files": sorted(review_files),
         "benchmark_suites": sorted(benchmark_suites),
-        "recommended_commands": [
-            "python scripts/refresh_simulated_benchmark_surface.py",
-            "python scripts/build_workflow_glue_evidence_report.py",
-            "python scripts/scaffold_workflow_session_run.py --run-id <run-id> --host codex --workflow benchmark-refresh",
-            "python scripts/update_workflow_session_result.py --run-dir workflows/drafts/<run-id> --workflow-id benchmark-refresh --result passed",
-            "python scripts/draft_workflow_session_doctor.py --draft-dir workflows/drafts/<run-id>",
-            "python scripts/workflow_glue_doctor.py",
-            "python scripts/benchmark_doctor.py",
-            "python scripts/install_pack.py --host codex --pack engineering-workflow --target <workspace> --dry-run",
-        ],
+        "recommended_commands": [],
+        "note": "Advisory impact list only; no checks ran. Select validation only for requested acceptance or project requirements.",
     }
 
     if args.json:
@@ -129,8 +88,7 @@ def main() -> int:
     if payload["benchmark_suites"]:
         lines.extend(["", "## Benchmark suites to revisit"])
         lines.extend([f"- `{item}`" for item in payload["benchmark_suites"]])
-    lines.extend(["", "## Recommended commands"])
-    lines.extend([f"- `{item}`" for item in payload["recommended_commands"]])
+    lines.extend(["", payload["note"]])
     print("\n".join(lines))
     return 0
 

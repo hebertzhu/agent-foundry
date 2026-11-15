@@ -3,11 +3,28 @@
   "version": "0.1.0",
   "workflows": [
     {
+      "id": "new-era",
+      "status": "public-ready",
+      "kind": "operating-contract",
+      "summary_en": "Apply the New Era Agent Foundry Workflow: implement directly, load capabilities as needed, and respect authorization.",
+      "summary_zh": "使用新时代 Agent Foundry 工作流：直接实现、能力按需加载、遵守授权边界。",
+      "entry_file": "workflows/new-era/COMMAND.md",
+      "entry_file_zh": "workflows/new-era/COMMAND.zh-CN.md",
+      "recommended_scripts": [],
+      "manual_hosts": [
+        "codex",
+        "claude",
+        "copilot",
+        "cursor",
+        "gemini-cli"
+      ]
+    },
+    {
       "id": "benchmark-refresh",
       "status": "public-ready",
       "kind": "command-sequence",
-      "summary_en": "Refresh benchmark evidence from committed run manifests and regenerate reports.",
-      "summary_zh": "从已提交的 run manifests 刷新 benchmark 证据并重生成报告。",
+      "summary_en": "Refresh selected benchmark reports only for an explicit evidence-refresh request.",
+      "summary_zh": "仅在明确要求刷新证据时更新选定评测报告。",
       "entry_file": "workflows/benchmark-refresh/COMMAND.md",
       "entry_file_zh": "workflows/benchmark-refresh/COMMAND.zh-CN.md",
       "recommended_scripts": [
@@ -27,16 +44,11 @@
       "id": "agent-harness-maintenance",
       "status": "public-ready",
       "kind": "command-sequence",
-      "summary_en": "Maintain portable agent harness assets across root instructions, skills, hooks, tools, workflow glue, and evidence.",
-      "summary_zh": "维护可移植 agent harness 资产，覆盖根指令、skills、hooks、tools、workflow glue 与证据。",
+      "summary_en": "Update public harness assets within scope without an automatic governance chain.",
+      "summary_zh": "在范围内更新公开 harness 资产，不自动启动治理链。",
       "entry_file": "workflows/agent-harness-maintenance/COMMAND.md",
       "entry_file_zh": "workflows/agent-harness-maintenance/COMMAND.zh-CN.md",
-      "recommended_scripts": [
-        "scripts/workflow_glue_doctor.py",
-        "scripts/maintenance_doctor.py",
-        "scripts/release_doctor.py",
-        "scripts/install_pack.py"
-      ],
+      "recommended_scripts": [],
       "manual_hosts": [
         "codex",
         "claude",
@@ -49,8 +61,8 @@
       "id": "release-evidence-check",
       "status": "public-ready",
       "kind": "command-sequence",
-      "summary_en": "Run the public release proof loop before saying a pack or repo change is ready.",
-      "summary_zh": "在宣称 pack 或仓库改动 ready 之前，执行公开 release 证据闭环。",
+      "summary_en": "Select relevant checks for requested acceptance or release assessment.",
+      "summary_zh": "为明确要求的验收或发布评估选择相关检查。",
       "entry_file": "workflows/release-evidence-check/COMMAND.md",
       "entry_file_zh": "workflows/release-evidence-check/COMMAND.zh-CN.md",
       "recommended_scripts": [
@@ -71,15 +83,11 @@
       "id": "skill-pack-maintenance",
       "status": "public-ready",
       "kind": "command-sequence",
-      "summary_en": "Audit downstream pack, catalog, and benchmark impact after editing a public skill.",
-      "summary_zh": "修改 public skill 后，审查下游 pack、catalog 与 benchmark 影响。",
+      "summary_en": "Synchronize affected skill, pack, and catalog metadata without an automatic gate chain.",
+      "summary_zh": "同步受影响的 skill、pack 和目录元数据，不自动运行门禁链。",
       "entry_file": "workflows/skill-pack-maintenance/COMMAND.md",
       "entry_file_zh": "workflows/skill-pack-maintenance/COMMAND.zh-CN.md",
-      "recommended_scripts": [
-        "scripts/maintenance_doctor.py",
-        "scripts/benchmark_doctor.py",
-        "scripts/release_doctor.py"
-      ],
+      "recommended_scripts": [],
       "manual_hosts": [
         "codex",
         "claude",
@@ -88,5 +96,6 @@
         "gemini-cli"
       ]
     }
-  ]
+  ],
+  "updated_on": "2026-11-15"
 }

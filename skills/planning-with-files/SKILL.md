@@ -1,24 +1,23 @@
 ---
 name: planning-with-files
-description: "用于需要文件化计划的长任务：当任务够大，需要 task plan、进度跟踪、研究记录、迁移方案或 `/clear` 后恢复时使用。Best for 多步骤项目、研究、迁移和明显会超过少量 tool calls 的任务；Combine with the domain skill that owns the actual work；Do not use for 很小的一次性任务或只需口头澄清的问题。"
+description: "Maintain a file-based plan when explicitly requested or when a long task needs durable recovery. Not a default for multi-step work. 用于明确要求的文件化计划或长任务恢复，不是多步骤任务的默认流程。"
 user-invocable: true
 ---
 
 # planning-with-files
 
-## Intent
-- 用于需要文件化计划的长任务：当任务够大，需要 task plan、进度跟踪、研究记录、迁移方案或 `/clear` 后恢复时使用。Best for 多步骤项目、研究、迁移和明显会超过少量 tool calls 的任务；Combine with the domain skill that owns the actual work；Do not use for 很小的一次性任务或只需口头澄清的问题。
+## English
 
-## Default operating pattern
-1. Capture the goal, constraints, and success criteria before acting.
-2. Create or refresh lightweight planning files in the working repository.
-3. Sequence phases, discoveries, and blockers so the task can survive long sessions.
-4. Re-read the plan before major decisions and update it after each phase.
-5. Hand off with explicit status, evidence, and the next recommended move.
+Use when the user requests a persistent plan or a long task needs a durable working record. A request for a small change or a task with several tool calls is not enough by itself.
 
-## Pack fit
-- Included in: `engineering-workflow`, `context-systems`, `skill-authoring`
-- Keep examples generic, privacy-safe, and portable across hosts.
+Maintain the smallest useful record: goal, constraints, current decisions, completed and remaining work, blockers, and next action. Reuse existing project notes rather than creating overlapping plan, findings, and progress files. Update only when decisions or state change.
 
-## Boundary
-- Do not use for trivial one-shot edits or single-answer questions.
+Do not turn the record into a separate approval system, RFC, or mandatory phase checklist. Keep secrets out, and do not let an old plan override the current user request.
+
+## 中文
+
+用户要求持久计划，或长任务确实需要可恢复记录时使用。小改动或需要几次工具调用，本身不足以触发。
+
+保留最小有用记录：目标、约束、当前决策、已完成与未完成、阻塞和下一步。复用已有项目记录，不重复创建计划、发现和进度文件；决策或状态变化时再更新。
+
+不把记录变成额外审批系统、RFC 或固定阶段清单。排除敏感信息，旧计划不覆盖用户最新要求。

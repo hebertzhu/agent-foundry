@@ -5,28 +5,18 @@
     {
       "name": "engineering-workflow",
       "status": "stable",
-      "summary_en": "Core planning, debugging, CI, review, and delivery loop for day-to-day engineering work.",
-      "summary_zh": "面向日常工程执行的规划、调试、CI、评审与交付主线。",
+      "summary_en": "A small set of on-demand engineering capabilities; no automatic planning, testing, or delivery chain.",
+      "summary_zh": "精简的按需工程能力，不自动串联规划、测试或交付。",
       "skills": [
         "brainstorming",
-        "planning-with-files",
-        "using-git-worktrees",
         "systematic-debugging",
-        "test-driven-development",
-        "verification-before-completion",
-        "subagent-driven-development",
         "git-commit",
         "github-pr-creation",
         "github-pr-review",
-        "github-pr-merge",
         "gh-fix-ci",
         "gh-address-comments"
       ],
-      "benchmark_suites": [
-        "core-routing-bilingual",
-        "engineering-workflow",
-        "release-quality-bilingual"
-      ],
+      "benchmark_suites": [],
       "recommended_hosts": [
         "codex",
         "claude",
@@ -34,7 +24,12 @@
         "cursor",
         "gemini-cli"
       ],
-      "installable_manifest": "packs/engineering-workflow/manifest.json"
+      "installable_manifest": "packs/engineering-workflow/manifest.json",
+      "historical_benchmark_suites": [
+        "core-routing-bilingual",
+        "engineering-workflow",
+        "release-quality-bilingual"
+      ]
     },
     {
       "name": "product-design",
@@ -93,8 +88,8 @@
     {
       "name": "release-quality",
       "status": "stable",
-      "summary_en": "Pre-merge quality gates, review handling, and secure-default checks.",
-      "summary_zh": "面向合并前质量闸门、review 处理与安全默认值检查。",
+      "summary_en": "Optional testing, review, and security capabilities for explicit acceptance or project requirements.",
+      "summary_zh": "供明确验收或项目要求使用的可选测试、审查与安全能力。",
       "skills": [
         "systematic-debugging",
         "test-driven-development",
@@ -329,5 +324,6 @@
       ],
       "installable_manifest": "packs/docs-data-core/manifest.json"
     }
-  ]
+  ],
+  "updated_on": "2026-11-15"
 }

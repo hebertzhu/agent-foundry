@@ -1,24 +1,11 @@
 # Benchmark Refresh
 
-## Use when
+[简体中文](./COMMAND.zh-CN.md)
 
-- benchmark suites changed
-- run manifests changed
-- you need to refresh public benchmark evidence before a release note or comparison update
+Use only for an explicit benchmark or evidence-refresh request. Do not start this workflow as a side effect of editing a skill or workflow.
 
-## Recommended sequence
+Choose the requested suite and run manifests. Distinguish measured runs, manual records, simulated examples, and unexecuted drafts. Aggregate only the selected real input and generate only the requested reports. Available helpers are `scripts/aggregate_benchmark_runs.py`, `scripts/build_benchmark_report.py`, and `scripts/build_benchmark_evidence_report.py`.
 
-```bash
-python scripts/benchmark_doctor.py
-python scripts/aggregate_benchmark_runs.py --manifest benchmarks/runs/sample-manual-codex/manifest.json --output benchmarks/results/sample-manual-codex-scorecard.json
-python scripts/build_benchmark_report.py --input benchmarks/results/sample-manual-codex-scorecard.json --output benchmarks/results/sample-manual-codex-report.md
-```
+Do not turn an expected result into an observed result, rewrite old transcripts, or carry old scores forward as proof of a revised workflow. A new workflow needs its own evaluation before making performance claims.
 
-## Output standard
-
-Always produce:
-
-- the updated scorecard path
-- the updated Markdown report path
-- the evidence class used: illustrative, manual, semi-automated, or automated
-- any regressions or open gaps that still block a stronger quality claim
+Report the input runs, output files, checks actually performed, and coverage gaps. Keep raw private transcripts and configuration out of public evidence.
