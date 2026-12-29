@@ -101,7 +101,8 @@ function updateDraft() {
 
 function run() {
   const target = ["#demo", "#prompt"].includes(location.hash) ? location.hash : "";
-  select("#language").href = (zh ? "../" : "zh/") + query() + target;
+  const index = location.protocol === "file:" ? "index.html" : "";
+  select("#language").href = (zh ? "../" : "zh/") + index + query() + target;
   const example = examples[key];
   const fn = example.versions[version];
   pressed("#patches", version);
