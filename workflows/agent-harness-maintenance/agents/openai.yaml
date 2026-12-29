@@ -1,4 +1,0 @@
-interface:
-  display_name: "Agent Harness Maintenance"
-  short_description: "Update instructions, tools and skill packages"
-  default_prompt: "Use $agent-harness-maintenance to update the project workflow and check the affected behavior."

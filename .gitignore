@@ -1,36 +1,14 @@
-# Private installation state
-.agent-foundry/
-.skills-public/
-/.codex/
-/.agents/
-/.claude/
-/.cursor/
-/.gemini/
+# Local projects and secrets
 .env
 .env.*
 !.env.example
-
-# Language tools and local outputs
-__pycache__/
-*.py[cod]
-.venv/
-.coverage
-.pytest_cache/
-.ruff_cache/
+.agent-foundry/
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
 node_modules/
-dist/
-build/
-Thumbs.db
+__pycache__/
 .DS_Store
-.vscode/
-.idea/
-
-# Local notes and legacy session artifacts
-/task_plan.md
-/findings.md
-/progress.md
-af-workflow-promote-*/
-**/raw-session.jsonl
-
-# Local observations may contain private evidence references
-benchmarks/observations*.json
+Thumbs.db

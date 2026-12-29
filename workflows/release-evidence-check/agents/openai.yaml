@@ -1,4 +1,0 @@
-interface:
-  display_name: "Release Readiness"
-  short_description: "Assess a deliverable and its recovery path"
-  default_prompt: "Use $release-evidence-check to assess this revision and report any blockers without publishing."
