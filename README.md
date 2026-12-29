@@ -1,72 +1,65 @@
 # Agent Foundry
 
-**New Era Agent Foundry Workflow** — a small operating layer for coding agents.
+[简体中文](README.zh-CN.md) · [Try the workflow](workflows/agent-foundry/SKILL.md) · [Install or upgrade](docs/INSTALL.md) · [Supported layouts](docs/SUPPORT_MATRIX.md)
 
-[简体中文](./README.zh-CN.md) · [Workflow](./workflows/new-era/COMMAND.md) · [Use it](./docs/INSTALL.md) · [Support](./docs/SUPPORT_MATRIX.md)
+A project workflow for coding agents. Give an agent a clear stopping point, the relevant skills and a way to check the result. Start with a short project agreement, or export a complete skill folder to Codex, Claude Code, GitHub Copilot, Cursor or Gemini CLI.
 
-Read the context that matters, implement the requested change, and explain the result. Load a skill when the task needs it. Run acceptance work when requested or required by the project.
+> **Try this request**
+>
+> “The report hides zero totals. Reproduce it, fix it and check that blank cells still stay blank. Leave the change uncommitted.”
 
-## Start with the workflow
+The [debugging example](workflows/agent-foundry/references/debug.md) shows what to look for. Ask for a diagnosis only and the workflow stops before editing. Ask for a review and the result starts with findings and their impact.
 
-1. Read the [new-era workflow](./workflows/new-era/COMMAND.md).
-2. Adapt the short [project instruction example](./examples/codex/AGENTS.md) into the target project's instructions. Preserve its existing rules.
-3. Add individual skills or a pack only when useful. Installing a pack makes capabilities available; it does not start a pipeline.
+## Try it in a minute
 
-Reading this repository does not install anything or change a user's global Codex setup. The examples contain portable project guidance, not an export of a personal configuration directory.
+**Without installing anything**, read the [project agreement](examples/codex/AGENTS.md) and adapt the relevant lines to your existing instructions. The [full workflow](workflows/agent-foundry/SKILL.md) includes examples for delivery, debugging, review, research and handoff.
 
-## How work proceeds
-
-| Request | Behavior |
-|---|---|
-| A clear change | Inspect the relevant files, implement within scope, summarize the result. |
-| An unresolved product or design decision | Ask only questions that change the implementation or risk; continue independent work. |
-| An actual error | Diagnose enough to remove the blocker. |
-| Testing, review, acceptance, or delivery | Perform the relevant checks and report results and omissions. |
-| Parallel work, a worktree, or a persistent plan | Use that capability when requested or required by project instructions. |
-| Commit, push, merge, deployment, or external writes | Act within explicit authorization; preparing a change does not authorize publishing it. |
-
-Applicable project checks remain binding. Reports distinguish changes made from behavior actually verified. Historical plans, skills, and previous runs do not silently add obligations to a new request.
-
-## What changed from the earlier workflow
-
-- The default is direct implementation rather than a mandatory planning, TDD, review, and release chain.
-- The everyday engineering pack is smaller. Planning, worktrees, TDD, final verification, and delegation remain separate capabilities.
-- Maintenance workflows no longer launch repository-wide doctors or generate evidence for every edit.
-- GitHub validation is manually dispatched with one selected scope. It no longer rebuilds reports and runs every host export on each PR.
-- Existing benchmark and session records describe the earlier workflow. They do not establish results for this revision.
-
-## Use selected capabilities
-
-Export just the workflow into an explicitly chosen project:
+**With Python 3.11+**, run the self-contained demo. It previews a project export, installs it twice, checks the result and rolls it back inside a temporary directory. It uses only the standard library.
 
 ```bash
-python scripts/install_pack.py --host codex --target /path/to/project --workflow new-era
+git clone https://github.com/hebertzhu/agent-foundry.git
+cd agent-foundry
+python scripts/demo.py
 ```
 
-Or export an individual skill:
+**To use it in a project**, replace `../my-project` with the intended project directory. Inspect the preview, then remove `--dry-run` to write the files.
 
 ```bash
-python scripts/install_pack.py --host codex --target /path/to/project --skill systematic-debugging
+python scripts/install_pack.py --host codex --target ../my-project --workflow agent-foundry --dry-run
 ```
 
-Both commands write to the selected project. Review [installation and upgrade behavior](./docs/INSTALL.md) before using them. No global settings, credentials, personal hooks, or MCP configuration are included.
+The Codex export creates `.agents/skills/agent-foundry/SKILL.md` with its references and metadata. It leaves your `AGENTS.md`, global configuration, hooks and credentials alone. Select the installed skill in a compatible client or use the project agreement directly.
 
-## Repository map
+## Choose what to add
 
-| Location | Purpose |
+| Goal | Start here |
 |---|---|
-| `workflows/new-era/` | Default operating contract, in English and Simplified Chinese. |
-| `examples/codex/` | Short, neutral project instruction templates. |
-| `skills/` | Focused capabilities selected by task. |
-| `packs/` and `catalog/` | Optional bundles and host/export metadata. |
-| `docs/` | Installation, harness boundaries, support, and historical evidence guidance. |
-| `scripts/` | Explicitly invoked export and maintenance tools. |
-| `benchmarks/` and `workflows/runs/` | Earlier evaluation assets and session records. |
+| Deliver a change | [Implementation](workflows/agent-foundry/references/delivery.md) · [Debugging](workflows/agent-foundry/references/debug.md) |
+| Review a patch without changing it | [Review example](workflows/agent-foundry/references/review.md) |
+| Compare options or resume a task | [Research](workflows/agent-foundry/references/research.md) · [Handoff](workflows/agent-foundry/references/handoff.md) |
+| Maintain skills and project rules | [Maintenance workflow](workflows/agent-harness-maintenance/SKILL.md) |
+| Check a deliverable before publishing | [Release assessment](workflows/release-evidence-check/SKILL.md) |
 
-## Public boundary
+There are **64 skills in 13 optional packs**. The [engineering pack](packs/engineering-workflow/manifest.json) covers exploration, debugging, review and verification. Install as little as one skill. Git operations, deployment and other external changes remain subject to authorization.
 
-Publish reusable behavior and neutral examples. Exclude personal paths, private projects, account identifiers, credentials, authentication state, conversations, logs, and raw configuration files. Replacing a username alone does not sanitize a private export.
+```bash
+python scripts/install_pack.py --list-packs
+python scripts/install_pack.py --host claude --target ../my-project --skill systematic-debugging --dry-run
+```
 
-Support is described separately for direct installs, generated adapters, manual use, and planned hosts. See the [support matrix](./docs/SUPPORT_MATRIX.md); this branch makes no new claim of verified host compatibility or improved benchmark scores.
+Browse the [pack guide](docs/PACKS.md) or the [machine-readable catalog](catalog/skills-catalog.json). Some specialist helpers require separate tools or service access.
 
-[Contribute](./CONTRIBUTING.md) · [Harness design](./docs/AGENT_HARNESS.md) · [Optional maintenance workflows](./docs/WORKFLOW_GLUE.md) · [Historical benchmarks](./docs/BENCHMARKS.md)
+## Moving from 0.1
+
+Version **0.2.0** uses complete project skill directories for all five export targets. Read the [migration table](docs/INSTALL.md#moving-from-01) before replacing old exports. Existing installations remain untouched until you act on a specific project. Each write gets its own receipt. Rollback checks for local edits first.
+
+## What is tested
+
+```bash
+python scripts/catalog.py
+python -m unittest discover -s tests
+```
+
+[CI](https://github.com/hebertzhu/agent-foundry/actions/workflows/validate-agent-foundry.yml) checks packaging, upgrades, rollback, fixtures and documentation. [Twelve bilingual scenarios](docs/BENCHMARKS.md) cover agent behavior separately. File tests alone cannot establish whether a client will select a skill or how a model will answer.
+
+[Changes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)

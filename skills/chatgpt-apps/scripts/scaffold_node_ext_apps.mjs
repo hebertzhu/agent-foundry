@@ -510,7 +510,7 @@ function usage() {
     "",
     "If the executable bit is unavailable, run:",
     "  node scripts/scaffold_node_ext_apps.mjs <output_dir> [--app-name <name>] [--tool-name <name>] [--port <number>] [--force]",
-  ].join("\\n");
+  ].join("\n");
 }
 
 function parseArgs(argv) {
@@ -526,7 +526,7 @@ function parseArgs(argv) {
   while (tokens.length > 0) {
     const token = tokens.shift();
 
-    if (!args.outputDir && !token.startsWith("--")) {
+    if (!args.outputDir && token !== "-h" && !token.startsWith("--")) {
       args.outputDir = token;
       continue;
     }
@@ -543,8 +543,8 @@ function parseArgs(argv) {
 
     if (token === "--port") {
       const value = Number(tokens.shift());
-      if (!Number.isInteger(value) || value <= 0) {
-        throw new Error("Expected a positive integer after --port");
+      if (!Number.isInteger(value) || value <= 0 || value > 65535) {
+        throw new Error("Expected an integer from 1 to 65535 after --port");
       }
       args.port = value;
       continue;
@@ -564,7 +564,7 @@ function parseArgs(argv) {
   }
 
   if (!args.outputDir) {
-    throw new Error(`Missing required output directory.\\n\\n${usage()}`);
+    throw new Error(`Missing required output directory.\n\n${usage()}`);
   }
 
   return args;

@@ -1,24 +1,16 @@
 ---
-name: "notion-spec-to-implementation"
-description: "Use when the user wants to turn a Notion PRD or feature spec into an implementation plan, tasks, and progress tracking; read the spec first, capture assumptions, then create linked plan and task artifacts."
+name: notion-spec-to-implementation
+description: "Translate a Notion specification into acceptance criteria, work items or authorized implementation. 将 Notion 规格转为验收条件、任务或实现。"
 ---
 
-# Notion Spec To Implementation
+# Turn a Notion spec into work
 
-## Intent
-- Use for converting Notion specs into implementation plans, execution tasks, progress updates, and linked delivery artifacts.
+Locate the current specification and linked decisions. Extract requirements, exclusions, dependencies and unresolved choices. Map each requirement to a small observable outcome and a check. Compare with existing tasks before proposing new work.
 
-## Default operating pattern
-1. Fetch the target spec and identify requirements, acceptance criteria, dependencies, risks, and unresolved ambiguities.
-2. Make assumptions explicit before task creation so the implementation plan stays traceable to the source spec.
-3. Create a plan page sized to the change: quick plan for small work, phased plan for multi-step features or migrations.
-4. Create linked tasks that are small enough to execute, verify, and assign cleanly.
-5. Keep the spec, plan, and tasks connected so later status updates can be traced back to the original requirements.
+Keep the distinction between planning, writing tracker entries and changing code. When execution is requested, implement available slices and link completed work to the requirements. Do not infer completion from a task's existence.
 
-## Pack fit
-- Included in: `knowledge-ops`
-- Best when the user wants execution structure, not just a verbal implementation suggestion.
+## 简体中文
 
-## Boundary
-- Do not turn an ambiguous spec into tasks without surfacing the missing assumptions.
-- Do not create oversized, vague tasks that cannot be verified independently.
+找到当前规格与相关决定，提取需求、范围外事项、依赖和待决选择。每项需求对应可观察结果和检查，提出新任务前核对现有任务。
+
+区分规划、写入任务系统和修改代码。要求实施时先完成可执行部分，把成果对应到需求。创建任务不代表需求已完成。

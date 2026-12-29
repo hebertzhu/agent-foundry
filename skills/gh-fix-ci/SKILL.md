@@ -1,24 +1,16 @@
 ---
 name: gh-fix-ci
-description: "Use when a user asks to debug or fix failing GitHub PR checks that run in GitHub Actions; use `gh` to inspect checks and logs, summarize failure context, draft a fix plan, and implement only after explicit approval. Treat external providers (for example Buildkite) as out of scope and report only the details URL."
-user-invocable: true
+description: "Investigate or fix a failing GitHub Actions check on a particular revision. 诊断或修复指定版本的 GitHub Actions 失败。"
 ---
 
-# gh-fix-ci
+# Fix failing GitHub checks
 
-## Intent
-- Use when a user asks to debug or fix failing GitHub PR checks that run in GitHub Actions; use `gh` to inspect checks and logs, summarize failure context, draft a fix plan, and implement only after explicit approval. Treat external providers (for example Buildkite) as out of scope and report only the details URL.
+Match the run to the requested branch, commit and job matrix. Use the available GitHub integration or CLI to inspect the first failing step, its command and a redacted excerpt. Distinguish a setup failure, a flaky dependency and a deterministic regression. For external checks, follow only authorized links.
 
-## Default operating pattern
-1. Collect the current diff, review feedback, or readiness question.
-2. Separate objective issues from style preferences and duplicated concerns.
-3. Recommend concrete code changes, replies, or follow-up checks.
-4. Verify the final state before marking the work ready.
-5. Summarize remaining risks and ownership clearly.
+Reproduce the failing command with the same runtime where practical. If asked to fix it, make the targeted change and run the closest local check. Distinguish local success from a new remote run. Rerun or publish only within scope. Report the run link, job, revision and remaining failures.
 
-## Pack fit
-- Included in: `engineering-workflow`, `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not claim CI support for non-GitHub providers without an adapter.
+核对运行记录对应的分支、提交和矩阵任务。通过可用的 GitHub 连接或命令行查看首个失败步骤、命令和脱敏片段。区分环境配置、偶发依赖故障与稳定回归。外部检查按授权访问。
+
+尽量用相同运行时复现。要求修复时做针对性修改并运行相近检查，区分本地结果与新的远端运行。重跑和发布遵守授权，报告运行链接、任务、版本及剩余失败。

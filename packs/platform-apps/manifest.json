@@ -1,9 +1,8 @@
 {
   "name": "platform-apps",
-  "version": "0.1.0",
-  "release_state": "stable",
-  "summary_en": "Cross-platform app decision pack for mobile, desktop, and browser-extension products.",
-  "summary_zh": "面向移动端、桌面端与浏览器扩展产品的跨平台决策 pack。",
+  "version": "0.2.0",
+  "summary_en": "Design and implement mobile, desktop and browser extension features.",
+  "summary_zh": "设计并实现移动端、桌面端和浏览器扩展功能。",
   "skills": [
     "ios",
     "macos",
@@ -13,16 +12,5 @@
     "winui-app",
     "chrome-ext-architect",
     "ui-ux-pro-max"
-  ],
-  "benchmark_suites": [
-    "platform-apps-bilingual"
-  ],
-  "recommended_hosts": [
-    "codex",
-    "claude",
-    "copilot",
-    "cursor",
-    "gemini-cli"
-  ],
-  "portable": true
+  ]
 }

@@ -1,58 +1,24 @@
-# Support Matrix
+# Project support
 
-[简体中文](./SUPPORT_MATRIX.zh-CN.md)
+[简体中文](SUPPORT_MATRIX.zh-CN.md) · [Install](INSTALL.md)
 
-## New-era workflow scope
+Agent Foundry exports complete [Agent Skills](https://agentskills.io/specification) folders. A workflow is a skill with a project-level purpose. Each folder has a case-sensitive `SKILL.md` entry. Scripts, assets, references and any UI metadata stay together. The exporter never installs the client itself.
 
-The [new-era contract](../workflows/new-era/COMMAND.md) can be read and adapted manually. The paths below describe the existing exporter implementation, not a fresh runtime validation of this revision. This update does not change global Codex settings or install hooks, MCP servers, or credentials. Earlier session evidence applies to the earlier workflow; no new host-support claim is made here.
+| Client and official reference | `--host` | Project output |
+|---|---|---|
+| [Codex](https://developers.openai.com/codex/skills/) | `codex` | `.agents/skills/<name>/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `claude` | `.claude/skills/<name>/` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `copilot` | `.github/skills/<name>/` |
+| [Cursor project layout](https://cursor.com/docs/context/skills) | `cursor` | `.cursor/skills/<name>/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` | `.gemini/skills/<name>/` |
 
-Direct pack installation and generated workflow packaging are separate capabilities. Neither automatically activates a workflow. Planned hosts remain planned.
+## What the tests establish
 
-## Support levels
+- **Project export.** [Integration tests](../tests/test_install.py) exercise all pack and target combinations. They compare folder contents, restore existing files, check casing and run a copied notebook helper. CI also tests simulated write failures.
+- **Client discovery.** A compatible client needs to discover the project folder. Some clients read more than one of these paths. Avoid copying the same skill into every directory in one project. Installed plugins or personal skills can also have the same name.
+- **Runtime.** The repository tests do not start five clients, test account entitlements or measure model quality. A helper may need a browser, editor, Node, an SDK, application permission or an authorized API call. Check its own instructions before running it.
+- **Manual use.** Other clients can use the [project agreement](../examples/codex/AGENTS.md) as a starting point. There is no automatic adapter for unlisted clients.
 
-- **First-class**: native or direct pack install workflow exists
-- **Generated**: the repo can generate derived config or prompt assets
-- **Planned**: documented target, not yet implemented
+## Test in a real client
 
-## Host matrix
-
-| Host | Level | Current path / output | Notes |
-|---|---|---|---|
-| Codex | First-class | `.codex/skills` | Native pack copy flow |
-| Claude Code | First-class | `.claude/skills` | Native folder-based install flow |
-| GitHub Copilot coding agent / CLI | First-class | `.github/skills` | Aligns to GitHub Agent Skills structure |
-| Cursor | Generated | `.cursor/rules/*.mdc` | Generated from public skills descriptions |
-| Gemini CLI | Generated | `.gemini/GEMINI.md` | Generated context file from pack summaries |
-| Windsurf | Planned | TBD | Public adapter not committed yet |
-| JetBrains + Copilot agent workflows | Planned | TBD | Waiting for stable public adapter pattern |
-| Cline / Roo Code | Planned | TBD | Planned via prompt/rule export layer |
-
-## Workflow packaging matrix
-
-| Host | Workflow packaging level | Current path / output | Notes |
-|---|---|---|---|
-| Codex | Generated | `.codex/skills/agent-foundry-workflow-<workflow>` | Exported as generated Codex workflow skills with `SKILL.md` + `agents/openai.yaml` |
-| Claude Code | Generated | `.claude/commands/agent-foundry/*.md` | Exported as project slash commands from `workflows/` |
-| GitHub Copilot coding agent / CLI | Generated | `.github/agents/*.agent.md` | Exported as reusable custom agent profiles |
-| Cursor | Generated | `.cursor/rules/agent-foundry-workflow-<workflow>.mdc` | Exported as workflow-specific Cursor rules from `workflows/` |
-| Gemini CLI | Generated | `.gemini/GEMINI.md` | Exports workflow guidance into the same Gemini context file as selected skills |
-| Windsurf | Planned | TBD | Not publicly implemented |
-| JetBrains + Copilot agent workflows | Planned | TBD | Waiting for a stable public adapter pattern |
-| Cline / Roo Code | Planned | TBD | Planned through a future export layer |
-
-## Source references
-
-- Codex skills: <https://developers.openai.com/codex/skills>
-- Codex AGENTS.md: <https://developers.openai.com/codex/guides/agents-md>
-- Claude Code slash commands: <https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- GitHub Copilot Agent Skills: <https://docs.github.com/en/copilot/concepts/agents/about-agent-skills>
-- GitHub Copilot CLI: <https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-copilot-cli>
-- Cursor Rules: <https://docs.cursor.com/en/context/rules>
-- Codex CLI getting started: <https://help.openai.com/en/articles/11096431-openai-codex-ci-getting-started>
-- Gemini CLI repo docs: <https://github.com/google-gemini/gemini-cli>
-
-## Workflow glue note
-
-The repo also ships reusable workflow assets under `workflows/`.
-
-These assets are reusable across hosts, but only hosts with a committed export path above should be treated as generated workflow packaging.
+Open a disposable project with the selected skill. Record the client version, the actual directory, whether the entry is visible and whether an explicit selection loads its references. Try one relevant request and one adjacent request with a different stopping point. Inspect the resulting files and actions. See [behavior checks](BENCHMARKS.md) for the distinction between expected and observed outcomes.

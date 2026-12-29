@@ -1,24 +1,16 @@
 ---
 name: better-icons
-description: "用于图标搜索、选型与同步：当用户要找 icon、替换 emoji 占位、找相似图标、导出 SVG 或把图标接入项目时使用。Prefer this over 手写 SVG 猜测；Combine with `frontend-design` or `ui-ux-pro-max` when 图标只是界面方案的一部分；默认先做查找/选型，不把一句“找个图标”视为已授权 setup、同步或 `global` 变更。"
-user-invocable: true
+description: "Select and integrate a consistent, licensed set of icons for interface actions. 为界面操作选择并接入成套图标。"
 ---
 
-# better-icons
+# Choose an icon set
 
-## Intent
-- 用于图标搜索、选型与同步：当用户要找 icon、替换 emoji 占位、找相似图标、导出 SVG 或把图标接入项目时使用。Prefer this over 手写 SVG 猜测；Combine with `frontend-design` or `ui-ux-pro-max` when 图标只是界面方案的一部分；默认先做查找/选型，不把一句“找个图标”视为已授权 setup、同步或 `global` 变更。
+Inventory existing icons, library versions, sizes, stroke and fill conventions. Map each action to a distinct symbol and text label. Prefer a matching installed icon. Check the license and attribution requirements before introducing a new set.
 
-## Default operating pattern
-1. Clarify audience, surface, success metric, and implementation boundary.
-2. Study relevant patterns, references, or constraints before proposing a direction.
-3. Define structure, interaction, copy, and visual hierarchy with a reusable rationale.
-4. Pressure-test accessibility, motion, maintainability, and platform fit.
-5. Return a concise recommendation and the next implementation move.
+Render icons at their actual size and test contrast, alignment, RTL direction where relevant and hit area. Hide purely decorative icons from assistive technology. Give icon-only controls an accessible name and ensure the icon still makes sense in disabled and active states.
 
-## Pack fit
-- Included in: `product-design`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not treat icon selection as a substitute for layout or product-strategy work.
+核对现有图标、库版本、尺寸、描边和填充方式。为操作匹配明确的符号和文字，优先复用已有图标。引入新图标集前确认许可证与署名要求。
+
+在实际尺寸检查对比、对齐、适用的双向布局和点击区域。纯装饰图标对辅助技术隐藏，纯图标控件提供可访问名称，检查禁用与活动状态。

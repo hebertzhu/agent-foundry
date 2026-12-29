@@ -1,27 +1,16 @@
 ---
-name: "speech"
-description: "Use when the user wants text-to-speech narration, voiceover, accessibility reads, or batch speech generation via the OpenAI Audio API; prefer the bundled `scripts/text_to_speech.py` and require `OPENAI_API_KEY` for live calls."
+name: speech
+description: "Create spoken narration or accessibility audio from supplied text. 根据给定文本制作旁白或无障碍语音。"
 ---
 
-# Speech
+# Produce narration
 
-## Intent
-- Use for text-to-speech generation, narration, voiceover, accessibility reads, and batch spoken-audio creation.
+Preserve the script unless rewriting was requested. Mark uncertain pronunciations, numbers, acronyms and pauses. Choose the approved voice, pacing and output format. Listen to a short segment before processing a batch when practical. Check the final duration, clipping, silence and intelligibility.
 
-## Default operating pattern
-1. Clarify whether the user wants a single clip or a batch, and capture the exact text before touching any voice settings.
-2. Gather the delivery constraints that materially affect output quality: voice, tone, pacing, pronunciation notes, and output format.
-3. Prefer the bundled `scripts/text_to_speech.py` so the run is reproducible and easy to adjust.
-4. Keep the spoken content faithful to the source text; tune only delivery unless the user asks to rewrite.
-5. Validate intelligibility and pronunciation, then iterate with a single targeted change if needed.
+Use an authorized speech tool or `scripts/text_to_speech.py` with a supported model. Its `--dry-run` can inspect inputs without a live generation. Check authorization before transmitting private material or incurring charges. Label synthetic narration and keep the editable text.
 
-## Bundled helper
-- `scripts/text_to_speech.py` provides deterministic OpenAI Audio API speech generation.
+## 简体中文
 
-## Pack fit
-- Included in: `docs-media`
-- Useful for media, docs, demos, accessibility, and narration workflows.
+未要求改写时保留原文，标出不确定读音、数字、缩写和停顿。按授权选择声音、节奏与输出格式。批量生成前尽量试听小段，成品检查时长、削波、静音和可懂度。
 
-## Boundary
-- Do not request the raw API key in chat.
-- Do not claim the output is human narration; keep the AI-generated nature explicit when that matters to the task.
+可用现有语音工具或随附的 `scripts/text_to_speech.py` 与受支持模型，`--dry-run` 可离线检查输入。发送私有素材或产生费用前核对授权。注明合成语音并保留可编辑文案。

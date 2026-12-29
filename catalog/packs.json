@@ -1,41 +1,140 @@
 {
-  "generated_at": "2026-03-25T00:00:00Z",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packs": [
     {
+      "name": "automation-and-testing",
+      "version": "0.2.0",
+      "summary_en": "Browser automation and specialized testing loops for UI flows and web games.",
+      "summary_zh": "面向 UI 流程与 Web 游戏的浏览器自动化与专项测试循环。",
+      "skills": [
+        "playwright",
+        "develop-web-game"
+      ],
+      "installable_manifest": "packs/automation-and-testing/manifest.json"
+    },
+    {
+      "name": "backend-ai-apps",
+      "version": "0.2.0",
+      "summary_en": "Backend and AI app framework workflows grounded in official docs and reusable scaffolds.",
+      "summary_zh": "基于官方文档与可复用脚手架的后端与 AI 应用框架工作流。",
+      "skills": [
+        "aspnet-core",
+        "chatgpt-apps",
+        "openai-docs"
+      ],
+      "installable_manifest": "packs/backend-ai-apps/manifest.json"
+    },
+    {
+      "name": "context-systems",
+      "version": "0.2.0",
+      "summary_en": "Plan, isolate or delegate work and manage handoffs and durable memory.",
+      "summary_zh": "按需规划、隔离和委派工作，管理交接与长期记忆。",
+      "skills": [
+        "context-fundamentals",
+        "context-compression",
+        "planning-with-files",
+        "using-git-worktrees",
+        "subagent-driven-development",
+        "memory-systems"
+      ],
+      "installable_manifest": "packs/context-systems/manifest.json"
+    },
+    {
+      "name": "deploy-ops",
+      "version": "0.2.0",
+      "summary_en": "Prepare and verify scoped deployments on Vercel, Netlify and Render.",
+      "summary_zh": "按范围准备和核验 Vercel、Netlify 及 Render 部署。",
+      "skills": [
+        "netlify-deploy",
+        "render-deploy",
+        "vercel-deploy"
+      ],
+      "installable_manifest": "packs/deploy-ops/manifest.json"
+    },
+    {
+      "name": "docs-data-core",
+      "version": "0.2.0",
+      "summary_en": "Document, PDF, notebook, slide, spreadsheet, and screenshot workflows for core productivity tasks.",
+      "summary_zh": "面向文档、PDF、Notebook、幻灯片、表格与截图的核心生产力工作流。",
+      "skills": [
+        "doc",
+        "pdf",
+        "jupyter-notebook",
+        "slides",
+        "spreadsheet",
+        "screenshot"
+      ],
+      "installable_manifest": "packs/docs-data-core/manifest.json"
+    },
+    {
+      "name": "docs-media",
+      "version": "0.2.0",
+      "summary_en": "Create documents and images, process speech and edit supplied footage.",
+      "summary_zh": "制作文档和图像，处理语音，剪辑已有视频。",
+      "skills": [
+        "doc",
+        "pdf",
+        "jupyter-notebook",
+        "slides",
+        "spreadsheet",
+        "screenshot",
+        "imagegen",
+        "speech",
+        "transcribe",
+        "video-editing"
+      ],
+      "installable_manifest": "packs/docs-media/manifest.json"
+    },
+    {
       "name": "engineering-workflow",
-      "status": "stable",
-      "summary_en": "A small set of on-demand engineering capabilities; no automatic planning, testing, or delivery chain.",
-      "summary_zh": "精简的按需工程能力，不自动串联规划、测试或交付。",
+      "version": "0.2.0",
+      "summary_en": "Clarify a change, debug, review and check the result. Git publication is separate.",
+      "summary_zh": "澄清需求、排错、评审和验收。Git 发布能力单独选择。",
       "skills": [
         "brainstorming",
         "systematic-debugging",
-        "git-commit",
-        "github-pr-creation",
-        "github-pr-review",
-        "gh-fix-ci",
-        "gh-address-comments"
+        "requesting-code-review",
+        "verification-before-completion"
       ],
-      "benchmark_suites": [],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
+      "installable_manifest": "packs/engineering-workflow/manifest.json"
+    },
+    {
+      "name": "knowledge-ops",
+      "version": "0.2.0",
+      "summary_en": "Work with Notion, Linear and Sentry through authorized integrations.",
+      "summary_zh": "通过已授权的集成使用 Notion、Linear 和 Sentry。",
+      "skills": [
+        "linear",
+        "notion-knowledge-capture",
+        "notion-meeting-intelligence",
+        "notion-research-documentation",
+        "notion-spec-to-implementation",
+        "sentry"
       ],
-      "installable_manifest": "packs/engineering-workflow/manifest.json",
-      "historical_benchmark_suites": [
-        "core-routing-bilingual",
-        "engineering-workflow",
-        "release-quality-bilingual"
-      ]
+      "installable_manifest": "packs/knowledge-ops/manifest.json"
+    },
+    {
+      "name": "platform-apps",
+      "version": "0.2.0",
+      "summary_en": "Design and implement mobile, desktop and browser extension features.",
+      "summary_zh": "设计并实现移动端、桌面端和浏览器扩展功能。",
+      "skills": [
+        "ios",
+        "macos",
+        "android",
+        "swiftui-expert-skill",
+        "compose-skill",
+        "winui-app",
+        "chrome-ext-architect",
+        "ui-ux-pro-max"
+      ],
+      "installable_manifest": "packs/platform-apps/manifest.json"
     },
     {
       "name": "product-design",
-      "status": "stable",
-      "summary_en": "Research-first product, UI, motion, copy, and icon workflow for public-facing surfaces.",
-      "summary_zh": "面向公开界面的研究优先产品、UI、动效、文案与图标工作流。",
+      "version": "0.2.0",
+      "summary_en": "Research a product, design an interface and check interaction quality.",
+      "summary_zh": "产品调研、界面设计和交互质量检查。",
       "skills": [
         "saas-site-research",
         "frontend-design",
@@ -47,283 +146,50 @@
         "best-minds",
         "ui-ux-pro-max"
       ],
-      "benchmark_suites": [
-        "core-routing-bilingual",
-        "product-design-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
-      ],
       "installable_manifest": "packs/product-design/manifest.json"
     },
     {
-      "name": "context-systems",
-      "status": "stable",
-      "summary_en": "Context architecture for long tasks, compression, and durable memory design.",
-      "summary_zh": "面向长任务、压缩与长期记忆设计的上下文体系。",
-      "skills": [
-        "planning-with-files",
-        "context-fundamentals",
-        "context-compression",
-        "memory-systems",
-        "best-minds"
-      ],
-      "benchmark_suites": [
-        "core-routing-bilingual",
-        "context-systems-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
-      ],
-      "installable_manifest": "packs/context-systems/manifest.json"
-    },
-    {
       "name": "release-quality",
-      "status": "stable",
-      "summary_en": "Optional testing, review, and security capabilities for explicit acceptance or project requirements.",
-      "summary_zh": "供明确验收或项目要求使用的可选测试、审查与安全能力。",
+      "version": "0.2.0",
+      "summary_en": "Test, review, prepare commits and work with GitHub pull requests and CI.",
+      "summary_zh": "测试、评审、准备提交、处理 GitHub 拉取请求与持续集成。",
       "skills": [
-        "systematic-debugging",
         "test-driven-development",
         "verification-before-completion",
         "requesting-code-review",
         "receiving-code-review",
+        "git-commit",
+        "github-pr-creation",
         "github-pr-review",
-        "gh-fix-ci",
         "gh-address-comments",
-        "security-best-practices"
-      ],
-      "benchmark_suites": [
-        "engineering-workflow",
-        "release-quality-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
+        "gh-fix-ci",
+        "github-pr-merge"
       ],
       "installable_manifest": "packs/release-quality/manifest.json"
     },
     {
-      "name": "platform-apps",
-      "status": "stable",
-      "summary_en": "Cross-platform app decision pack for mobile, desktop, and browser-extension products.",
-      "summary_zh": "面向移动端、桌面端与浏览器扩展产品的跨平台决策 pack。",
-      "skills": [
-        "ios",
-        "macos",
-        "android",
-        "swiftui-expert-skill",
-        "compose-skill",
-        "winui-app",
-        "chrome-ext-architect",
-        "ui-ux-pro-max"
-      ],
-      "benchmark_suites": [
-        "platform-apps-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
-      ],
-      "installable_manifest": "packs/platform-apps/manifest.json"
-    },
-    {
       "name": "security-quality",
-      "status": "stable",
-      "summary_en": "Threat modeling, secure defaults, and ownership-aware security review.",
-      "summary_zh": "面向威胁建模、安全默认值与归属感知的安全质量 pack。",
+      "version": "0.2.0",
+      "summary_en": "Document trust boundaries, ownership and defensive defaults.",
+      "summary_zh": "梳理信任边界、维护归属和防护默认值。",
       "skills": [
         "security-best-practices",
         "security-threat-model",
         "security-ownership-map"
       ],
-      "benchmark_suites": [
-        "security-quality-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
-      ],
       "installable_manifest": "packs/security-quality/manifest.json"
     },
     {
       "name": "skill-authoring",
-      "status": "stable",
-      "summary_en": "Create, benchmark, and safely extend the skill system itself.",
-      "summary_zh": "创建、benchmark 并安全扩展 skill 系统本身。",
+      "version": "0.2.0",
+      "summary_en": "Write skills, test their trigger boundaries and assess third-party packages.",
+      "summary_zh": "编写技能、测试触发边界并评估第三方包。",
       "skills": [
         "creating-skills",
         "skill-creator",
-        "find-skills",
-        "planning-with-files",
-        "verification-before-completion"
-      ],
-      "benchmark_suites": [
-        "skill-authoring-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
+        "find-skills"
       ],
       "installable_manifest": "packs/skill-authoring/manifest.json"
-    },
-    {
-      "name": "docs-media",
-      "status": "stable",
-      "summary_en": "Document, notebook, slide, spreadsheet, screenshot, image, speech, transcription, and video workflows.",
-      "summary_zh": "面向文档、Notebook、幻灯片、表格、截图、图像、语音、转录与视频的工作流。",
-      "skills": [
-        "doc",
-        "pdf",
-        "jupyter-notebook",
-        "slides",
-        "spreadsheet",
-        "screenshot",
-        "speech",
-        "transcribe",
-        "imagegen",
-        "sora"
-      ],
-      "benchmark_suites": [
-        "docs-media-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot"
-      ],
-      "installable_manifest": "packs/docs-media/manifest.json"
-    },
-    {
-      "name": "knowledge-ops",
-      "status": "stable",
-      "summary_en": "Connected knowledge and operations workflows for Notion, Linear, and Sentry.",
-      "summary_zh": "面向 Notion、Linear 与 Sentry 的连接型知识与运营工作流。",
-      "skills": [
-        "linear",
-        "notion-knowledge-capture",
-        "notion-meeting-intelligence",
-        "notion-research-documentation",
-        "notion-spec-to-implementation",
-        "sentry"
-      ],
-      "benchmark_suites": [
-        "knowledge-ops-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "cursor",
-        "gemini-cli"
-      ],
-      "installable_manifest": "packs/knowledge-ops/manifest.json"
-    },
-    {
-      "name": "deploy-ops",
-      "status": "stable",
-      "summary_en": "Preview-first deployment workflows for Vercel, Netlify, and Render.",
-      "summary_zh": "面向 Vercel、Netlify 与 Render 的预览优先部署工作流。",
-      "skills": [
-        "netlify-deploy",
-        "render-deploy",
-        "vercel-deploy"
-      ],
-      "benchmark_suites": [
-        "deploy-ops-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
-      ],
-      "installable_manifest": "packs/deploy-ops/manifest.json"
-    },
-    {
-      "name": "automation-and-testing",
-      "status": "stable",
-      "summary_en": "Browser automation and specialized testing loops for UI flows and web games.",
-      "summary_zh": "面向 UI 流程与 Web 游戏的浏览器自动化与专项测试循环。",
-      "skills": [
-        "playwright",
-        "develop-web-game"
-      ],
-      "benchmark_suites": [
-        "automation-and-testing-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot"
-      ],
-      "installable_manifest": "packs/automation-and-testing/manifest.json"
-    },
-    {
-      "name": "backend-ai-apps",
-      "status": "stable",
-      "summary_en": "Backend and AI app framework workflows grounded in official docs and reusable scaffolds.",
-      "summary_zh": "基于官方文档与可复用脚手架的后端与 AI 应用框架工作流。",
-      "skills": [
-        "aspnet-core",
-        "chatgpt-apps",
-        "openai-docs"
-      ],
-      "benchmark_suites": [
-        "backend-ai-apps-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot"
-      ],
-      "installable_manifest": "packs/backend-ai-apps/manifest.json"
-    },
-    {
-      "name": "docs-data-core",
-      "status": "stable",
-      "summary_en": "Document, PDF, notebook, slide, spreadsheet, and screenshot workflows for core productivity tasks.",
-      "summary_zh": "面向文档、PDF、Notebook、幻灯片、表格与截图等核心生产力任务的工作流。",
-      "skills": [
-        "doc",
-        "pdf",
-        "jupyter-notebook",
-        "slides",
-        "spreadsheet",
-        "screenshot"
-      ],
-      "benchmark_suites": [
-        "docs-data-core-bilingual"
-      ],
-      "recommended_hosts": [
-        "codex",
-        "claude",
-        "copilot",
-        "cursor",
-        "gemini-cli"
-      ],
-      "installable_manifest": "packs/docs-data-core/manifest.json"
     }
-  ],
-  "updated_on": "2026-11-15"
+  ]
 }

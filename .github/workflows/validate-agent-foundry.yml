@@ -1,40 +1,48 @@
-name: validate-agent-foundry
+name: Agent Foundry checks
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
-    inputs:
-      scope:
-        description: 'Validation scope / 检查范围'
-        required: true
-        type: choice
-        options:
-          - workflow-assets
-          - benchmark-assets
-          - release-assets
 
 permissions:
   contents: read
 
+concurrency:
+  group: foundry-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
-    runs-on: ubuntu-latest
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: ubuntu-latest
+            python: "3.14"
+          - os: windows-latest
+            python: "3.12"
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-
-      - name: Validate workflow assets / 检查工作流资产
-        if: inputs.scope == 'workflow-assets'
-        run: python scripts/workflow_glue_doctor.py
-
-      - name: Validate benchmark assets / 检查评测资产
-        if: inputs.scope == 'benchmark-assets'
-        run: python scripts/benchmark_doctor.py
-
-      - name: Validate release assets / 检查发布资产
-        if: inputs.scope == 'release-assets'
-        run: python scripts/release_doctor.py
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check generated catalogs
+        run: python scripts/catalog.py
+      - name: Test exports, rollback, scenarios and documentation
+        run: python -m unittest discover -s tests -v
+      - name: Run the getting-started example
+        run: python scripts/demo.py
+      - name: Verify source files are unchanged
+        run: git diff --exit-code

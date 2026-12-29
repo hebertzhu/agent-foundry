@@ -1,11 +1,15 @@
-## Change / 改动
+## Outcome / 结果
 
-What changed and why? / 改了什么，为什么？
+What can someone do after this change? 改动后用户能完成什么？
 
-## Checks / 检查
+## Checks / 验证
 
-List checks actually run and their results; say when none ran. / 写实际检查及结果；没跑就说明。
+List the checks actually performed and the gaps. Separate exported files from live client behavior.
 
-## Scope / 边界
+列出实测和未测项，区分导出文件与真实客户端行为。
 
-Note remaining limitations, support claims, and any private content excluded. / 说明剩余限制、支持范围及排除的私有内容。
+## Compatibility / 兼容性
+
+Mention changed commands, outputs, migration or rollback instructions where relevant.
+
+如有变化，请注明命令、产物、迁移或回滚方式。

@@ -1,27 +1,16 @@
 ---
-name: "transcribe"
-description: "Use when the user wants to transcribe audio or video, extract speech to text, or label speakers with optional diarization; prefer the bundled `scripts/transcribe_diarize.py` and require `OPENAI_API_KEY`."
+name: transcribe
+description: "Produce transcripts, timestamps or speaker-separated text from supplied recordings. 从已有录音生成文稿、时间戳或分说话人文本。"
 ---
 
-# Transcribe
+# Transcribe recordings
 
-## Intent
-- Use for converting recordings into text, optional speaker diarization, and structured transcript output for meetings, interviews, or media assets.
+Check the available recording, language, output format and whether speaker separation matters. Preserve timing when extracting audio. Verify permission before sending a recording to an external tool. The optional `scripts/transcribe_diarize.py` accepts local files and supports `--dry-run` for offline inspection.
 
-## Default operating pattern
-1. Confirm the audio source, expected output format, and whether the user needs plain text or diarized output.
-2. Collect any hints that materially improve recognition quality: language, known speaker names, or reference audio.
-3. Prefer the bundled `scripts/transcribe_diarize.py` so the workflow remains deterministic and reusable.
-4. Start with the simplest successful output, then add diarization or richer structure only when the user actually needs it.
-5. Validate transcript quality, speaker labels, and segment boundaries before calling it done.
+Check names, numbers, overlapping voices and a sample near the end. Keep uncertain speech visibly marked. Use neutral speaker labels unless identity is established. Deliver an editable transcript or subtitle file with the requested timebase.
 
-## Bundled helper
-- `scripts/transcribe_diarize.py` supports transcription plus optional diarization with OpenAI audio models.
+## 简体中文
 
-## Pack fit
-- Included in: `docs-media`
-- Best for turning audio or video into reusable text artifacts.
+检查录音、语言、输出格式和说话人区分需求。提取音频时保留时序，向外部工具发送录音前核对权限。可选脚本 `scripts/transcribe_diarize.py` 接受本地文件，支持 `--dry-run` 离线检查。
 
-## Boundary
-- Do not ask the user to paste the API key into chat.
-- Do not overstate diarization confidence if the speaker separation is ambiguous.
+抽查人名、数字、重叠语音及结尾片段。听不清的位置明确标记，身份未经确认时使用中性说话人编号。按要求交付可编辑文稿或带时间信息的字幕文件。

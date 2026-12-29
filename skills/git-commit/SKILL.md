@@ -1,23 +1,16 @@
 ---
 name: git-commit
-description: "Stage and commit the authorized changes using repository conventions. Does not authorize push or PR creation. 用于已授权的暂存和提交，不自动授权 push 或 PR。"
-user-invocable: true
+description: "Stage and commit specifically requested changes using repository conventions. 按仓库惯例提交已授权的改动。"
 ---
 
-# git-commit
+# Commit scoped changes
 
-## English
+Check the current branch, unstaged diff, staged diff and recent commit style. Identify edits belonging to the request. Stage the intended hunks while preserving unrelated staging, nested repositories and private files. If the changes cannot be separated safely, stop before the commit and explain the conflict.
 
-Confirm that a commit is within authorization. Inspect repository status, the relevant diff, the staged files, and recent commit conventions. Stage only the requested change and preserve unrelated edits and nested repositories.
+Inspect what the commit will contain. Use a message describing the behavior and honor project checks and hooks. Verify the resulting revision and pending changes. Keep pushing, opening a pull request and deployment within their own authorization.
 
-Write a message describing the concrete behavior, following the repository's format. Do not impose Conventional Commits if the project does not use them. Follow required checks and hooks; an ordinary commit request does not add a separate verification or review pipeline. Never bypass hooks to make a commit succeed.
+## 简体中文
 
-Report the commit ID and remaining local changes. A local commit does not authorize push, PR, merge, or deployment.
+核对当前分支、工作区差异、暂存差异和近期提交风格。只暂存目标片段，保留无关暂存状态、嵌套仓库和私有文件。无法安全分离时，提交前说明冲突。
 
-## 中文
-
-确认提交在授权范围内，核对仓库状态、相关 diff、暂存文件和近期提交惯例。只暂存本次要求的改动，保留无关修改和嵌套仓库。
-
-提交信息写清具体行为，遵守仓库格式；项目未使用时不强加 Conventional Commits。遵守必需检查与 hooks，普通提交请求不追加独立验证或审查链，不绕过 hooks 换取成功。
-
-报告提交 ID 和剩余本地改动。本地提交不自动授权 push、PR、合并或部署。
+核对即将提交的内容，按项目惯例描述行为变化，遵守必需检查和钩子。完成后核对版本和剩余改动。推送、创建拉取请求与部署按各自授权执行。

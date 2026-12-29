@@ -1,30 +1,12 @@
 {
   "name": "engineering-workflow",
-  "version": "0.1.0",
-  "release_state": "stable",
-  "summary_en": "A small set of on-demand engineering capabilities; no automatic planning, testing, or delivery chain.",
-  "summary_zh": "精简的按需工程能力，不自动串联规划、测试或交付。",
+  "version": "0.2.0",
+  "summary_en": "Clarify a change, debug, review and check the result. Git publication is separate.",
+  "summary_zh": "澄清需求、排错、评审和验收。Git 发布能力单独选择。",
   "skills": [
     "brainstorming",
     "systematic-debugging",
-    "git-commit",
-    "github-pr-creation",
-    "github-pr-review",
-    "gh-fix-ci",
-    "gh-address-comments"
-  ],
-  "benchmark_suites": [],
-  "recommended_hosts": [
-    "codex",
-    "claude",
-    "copilot",
-    "cursor",
-    "gemini-cli"
-  ],
-  "portable": true,
-  "historical_benchmark_suites": [
-    "core-routing-bilingual",
-    "engineering-workflow",
-    "release-quality-bilingual"
+    "requesting-code-review",
+    "verification-before-completion"
   ]
 }

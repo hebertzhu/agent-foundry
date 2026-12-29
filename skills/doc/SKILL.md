@@ -1,80 +1,16 @@
 ---
-name: "doc"
-description: "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus the bundled `scripts/render_docx.py` for visual checks."
+name: doc
+description: "Create or revise an editable DOCX file and check layout, pagination and structure. 编写或修改可编辑 Word 文档并检查版式。"
 ---
 
+# Edit a Word document
 
-# DOCX Skill
+Inspect the source styles, section breaks, headers, tables and any revision requirements. Work on a copy. Reuse named styles and native lists or tables. Preserve fields, comments, citations and media that are outside the requested change. Check whether the chosen editor preserves complex elements on save.
 
-## When to use
-- Read or review DOCX content where layout matters (tables, diagrams, pagination).
-- Create or edit DOCX files with professional formatting.
-- Validate visual layout before delivery.
+Use an available document renderer or the bundled `scripts/render_docx.py` where its dependencies are present. Check page breaks, repeated headings, row splitting, images and footer placement. Reopen the DOCX to confirm content and editable structure. If only text was checked, mark pagination and appearance as unverified.
 
-## Workflow
-1. Prefer visual review (layout, tables, diagrams).
-   - If `soffice` and `pdftoppm` are available, convert DOCX -> PDF -> PNGs.
-   - Or use `scripts/render_docx.py` (requires `pdf2image` and Poppler).
-   - If these tools are missing, install them or ask the user to review rendered pages locally.
-2. Use `python-docx` for edits and structured creation (headings, styles, tables, lists).
-3. After each meaningful change, re-render and inspect the pages.
-4. If visual review is not possible, extract text with `python-docx` as a fallback and call out layout risk.
-5. Keep intermediate outputs organized and clean up after final approval.
+## 简体中文
 
-## Temp and output conventions
-- Use `tmp/docs/` for intermediate files; delete when done.
-- Write final artifacts under `output/doc/` when working in this repo.
-- Keep filenames stable and descriptive.
+先看源文档样式、分节、页眉、表格与修订要求，在副本上修改。复用已有样式、原生列表和表格，保留范围外的域、批注、引用和媒体。确认所用编辑器保存后能保留复杂元素。
 
-## Dependencies (install if missing)
-Prefer `uv` for dependency management.
-
-Python packages:
-```
-uv pip install python-docx pdf2image
-```
-If `uv` is unavailable:
-```
-python3 -m pip install python-docx pdf2image
-```
-System tools (for rendering):
-```
-# macOS (Homebrew)
-brew install libreoffice poppler
-
-# Ubuntu/Debian
-sudo apt-get install -y libreoffice poppler-utils
-```
-
-If installation isn't possible in this environment, tell the user which dependency is missing and how to install it locally.
-
-## Environment
-No required environment variables.
-
-## Rendering commands
-DOCX -> PDF:
-```
-soffice -env:UserInstallation=file:///tmp/lo_profile_$$ --headless --convert-to pdf --outdir $OUTDIR $INPUT_DOCX
-```
-
-PDF -> PNGs:
-```
-pdftoppm -png $OUTDIR/$BASENAME.pdf $OUTDIR/$BASENAME
-```
-
-Bundled helper:
-```
-python3 scripts/render_docx.py /path/to/file.docx --output_dir /tmp/docx_pages
-```
-
-## Quality expectations
-- Deliver a client-ready document: consistent typography, spacing, margins, and clear hierarchy.
-- Avoid formatting defects: clipped/overlapping text, broken tables, unreadable characters, or default-template styling.
-- Charts, tables, and visuals must be legible in rendered pages with correct alignment.
-- Use ASCII hyphens only. Avoid U+2011 (non-breaking hyphen) and other Unicode dashes.
-- Citations and references must be human-readable; never leave tool tokens or placeholder strings.
-
-## Final checks
-- Re-render and inspect every page at 100% zoom before final delivery.
-- Fix any spacing, alignment, or pagination issues and repeat the render loop.
-- Confirm there are no leftovers (temp files, duplicate renders) unless the user asks to keep them.
+用现有文档渲染器或依赖齐备时的 `scripts/render_docx.py` 检查分页、标题重复、跨页行、图像与页脚。重新打开 DOCX 核对内容和可编辑结构。只检查文本时标明分页与视觉效果未测。

@@ -1,23 +1,16 @@
 ---
 name: github-pr-creation
-description: "Prepare or create a GitHub pull request when requested; local preparation does not authorize publication. 用于明确要求的 PR 准备或创建，不自动合并。"
-user-invocable: true
+description: "Draft or open a GitHub pull request within the requested publication scope. 准备或按授权创建 GitHub 拉取请求。"
 ---
 
-# github-pr-creation
+# Prepare a pull request
 
-## English
+Check the base branch, head, included commits, current diff and repository template. Search for an existing pull request from the same branch. Explain the observable change, why it matters, actual checks and any migration or rollback details. Keep private paths, credentials and raw logs out.
 
-Identify the authorized branch and target, relevant commits or local changes, and the repository's PR template. Prepare a title and description centered on the final behavior, its purpose, and checks actually run or skipped.
+For a draft-only request, return the title and body in the conversation. If publication is authorized, use the intended branch and target, then verify the resulting URL, revision and draft status. Opening a pull request leaves merging and deployment separate.
 
-Commit, push, and create the PR only within the user's authorization. Do not include private context, unrelated edits, invented test results, or automatic benchmark claims. Run only requested or required checks, and do not bypass hooks. Use a structured body or a body file for multiline text.
+## 简体中文
 
-Report the PR URL if created; otherwise report the prepared result and exact publication boundary. PR creation does not authorize merge or deployment.
+核对目标分支、来源分支、提交范围、差异和仓库模板，先查看同一分支是否已有拉取请求。说明可观察变化、影响、实际检查以及必要的迁移或恢复信息。排除私有路径、凭据和原始日志。
 
-## 中文
-
-确定已授权分支、目标分支、相关提交或本地改动及仓库 PR 模板。标题和描述围绕最终行为、目的和实际跑过或未跑的检查。
-
-提交、push 和创建 PR 须在用户授权内。不包含私有上下文、无关修改、编造的测试结果或自动 benchmark 声明。只做要求或必需的检查，不绕过 hooks；多行正文使用结构化参数或正文文件。
-
-已创建就报告 PR 链接，否则说明准备好的结果和发布边界。创建 PR 不自动授权合并或部署。
+只要求文稿时在会话中给出标题与正文。授权发布时使用指定分支和目标，核对结果链接、提交和草稿状态。创建拉取请求后，合并和部署仍单独处理。

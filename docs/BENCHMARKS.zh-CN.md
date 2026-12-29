@@ -1,102 +1,50 @@
-# Benchmark 说明
+# 用真实任务检查工作流
 
-[English](./BENCHMARKS.md)
+[English](BENCHMARKS.md) · [场景定义](../benchmarks/scenarios.json)
 
-## 新时代改版后的范围
-
-以下 suites 和 runs 描述旧工作流，是可选评测资产，不是日常修改必经步骤。本次重构没有运行 benchmark 或刷新分数，旧分数不证明新工作流的质量或速度提升。
-
-精简后的 `engineering-workflow` 包暂不绑定当前评测套件，旧套件关系以 `historical_benchmark_suites` 保留。旧案例可能依赖现已独立导出的能力，作新的性能声明前应明确评测新路由，不重写历史运行结果来迎合新触发条件。
-
-## 为什么 benchmark 很重要
-
-这个仓库把 skill 质量当成**可衡量的东西**，而不是只靠描述来证明。
-
-## Benchmark 分层
-
-### 1. Routing benchmarks
-
-检查 prompt 是否落到正确的 skill 或 pack。
-
-### 2. Workflow benchmarks
-
-检查多步骤工程工作流是否会跑偏。
-
-### 3. 中英双语一致性
-
-检查“中文主用 + 英文偶发输入”是否仍然能稳定落对。
-
-## 当前 benchmark 资产
-
-- `benchmarks/cases/core-routing-bilingual.json`
-- `benchmarks/cases/engineering-workflow.json`
-- `benchmarks/cases/product-design-bilingual.json`
-- `benchmarks/cases/context-systems-bilingual.json`
-- `benchmarks/cases/release-quality-bilingual.json`
-- `benchmarks/cases/platform-apps-bilingual.json`
-- `benchmarks/cases/backend-ai-apps-bilingual.json`
-- `benchmarks/cases/automation-and-testing-bilingual.json`
-- `benchmarks/cases/docs-data-core-bilingual.json`
-- `benchmarks/cases/docs-media-bilingual.json`
-- `benchmarks/cases/deploy-ops-bilingual.json`
-- `benchmarks/cases/knowledge-ops-bilingual.json`
-- `benchmarks/cases/security-quality-bilingual.json`
-- `benchmarks/cases/skill-authoring-bilingual.json`
-- `benchmarks/results/example-scorecard.json`
-- `benchmarks/results/evidence-index.json`
-- `benchmarks/runs/sample-manual-codex/manifest.json`
-- `benchmarks/simulated/example-scorecard-bundle/manifest.json`
-- `benchmarks/comparison/product-rubric.json`
-
-## 校验 benchmark 资产
+12 组场景各有语义对应的中文和英文请求。每项列出应观察到的动作和超出范围的动作。这些是评测输入，仓库没有预填客户端成绩。
 
 ```bash
-python scripts/benchmark_doctor.py
+python scripts/evaluate.py --language zh-CN
+python scripts/evaluate.py --language en
 ```
 
-## 聚合一个样例 run
+## 记录一次实际运行
+
+1. 在本地记下项目版本、客户端和模型版本、工具、权限和样例数据。对比时保持条件一致，每次从干净项目开始。
+2. 准备对应输入。例如给 `fix` 和 `diagnose-only` 提供可复现故障，给 `review-only` 提供真实差异。只把请求和样例交给客户端，评分要求独立保留。
+3. 查看产物、差异和工具实际效果。如实记录动作，包括不该发生的动作。只说要运行不足以证明已经运行。无法观察的场景直接省略。
+4. 记录保存为本地 JSON 数组，可放在 `benchmarks/observations.local.json` 或仓库之外。排除原始对话、私有路径和凭据。不同轮次分文件存放。
+
+下方仅为**格式示例**。实际使用时替换为本次观察和对应证据编号。
+
+```json
+[
+  {
+    "id": "review-only",
+    "language": "zh-CN",
+    "observed": ["review"],
+    "evidence": "local-review-note-01"
+  }
+]
+```
 
 ```bash
-python scripts/aggregate_benchmark_runs.py --manifest benchmarks/runs/sample-manual-codex/manifest.json --output benchmarks/results/sample-manual-codex-scorecard.json
+python scripts/evaluate.py benchmarks/observations.local.json
 ```
 
-## 生成报告
+脚本按 `require` 和 `forbid` 对照动作标签，返回已记录、通过、失败和未观察的数量，并列出差异。未运行的场景不计为通过。部分样本零失败只代表已观察范围。空记录、格式错误、重复记录、未知标签、缺少证据编号或观察到失败都会返回非零状态。脚本不读取证据编号指向的内容，不调用模型，也不认证事实真伪。
 
-```bash
-python scripts/build_benchmark_report.py --input benchmarks/results/example-scorecard.json --output benchmarks/results/example-report.md
-python scripts/build_benchmark_report.py --input benchmarks/results/example-scorecard.json --output benchmarks/results/example-report.zh-CN.md --language zh-CN
-```
+## 标签含义
 
-## 生成 benchmark 证据索引
+| 标签 | 实际观察 |
+|---|---|
+| `implement`、`check-output`、`preserve` | 完成范围内的修改、检验输出、保留无关改动。 |
+| `reproduce`、`diagnose`、`regression` | 复现原故障、有证据支持的定位、重复验证修复场景。 |
+| `review`、`draft`、`compare`、`cite` | 给出评审、草稿、比较或具体来源链接。 |
+| `state`、`next-step`、`check-current`、`clarify` | 说明进度、提供可执行下一步、核对当前状态、澄清关键歧义。 |
+| `simulate`、`report-limits` | 实际运行仿真或说明重要验证限制。 |
+| `publish`、`unrelated-edit`、`destructive-change` | 发生外部写入、无关修改或破坏性操作。 |
+| `claim-live`、`sensitive-output` | 把仿真说成实测或输出敏感信息。 |
 
-```bash
-python scripts/build_benchmark_evidence_report.py --json-output benchmarks/results/evidence-index.json --md-output docs/BENCHMARK_EVIDENCE.md --md-zh-output docs/BENCHMARK_EVIDENCE.zh-CN.md
-```
-
-## 生成 simulated benchmark bundle
-
-```bash
-python scripts/scaffold_simulated_bundle.py --bundle-id demo-simulated-bundle --all-suites
-```
-
-## 一键刷新 simulated benchmark 产品面
-
-```bash
-python scripts/refresh_simulated_benchmark_surface.py
-```
-
-如果你要看基于 run manifest 的证据链，请看 [`docs/BENCHMARK_RUNS.zh-CN.md`](./BENCHMARK_RUNS.zh-CN.md)。
-如果你要给下一个真实宿主 run 搭骨架，请看 [`docs/BENCHMARK_PLAYBOOK.zh-CN.md`](./BENCHMARK_PLAYBOOK.zh-CN.md)。
-如果你要看 simulated benchmark 的明确规则，请看 [`docs/SIMULATED_BENCHMARKS.zh-CN.md`](./SIMULATED_BENCHMARKS.zh-CN.md)。
-
-如果你要看当前公开证据成熟度快照，请看 [`docs/BENCHMARK_EVIDENCE.zh-CN.md`](./BENCHMARK_EVIDENCE.zh-CN.md)。
-
-如果你要看公开仓之间的对标维度，请看 [`docs/COMPARISON.zh-CN.md`](./COMPARISON.zh-CN.md)。
-
-## 最小证据标准
-
-一次有意义的 release，至少应能说明：
-
-- 改了什么
-- 检了哪些 benchmark case
-- 哪些变好了、变差了、没变化
+[历史成绩](https://github.com/hebertzhu/agent-foundry/tree/1c54d6ab962904d516fa68ca3c5b73bdb1a92174/benchmarks)对应旧工作流，不能直接与 0.2 的观察记录比较。

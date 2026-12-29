@@ -1,27 +1,16 @@
 ---
-name: "sentry"
-description: "Use when the user wants to inspect Sentry issues or events, summarize recent production errors, or pull basic Sentry health data; prefer the current host's Sentry connector when available, otherwise use the bundled read-only API helper with `SENTRY_AUTH_TOKEN`."
+name: sentry
+description: "Read Sentry issues and events to summarize production errors and the affected release. 只读分析 Sentry 事件、影响和版本。"
 ---
 
-# Sentry
+# Triage Sentry events
 
-## Intent
-- Use for read-only Sentry issue inspection, error summarization, event lookups, and lightweight production-health triage.
+Resolve organization, project, environment and time range. Use the available Sentry integration or the bundled `scripts/sentry_api.py` with locally configured authentication. Start with affected users, frequency, first and last occurrence and the deployment timeline. Inspect a representative event only as needed.
 
-## Default operating pattern
-1. Confirm scope first: organization, project, environment, time range, and whether the user wants issue lists, issue detail, or event detail.
-2. Prefer the current host's Sentry connector if it exists; otherwise use `scripts/sentry_api.py` with a locally configured `SENTRY_AUTH_TOKEN`.
-3. Read before summarizing: list issues first, then drill into a specific issue or event only when needed.
-4. Redact sensitive data and avoid dumping raw stack traces unless the user explicitly asks for deeper debugging detail.
-5. Return a clear operational summary: what is happening, how severe it looks, and which issue or event should be investigated next.
+Report redacted frames, the earliest relevant application boundary, the affected release and a next check. Correlation with a deployment does not prove cause. Exclude tokens, personal data and raw request bodies. Keep issue state unchanged.
 
-## Bundled helper
-- `scripts/sentry_api.py` provides deterministic, read-only Sentry API calls for issues and events.
+## 简体中文
 
-## Pack fit
-- Included in: `knowledge-ops`
-- Keep the public version read-only, reproducible, and safe for production support workflows.
+确认组织、项目、环境和时间范围。使用已有 Sentry 连接或随附的 `scripts/sentry_api.py`，认证信息留在本地。先核对受影响用户、频次、首次和最近发生时间与部署记录，再按需读取代表性事件。
 
-## Boundary
-- Do not request users to paste tokens into chat; ask them to set `SENTRY_AUTH_TOKEN` locally.
-- Do not mutate Sentry state or claim root cause unless the issue or event evidence supports it.
+报告脱敏调用位置、相关应用边界、受影响版本和下一项检查。部署时间相关性不足以证明原因。排除令牌、个人信息和原始请求正文，保持事项状态不变。

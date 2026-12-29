@@ -11,8 +11,7 @@ Primary docs:
 ## Default Version Choice
 
 - Prefer the latest stable .NET and ASP.NET Core for new production work.
-- As of March 2026, that means `net10.0` unless the repository or user request says otherwise.
-- Treat ASP.NET Core 11 as preview. Do not adopt preview APIs by default.
+- Consult the [current .NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) and target hosting environment. Use preview APIs only within scope.
 - If the repository already targets `net8.0`, `net9.0`, or another framework, stay within that target unless the task is explicitly an upgrade.
 
 ## Template Short Names

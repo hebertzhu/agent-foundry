@@ -1,24 +1,16 @@
 ---
 name: ios
-description: "用于 iOS / iPhone 平台规范问题：当用户要做 iOS 界面规则、导航、touch targets、safe area、Dynamic Type、Dark Mode、无障碍或 HIG 合规审查时使用。Prefer `swiftui-expert-skill` when the task is SwiftUI 代码架构、API 使用或性能优化；Combine with it when 平台规则需要落到 SwiftUI 实现。"
-user-invocable: true
+description: "Plan or review iPhone and iPad navigation, presentation and accessible controls. 规划或评审 iPhone 与 iPad 交互。"
 ---
 
-# ios
+# iOS interaction design
 
-## Intent
-- 用于 iOS / iPhone 平台规范问题：当用户要做 iOS 界面规则、导航、touch targets、safe area、Dynamic Type、Dark Mode、无障碍或 HIG 合规审查时使用。Prefer `swiftui-expert-skill` when the task is SwiftUI 代码架构、API 使用或性能优化；Combine with it when 平台规则需要落到 SwiftUI 实现。
+Start with the navigation hierarchy and which state a user expects to return to. Use a push for hierarchy and a sheet for a bounded task when consistent with the app. On larger windows decide when the list and detail belong side by side.
 
-## Default operating pattern
-1. Identify the target platform, form factor, and native system constraints.
-2. Choose native patterns before inventing custom behavior.
-3. Translate platform rules into implementable UI, architecture, or code guidance.
-4. Check accessibility, ergonomics, lifecycle, and integration edges.
-5. Return a concrete implementation path instead of vague platform advice.
+Check safe areas, keyboard changes, back gestures, dismissal with unsaved work, Dynamic Type and VoiceOver order. Include compact and expanded layouts when both are supported.
 
-## Pack fit
-- Included in: `platform-apps`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not answer iOS UI questions with generic cross-platform advice only.
+从导航层次和用户返回时需要保留的状态开始。结合现有应用选择层级推进或独立任务面板。大屏下明确列表和详情是否并排。
+
+检查安全区域、键盘变化、返回手势、未保存内容关闭行为、动态字体和读屏顺序。支持不同尺寸时同时核对紧凑和展开布局。

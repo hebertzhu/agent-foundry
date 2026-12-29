@@ -1,58 +1,24 @@
-# 支持矩阵
+# 项目支持范围
 
-[English](./SUPPORT_MATRIX.md)
+[English](SUPPORT_MATRIX.md) · [安装说明](INSTALL.zh-CN.md)
 
-## 新时代工作流的范围
+Agent Foundry 导出完整的 [Agent Skills](https://agentskills.io/specification) 目录。工作流也采用技能格式，负责项目级任务。每个目录保留大小写准确的 `SKILL.md`，随附脚本、素材、参考资料和界面元数据一起复制。导出器不安装客户端本身。
 
-[新时代约定](../workflows/new-era/COMMAND.zh-CN.md)可阅读后手动适配。下列路径说明现有导出器实现，不代表本次改版重新完成了宿主运行验证。本次不改变全局 Codex 设置，不安装 hooks、MCP 或凭据。旧会话证据只适用于旧工作流，本次不新增宿主支持声明。
+| 客户端与官方参考 | `--host` | 项目内输出 |
+|---|---|---|
+| [Codex](https://developers.openai.com/codex/skills/) | `codex` | `.agents/skills/<name>/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `claude` | `.claude/skills/<name>/` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `copilot` | `.github/skills/<name>/` |
+| [Cursor 项目目录](https://cursor.com/docs/context/skills) | `cursor` | `.cursor/skills/<name>/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` | `.gemini/skills/<name>/` |
 
-直接安装能力包和生成工作流资产分别说明，两者都不自动启动工作流。计划支持的宿主仍为计划状态。
+## 测试可以证明什么
 
-## 支持等级
+- **项目导出。** [集成测试](../tests/test_install.py)覆盖全部包与目标组合，比较目录内容、恢复旧文件、检查文件名大小写，并实际运行复制出的 Notebook 工具。持续集成还会模拟写入失败。
+- **客户端发现。** 需要兼容版本的客户端识别项目目录。部分客户端会读取多个路径，同一项目里无需向每个位置重复复制相同技能。插件与个人技能也可能重名。
+- **实际运行。** 仓库测试不会启动五个客户端、核验账号权益或衡量模型效果。专项脚本可能另需浏览器、编辑器、Node、SDK、系统权限或已授权的 API 调用。运行前先看对应说明。
+- **手动使用。** 其他客户端可按[项目约定](../examples/codex/AGENTS.zh-CN.md)自行适配。表外客户端没有自动导出实现。
 
-- **First-class**：已经有原生或直接 pack 安装流程
-- **Generated**：仓库可以生成宿主所需的派生配置 / prompt 资产
-- **Planned**：已经纳入目标，但当前还没实现
+## 在真实客户端验证
 
-## 宿主矩阵
-
-| 宿主 | 等级 | 当前路径 / 输出 | 说明 |
-|---|---|---|---|
-| Codex | First-class | `.codex/skills` | 原生 pack 复制流 |
-| Claude Code | First-class | `.claude/skills` | 原生目录式安装 |
-| GitHub Copilot coding agent / CLI | First-class | `.github/skills` | 对齐 GitHub Agent Skills 结构 |
-| Cursor | Generated | `.cursor/rules/*.mdc` | 从 public skills 生成规则文件 |
-| Gemini CLI | Generated | `.gemini/GEMINI.md` | 从 pack 摘要生成 context file |
-| Windsurf | Planned | TBD | 公开 adapter 还未提交 |
-| JetBrains + Copilot agent workflows | Planned | TBD | 等待更稳定的公开适配模式 |
-| Cline / Roo Code | Planned | TBD | 计划通过 prompt/rule 导出层支持 |
-
-## Workflow 打包矩阵
-
-| 宿主 | Workflow 打包等级 | 当前路径 / 输出 | 说明 |
-|---|---|---|---|
-| Codex | Generated | `.codex/skills/agent-foundry-workflow-<workflow>` | 导出为生成式 Codex workflow skills，并包含 `SKILL.md` 与 `agents/openai.yaml` |
-| Claude Code | Generated | `.claude/commands/agent-foundry/*.md` | 从 `workflows/` 导出为项目级 slash commands |
-| GitHub Copilot coding agent / CLI | Generated | `.github/agents/*.agent.md` | 导出为可复用 custom agent profiles |
-| Cursor | Generated | `.cursor/rules/agent-foundry-workflow-<workflow>.mdc` | 从 `workflows/` 导出为 workflow 专用的 Cursor rules |
-| Gemini CLI | Generated | `.gemini/GEMINI.md` | 把 workflow 指引和所选 skills 一起导出到 Gemini 上下文文件 |
-| Windsurf | Planned | TBD | 暂未公开实现 |
-| JetBrains + Copilot agent workflows | Planned | TBD | 等待更稳定的公开适配模式 |
-| Cline / Roo Code | Planned | TBD | 计划通过后续导出层支持 |
-
-## 参考来源
-
-- Codex skills：<https://developers.openai.com/codex/skills>
-- Codex AGENTS.md：<https://developers.openai.com/codex/guides/agents-md>
-- Claude Code slash commands：<https://docs.anthropic.com/en/docs/claude-code/slash-commands>
-- GitHub Copilot Agent Skills：<https://docs.github.com/en/copilot/concepts/agents/about-agent-skills>
-- GitHub Copilot CLI：<https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-copilot-cli>
-- Cursor Rules：<https://docs.cursor.com/en/context/rules>
-- Codex CLI getting started：<https://help.openai.com/en/articles/11096431-openai-codex-ci-getting-started>
-- Gemini CLI 官方仓库：<https://github.com/google-gemini/gemini-cli>
-
-## Workflow glue 说明
-
-仓库还额外提供了 `workflows/` 下的一组可复用工作流资产。
-
-这组资产可以跨宿主复用，但只有上表里已经有提交导出路径的宿主，才应被视为 Generated workflow packaging。
+用临时项目打开选中的技能。记录客户端版本、实际目录、入口是否可见、显式选择能否加载随附资料。分别试一个匹配的请求和一个停止位置不同的相近请求，核对实际文件和操作。如何区分预期与观察见[行为检查](BENCHMARKS.zh-CN.md)。

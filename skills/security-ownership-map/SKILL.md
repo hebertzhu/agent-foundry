@@ -1,24 +1,16 @@
 ---
 name: security-ownership-map
-description: "Analyze git repositories to build a security ownership topology (people-to-file), compute bus factor and sensitive-code ownership, and export CSV/JSON for graph databases and visualization. Trigger only when the user explicitly wants a security-oriented ownership or bus-factor analysis grounded in git history (for example: orphaned sensitive code, security maintainers, CODEOWNERS reality checks for risk, sensitive hotspots, or ownership clusters). Do not trigger for general maintainer lists or non-security ownership questions."
-user-invocable: true
+description: "Document ownership and backup coverage for sensitive project components. 整理关键组件的维护归属和备份责任。"
 ---
 
-# security-ownership-map
+# Document maintenance ownership
 
-## Intent
-- Analyze git repositories to build a security ownership topology (people-to-file), compute bus factor and sensitive-code ownership, and export CSV/JSON for graph databases and visualization. Trigger only when the user explicitly wants a security-oriented ownership or bus-factor analysis grounded in git history (for example: orphaned sensitive code, security maintainers, CODEOWNERS reality checks for risk, sensitive hotspots, or ownership clusters). Do not trigger for general maintainer lists or non-security ownership questions.
+Use the agreed component list, documented team responsibilities and current ownership files. Distinguish an accountable team from recent contributors. Confirm the date and scope of each source. Label disputed or missing responsibility assignments for review.
 
-## Default operating pattern
-1. Identify assets, trust boundaries, attacker assumptions, and sensitive flows.
-2. Inspect the current implementation or design surface that creates risk.
-3. Rank issues by impact, likelihood, and exploitability.
-4. Recommend the smallest safe-by-default changes that materially reduce exposure.
-5. Note verification steps and any residual risk that still remains.
+Prefer team-level summaries with primary owner, backup, scope and source. Exclude personal contact data and private operational details. Share only with the intended audience. Record suggested ownership changes separately from approved assignments.
 
-## Pack fit
-- Included in: `security-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use for generic maintainer lists that do not involve security ownership.
+依据约定的组件清单、团队职责说明和当前归属文件整理信息。区分责任团队与近期贡献者，核对资料日期及适用范围。职责有争议或缺失时标为待核实。
+
+优先按团队汇总主要负责人、备份、范围和来源，排除个人联系方式和私有运维细节。仅在目标读者范围内共享。建议的责任变更与已批准分配分开注明。

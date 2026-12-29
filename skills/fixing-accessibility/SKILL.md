@@ -1,24 +1,16 @@
 ---
 name: fixing-accessibility
-description: "用于无障碍审查与修复：当用户要检查或修 HTML 可访问性、ARIA、键盘导航、焦点管理、颜色对比、表单错误、dialog 或 WCAG 合规时使用。Combine with `frontend-design` or `ui-ux-pro-max` when 先做界面方案再做无障碍验收；Do not use for 纯视觉改版或一般性能优化。"
-user-invocable: true
+description: "Evaluate and fix keyboard, focus, naming, reading order or contrast barriers in a user flow. 排查键盘、焦点、读屏与对比度障碍。"
 ---
 
-# fixing-accessibility
+# Fix accessibility barriers
 
-## Intent
-- 用于无障碍审查与修复：当用户要检查或修 HTML 可访问性、ARIA、键盘导航、焦点管理、颜色对比、表单错误、dialog 或 WCAG 合规时使用。Combine with `frontend-design` or `ui-ux-pro-max` when 先做界面方案再做无障碍验收；Do not use for 纯视觉改版或一般性能优化。
+Walk the affected path without a pointer. Identify the first unreachable control, missing name, ambiguous status or lost focus. Prefer native elements and visible labels. For dialogs check initial focus, containment, dismissal and return to the trigger. For forms associate errors with the corresponding field.
 
-## Default operating pattern
-1. Clarify audience, surface, success metric, and implementation boundary.
-2. Study relevant patterns, references, or constraints before proposing a direction.
-3. Define structure, interaction, copy, and visual hierarchy with a reusable rationale.
-4. Pressure-test accessibility, motion, maintainability, and platform fit.
-5. Return a concise recommendation and the next implementation move.
+Repeat the path at zoom and with long text. Inspect the accessibility tree or a screen reader if available. Label automated results and manual observations separately and limit conformance statements to the tested scope.
 
-## Pack fit
-- Included in: `product-design`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use as a catch-all for every visual preference disagreement.
+不用指针走受影响流程，定位首个无法到达的控件、缺失名称、含糊状态或焦点丢失。优先使用原生元素和可见标签。对话框检查初始焦点、限制范围、关闭和焦点返回，表单错误关联对应字段。
+
+在放大和长文本条件下复测。可用时查看无障碍树或实测读屏，区分自动结果与人工观察，只对覆盖范围作结论。

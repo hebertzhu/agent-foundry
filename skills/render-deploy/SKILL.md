@@ -1,25 +1,16 @@
 ---
-name: "render-deploy"
-description: "Use when the user wants to deploy, publish, or set up an application on Render; prefer the Git-backed Blueprint flow with `render.yaml`, validate when the Render CLI is available, and return a dashboard deeplink plus next steps."
+name: render-deploy
+description: "Prepare a Render Blueprint or verify an authorized service deployment. 编写 Render Blueprint 或验证服务部署。"
 ---
 
-# Render Deploy
+# Deploy on Render
 
-## Intent
-- Use for Render deployment planning, `render.yaml` authoring, and Git-backed Blueprint handoff with a reproducible deploy path.
+Determine the service type, root directory, runtime, build and start commands, port, health check and required storage. Use the existing service or `render.yaml` when appropriate. Separate secret references from committed configuration and identify resources that incur costs.
 
-## Default operating pattern
-1. Confirm the repository already has a pushed Git remote before designing the deploy flow; if not, stop and ask the user to push the repo first.
-2. Analyze the app shape and decide whether the Blueprint should include a web service, static site, worker, cron job, or supporting datastore.
-3. Create or update a minimal `render.yaml` that keeps secrets unresolved and documents the actual build, start, and runtime requirements.
-4. If the Render CLI is available, run `render blueprints validate`; otherwise, call out the missing validation step clearly instead of pretending it was checked.
-5. Convert the Git remote to an HTTPS URL if needed, then build the Blueprint deeplink as `https://dashboard.render.com/blueprint/new?repo=<HTTPS_REPO_URL>`.
-6. Return the deeplink and the next manual steps: push `render.yaml`, fill secrets, apply the Blueprint, and monitor the first deploy in Render.
+Prepare a Blueprint independently of publication. For a requested deployment, verify the linked repository and revision, validate the configuration with an available tool, watch the service status and check its intended endpoint. Report any pending setup without treating a dashboard link as a live service.
 
-## Pack fit
-- Included in: `deploy-ops`
-- Favor the reproducible Blueprint path over host-specific automation or private deployment glue.
+## 简体中文
 
-## Boundary
-- Do not continue with a Blueprint flow if the repository is not pushed to a supported Git host.
-- Do not assume image-backed direct deploys, MCP automation, or pre-created infrastructure unless the current environment already exposes them.
+确认服务类型、根目录、运行时、构建与启动命令、端口、健康检查和存储。按需复用已有服务或 `render.yaml`，把密钥引用与提交配置分开，指出付费资源。
+
+配置编写可以独立完成。要求部署时核对关联仓库和版本，使用现有工具验证配置，跟踪服务状态并检查目标端点。说明待处理的设置，区分控制台链接与实际可用服务。

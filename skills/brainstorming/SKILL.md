@@ -1,19 +1,16 @@
 ---
 name: brainstorming
-description: "Explore an unresolved product or design direction; not routine fixes or clearly specified changes. 用于方向未定的产品或设计探索，不用于明确的小改动。"
-user-invocable: true
+description: "Explore an unresolved product or design decision when the user wants options or the direction is open. 在产品或设计方向未定时比较方案。"
 ---
 
-# brainstorming
+# Choose a direction
 
-## English
+Identify the user, the outcome and the decision still open. Read existing constraints and examples first. Ask a focused question only if the answer changes the proposed solution or the cost of reversing it.
 
-Use when the product goal, audience, or interaction direction is still open. Read existing context first. Ask only questions whose answers change the solution. Compare options only when there is a real tradeoff, then give a concrete recommendation.
+When there is a real trade-off, compare alternatives on the same dimensions and recommend one. Offer a concrete example or a low-cost way to test the riskiest assumption. Stop at discussion for an advice-only request. Continue a requested implementation when the decision is settled.
 
-Continue implementation when it is already authorized and the important uncertainty is resolved. Respect a request to discuss first or wait. Do not create plan files, require approval rounds, or start a design-to-delivery chain for every creative change.
+## 简体中文
 
-## 中文
+先弄清使用者、预期结果和尚未决定的问题。阅读现有约束与样例，只有答案会改变方案或返工成本时才追问。
 
-产品目标、受众或交互方向仍开放时使用，先读已有上下文。只问会改变方案的问题；有真实取舍才比较选项，并给具体建议。
-
-已有实现授权且关键歧义解决时继续动手；用户要求先讨论或等待时遵守。不为每次创作生成计划文件、设置审批轮次或启动设计到交付的流程链。
+存在真实取舍时，按一致标准比较备选并给出建议。用具体例子或低成本试验证明最关键的假设是否成立。只要求讨论时到此为止，已要求实施且方向明确时继续。

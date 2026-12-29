@@ -1,21 +1,19 @@
-# Public repository contract
+# Agent Foundry
 
-Follow the [new-era workflow](workflows/new-era/COMMAND.md): read necessary context, implement within scope, and report the result. Load skills and supporting material only when needed. Do not turn ordinary edits into mandatory planning, delegation, testing, or release chains.
+Use the [project workflow](workflows/agent-foundry/SKILL.md). Change the requested behavior, keep unrelated work intact and check the result in proportion to the change.
 
-- Preserve user changes. Keep external writes, Git publication, credentials, and irreversible operations within authorization.
-- Do not copy private prompts, preferences, paths, project facts, credentials, sessions, logs, or raw host configuration into public assets. Use neutral examples.
-- Keep main product documentation in English and Simplified Chinese. Keep root instructions short; put detail in workflows, skills, and references.
-- When a skill or pack changes, update affected catalog and pack memberships and review the README, support matrix, and benchmark scope. Do not manufacture benchmark results.
-- Run checks when requested or required by the project. Harness edits do not automatically start governance scripts. State what was and was not checked before making readiness claims.
-- Separate direct install, generated adapter, manual workflow, and planned support. Claim only what implementation or current evidence establishes.
+- Keep public examples free of private prompts, paths, credentials, logs and machine configuration.
+- Keep the main documentation in English and Simplified Chinese. Keep instructions short and place optional detail beside the skill that uses it.
+- For skill or pack changes, check the matching manifest, generated catalogs, support table and relevant scenario. Run `python scripts/catalog.py --write` to refresh indexes.
+- For installer, workflow or catalog changes, run `python -m unittest discover -s tests`. Distinguish file-level tests from live host runs.
+- Only publish, merge or deploy within the user's authorization.
 
 ## 中文
 
-按[新时代工作流](workflows/new-era/COMMAND.zh-CN.md)执行：读必要上下文，在范围内实现，说明结果。Skills 和资料按需加载；普通修改不自动进入计划、委派、测试或发布链。
+遵循[项目工作流](workflows/agent-foundry/SKILL.md)。按目标修改，保留无关内容，验证受影响的行为。
 
-- 保留用户改动；外部写入、Git 发布、凭据和不可逆操作须在授权内。
-- 不复制私有提示、偏好、路径、项目事实、凭据、会话、日志或原始宿主配置；示例保持中性。
-- 主要产品文档保持中英双语，根指令保持短小，细节放在 workflows、skills 和 references。
-- Skill 或 pack 改动应同步受影响的目录与成员关系，并核对 README、支持矩阵及评测范围；不编造结果。
-- 用户要求或项目明确要求时才运行检查；harness 修改不自动启动治理脚本。声明可用性时说明已查和未查部分。
-- 直接安装、生成适配、手动使用和计划支持分别说明，能力声明须有实现或当前证据支持。
+- 公开示例不得带入私有提示、路径、凭据、日志或机器配置。
+- 主要文档保持中英双语。简短指令放在入口，专项资料放在对应技能旁。
+- 改动技能或包时核对清单、生成目录、支持表与相关场景。运行 `python scripts/catalog.py --write` 刷新索引。
+- 修改安装器、工作流或目录后运行 `python -m unittest discover -s tests`。区分文件级测试与真实宿主运行。
+- 只在用户授权范围内发布、合并或部署。

@@ -8,7 +8,7 @@ Primary docs:
 
 ## Versioning Default
 
-- For new production apps in March 2026, prefer `net10.0`
+- Check the [current .NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) and deployment environment before choosing a target.
 - For existing apps, match the repository's target framework unless the task is explicitly an upgrade
 - Before using a new API, confirm it exists in the target framework
 

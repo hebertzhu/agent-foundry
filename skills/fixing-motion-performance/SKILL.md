@@ -1,24 +1,16 @@
 ---
 name: fixing-motion-performance
-description: "用于动画性能审查与修复：当用户说动画卡顿、transition 发抖、scroll-linked motion 不顺、blur 太重，或要审查 CSS/JS 动画性能时使用。Combine with `frontend-design` or `ui-ux-pro-max` when 先做动效设计再做性能收口；Do not use for 纯视觉方向选择或非动效性能问题。"
-user-invocable: true
+description: "Diagnose jank, layout shifts and scroll or animation performance issues. 诊断动画掉帧、布局偏移和滚动卡顿。"
 ---
 
-# fixing-motion-performance
+# Check motion performance
 
-## Intent
-- 用于动画性能审查与修复：当用户说动画卡顿、transition 发抖、scroll-linked motion 不顺、blur 太重，或要审查 CSS/JS 动画性能时使用。Combine with `frontend-design` or `ui-ux-pro-max` when 先做动效设计再做性能收口；Do not use for 纯视觉方向选择或非动效性能问题。
+Capture the same interaction with consistent device, viewport and data. Use a performance trace to separate scripting, layout, paint, image decoding and compositing costs. Isolate one animation or listener at a time. Compare an idle baseline with the problematic interval.
 
-## Default operating pattern
-1. Clarify audience, surface, success metric, and implementation boundary.
-2. Study relevant patterns, references, or constraints before proposing a direction.
-3. Define structure, interaction, copy, and visual hierarchy with a reusable rationale.
-4. Pressure-test accessibility, motion, maintainability, and platform fit.
-5. Return a concise recommendation and the next implementation move.
+Reduce avoidable layout reads and writes, off-screen work or oversized layers based on the trace. Preserve intended timing, input control and a reduced-motion path. Repeat the trace and disclose any device or refresh-rate differences.
 
-## Pack fit
-- Included in: `product-design`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use for unrelated back-end or data-layer performance issues.
+固定设备、视口和数据，重现同一交互。通过性能记录区分脚本、布局、绘制、图像解码和合成成本。逐一隔离动画或监听器，对照空闲和卡顿区间。
+
+根据记录减少不必要的布局读写、屏幕外工作或过大图层。保留预期节奏、输入控制和减少动态效果的路径。用相同方式复测，说明设备或刷新率差异。

@@ -1,9 +1,8 @@
 {
   "name": "docs-media",
-  "version": "0.1.0",
-  "release_state": "stable",
-  "summary_en": "Document, notebook, slide, spreadsheet, screenshot, image, speech, transcription, and video workflows.",
-  "summary_zh": "面向文档、Notebook、幻灯片、表格、截图、图像、语音、转录与视频的工作流。",
+  "version": "0.2.0",
+  "summary_en": "Create documents and images, process speech and edit supplied footage.",
+  "summary_zh": "制作文档和图像，处理语音，剪辑已有视频。",
   "skills": [
     "doc",
     "pdf",
@@ -14,15 +13,6 @@
     "imagegen",
     "speech",
     "transcribe",
-    "sora"
-  ],
-  "benchmark_suites": [
-    "docs-media-bilingual"
-  ],
-  "recommended_hosts": [
-    "codex",
-    "claude",
-    "copilot"
-  ],
-  "portable": true
+    "video-editing"
+  ]
 }

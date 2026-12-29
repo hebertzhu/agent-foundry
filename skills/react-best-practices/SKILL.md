@@ -1,24 +1,16 @@
 ---
 name: react-best-practices
-description: "用于 React / Next.js 现有代码优化：当用户要检查渲染性能、data fetching、bundle size、缓存、架构健康或性能回退时使用。Combine with `frontend-design` when 先改界面再做工程收口；Prefer `frontend-design` when the main goal is 新界面设计或视觉重构；Do not use for 与 React/Next 无关的问题。"
-user-invocable: true
+description: "Diagnose React or Next.js rendering, bundle, data-fetching and caching regressions. 定位 React 或 Next.js 性能回退。"
 ---
 
-# react-best-practices
+# Trace React performance
 
-## Intent
-- 用于 React / Next.js 现有代码优化：当用户要检查渲染性能、data fetching、bundle size、缓存、架构健康或性能回退时使用。Combine with `frontend-design` when 先改界面再做工程收口；Prefer `frontend-design` when the main goal is 新界面设计或视觉重构；Do not use for 与 React/Next 无关的问题。
+Identify the measured symptom and a repeatable interaction in the actual router and runtime. Compare initial navigation, subsequent navigation and a state update. Inspect request waterfalls, component renders, client boundaries and bundle contribution before choosing a change.
 
-## Default operating pattern
-1. Clarify audience, surface, success metric, and implementation boundary.
-2. Study relevant patterns, references, or constraints before proposing a direction.
-3. Define structure, interaction, copy, and visual hierarchy with a reusable rationale.
-4. Pressure-test accessibility, motion, maintainability, and platform fit.
-5. Return a concise recommendation and the next implementation move.
+Move independent requests out of sequential chains when ordering is unnecessary. Keep state near its consumers. Consider memoization only for measured expensive work with stable inputs. Recheck the same interaction, loading and error states, and stale data after a mutation. Report the measurement conditions and any missing baseline.
 
-## Pack fit
-- Included in: `product-design`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use for non-React stacks or pure product strategy work.
+在项目实际路由和运行时中确定可重复交互和性能指标，对照首次访问、再次访问和状态更新。先看请求瀑布、组件渲染、客户端边界与包体构成。
+
+独立请求按需并行，状态靠近消费位置。仅在输入稳定且实测计算昂贵时考虑记忆化。复测相同交互、加载与错误状态，以及写入后的数据新鲜度。说明测量条件和缺少的基线。

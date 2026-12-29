@@ -2,7 +2,7 @@
 
 Use this reference to keep code generation aligned with current OpenAI Apps SDK docs.
 
-## Always Fetch These Pages (Baseline)
+## Select the pages relevant to the changed surface
 
 - `https://developers.openai.com/apps-sdk/build/mcp-server/`
 - `https://developers.openai.com/apps-sdk/build/chatgpt-ui/`
@@ -32,7 +32,7 @@ Use focused searches before fetching:
 - `ChatGPT Apps SDK deploy app local development tunnel ngrok refresh connector`
 - `ChatGPT Apps SDK submit app review prerequisites app submission guidelines`
 
-## Docs-Derived Checklist (Current Guidance)
+## Design checks to verify against the target SDK
 
 ### Archetype / Shape
 

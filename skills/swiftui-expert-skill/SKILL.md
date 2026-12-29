@@ -1,24 +1,16 @@
 ---
 name: swiftui-expert-skill
-description: "用于 SwiftUI 实现：当用户要写、评审或重构 SwiftUI 代码，涉及现代 API、状态管理、view composition、性能、charts、无障碍或 macOS scene/window patterns 时使用。Prefer `ios` or `macos` when the core question is 平台 UX/HIG 规则而不是 SwiftUI 实现；Combine with them when 代码决策依赖平台规范。"
-user-invocable: true
+description: "Implement SwiftUI navigation, view identity, data flow and lifecycle-aware async work. 实现 SwiftUI 导航、状态流转与异步任务。"
 ---
 
-# swiftui-expert-skill
+# SwiftUI state and updates
 
-## Intent
-- 用于 SwiftUI 实现：当用户要写、评审或重构 SwiftUI 代码，涉及现代 API、状态管理、view composition、性能、charts、无障碍或 macOS scene/window patterns 时使用。Prefer `ios` or `macos` when the core question is 平台 UX/HIG 规则而不是 SwiftUI 实现；Combine with them when 代码决策依赖平台规范。
+Check deployment targets before selecting APIs. Trace source of truth, ownership and view identity. Share state at the nearest common owner, use bindings for intentional mutation and keep stable identifiers across data updates. Keep asynchronous work tied to the lifetime of its inputs.
 
-## Default operating pattern
-1. Identify the target platform, form factor, and native system constraints.
-2. Choose native patterns before inventing custom behavior.
-3. Translate platform rules into implementable UI, architecture, or code guidance.
-4. Check accessibility, ergonomics, lifecycle, and integration edges.
-5. Return a concrete implementation path instead of vague platform advice.
+Reproduce navigation, list insertion or reordering, cancellation and state restoration. Compare actual update behavior before introducing caching. Separate preview results from simulator or device checks.
 
-## Pack fit
-- Included in: `platform-apps`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use it to answer high-level product strategy without actual SwiftUI implications.
+按最低系统版本选择接口。梳理数据源、状态归属与视图标识。共享状态放在最近的共同所有者，必要写入使用绑定，数据变化时保持稳定标识。异步任务生命周期跟随输入。
+
+复测导航、列表插入或排序、取消和状态恢复。加入缓存前先观察真实更新行为，区分预览、模拟器和设备验证。

@@ -1,24 +1,16 @@
 ---
 name: macos
-description: "用于 macOS 平台规范问题：当用户要做桌面端菜单栏、工具栏、窗口、多窗口、快捷键、指针行为、Mac Catalyst 或原生桌面交互规则时使用。Prefer `swiftui-expert-skill` when the task is SwiftUI 实现细节而不是 Mac 平台行为；Combine with it when Mac 平台规则需要落到 SwiftUI 代码实现。"
-user-invocable: true
+description: "Design or review macOS desktop windows, menus, shortcuts and document behavior. 设计 macOS 窗口、菜单、快捷键和文档行为。"
 ---
 
-# macos
+# macOS app behavior
 
-## Intent
-- 用于 macOS 平台规范问题：当用户要做桌面端菜单栏、工具栏、窗口、多窗口、快捷键、指针行为、Mac Catalyst 或原生桌面交互规则时使用。Prefer `swiftui-expert-skill` when the task is SwiftUI 实现细节而不是 Mac 平台行为；Combine with it when Mac 平台规则需要落到 SwiftUI 代码实现。
+Identify whether the app is document-based, a utility or a multi-window workspace. Map commands to the active window and focused selection. Keep menus, toolbar actions, keyboard shortcuts and contextual actions consistent.
 
-## Default operating pattern
-1. Identify the target platform, form factor, and native system constraints.
-2. Choose native patterns before inventing custom behavior.
-3. Translate platform rules into implementable UI, architecture, or code guidance.
-4. Check accessibility, ergonomics, lifecycle, and integration edges.
-5. Return a concrete implementation path instead of vague platform advice.
+Exercise opening a second window, changing focus, closing the last window, reopening documents, resizing and restoring a session. Check keyboard-only use, dark appearance and destructive action recovery where relevant.
 
-## Pack fit
-- Included in: `platform-apps`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not collapse Mac desktop questions into generic web-navigation advice.
+先分清文档型应用、实用工具或多窗口工作区。让命令跟随当前窗口和焦点选区，保持菜单、工具栏、快捷键和上下文操作一致。
+
+验证第二个窗口、焦点切换、关闭最后窗口、重开文档、尺寸调整与会话恢复。按需检查纯键盘操作、深色外观和误操作恢复。

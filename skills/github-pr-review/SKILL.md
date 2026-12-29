@@ -1,24 +1,16 @@
 ---
 name: github-pr-review
-description: "用于 GitHub PR review 工作流：当任务是拉取 PR 评论、分拣 review threads、修当前 PR 的 reviewer 反馈、回复 reviewer、检查 review readiness 时使用。Prefer `receiving-code-review` when the feedback 已贴在聊天里，且主任务是先判断建议是否成立；Combine with `verification-before-completion` before 宣称 PR 已 ready。"
-user-invocable: true
+description: "Review a GitHub pull request for behavior changes and regressions. 只读审查 GitHub 拉取请求。"
 ---
 
-# github-pr-review
+# Review a pull request
 
-## Intent
-- 用于 GitHub PR review 工作流：当任务是拉取 PR 评论、分拣 review threads、修当前 PR 的 reviewer 反馈、回复 reviewer、检查 review readiness 时使用。Prefer `receiving-code-review` when the feedback 已贴在聊天里，且主任务是先判断建议是否成立；Combine with `verification-before-completion` before 宣称 PR 已 ready。
+Identify the requested pull request, base and head. Review the diff against surrounding code, callers, contracts, tests and applicable requirements. Use a concrete trigger and impact for each finding. Check whether existing discussion or a newer commit already resolved it.
 
-## Default operating pattern
-1. Collect the current diff, review feedback, or readiness question.
-2. Separate objective issues from style preferences and duplicated concerns.
-3. Recommend concrete code changes, replies, or follow-up checks.
-4. Verify the final state before marking the work ready.
-5. Summarize remaining risks and ownership clearly.
+Lead with actionable findings in severity order, citing files and lines at the inspected revision. Include remaining test gaps. Keep the result in chat unless external review, approval or changes are explicitly requested.
 
-## Pack fit
-- Included in: `engineering-workflow`, `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use for a purely local self-review with no live PR context.
+确认目标拉取请求、基线和待审版本。结合上下文、调用方、接口约定、测试和适用要求看差异。每项指出触发条件和影响，核对新版提交或已有讨论是否已经解决。
+
+按严重程度先列可行动问题，标明所读版本中的文件和行号，再列未测范围。未明确要求时不提交外部评审、不批准、不改代码。

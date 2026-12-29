@@ -1,24 +1,16 @@
 ---
 name: receiving-code-review
-description: "用于判断 review 建议该不该改：当收到 reviewer 反馈，需要先评估建议是否技术上正确、是否值得实现、是否存在误判时使用。Prefer `github-pr-review` when the main task is 操作 live GitHub PR review threads；Do not use for 直接拉取/回复 PR 线程或创建/合并 PR。"
-user-invocable: true
+description: "Assess the correctness of review suggestions before applying them. 判断评审意见的技术依据与影响。"
 ---
 
-# receiving-code-review
+# Evaluate review feedback
 
-## Intent
-- 用于判断 review 建议该不该改：当收到 reviewer 反馈，需要先评估建议是否技术上正确、是否值得实现、是否存在误判时使用。Prefer `github-pr-review` when the main task is 操作 live GitHub PR review threads；Do not use for 直接拉取/回复 PR 线程或创建/合并 PR。
+Restate the behavior the reviewer expects and check it against the current contract and a concrete example. Look for callers, compatibility constraints and tests that support or contradict the suggestion. Separate correctness, preference and scope.
 
-## Default operating pattern
-1. Collect the current diff, review feedback, or readiness question.
-2. Separate objective issues from style preferences and duplicated concerns.
-3. Recommend concrete code changes, replies, or follow-up checks.
-4. Verify the final state before marking the work ready.
-5. Summarize remaining risks and ownership clearly.
+For valid feedback in scope, implement and verify the smallest effective change. For a mismatch, give a counterexample or explain the missing evidence. Keep suggested replies separate from posting them.
 
-## Pack fit
-- Included in: `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use as a substitute for actually responding inside GitHub.
+明确评审者预期的行为，用当前约定和具体样例核对。检查调用方、兼容约束和已有测试，区分正确性、偏好与范围。
+
+意见成立且已获修改授权时，做有效的小改动并验证。若不成立，给出反例或缺失的证据。起草回复和实际发布分开处理。

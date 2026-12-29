@@ -1,24 +1,16 @@
 ---
 name: security-best-practices
-description: "Perform language and framework specific security best-practice reviews and suggest improvements. Trigger only when the user explicitly requests security best practices guidance, a security review/report, or secure-by-default coding help. Trigger only for supported languages (python, javascript/typescript, go). Do not trigger for general code review, debugging, or non-security tasks."
-user-invocable: true
+description: "Apply secure configuration and least privilege to a requested implementation. 为指定实现配置安全默认值和最小权限。"
 ---
 
-# security-best-practices
+# Choose defensive defaults
 
-## Intent
-- Perform language and framework specific security best-practice reviews and suggest improvements. Trigger only when the user explicitly requests security best practices guidance, a security review/report, or secure-by-default coding help. Trigger only for supported languages (python, javascript/typescript, go). Do not trigger for general code review, debugging, or non-security tasks.
+Identify the intended users, protected data and required operations. Follow the project's supported framework and official configuration guidance. Use established access controls, vetted libraries and platform secret stores. Keep unnecessary privileges off by default and avoid sensitive data in logs.
 
-## Default operating pattern
-1. Identify assets, trust boundaries, attacker assumptions, and sensitive flows.
-2. Inspect the current implementation or design surface that creates risk.
-3. Rank issues by impact, likelihood, and exploitability.
-4. Recommend the smallest safe-by-default changes that materially reduce exposure.
-5. Note verification steps and any residual risk that still remains.
+Document the chosen settings and any environment assumptions. Confirm normal behavior and permission boundaries using the project's ordinary functional tests with synthetic data. Limit the conclusion to the controls actually checked.
 
-## Pack fit
-- Included in: `release-quality`, `security-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not relabel a generic code review as a security review without actual security scope.
+明确使用者、受保护数据和必需操作。遵循项目所用框架及官方配置说明，采用成熟的访问控制、可靠库和平台凭据存储。默认关闭不必要权限，避免日志记录敏感内容。
+
+记录配置选择和环境假设。使用合成数据与项目常规功能测试核对正常行为和权限边界，只对实际检查的控制项作结论。

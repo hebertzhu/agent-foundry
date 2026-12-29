@@ -1,24 +1,16 @@
 ---
-name: "linear"
-description: "Use when the user wants to read, create, triage, or update issues, projects, labels, cycles, or team workflows in Linear; use the current host's Linear connector or MCP integration, read first for context, then batch the writes."
+name: linear
+description: "Read, triage or update Linear issues, projects and cycles within an authorized workspace. 在授权工作区处理 Linear 事项、项目与迭代。"
 ---
 
-# Linear
+# Work with Linear
 
-## Intent
-- Use for Linear issue triage, project updates, sprint planning, workload review, and documentation-linked follow-up work.
+Resolve team, project and issue identifiers with the available integration. Read current status, dependencies and recent changes. For a triage request, group issues by blocked work, impact and next decision. Distinguish proposed priorities from existing assignments.
 
-## Default operating pattern
-1. Confirm the workspace scope first: team, project, cycle, assignee, labels, or issue identifiers.
-2. Use the current host's Linear connector or MCP integration to read context before making changes.
-3. Group related reads together, then batch related writes together so the user can understand the change set.
-4. For create or update flows, make the target state explicit: status, priority, owner, due date, labels, and linked issues or projects.
-5. End with a concise handoff: what changed, what still needs confirmation, and the next likely Linear action.
+When asked to update, verify the target fields and change only those in scope. Search for duplicates before creating an issue. Check returned identifiers and links, report partial failures and avoid sending an extra notification.
 
-## Pack fit
-- Included in: `knowledge-ops`
-- Keep requests reusable across product, engineering, and operations workflows.
+## 简体中文
 
-## Boundary
-- Do not update issues, projects, or labels before the target team or project is clear.
-- Do not pretend a write succeeded without tool output confirming the mutation.
+用现有连接核实团队、项目和事项标识，读取当前状态、依赖和近期变化。分诊时按阻塞、影响和下一决策分组，区分建议优先级与已有分配。
+
+要求更新时只改指定字段。创建前查重，写入后核对标识和链接，报告部分失败，避免附带通知。

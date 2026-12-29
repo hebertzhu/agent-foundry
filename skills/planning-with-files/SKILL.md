@@ -1,23 +1,16 @@
 ---
 name: planning-with-files
-description: "Maintain a file-based plan when explicitly requested or when a long task needs durable recovery. Not a default for multi-step work. 用于明确要求的文件化计划或长任务恢复，不是多步骤任务的默认流程。"
-user-invocable: true
+description: "Track a long task in a file when durable progress or a written plan is requested. 需要持久进度或书面计划时维护任务记录。"
 ---
 
-# planning-with-files
+# Maintain a resumable plan
 
-## English
+Reuse the project's planning location. Record the current goal, constraints, open decisions and the next observable result. Tie completed work to a relevant path or check. Mark superseded items and blockers so they cannot be mistaken for active instructions.
 
-Use when the user requests a persistent plan or a long task needs a durable working record. A request for a small change or a task with several tool calls is not enough by itself.
+Update at meaningful changes in state. Keep private data out of shared files. Avoid duplicating task lists across multiple documents. At resumption, verify state against the latest request before continuing.
 
-Maintain the smallest useful record: goal, constraints, current decisions, completed and remaining work, blockers, and next action. Reuse existing project notes rather than creating overlapping plan, findings, and progress files. Update only when decisions or state change.
+## 简体中文
 
-Do not turn the record into a separate approval system, RFC, or mandatory phase checklist. Keep secrets out, and do not let an old plan override the current user request.
+复用项目已有的计划位置，记录当前目标、约束、待决问题和下一项可观察结果。已完成工作关联相应文件或检查。标明已废弃条目与阻塞项，避免被当成当前指令。
 
-## 中文
-
-用户要求持久计划，或长任务确实需要可恢复记录时使用。小改动或需要几次工具调用，本身不足以触发。
-
-保留最小有用记录：目标、约束、当前决策、已完成与未完成、阻塞和下一步。复用已有项目记录，不重复创建计划、发现和进度文件；决策或状态变化时再更新。
-
-不把记录变成额外审批系统、RFC 或固定阶段清单。排除敏感信息，旧计划不覆盖用户最新要求。
+状态有实质变化时更新，排除私有数据，避免多份清单重复维护。续接时先按最新要求核对状态。

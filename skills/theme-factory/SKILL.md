@@ -1,24 +1,16 @@
 ---
 name: theme-factory
-description: "用于给现有产物统一视觉主题：当用户要给 slides、docs、reports、landing pages 等已有结构改配色、字体、风格系统或品牌气质，或者会说“换一套风格”“换肤”“统一视觉”“统一视觉系统”“做品牌升级”“做一轮品牌感升级”“只改皮肤别改结构”“只改样式不改结构”，or English asks like “reskin this”, “refresh the brand feel”, “keep the layout and just update the visual system” 时使用。Prefer `frontend-design` when the main task is 发明 UI 本身，而不是只做主题包装；Do not use for 需要重做信息架构、页面结构或交互逻辑的问题。"
-user-invocable: true
+description: "Apply a coherent type, color and spacing system to an existing editable artifact. 为已有可编辑产物统一字体、色彩和间距。"
 ---
 
-# theme-factory
+# Apply a visual theme
 
-## Intent
-- 用于给现有产物统一视觉主题：当用户要给 slides、docs、reports、landing pages 等已有结构改配色、字体、风格系统或品牌气质，或者会说“换一套风格”“换肤”“统一视觉”“统一视觉系统”“做品牌升级”“做一轮品牌感升级”“只改皮肤别改结构”“只改样式不改结构”，or English asks like “reskin this”, “refresh the brand feel”, “keep the layout and just update the visual system” 时使用。Prefer `frontend-design` when the main task is 发明 UI 本身，而不是只做主题包装；Do not use for 需要重做信息架构、页面结构或交互逻辑的问题。
+Identify the source format and reusable styles, masters or tokens. Map current roles to a short palette and type scale. Preserve content, order, data meaning and existing semantic colors. Apply the theme to one dense and one sparse example before propagating it.
 
-## Default operating pattern
-1. Clarify audience, surface, success metric, and implementation boundary.
-2. Study relevant patterns, references, or constraints before proposing a direction.
-3. Define structure, interaction, copy, and visual hierarchy with a reusable rationale.
-4. Pressure-test accessibility, motion, maintainability, and platform fit.
-5. Return a concise recommendation and the next implementation move.
+Check font availability and fallback, contrast, chart labels, page breaks and overflow in the intended output. Deliver the editable source and a rendered example when possible.
 
-## Pack fit
-- Included in: `product-design`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not pretend a theme swap will fix broken navigation or content strategy.
+找到源格式及可复用样式、母版或变量。将语义角色映射到精简色板和字号层级，保留内容、顺序、数据含义和语义色。先在一个密集样例和一个稀疏样例上检查，再推广。
+
+在目标格式核对字体与回退、对比度、图表标签、分页和溢出。尽量同时交付可编辑源文件和渲染示例。

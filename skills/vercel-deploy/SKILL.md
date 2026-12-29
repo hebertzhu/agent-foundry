@@ -1,24 +1,16 @@
 ---
-name: "vercel-deploy"
-description: "Use when the user wants to deploy, publish, or preview a project on Vercel; prefer the Vercel CLI, default to preview deploys, and only promote to production when the user explicitly asks."
+name: vercel-deploy
+description: "Prepare or run an authorized Vercel preview or production deployment and check the result. 准备或执行 Vercel 部署。"
 ---
 
-# Vercel Deploy
+# Deploy to Vercel
 
-## Intent
-- Use for Vercel preview deploys, production deploys, and deployment-oriented review of build and framework settings.
+Identify the intended team, linked project, root directory, framework, lockfile and target environment. Check existing build settings before creating a new link. Verify required environment variable names without printing values.
 
-## Default operating pattern
-1. Check whether `vercel` is available; if not, fall back to `npx vercel` or tell the user what must be installed.
-2. Verify authentication with the Vercel CLI before deploying, and guide the user through `vercel login` when credentials are missing.
-3. Default to preview deployment with `vercel deploy -y`; use `--prod` only when the user explicitly wants a production release.
-4. Inspect framework config, environment variables, and build output only when the deploy errors or the project shape is unclear.
-5. Return the deployment URL and any follow-up actions from the CLI output; do not probe the deployed URL unless the user specifically asks for verification.
+For an authorized preview use the project's Vercel integration or CLI preview flow. Production promotion or domain changes require the corresponding scope. Follow the selected deployment to a terminal state, then check a representative route where permitted. Report the deployment URL, revision and observed behavior separately from build status.
 
-## Pack fit
-- Included in: `deploy-ops`
-- Keep the public skill focused on the official CLI flow rather than private fallback services or custom claim flows.
+## 简体中文
 
-## Boundary
-- Do not auto-promote to production from a preview-first request.
-- Do not claim the deployment is healthy just because the CLI returned a URL.
+确认团队、关联项目、根目录、框架、锁文件和目标环境。建立新关联前检查已有构建配置，核对环境变量名称并保护值。
+
+获准预览时用项目已有集成或 CLI 的预览流程。生产提升和域名变更按对应授权处理。跟踪指定部署直至结束，在允许范围内检查代表性路由。给出部署链接、版本，区分构建状态与实际访问结果。

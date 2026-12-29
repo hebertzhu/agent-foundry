@@ -1,27 +1,16 @@
 ---
-name: "playwright"
-description: "Use when the task needs real browser automation from the terminal for navigation, form filling, snapshots, screenshots, extraction, or UI-flow debugging; prefer the bundled `scripts/playwright_cli.sh` wrapper over ad-hoc browser code."
+name: playwright
+description: "Reproduce a browser interaction with Playwright and inspect the visible result. 使用 Playwright 验证真实网页交互。"
 ---
 
-# Playwright
+# Exercise a browser flow
 
-## Intent
-- Use for browser automation, UI flow debugging, reproducible interaction sequences, screenshots, and extraction tasks that need a real page state.
+Identify the intended page, action and observable result. Use an existing project runner or an approved browser session. If the CLI is appropriate, `scripts/playwright_cli.sh` requires Bash and npx and may fetch the Playwright CLI. Check availability and scope before using it.
 
-## Default operating pattern
-1. Confirm `npx` is available before relying on the wrapper script.
-2. Open the target page first, then snapshot before interacting so element references stay grounded in the current DOM.
-3. Re-snapshot after navigation or major UI changes; treat stale refs as a sign to refresh context instead of guessing.
-4. Prefer explicit CLI actions through the wrapper script instead of jumping straight to custom code.
-5. Capture screenshots or other artifacts whenever the user needs evidence, not just a verbal summary.
+Read current page state, prefer accessible roles or stable test IDs and wait for a specific change in the interface. Refresh element references after navigation. Check the visible result and relevant console failures. Use a disposable fixture for changes to data. Avoid recording private fields in screenshots or traces.
 
-## Bundled helper
-- `scripts/playwright_cli.sh` wraps `@playwright/cli` so the workflow can run without a global install.
+## 简体中文
 
-## Pack fit
-- Included in: `automation-and-testing`
-- Best for repeatable browser-driven QA, debugging, and data extraction loops.
+明确页面、操作和可观察结果。使用项目已有运行器或获准的浏览器会话。随附 `scripts/playwright_cli.sh` 需要 Bash 和 npx，可能下载 Playwright CLI，使用前核对环境和权限。
 
-## Boundary
-- Do not reference stale element ids without taking a fresh snapshot.
-- Do not pivot to writing full Playwright test suites unless the user explicitly asks for test files.
+读取当前页面状态，优先使用角色或稳定测试标识，等待具体界面变化。导航后重新定位元素。检查可见结果和相关控制台错误。涉及数据变更时使用临时样例，截图与跟踪记录避开私有字段。

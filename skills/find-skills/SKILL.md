@@ -1,24 +1,16 @@
 ---
 name: find-skills
-description: "用于搜索与评估外部 skill：当用户问“有没有能做 X 的 skill”“帮我找 skill”“看看值不值得装”时使用。先用 `npx skills find` 做候选搜索、边界说明和风险提示；只有在用户明确同意后才进入安装。Do not use for 直接替代目标领域 skill 或默认自动安装第三方内容。"
-user-invocable: true
+description: "Find and compare reusable skills for an unmet need, including dependencies, licensing and scope. 检索并评估可复用技能。"
 ---
 
-# find-skills
+# Assess a skill before installing
 
-## Intent
-- 用于搜索与评估外部 skill：当用户问“有没有能做 X 的 skill”“帮我找 skill”“看看值不值得装”时使用。先用 `npx skills find` 做候选搜索、边界说明和风险提示；只有在用户明确同意后才进入安装。Do not use for 直接替代目标领域 skill 或默认自动安装第三方内容。
+Check available project and host capabilities first. Search authoritative sources for a specific missing operation. Compare the entry, resources, supported environments, maintenance activity, license and dependencies at a named revision.
 
-## Default operating pattern
-1. Clarify the decision that actually matters for the user right now.
-2. Compare serious options and explain the trade-offs in plain language.
-3. Recommend one default path and explain why it wins.
-4. Call out what evidence would change the recommendation.
-5. Keep the output concise, reusable, and easy to operationalize.
+Inspect scripts, network calls and required permissions without executing unfamiliar code for discovery. Return the closest fit, source, limitations and intended project path. Install only when requested and verify the resulting files without touching unrelated settings.
 
-## Pack fit
-- Included in: `skill-authoring`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not silently install third-party material just because it looks promising.
+先看项目和宿主现有能力，再围绕缺少的操作查询可信来源。按具体版本比较入口、随附资源、支持环境、维护情况、许可证和依赖。
+
+阅读脚本、网络调用和所需权限，检索时不执行陌生代码。给出最合适的选择、来源、限制和计划安装位置。要求安装时再写入并核对文件，保留无关设置。

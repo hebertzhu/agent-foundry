@@ -1,24 +1,16 @@
 ---
 name: skill-creator
-description: "用于评估和迭代已有 skill：当任务是 benchmark skill、对比版本、跑 eval loop、优化 trigger 准确率或根据测试样例/反馈系统性提升现有 skill 时使用。Prefer `creating-skills` for 首次起草、结构、frontmatter 和打包。"
-user-invocable: true
+description: "Compare two versions of an existing skill on concrete requests and improve its selection and output. 对比和改进已有技能的触发与产物。"
 ---
 
-# skill-creator
+# Evaluate a skill revision
 
-## Intent
-- 用于评估和迭代已有 skill：当任务是 benchmark skill、对比版本、跑 eval loop、优化 trigger 准确率或根据测试样例/反馈系统性提升现有 skill 时使用。Prefer `creating-skills` for 首次起草、结构、frontmatter 和打包。
+Write down the intended behavior before seeing the results. Use a positive request, a near miss and a case with constrained permissions. Keep host, model, tools, starting files and evaluation criteria comparable.
 
-## Default operating pattern
-1. Clarify the decision that actually matters for the user right now.
-2. Compare serious options and explain the trade-offs in plain language.
-3. Recommend one default path and explain why it wins.
-4. Call out what evidence would change the recommendation.
-5. Keep the output concise, reusable, and easy to operationalize.
+Record selection separately from final task success. Inspect the produced artifact or actual side effect. For misses, decide whether the description, instructions, missing resource or environment caused the failure. Change only the responsible part and rerun affected cases plus a held-out case. Report counts and limitations. Mark manual expectations and synthetic fixtures separately from observed runs.
 
-## Pack fit
-- Included in: `skill-authoring`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not claim trigger gains without a documented eval set or benchmark artifact.
+看结果前写下预期行为，准备正例、近似反例和受权限限制的请求。让宿主、模型、工具、初始文件和评价条件保持可比。
+
+分别记录技能选择和任务结果，检查实际产物或副作用。失败时区分描述、正文、资源缺失和环境问题，针对原因修改，回归相关用例并增加保留样例。报告数量和局限，区分人工预期、合成样例和实测记录。

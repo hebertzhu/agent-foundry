@@ -1,24 +1,16 @@
 ---
 name: compose-skill
-description: ">"
-user-invocable: true
+description: "Implement or debug Jetpack Compose UI state, recomposition and lifecycle behavior in Android code. 修改 Compose 界面、重组与生命周期。"
 ---
 
-# compose-skill
+# Jetpack Compose implementation
 
-## Intent
-- >
+Trace the state owner and event flow before changing a composable. Hoist state shared by siblings. Keep transient UI state local, and choose restoration behavior according to what must survive recreation. Key effects by the value they observe and give mutable lists stable identities.
 
-## Default operating pattern
-1. Identify the target platform, form factor, and native system constraints.
-2. Choose native patterns before inventing custom behavior.
-3. Translate platform rules into implementable UI, architecture, or code guidance.
-4. Check accessibility, ergonomics, lifecycle, and integration edges.
-5. Return a concrete implementation path instead of vague platform advice.
+Check the transition that originally failed, recomposition, recreation, long labels, font scaling and accessibility semantics as relevant. Distinguish preview, emulator and device results.
 
-## Pack fit
-- Included in: `platform-apps`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use for pure Material policy questions that do not reach Compose code.
+先找到状态所有者和事件流，再修改可组合函数。兄弟组件共用的状态向上提升，临时界面状态局部保存，按重建后的恢复需求选择存储方式。副作用的键应反映观察值，动态列表使用稳定标识。
+
+根据改动检查原始状态变化、重组、重建、长标签、字体放大和无障碍语义，区分预览、模拟器与设备结果。

@@ -1,19 +1,16 @@
 ---
 name: requesting-code-review
-description: "Review an implementation or local diff when explicitly requested. Not an automatic implementation phase. 用于明确要求的实现或本地 diff 审查，不是自动附加阶段。"
-user-invocable: true
+description: "Review an implementation or local diff and report actionable findings. 审查实现或本地差异，列出可行动的问题。"
 ---
 
-# requesting-code-review
+# Review a local change
 
-## English
+Establish the requested change and its baseline. Trace important edits through callers, state changes and error handling. Check whether each suspected regression is new, reachable and material. Look for a representative input that makes the difference observable.
 
-Use when the user requests a review of an implementation or local diff. Read enough surrounding code to establish concrete issues and their impact. Prioritize correctness and actionable risks; distinguish evidence from preferences.
+Lead with findings in impact order, naming the location, trigger and consequence. Separate preferences from defects. If nothing actionable is confirmed, say so and identify untested paths. A review-only request ends with the report. Leave code, remote comments and approvals unchanged.
 
-Return findings with locations and practical consequences. If no actionable issue is established, say so. Do not add tests, edit the change, start another reviewer, or post feedback externally unless authorized. Read live PR feedback with the appropriate GitHub skill when that is the actual request.
+## 简体中文
 
-## 中文
+明确待审改动和基线，沿调用方、状态变化与异常处理核对重要差异。判断疑似回归是否由本次引入、能否触发以及是否影响交付，找出能观察差异的代表输入。
 
-用户明确要求审查实现或本地 diff 时使用。阅读足够的周边代码，确认具体问题与影响，优先报告正确性和可行动风险，区分证据与偏好。
-
-指出发现位置与实际后果；没有确认可行动问题就直说。未经授权不加测试、不修改、不再找一位审查者，也不向外发布反馈。实际任务是读取 live PR 反馈时使用对应 GitHub skill。
+按影响排序，先列位置、触发条件和后果，区分偏好与缺陷。没有确认问题时直说并指出未测路径。只要求评审时止于报告，保留代码、远端评论和审批原状。

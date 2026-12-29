@@ -1,23 +1,20 @@
 ---
 name: systematic-debugging
-description: "Diagnose an actual blocking error or an explicitly requested failure investigation. Does not start post-fix acceptance. 用于真实阻塞或明确故障诊断，不自动追加修复后验收。"
-user-invocable: true
+description: "Find the cause of a reproducible bug, failed check or unexpected result and verify a requested fix. 定位故障，验证获准的修复。"
 ---
 
-# systematic-debugging
+# Diagnose a failure
 
-## English
+Capture the trigger, expected behavior, actual failure and relevant version. Reduce to a repeatable input or failing check. If reproduction requires unavailable data or hardware, say so and use a clearly labeled substitute.
 
-Capture the original error, trigger, and relevant environment. Follow the failing data or call path, compare with a working case, and form a falsifiable cause. Use the smallest observation or reversible diagnostic experiment that distinguishes the likely causes.
+Trace the failing value across boundaries. Compare it with a working case and choose a small experiment that distinguishes likely causes. Change one variable at a time. A delay or silent fallback can hide the failure.
 
-Fix the established cause within scope. Do not mask an unknown cause with unrelated changes, arbitrary delays, or fallback behavior. Retry only when new evidence or a changed hypothesis warrants it. Stop once the current blocker is resolved; add regression tests, builds, review, or broader acceptance only when requested or required by the project.
+If asked for diagnosis only, stop at the evidence and next discriminating check. When a fix is requested, correct the cause, rerun the failing case and check a neighboring case that should continue to work. Record any remaining uncertainty.
 
-Report the cause supported by evidence, actions taken, and what remains unknown.
+## 简体中文
 
-## 中文
+记录触发方式、预期结果、实际错误和相关版本，缩小到可重复输入或失败检查。缺少数据或硬件时说明限制并标出替代验证。
 
-记录原始错误、触发条件和相关环境，沿失败的数据流或调用链定位，与正常情况比较，提出可证伪原因。选择能区分原因的最小观察或可回退诊断实验。
+沿数据变化路径与正常样例对照，每次改变一个变量，用小实验区分可能原因。警惕用延时或静默回退掩盖问题。
 
-在范围内修正已定位原因，不用无关改动、任意等待或兜底掩盖未知原因。有新证据或新假设才重试。解除当前阻塞后停止；用户要求或项目明确要求时才追加回归测试、构建、审查或广泛验收。
-
-报告有证据支持的原因、采取的动作和未知部分。
+只要求诊断时，给出依据和下一项能区分原因的检查。要求修复时，修正原因，再跑原失败场景和相邻正常场景，说明不确定项。

@@ -1,9 +1,8 @@
 {
   "name": "product-design",
-  "version": "0.1.0",
-  "release_state": "stable",
-  "summary_en": "Research-first product, UI, motion, copy, and icon workflow for public-facing surfaces.",
-  "summary_zh": "面向公开界面的研究优先产品、UI、动效、文案与图标工作流。",
+  "version": "0.2.0",
+  "summary_en": "Research a product, design an interface and check interaction quality.",
+  "summary_zh": "产品调研、界面设计和交互质量检查。",
   "skills": [
     "saas-site-research",
     "frontend-design",
@@ -14,17 +13,5 @@
     "better-icons",
     "best-minds",
     "ui-ux-pro-max"
-  ],
-  "benchmark_suites": [
-    "core-routing-bilingual",
-    "product-design-bilingual"
-  ],
-  "recommended_hosts": [
-    "codex",
-    "claude",
-    "copilot",
-    "cursor",
-    "gemini-cli"
-  ],
-  "portable": true
+  ]
 }

@@ -1,24 +1,16 @@
 ---
 name: memory-systems
-description: ">"
-user-invocable: true
+description: "Design cross-session memory storage, retrieval, correction and deletion. 设计跨会话记忆的保存、检索、更正和删除。"
 ---
 
-# memory-systems
+# Design durable memory
 
-## Intent
-- >
+Identify the decision that requires durable information. Separate user-approved facts from inferences, ephemeral work and source documents. Define scope, provenance, owner, expiry, edit and deletion behavior before choosing a store.
 
-## Default operating pattern
-1. Separate short-term context from durable memory or documentation.
-2. Define the minimum information model that must survive the current session.
-3. Choose storage, compression, retrieval, and update boundaries deliberately.
-4. Call out trade-offs, failure modes, and evaluation signals.
-5. Recommend the smallest next architecture or workflow improvement.
+Test a fresh fact, a conflicting update, an expired record, a permission change and a deletion. Check what is retrieved and what must stay isolated. Keep secrets and raw conversations out of durable storage. Design work alone does not authorize writing memory.
 
-## Pack fit
-- Included in: `context-systems`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not recommend heavyweight memory architecture for short-lived tasks that do not need persistence.
+先确定哪些决策确实需要长期信息。区分用户确认的事实、推测、临时进度和原始资料。选择存储前定义范围、来源、归属、过期、更正和删除行为。
+
+用新增、冲突更新、过期、权限变更和删除案例检查检索与隔离。避免保存凭据和原始会话。设计方案不自动授权写入记忆。

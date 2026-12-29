@@ -1,55 +1,16 @@
 # Changelog
 
-All notable changes to Agent Foundry are documented here.
+[简体中文](CHANGELOG.zh-CN.md) · [Migration guide](docs/INSTALL.md#moving-from-01)
 
-[简体中文](./CHANGELOG.zh-CN.md)
+## 0.2.0 · 2026-12-29
 
-## Unreleased
+- The [main workflow](workflows/agent-foundry/SKILL.md) handles delivery, debugging, review, research and handoff. Maintenance and release assessment are separate choices. A short [project template](examples/codex/AGENTS.md) works without installation.
+- All 64 skill entry points now have English and Simplified Chinese guidance. Repaired incomplete Compose and memory descriptions. Split daily engineering from Git delivery and optional isolation tools. [Browse the 13 packs](docs/PACKS.md).
+- **Layout change.** All five clients receive complete skill folders. The Codex destination is `.agents/skills`. Copilot retains uppercase `SKILL.md`. The exporter no longer creates slash commands, custom agent profiles, Cursor rules or a shared Gemini context file.
+- **Rollback change.** Installation checks all targets first, skips identical content and creates a unique v3 receipt for each write. Rollback checks for edits and missing backups. Legacy receipts require manual reconciliation.
+- Added a temporary demo, cross-platform installation tests and [12 bilingual scenarios](docs/BENCHMARKS.md). Retired simulated scorecards, archived session transcripts and release-report regeneration from the active tree.
+- Retired the [discontinued Sora API](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation) helper. The separate `video-editing` skill covers work on supplied footage.
 
-### Changed — New-era workflow
+## 0.1.x history
 
-- Replace the default gate chain with direct implementation and task-specific capabilities.
-- Add a bilingual workflow contract and neutral project instruction examples.
-- Reduce the everyday engineering pack and narrow skill triggers; keep advanced capabilities available separately.
-- Simplify maintenance, contribution templates, and manually scoped GitHub validation.
-- Keep historical evidence distinct from this unmeasured revision. No user configuration is imported or updated.
-
-### Added
-
-- Added a portable agent harness maintenance workflow for public root instructions, skills/rules, hooks/guards, tool configuration, workflow glue, and evidence.
-- Added bilingual `AGENT_HARNESS` docs that explain how to convert local agent workflow practices into neutral public assets without private-context leakage.
-
-## 0.1.0 - 2026-03-25
-
-First public release of Agent Foundry.
-
-### Added
-
-- A public-ready core with `64` reusable skills
-- Installable stable packs across engineering, product design, context systems, release quality, platform apps, backend / AI apps, docs / data, deploy / ops, knowledge / ops, security, and skill authoring
-- A cross-host catalog and support model for Codex, Claude Code, GitHub Copilot, Cursor, and Gemini CLI
-- Benchmark assets, scorecard/report generation, sample committed run manifests, and benchmark doctor validation
-- Workflow glue assets, reusable workflow packaging, workflow validation, and workflow evidence playbooks
-- Stable packs including `backend-ai-apps`, `docs-data-core`, `docs-media`, `automation-and-testing`, `deploy-ops`, and `knowledge-ops`
-- Comparison docs and rubric for public repo-to-repo evaluation
-- Release-oriented tooling including `maintenance_doctor.py`, `release_doctor.py`, install receipts, and rollback support
-- Community-facing docs and GitHub launch assets for the first public release
-
-### Changed
-
-- Public docs now distinguish first-class install hosts, generated adapter hosts, and planned hosts more consistently across README, install docs, support matrix, and evidence pages
-- README, launch kit, and release docs now align on the same public product narrative: reusable skills, workflow glue, install packs, and benchmark evidence
-- Workflow evidence transcripts now use sanitized `<repo-root>` wording for public publication instead of machine-specific absolute paths
-- Raw local install state and host session traces are now treated as local-only artifacts unless intentionally sanitized for release
-- Freshly generated benchmark and workflow evidence outputs now use dynamic UTC generation timestamps instead of fixed scaffold dates
-
-### Evidence
-
-- Committed real-session workflow evidence exists for Codex and Cursor
-- Real blocked workflow evidence exists for Copilot and is kept honest as blocked, not rounded into success
-- The current example benchmark scorecard remains illustrative rather than fully automated host-side benchmark proof
-
-### Release notes
-
-- This public release is intentionally stripped of private prompts, personal habits, private project conventions, and machine-specific path leakage
-- Upgrade safety depends on versioned manifests plus install receipts
+[Initial public release](https://github.com/hebertzhu/agent-foundry/tree/v0.1.0) · [Last 0.1 main revision, including the June maintenance workflow](https://github.com/hebertzhu/agent-foundry/tree/1c54d6ab962904d516fa68ca3c5b73bdb1a92174) · [Original changelog](https://github.com/hebertzhu/agent-foundry/blob/1c54d6ab962904d516fa68ca3c5b73bdb1a92174/CHANGELOG.md)

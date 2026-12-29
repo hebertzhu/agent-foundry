@@ -1,24 +1,16 @@
 ---
 name: winui-app
-description: "Bootstrap, develop, and design modern WinUI 3 desktop applications with C# and the Windows App SDK using official Microsoft guidance, WinUI Gallery patterns, Windows App SDK samples, and CommunityToolkit components. Use when creating a brand new app, preparing a machine for WinUI, reviewing, refactoring, planning, troubleshooting, environment-checking, or setting up WinUI 3 XAML, controls, navigation, windowing, theming, accessibility, responsiveness, performance, deployment, or related Windows app design and development work."
-user-invocable: true
+description: "Build or troubleshoot WinUI 3 XAML applications and Windows App SDK packaging. 开发或排查 WinUI 3 应用和打包。"
 ---
 
-# winui-app
+# WinUI 3 application development
 
-## Intent
-- Bootstrap, develop, and design modern WinUI 3 desktop applications with C# and the Windows App SDK using official Microsoft guidance, WinUI Gallery patterns, Windows App SDK samples, and CommunityToolkit components. Use when creating a brand new app, preparing a machine for WinUI, reviewing, refactoring, planning, troubleshooting, environment-checking, or setting up WinUI 3 XAML, controls, navigation, windowing, theming, accessibility, responsiveness, performance, deployment, or related Windows app design and development work.
+Read the project target framework, Windows App SDK version, architecture and packaging mode. Check available build tools and runtime before changing machine setup. Match resource dictionaries, binding style, navigation and window lifetime to the existing application.
 
-## Default operating pattern
-1. Identify the target platform, form factor, and native system constraints.
-2. Choose native patterns before inventing custom behavior.
-3. Translate platform rules into implementable UI, architecture, or code guidance.
-4. Check accessibility, ergonomics, lifecycle, and integration edges.
-5. Return a concrete implementation path instead of vague platform advice.
+Separate build, activation and packaging failures. Check launch, navigation, resize, display scaling, keyboard order and theme changes where possible. Report the build configuration and whether the installed app was exercised.
 
-## Pack fit
-- Included in: `platform-apps`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use for macOS, web-only, or mobile-only interface questions.
+查看项目目标框架、Windows App SDK 版本、体系结构和打包方式。改变机器配置前核对现有工具链和运行时。沿用资源字典、绑定方式、导航和窗口生命周期。
+
+区分构建、激活和打包问题。尽量检查启动、导航、窗口大小、显示比例、键盘顺序和主题切换。报告构建配置及是否实际运行安装后的应用。

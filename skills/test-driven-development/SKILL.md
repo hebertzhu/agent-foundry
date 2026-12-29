@@ -1,23 +1,16 @@
 ---
 name: test-driven-development
-description: "Use a test-first loop when the user or project explicitly calls for TDD. Not automatic for implementation. 用于明确要求的测试先行开发，不自动套用于所有实现。"
-user-invocable: true
+description: "Use a test-first cycle when the project or user asks for TDD. 按项目或用户要求进行测试先行开发。"
 ---
 
-# test-driven-development
+# Develop test first
 
-## English
+Express one observable behavior as a failing test at the closest stable boundary. Run it and verify the failure is caused by the missing behavior. A setup error or a broken fixture is a different problem.
 
-Use when test-first implementation is part of the request or an applicable project rule. Identify observable behavior and write a meaningful failing test, then implement the smallest change that makes it pass. Refactor only within scope and while preserving the requested behavior.
+Implement the change, run the test again and refactor within scope while preserving the result. Check adjacent behavior as needed. Report which case failed first, what changed and what passed. If a failure cannot be reproduced, make the limitation explicit.
 
-Do not add tests that merely mirror the implementation or tests for reversible wording changes. If the failure cannot yet be specified, diagnose the actual uncertainty before inventing a test. TDD does not start an independent review, release, commit, or publication chain.
+## 简体中文
 
-Report what the tests establish, actual results, and any limits.
+选择稳定且接近目标的边界，把一个可观察行为写成失败测试。运行并核对失败确由目标行为缺失引起，先排除环境错误或样例损坏。
 
-## 中文
-
-用户或适用项目规则明确要求测试先行时使用。先确定可观察行为，写有意义的失败测试，再做使其通过的最小修改；只在范围内重构并保持目标行为。
-
-不写只复述实现的测试，也不为可逆措辞修改加测试。失败行为尚不能明确时，先处理实际歧义，不编造测试。TDD 不自动启动独立审查、发布、提交或公开流程。
-
-说明测试能证明什么、实际结果和限制。
+完成修改后重跑，在结果不变的前提下按范围重构，按需核对相邻行为。说明起初失败的用例、改动和实际通过项。无法复现时明确限制。

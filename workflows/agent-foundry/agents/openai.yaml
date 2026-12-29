@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Foundry"
+  short_description: "Deliver, diagnose, review or resume a project task"
+  default_prompt: "Use $agent-foundry to work through the requested change and show how you checked it."

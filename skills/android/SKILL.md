@@ -1,24 +1,16 @@
 ---
 name: android
-description: "用于 Android / Material 3 平台规范问题：当用户要做 Android 界面规则、导航模式、window size classes、dynamic color、edge-to-edge、无障碍或 Material 合规审查时使用。Prefer `compose-skill` when the main task is Compose/KMP 的状态、架构、DI、网络或实现细节；Combine with it when Android / Material 规则需要落到 Compose 实现。"
-user-invocable: true
+description: "Design Android navigation, adaptive layouts, insets and accessibility for multiple window sizes. 设计 Android 导航、自适应布局与无障碍行为。"
 ---
 
-# android
+# Android layouts and navigation
 
-## Intent
-- 用于 Android / Material 3 平台规范问题：当用户要做 Android 界面规则、导航模式、window size classes、dynamic color、edge-to-edge、无障碍或 Material 合规审查时使用。Prefer `compose-skill` when the main task is Compose/KMP 的状态、架构、DI、网络或实现细节；Combine with it when Android / Material 规则需要落到 Compose 实现。
+Identify supported Android versions, window sizes and the existing Material theme. Map navigation destinations to compact and expanded layouts with a consistent selection and back stack. Account for system bars, gestures, the keyboard, fold boundaries and text scaling.
 
-## Default operating pattern
-1. Identify the target platform, form factor, and native system constraints.
-2. Choose native patterns before inventing custom behavior.
-3. Translate platform rules into implementable UI, architecture, or code guidance.
-4. Check accessibility, ergonomics, lifecycle, and integration edges.
-5. Return a concrete implementation path instead of vague platform advice.
+Check resize and rotation while a detail screen is open. Test back behavior, state restoration, dark mode and accessible labels. State which configurations were actually observed.
 
-## Pack fit
-- Included in: `platform-apps`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not answer Android platform questions with only iOS-centric assumptions.
+确认目标 Android 版本、窗口尺寸和已有主题。让紧凑和展开布局共享导航选择与返回栈。处理系统栏、手势、键盘、折叠区域和文字缩放。
+
+在详情页打开时改变窗口大小和方向。检查返回行为、状态恢复、深色模式及无障碍标签，说明实际观察到的配置。

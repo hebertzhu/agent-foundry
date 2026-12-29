@@ -1,24 +1,16 @@
 ---
 name: gh-address-comments
-description: "Help address review/issue comments on the open GitHub PR for the current branch using gh CLI; verify gh auth first and prompt the user to authenticate if not logged in."
-user-invocable: true
+description: "Triage existing pull request comments and apply requested fixes. 处理已有拉取请求中的反馈。"
 ---
 
-# gh-address-comments
+# Address PR feedback
 
-## Intent
-- Help address review/issue comments on the open GitHub PR for the current branch using gh CLI; verify gh auth first and prompt the user to authenticate if not logged in.
+Read the current change and unresolved threads for the requested pull request. Match each claim to the latest code, accounting for outdated lines and duplicate feedback. Group by fix, explanation or unresolved decision.
 
-## Default operating pattern
-1. Collect the current diff, review feedback, or readiness question.
-2. Separate objective issues from style preferences and duplicated concerns.
-3. Recommend concrete code changes, replies, or follow-up checks.
-4. Verify the final state before marking the work ready.
-5. Summarize remaining risks and ownership clearly.
+Implement only authorized edits. Verify changed behavior and map it to the relevant threads. Draft replies when useful. Post comments or mark threads resolved only if requested, then verify their state.
 
-## Pack fit
-- Included in: `engineering-workflow`, `release-quality`
-- Keep examples generic, privacy-safe, and portable across hosts.
+## 简体中文
 
-## Boundary
-- Do not use when there is no actual review feedback to process.
+阅读指定拉取请求的当前差异和未解决讨论。对照最新代码核实反馈，识别已过期行和重复意见，按需要修改、需要解释和待决策分组。
+
+只实现已授权的改动，验证相关行为并对应到各条讨论。需要时起草回复。用户要求发布或解决讨论时再操作，完成后核对状态。

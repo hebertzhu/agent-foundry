@@ -1,67 +1,16 @@
 ---
-name: "pdf"
-description: "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction."
+name: pdf
+description: "Extract, assemble or review a PDF where page order, text and visual fidelity matter. 提取、生成或检查 PDF 的页面、文本与视觉效果。"
 ---
 
+# Read or produce a PDF
 
-# PDF Skill
+Inspect representative pages and determine whether text is searchable, scanned or mixed. For extraction retain page references and check reading order, tables and units against rendered pages. Use OCR only where needed and mark uncertain values.
 
-## When to use
-- Read or review PDF content where layout and visuals matter.
-- Create PDFs programmatically with reliable formatting.
-- Validate final rendering before delivery.
+For creation or edits, preserve the source and use an editable authoring format when possible. Check fonts, crop boxes, links and page count. Render with a reader or `pdftoppm` if available and inspect dense pages for clipping, missing glyphs or overlap. Report whether the review covered all pages or a sample.
 
-## Workflow
-1. Prefer visual review: render PDF pages to PNGs and inspect them.
-   - Use `pdftoppm` if available.
-   - If unavailable, install Poppler or ask the user to review the output locally.
-2. Use `reportlab` to generate PDFs when creating new documents.
-3. Use `pdfplumber` (or `pypdf`) for text extraction and quick checks; do not rely on it for layout fidelity.
-4. After each meaningful update, re-render pages and verify alignment, spacing, and legibility.
+## 简体中文
 
-## Temp and output conventions
-- Use `tmp/pdfs/` for intermediate files; delete when done.
-- Write final artifacts under `output/pdf/` when working in this repo.
-- Keep filenames stable and descriptive.
+抽查代表页面，分清文本、扫描和混合类型。提取时保留页码，对照渲染页面检查阅读顺序、表格和单位。按需使用 OCR 并标记不确定值。
 
-## Dependencies (install if missing)
-Prefer `uv` for dependency management.
-
-Python packages:
-```
-uv pip install reportlab pdfplumber pypdf
-```
-If `uv` is unavailable:
-```
-python3 -m pip install reportlab pdfplumber pypdf
-```
-System tools (for rendering):
-```
-# macOS (Homebrew)
-brew install poppler
-
-# Ubuntu/Debian
-sudo apt-get install -y poppler-utils
-```
-
-If installation isn't possible in this environment, tell the user which dependency is missing and how to install it locally.
-
-## Environment
-No required environment variables.
-
-## Rendering command
-```
-pdftoppm -png $INPUT_PDF $OUTPUT_PREFIX
-```
-
-## Quality expectations
-- Maintain polished visual design: consistent typography, spacing, margins, and section hierarchy.
-- Avoid rendering issues: clipped text, overlapping elements, broken tables, black squares, or unreadable glyphs.
-- Charts, tables, and images must be sharp, aligned, and clearly labeled.
-- Use ASCII hyphens only. Avoid U+2011 (non-breaking hyphen) and other Unicode dashes.
-- Citations and references must be human-readable; never leave tool tokens or placeholder strings.
-
-## Final checks
-- Do not deliver until the latest PNG inspection shows zero visual or formatting defects.
-- Confirm headers/footers, page numbering, and section transitions look polished.
-- Keep intermediate files organized or remove them after final approval.
+生成或编辑时保留源文件，尽量使用可编辑格式。核对字体、裁切范围、链接和页数。用可用阅读器或 `pdftoppm` 渲染，在密集页面检查裁切、缺字和重叠。说明是全量检查还是抽样。
