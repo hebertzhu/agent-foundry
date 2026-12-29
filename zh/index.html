@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Foundry · 让 AI 同时验证两个例子</title>
+  <meta name="description" content="直接在浏览器里运行三种写法，看看哪一种修好了问题，又保留了原有行为。复制任务给你的编程 Agent，无需安装。">
+  <meta name="theme-color" content="#090909">
+  <link rel="canonical" href="https://hebertzhu.github.io/agent-foundry/zh/">
+  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/agent-foundry/">
+  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/agent-foundry/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/agent-foundry/">
+  <meta property="og:title" content="Agent Foundry · 让 AI 同时验证两个例子">
+  <meta property="og:description" content="直接在浏览器里运行三种写法，看看哪一种修好了问题，又保留了原有行为。复制任务给你的编程 Agent，无需安装。">
+  <meta property="og:url" content="https://hebertzhu.github.io/agent-foundry/zh/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://hebertzhu.github.io/agent-foundry/assets/social.jpg">
+  <meta property="og:image:alt" content="Agent Foundry — Change. Keep. Prove.">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../demo.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="主导航">
+      <a href="#top" class="signature"><i class="mark" aria-hidden="true"></i>Agent Foundry</a>
+      <a id="language" href="../" lang="en">English</a>
+      <a class="out" href="https://github.com/hebertzhu/agent-foundry">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <img class="hero-art" src="../assets/mark.jpg" width="1280" height="984" alt="" fetchpriority="high">
+        <div class="intro">
+          <p class="kicker">Change. Keep. <b>Prove.</b></p>
+          <h1>Agent Foundry</h1>
+          <p class="lead">让 AI 改代码，给它一个要修的例子，<br>再给一个不能改坏的例子。</p>
+          <div class="actions">
+            <a class="primary" href="#demo">运行示例 <span aria-hidden="true">↓</span></a>
+            <a class="line" href="#prompt">复制提示词</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section id="demo">
+      <div class="wrap">
+        <div class="index"><b>01</b> 浏览器实测</div>
+        <h2>这行修复，<wbr>你会合并吗？</h2>
+        <div class="choices" id="examples" role="group" aria-label="示例">
+          <button data-example="zero">消失的 0</button>
+          <button data-example="path">根路径</button>
+          <button data-example="search">字面搜索</button>
+        </div>
+        <div class="experiment">
+          <div>
+            <h3 id="task"></h3>
+            <div id="patches" class="switch" role="group" aria-label="选择实现">
+              <button>原始代码</button>
+              <button>直觉改法</button>
+              <button>兼顾两例</button>
+            </div>
+            <pre><code id="code"></code></pre>
+          </div>
+          <div class="outcome" aria-live="polite" aria-atomic="true">
+            <table aria-label="实测结果">
+              <thead><tr><th>输入</th><th>预期</th><th>实际</th><th>结果</th></tr></thead>
+              <tbody id="results"></tbody>
+            </table>
+            <p id="reason"></p>
+          </div>
+        </div>
+        <noscript>启用 JavaScript 运行示例，或 <a href="https://github.com/hebertzhu/agent-foundry/blob/main/README.zh-CN.md">在 GitHub 阅读示例</a>。</noscript>
+      </div>
+    </section>
+    <section id="prompt">
+      <div class="wrap composer">
+        <div>
+          <div class="index"><b>02</b> 换成你的任务</div>
+          <h2><label for="draft">发给你的 Agent。</label></h2>
+          <p>用自己的例子改写提示词。内容只保留在当前页面。</p>
+          <a class="line" href="https://github.com/hebertzhu/agent-foundry/blob/main/README.zh-CN.md#安装一个技能">安装技能 ↗</a>
+        </div>
+        <div class="editor">
+          <div id="modes" class="choices" role="group" aria-label="任务类型">
+            <button>修复</button>
+            <button>只评审</button>
+          </div>
+          <textarea id="draft" rows="5" spellcheck="false" autocomplete="off"></textarea>
+          <div class="actions">
+            <button id="copy" class="primary">复制提示词 <span aria-hidden="true">⧉</span></button>
+            <button id="reset">恢复示例</button>
+          </div>
+          <p id="feedback" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Agent Foundry · <a href="https://github.com/hebertzhu/agent-foundry/blob/main/LICENSE">MIT</a></span>
+    <a href="https://github.com/hebertzhu/agent-foundry/blob/main/skills/agent-foundry/SKILL.md">SKILL.md ↗</a>
+    <a href="https://github.com/hebertzhu/agent-foundry/tree/gh-pages">演示源码 ↗</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Foundry · One fix, two cases</title>
+  <meta name="description" content="Run three patches in your browser. See which one fixes the bug without breaking a nearby case, then copy a task for your coding agent.">
+  <meta name="theme-color" content="#090909">
+  <link rel="canonical" href="https://hebertzhu.github.io/agent-foundry/">
+  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/agent-foundry/">
+  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/agent-foundry/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/agent-foundry/">
+  <meta property="og:title" content="Agent Foundry · One fix, two cases">
+  <meta property="og:description" content="Run three patches in your browser. See which one fixes the bug without breaking a nearby case, then copy a task for your coding agent.">
+  <meta property="og:url" content="https://hebertzhu.github.io/agent-foundry/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://hebertzhu.github.io/agent-foundry/assets/social.jpg">
+  <meta property="og:image:alt" content="Agent Foundry — Change. Keep. Prove.">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a href="#top" class="signature"><i class="mark" aria-hidden="true"></i>Agent Foundry</a>
+      <a id="language" href="zh/" lang="zh-CN">中文</a>
+      <a class="out" href="https://github.com/hebertzhu/agent-foundry">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <img class="hero-art" src="./assets/mark.jpg" width="1280" height="984" alt="" fetchpriority="high">
+        <div class="intro">
+          <p class="kicker">Change. Keep. <b>Prove.</b></p>
+          <h1>Agent Foundry</h1>
+          <p class="lead">Give your coding agent one case to fix and one to protect.</p>
+          <div class="actions">
+            <a class="primary" href="#demo">Try a patch <span aria-hidden="true">↓</span></a>
+            <a class="line" href="#prompt">Get a prompt</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section id="demo">
+      <div class="wrap">
+        <div class="index"><b>01</b> Live JavaScript</div>
+        <h2>Would you merge it?</h2>
+        <div class="choices" id="examples" role="group" aria-label="Example">
+          <button data-example="zero">Missing zero</button>
+          <button data-example="path">Root path</button>
+          <button data-example="search">Literal search</button>
+        </div>
+        <div class="experiment">
+          <div>
+            <h3 id="task"></h3>
+            <div id="patches" class="switch" role="group" aria-label="Implementation">
+              <button>Original</button>
+              <button>Quick fix</button>
+              <button>Both cases</button>
+            </div>
+            <pre><code id="code"></code></pre>
+          </div>
+          <div class="outcome" aria-live="polite" aria-atomic="true">
+            <table aria-label="Observed outputs">
+              <thead><tr><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+              <tbody id="results"></tbody>
+            </table>
+            <p id="reason"></p>
+          </div>
+        </div>
+        <noscript>Enable JavaScript to run the examples, or <a href="https://github.com/hebertzhu/agent-foundry#readme">read the walkthrough on GitHub</a>.</noscript>
+      </div>
+    </section>
+    <section id="prompt">
+      <div class="wrap composer">
+        <div>
+          <div class="index"><b>02</b> Your turn</div>
+          <h2><label for="draft">Give it to your agent.</label></h2>
+          <p>Edit the example or use your own cases. Your text stays on this page.</p>
+          <a class="line" href="https://github.com/hebertzhu/agent-foundry#install-the-skill">Install the skill ↗</a>
+        </div>
+        <div class="editor">
+          <div id="modes" class="choices" role="group" aria-label="Request type">
+            <button>Fix</button>
+            <button>Review only</button>
+          </div>
+          <textarea id="draft" rows="5" spellcheck="false" autocomplete="off"></textarea>
+          <div class="actions">
+            <button id="copy" class="primary">Copy prompt <span aria-hidden="true">⧉</span></button>
+            <button id="reset">Reset example</button>
+          </div>
+          <p id="feedback" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Agent Foundry · <a href="https://github.com/hebertzhu/agent-foundry/blob/main/LICENSE">MIT</a></span>
+    <a href="https://github.com/hebertzhu/agent-foundry/blob/main/skills/agent-foundry/SKILL.md">SKILL.md ↗</a>
+    <a href="https://github.com/hebertzhu/agent-foundry/tree/gh-pages">Demo source ↗</a>
+  </footer>
+</body>
+</html>
