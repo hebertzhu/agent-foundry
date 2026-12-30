@@ -2,109 +2,226 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agent Foundry · 让 AI 同时验证两个例子</title>
-  <meta name="description" content="直接在浏览器里运行三种写法，看看哪一种修好了问题，又保留了原有行为。复制任务给你的编程 Agent，无需安装。">
-  <meta name="theme-color" content="#090909">
-  <link rel="canonical" href="https://hebertzhu.github.io/agent-foundry/zh/">
-  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/agent-foundry/">
-  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/agent-foundry/zh/">
-  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/agent-foundry/">
-  <meta property="og:title" content="Agent Foundry · 让 AI 同时验证两个例子">
-  <meta property="og:description" content="直接在浏览器里运行三种写法，看看哪一种修好了问题，又保留了原有行为。复制任务给你的编程 Agent，无需安装。">
-  <meta property="og:url" content="https://hebertzhu.github.io/agent-foundry/zh/">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090a">
+  <meta name="description" content="给多个 AI 同一个任务，分开试做，失败后换模型接力。在线体验演唱会退票，查看 DeepSeek 和 Codex 在真实项目上的验收记录。">
+  <title>Arcbolt 电弧 · 多个 AI 编程代理，一套验收标准</title>
+  <link rel="canonical" href="https://hebertzhu.github.io/arcbolt/zh/">
+  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/">
+  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/arcbolt/">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:image" content="https://hebertzhu.github.io/agent-foundry/assets/social-zh.jpg">
-  <meta property="og:image:alt" content="Agent Foundry · 把 64 个 AI 技能精简到 1 个。">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
+  <meta property="og:title" content="Arcbolt 电弧 · 多个 AI 编程代理，一套验收标准">
+  <meta property="og:url" content="https://hebertzhu.github.io/arcbolt/zh/">
+  <meta property="og:description" content="给多个 AI 同一个任务，分开试做，失败后换模型接力。在线体验演唱会退票，查看 DeepSeek 和 Codex 在真实项目上的验收记录。">
+  <meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share-zh.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <meta name="twitter:image" content="https://hebertzhu.github.io/arcbolt/assets/share-zh.jpg">
+  <link rel="icon" href="../assets/mark.svg">
   <link rel="preload" href="../assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
-  <script defer src="../demo.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../demo.mjs"></script>
 </head>
 <body>
+  <a class="skip" href="#try">跳转到交互演示</a>
   <header>
-    <nav class="wrap" aria-label="主导航">
-      <a href="#top" class="signature"><i class="mark" aria-hidden="true"></i>Agent Foundry</a>
-      <a id="language" href="../" lang="en">English</a>
-      <a class="out" href="https://github.com/hebertzhu/agent-foundry">GitHub <span aria-hidden="true">↗</span></a>
+    <nav class="inner" aria-label="主导航">
+      <a class="brand" href="#start"><img width="33" height="33" alt="" src="../assets/mark.svg">Arcbolt</a>
+      <div class="mid">
+        <a href="#try">交互体验</a>
+        <a href="#evidence">实战记录</a>
+        <a href="#workspace">工作台</a>
+      </div>
+      <div class="right">
+        <a id="locale" href="../" lang="en">English</a>
+        <a class="outline" href="https://github.com/hebertzhu/arcbolt" aria-label="GitHub"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" />
+  <circle cx="18" cy="6" r="3" />
+  <circle cx="6" cy="18" r="3" /></svg> GitHub <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+      </div>
     </nav>
   </header>
-  <main id="top">
-    <div class="hero">
-      <div class="wrap">
-        <img class="hero-art" src="../assets/mark.jpg" width="1280" height="984" alt="" fetchpriority="high">
+
+  <main id="start">
+    <section class="hero" aria-labelledby="brand-title">
+      <div class="inner hero-frame">
+        <div class="product-visual"><img src="../assets/arcbolt.webp" width="1560" height="1200" alt="" fetchpriority="high"></div>
         <div class="intro">
-          <p class="kicker">Change. Keep. <b>Prove.</b></p>
-          <h1>Agent Foundry</h1>
-          <p class="lead">让 AI 改代码，给它一个要修的例子，<br>再给一个不能改坏的例子。</p>
-          <div class="actions">
-            <a class="primary" href="#demo">运行示例 <span aria-hidden="true">↓</span></a>
-            <a class="line" href="#prompt">复制提示词</a>
+          <div class="eyebrow"><span class="slash"></span> 本地 AI 编程工作台 <em>v2.0</em></div>
+          <h1 id="brand-title">Arcbolt</h1>
+          <h2>多个 AI，各做一版。<br>验收通过，再选用。</h2>
+          <p>每个代理都在独立副本里改代码。没通过？让下一个模型带着改动和报错继续修。</p>
+          <div class="buttons">
+            <a class="primary" href="#try"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>在线体验</a>
+            <a class="link" href="#download">下载本地版 <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></svg></a>
           </div>
         </div>
-      </div>
-    </div>
-    <section id="demo">
-      <div class="wrap">
-        <div class="index"><b>01</b> 浏览器实测</div>
-        <h2>这行修复，<wbr>你会合并吗？</h2>
-        <div class="choices" id="examples" role="group" aria-label="示例">
-          <button data-example="zero">消失的 0</button>
-          <button data-example="path">根路径</button>
-          <button data-example="search">字面搜索</button>
-        </div>
-        <div class="experiment">
-          <div>
-            <h3 id="task"></h3>
-            <div id="patches" class="switch" role="group" aria-label="选择实现">
-              <button>原始代码</button>
-              <button>直觉改法</button>
-              <button>兼顾两例</button>
-            </div>
-            <pre><code id="code"></code></pre>
-          </div>
-          <div class="outcome" aria-live="polite" aria-atomic="true">
-            <table aria-label="实测结果">
-              <thead><tr><th>输入</th><th>预期</th><th>实际</th><th>结果</th></tr></thead>
-              <tbody id="results"></tbody>
-            </table>
-            <p id="reason"></p>
-          </div>
-        </div>
-        <noscript>启用 JavaScript 运行示例，或 <a href="https://github.com/hebertzhu/agent-foundry/blob/main/README.zh-CN.md">在 GitHub 阅读示例</a>。</noscript>
       </div>
     </section>
-    <section id="prompt">
-      <div class="wrap composer">
-        <div>
-          <div class="index"><b>02</b> 换成你的任务</div>
-          <h2><label for="draft">发给你的 Agent。</label></h2>
-          <p>用自己的例子改写提示词。内容只保留在当前页面。</p>
-          <a class="line" href="https://github.com/hebertzhu/agent-foundry/blob/main/README.zh-CN.md#安装一个技能">安装技能 ↗</a>
-        </div>
-        <div class="editor">
-          <div id="modes" class="choices" role="group" aria-label="任务类型">
-            <button>修复</button>
-            <button>只评审</button>
+    <section id="try" class="inner demo">
+      <div class="divide"></div>
+      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  <path d="M13 5v2" />
+  <path d="M13 17v2" />
+  <path d="M13 11v2" /></svg> 交互示例<span></span>浏览器本地运行 · 无需密钥</div>
+      <div class="title-row"><h2>演唱会有人退票了。<br>这张票，该给谁？</h2>
+        <p>小米第一个候补，手滑点了两次。阿诺排在后面。小米应该拿到票，但不能继续占着候补位。</p></div>
+      <div class="stage">
+        <div class="illustration">
+          <div id="scene"></div>
+          <div id="pass" class="pass">
+            <div class="ticket-main">
+              <div><b>WAVE<span>LIVE</span></b><small>OPEN AIR / 2026</small></div>
+              <svg aria-hidden="true" class="print" viewBox="0 0 600 225" preserveAspectRatio="none"><path d="M-30 202C120 294 175 -80 309 115S498 -122 620 41"/><path d="M-30 197C120 288 175 -74 309 117.2S498 -115 620 46"/><path d="M-30 192C120 282 175 -68 309 119.4S498 -108 620 51"/><path d="M-30 187C120 276 175 -62 309 121.6S498 -101 620 56"/><path d="M-30 182C120 270 175 -56 309 123.8S498 -94 620 61"/><path d="M-30 177C120 264 175 -50 309 126S498 -87 620 66"/><path d="M-30 172C120 258 175 -44 309 128.2S498 -80 620 71"/><path d="M-30 167C120 252 175 -38 309 130.4S498 -73 620 76"/><path d="M-30 162C120 246 175 -32 309 132.6S498 -66 620 81"/><path d="M-30 157C120 240 175 -26 309 134.8S498 -59 620 86"/><path d="M-30 152C120 234 175 -20 309 137S498 -52 620 91"/><path d="M-30 147C120 228 175 -14 309 139.2S498 -45 620 96"/><path d="M-30 142C120 222 175 -8 309 141.4S498 -38 620 101"/><path d="M-30 137C120 216 175 -2 309 143.6S498 -31 620 106"/><path d="M-30 132C120 210 175 4 309 145.8S498 -24 620 111"/><path d="M-30 127C120 204 175 10 309 148S498 -17 620 116"/><path d="M-30 122C120 198 175 16 309 150.2S498 -10 620 121"/><path d="M-30 117C120 192 175 22 309 152.4S498 -3 620 126"/><path d="M-30 112C120 186 175 28 309 154.6S498 4 620 131"/><path d="M-30 107C120 180 175 34 309 156.8S498 11 620 136"/><path d="M-30 102C120 174 175 40 309 159S498 18 620 141"/><path d="M-30 97C120 168 175 46 309 161.2S498 25 620 146"/><path d="M-30 92C120 162 175 52 309 163.4S498 32 620 151"/><path d="M-30 87C120 156 175 58 309 165.6S498 39 620 156"/><path d="M-30 82C120 150 175 64 309 167.8S498 46 620 161"/><path d="M-30 77C120 144 175 70 309 170S498 53 620 166"/><path d="M-30 72C120 138 175 76 309 172.2S498 60 620 171"/><path d="M-30 67C120 132 175 82 309 174.4S498 67 620 176"/><path d="M-30 62C120 126 175 88 309 176.60000000000002S498 74 620 181"/><path d="M-30 57C120 120 175 94 309 178.8S498 81 620 186"/><path d="M-30 52C120 114 175 100 309 181S498 88 620 191"/><path d="M-30 47C120 108 175 106 309 183.2S498 95 620 196"/><path d="M-30 42C120 102 175 112 309 185.4S498 102 620 201"/><path d="M-30 37C120 96 175 118 309 187.60000000000002S498 109 620 206"/><path d="M-30 32C120 90 175 124 309 189.8S498 116 620 211"/><path d="M-30 27C120 84 175 130 309 192S498 123 620 216"/><path d="M-30 22C120 78 175 136 309 194.2S498 130 620 221"/><path d="M-30 17C120 72 175 142 309 196.4S498 137 620 226"/><path d="M-30 12C120 66 175 148 309 198.60000000000002S498 144 620 231"/></svg>
+              <div class="owner"><span>持票人</span><b id="owner">小林</b></div>
+            </div>
+            <div class="ticket-end"><small>座位</small><strong>A12</strong><span></span></div>
           </div>
-          <textarea id="draft" rows="5" spellcheck="false" autocomplete="off"></textarea>
-          <div class="actions">
-            <button id="copy" class="primary">复制提示词 <span aria-hidden="true">⧉</span></button>
-            <button id="reset">恢复示例</button>
-          </div>
-          <p id="feedback" role="status"></p>
+          <div class="queue"><div>候补队列</div><div id="queue">小米 → 小米 → 阿诺</div></div>
         </div>
+        <div class="playground">
+          <div class="stepper" id="steps" aria-hidden="true"><span class="on">试做</span><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg><span>修复</span><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg><span>采用</span></div>
+          <div id="demo-state" aria-live="polite" aria-atomic="true"></div>
+          <div class="demo-buttons">
+            <a class="primary" id="download-now" href="#download" hidden>下载到本地 <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></svg></a>
+            <button class="primary" id="next" type="button">对比两份方案 <svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></button>
+            <button class="reset" id="restart" type="button" hidden><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></svg> 重来</button>
+          </div>
+          <small>预设两份代码，现场运行检查。网页不会调用模型。</small>
+        </div>
+      </div>
+      <details class="source"><summary><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" /></svg> 查看示例的实际代码 <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary>
+        <pre id="code"></pre></details>
+      <noscript>交互示例需要启用 JavaScript。</noscript>
+    </section>
+
+    <section id="evidence" class="inner evidence">
+      <div class="divide"></div>
+      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3" />
+  <path d="M12 6h5a2 2 0 0 1 2 2v7" />
+  <path d="m15 9-3-3 3-3" />
+  <circle cx="19" cy="18" r="3" />
+  <path d="M12 18H7a2 2 0 0 1-2-2V9" />
+  <path d="m9 15 3 3-3 3" /></svg> 真实运行记录 <span></span>Windows · Node 24 · Python 3.12</div>
+      <div class="title-row">
+        <h2>第一个模型没修好，<br>换一个接着做。</h2>
+        <p>两次公开问题实测中，DeepSeek Flash 达到我们设置的五次请求上限。我们验收了未完成的补丁，再让 Codex 在同一副本里接手。</p>
+      </div>
+      <div class="relay">
+        <div class="switch" role="group" aria-label="选择真实问题">
+        <button data-lab="0" type="button" aria-pressed="true">中文后面的英文大写丢了</button><button data-lab="1" type="button" aria-pressed="false">修复让人误读的时长显示</button>
+        </div>
+        <div id="relay-card" aria-live="polite"></div>
+      </div>
+      <div class="small-title"><h3>六次 Codex 独立解题</h3><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md">方法和限制 <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+      <div class="proof-list">
+        <a class="proof" href="https://github.com/sindresorhus/camelcase/commit/c02f56b1557506103280d96496b1ff8f96803f8c">
+          <div class="proof-name"><b>camelcase</b><small>GitHub</small></div>
+          <span>中文后面的英文大写丢了</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 35 项通过</span>
+          <small>83s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sindresorhus/pretty-ms/commit/c501a70c1954ca23b0d5407b081e72e6da90ca6f">
+          <div class="proof-name"><b>pretty-ms</b><small>GitHub</small></div>
+          <span>修复让人误读的时长显示</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 58 项通过</span>
+          <small>70s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/tj/commander.js/commit/46c6f6b12829496c1bab71ab11fe00f140d4b3ff">
+          <div class="proof-name"><b>commander.js</b><small>GitHub</small></div>
+          <span>让帮助选项留在正确的分组</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 29 项通过</span>
+          <small>112s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/python-humanize/humanize/commit/08cf2c3026cfd7c553e397e1d91ea069eb2a4978">
+          <div class="proof-name"><b>humanize</b><small>GitHub</small></div>
+          <span>修复分数进位时的错误显示</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 232 项通过</span>
+          <small>80s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sympy/sympy/tree/fdc707f73a65a429935c01532cd3970d3355eab6">
+          <div class="proof-name"><b>sympy</b><small>SWE-bench Verified</small></div>
+          <span>让单元素元组保留原类型</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 97 项通过 · 20 项跳过</span>
+          <small>175s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sphinx-doc/sphinx/tree/21698c14461d27933864d73e6fba568a154e83b3">
+          <div class="proof-name"><b>sphinx</b><small>SWE-bench Verified</small></div>
+          <span>正确展示含特殊符号的快捷键</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 35 项通过</span>
+          <small>210s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a>
+      </div>
+      <p class="explain">每道题从原始提交独立开始，没有带入前一份补丁。
+        486 项检查通过， 20 项跳过。这是本机选题实测，未运行完整榜单。</p>
+      <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-evidence.zip" class="text-link"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> 下载补丁和运行记录</a>
+    </section>
+    <section class="inner workspace" id="workspace">
+      <div class="divide"></div>
+      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M9 21V9" /></svg> 本地工作台 <span></span>应用截图</div>
+      <div class="title-row">
+        <h2>改了什么，一眼看见。<br>用哪一版，你来决定。</h2>
+        <p>接入 Codex、Claude Code、Pi 或 ACP 代理。选中改动就能编辑代码、重新验收、采用和撤回。</p>
+      </div>
+      <figure>
+        <a target="_blank" rel="noopener" href="../assets/desk-zh.webp"><img loading="lazy" width="1440" height="900" src="../assets/desk-zh.webp" alt="工作台展示两份候选方案、执行过程和两轮验收，点击查看大图。"></a>
+        <figcaption>本地运行同一个退票示例，两份改动分别留在独立的 Git 副本里。</figcaption>
+      </figure>
+      <div class="features">
+        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <circle cx="18" cy="6" r="3" />
+  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+  <path d="M12 12v3" /></svg><h3>从真实问题开始</h3>
+          <p>粘贴公开的 GitHub Issue，或从六道公开实战题入手，其中两道来自 SWE-bench Verified。</p></article>
+        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4" />
+  <path d="M20 7H4" />
+  <path d="m8 21-4-4 4-4" />
+  <path d="M4 17h16" /></svg><h3>不用从头再来</h3>
+          <p>设好备用代理和轮数上限。没通过时，下一位会拿到当前文件和失败摘要。</p></article>
+        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" />
+  <path d="M17 21v-2" />
+  <path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" />
+  <path d="M21 21v-2" />
+  <path d="M3 5V3" />
+  <path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" />
+  <path d="M7 5V3" /></svg><h3>接入自己的模型</h3>
+          <p>直接用 DeepSeek，浏览 Hugging Face 模型，或连接 Magpie 等兼容网关。</p></article>
+      </div>
+    </section>
+    <section id="download" class="inner download">
+      <div>
+        <div class="eyebrow"><span class="slash"></span> Arcbolt <em>v2.0</em></div>
+        <h2>在你的电脑上试试。</h2>
+        <p>装好 Git，解压 Windows 版，双击 <b>Start.cmd</b>。跑示例无需密钥。</p>
+        <div class="buttons">
+          <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip" class="primary"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> Windows x64</a>
+          <a href="https://github.com/hebertzhu/arcbolt/blob/main/README.zh-CN.md#快速开始" class="link">从源码启动 <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+        </div>
+        <small>源码版需要 Git 和 Node.js 22.19 以上版本，推荐 24。外部模型可能收费。</small>
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <span>Agent Foundry · <a href="https://github.com/hebertzhu/agent-foundry/blob/main/LICENSE">MIT</a></span>
-    <a href="https://github.com/hebertzhu/agent-foundry/blob/main/skills/agent-foundry/SKILL.md">SKILL.md ↗</a>
-    <a href="https://github.com/hebertzhu/agent-foundry/tree/gh-pages">演示源码 ↗</a>
+  <footer class="inner"><a href="#start" class="brand"><img src="../assets/mark.svg" alt="" width="28" height="28"> Arcbolt</a>
+    <div>
+      <a href="https://github.com/hebertzhu/arcbolt/blob/main/README.zh-CN.md">使用指南</a><a href="https://github.com/hebertzhu/arcbolt/releases/latest">版本发布</a><a href="https://github.com/hebertzhu/arcbolt/issues">Issues</a><a href="https://github.com/hebertzhu/arcbolt/blob/main/LICENSE">MIT</a>
+    </div>
   </footer>
-</body>
-</html>
+</body></html>

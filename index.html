@@ -2,109 +2,226 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agent Foundry · One fix, two cases</title>
-  <meta name="description" content="Run three patches in your browser. See which one fixes the bug without breaking a nearby case, then copy a task for your coding agent.">
-  <meta name="theme-color" content="#090909">
-  <link rel="canonical" href="https://hebertzhu.github.io/agent-foundry/">
-  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/agent-foundry/">
-  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/agent-foundry/zh/">
-  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/agent-foundry/">
-  <meta property="og:title" content="Agent Foundry · One fix, two cases">
-  <meta property="og:description" content="Run three patches in your browser. See which one fixes the bug without breaking a nearby case, then copy a task for your coding agent.">
-  <meta property="og:url" content="https://hebertzhu.github.io/agent-foundry/">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090a">
+  <meta name="description" content="Try a ticket return, watch two solutions face the same tests, and see a real DeepSeek to Codex handoff. Arcbolt runs on your machine.">
+  <title>Arcbolt — One task. Multiple coding agents. Verified patches.</title>
+  <link rel="canonical" href="https://hebertzhu.github.io/arcbolt/">
+  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/">
+  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/arcbolt/">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://hebertzhu.github.io/agent-foundry/assets/social.jpg">
-  <meta property="og:image:alt" content="Agent Foundry — Change. Keep. Prove.">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
+  <meta property="og:title" content="Arcbolt — One task. Multiple coding agents. Verified patches.">
+  <meta property="og:url" content="https://hebertzhu.github.io/arcbolt/">
+  <meta property="og:description" content="Try a ticket return, watch two solutions face the same tests, and see a real DeepSeek to Codex handoff. Arcbolt runs on your machine.">
+  <meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <meta name="twitter:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
+  <link rel="icon" href="./assets/mark.svg">
   <link rel="preload" href="./assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./demo.js"></script>
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./demo.mjs"></script>
 </head>
 <body>
+  <a class="skip" href="#try">Try the demo</a>
   <header>
-    <nav class="wrap" aria-label="Main">
-      <a href="#top" class="signature"><i class="mark" aria-hidden="true"></i>Agent Foundry</a>
-      <a id="language" href="zh/" lang="zh-CN">中文</a>
-      <a class="out" href="https://github.com/hebertzhu/agent-foundry">GitHub <span aria-hidden="true">↗</span></a>
+    <nav class="inner" aria-label="Main">
+      <a class="brand" href="#start"><img width="33" height="33" alt="" src="./assets/mark.svg">Arcbolt</a>
+      <div class="mid">
+        <a href="#try">Interactive demo</a>
+        <a href="#evidence">Real runs</a>
+        <a href="#workspace">Workbench</a>
+      </div>
+      <div class="right">
+        <a id="locale" href="./zh/" lang="zh-CN">中文</a>
+        <a class="outline" href="https://github.com/hebertzhu/arcbolt" aria-label="GitHub"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" />
+  <circle cx="18" cy="6" r="3" />
+  <circle cx="6" cy="18" r="3" /></svg> GitHub <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+      </div>
     </nav>
   </header>
-  <main id="top">
-    <div class="hero">
-      <div class="wrap">
-        <img class="hero-art" src="./assets/mark.jpg" width="1280" height="984" alt="" fetchpriority="high">
+
+  <main id="start">
+    <section class="hero" aria-labelledby="brand-title">
+      <div class="inner hero-frame">
+        <div class="product-visual"><img src="./assets/arcbolt.webp" width="1560" height="1200" alt="" fetchpriority="high"></div>
         <div class="intro">
-          <p class="kicker">Change. Keep. <b>Prove.</b></p>
-          <h1>Agent Foundry</h1>
-          <p class="lead">Give your coding agent one case to fix and one to protect.</p>
-          <div class="actions">
-            <a class="primary" href="#demo">Try a patch <span aria-hidden="true">↓</span></a>
-            <a class="line" href="#prompt">Get a prompt</a>
+          <div class="eyebrow"><span class="slash"></span> LOCAL CODING WORKBENCH <em>v2.0</em></div>
+          <h1 id="brand-title">Arcbolt</h1>
+          <h2>One task. Multiple agents.<br>Keep the patch that passes.</h2>
+          <p>Run agents in separate Git copies. Hand off a failed attempt with the changes and test results intact.</p>
+          <div class="buttons">
+            <a class="primary" href="#try"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Try it now</a>
+            <a class="link" href="#download">Download <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></svg></a>
           </div>
         </div>
-      </div>
-    </div>
-    <section id="demo">
-      <div class="wrap">
-        <div class="index"><b>01</b> Live JavaScript</div>
-        <h2>Would you merge it?</h2>
-        <div class="choices" id="examples" role="group" aria-label="Example">
-          <button data-example="zero">Missing zero</button>
-          <button data-example="path">Root path</button>
-          <button data-example="search">Literal search</button>
-        </div>
-        <div class="experiment">
-          <div>
-            <h3 id="task"></h3>
-            <div id="patches" class="switch" role="group" aria-label="Implementation">
-              <button>Original</button>
-              <button>Quick fix</button>
-              <button>Both cases</button>
-            </div>
-            <pre><code id="code"></code></pre>
-          </div>
-          <div class="outcome" aria-live="polite" aria-atomic="true">
-            <table aria-label="Observed outputs">
-              <thead><tr><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
-              <tbody id="results"></tbody>
-            </table>
-            <p id="reason"></p>
-          </div>
-        </div>
-        <noscript>Enable JavaScript to run the examples, or <a href="https://github.com/hebertzhu/agent-foundry#readme">read the walkthrough on GitHub</a>.</noscript>
       </div>
     </section>
-    <section id="prompt">
-      <div class="wrap composer">
-        <div>
-          <div class="index"><b>02</b> Your turn</div>
-          <h2><label for="draft">Give it to your agent.</label></h2>
-          <p>Edit the example or use your own cases. Your text stays on this page.</p>
-          <a class="line" href="https://github.com/hebertzhu/agent-foundry#install-the-skill">Install the skill ↗</a>
-        </div>
-        <div class="editor">
-          <div id="modes" class="choices" role="group" aria-label="Request type">
-            <button>Fix</button>
-            <button>Review only</button>
+    <section id="try" class="inner demo">
+      <div class="divide"></div>
+      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  <path d="M13 5v2" />
+  <path d="M13 17v2" />
+  <path d="M13 11v2" /></svg> INTERACTIVE EXAMPLE<span></span>Runs in your browser · No key</div>
+      <div class="title-row"><h2>One ticket comes back.<br>Who gets the seat?</h2>
+        <p>Mia joined the waitlist twice. Noah is next. The first fan should get the ticket once, and everyone else should keep their place.</p></div>
+      <div class="stage">
+        <div class="illustration">
+          <div id="scene"></div>
+          <div id="pass" class="pass">
+            <div class="ticket-main">
+              <div><b>WAVE<span>LIVE</span></b><small>OPEN AIR / 2026</small></div>
+              <svg aria-hidden="true" class="print" viewBox="0 0 600 225" preserveAspectRatio="none"><path d="M-30 202C120 294 175 -80 309 115S498 -122 620 41"/><path d="M-30 197C120 288 175 -74 309 117.2S498 -115 620 46"/><path d="M-30 192C120 282 175 -68 309 119.4S498 -108 620 51"/><path d="M-30 187C120 276 175 -62 309 121.6S498 -101 620 56"/><path d="M-30 182C120 270 175 -56 309 123.8S498 -94 620 61"/><path d="M-30 177C120 264 175 -50 309 126S498 -87 620 66"/><path d="M-30 172C120 258 175 -44 309 128.2S498 -80 620 71"/><path d="M-30 167C120 252 175 -38 309 130.4S498 -73 620 76"/><path d="M-30 162C120 246 175 -32 309 132.6S498 -66 620 81"/><path d="M-30 157C120 240 175 -26 309 134.8S498 -59 620 86"/><path d="M-30 152C120 234 175 -20 309 137S498 -52 620 91"/><path d="M-30 147C120 228 175 -14 309 139.2S498 -45 620 96"/><path d="M-30 142C120 222 175 -8 309 141.4S498 -38 620 101"/><path d="M-30 137C120 216 175 -2 309 143.6S498 -31 620 106"/><path d="M-30 132C120 210 175 4 309 145.8S498 -24 620 111"/><path d="M-30 127C120 204 175 10 309 148S498 -17 620 116"/><path d="M-30 122C120 198 175 16 309 150.2S498 -10 620 121"/><path d="M-30 117C120 192 175 22 309 152.4S498 -3 620 126"/><path d="M-30 112C120 186 175 28 309 154.6S498 4 620 131"/><path d="M-30 107C120 180 175 34 309 156.8S498 11 620 136"/><path d="M-30 102C120 174 175 40 309 159S498 18 620 141"/><path d="M-30 97C120 168 175 46 309 161.2S498 25 620 146"/><path d="M-30 92C120 162 175 52 309 163.4S498 32 620 151"/><path d="M-30 87C120 156 175 58 309 165.6S498 39 620 156"/><path d="M-30 82C120 150 175 64 309 167.8S498 46 620 161"/><path d="M-30 77C120 144 175 70 309 170S498 53 620 166"/><path d="M-30 72C120 138 175 76 309 172.2S498 60 620 171"/><path d="M-30 67C120 132 175 82 309 174.4S498 67 620 176"/><path d="M-30 62C120 126 175 88 309 176.60000000000002S498 74 620 181"/><path d="M-30 57C120 120 175 94 309 178.8S498 81 620 186"/><path d="M-30 52C120 114 175 100 309 181S498 88 620 191"/><path d="M-30 47C120 108 175 106 309 183.2S498 95 620 196"/><path d="M-30 42C120 102 175 112 309 185.4S498 102 620 201"/><path d="M-30 37C120 96 175 118 309 187.60000000000002S498 109 620 206"/><path d="M-30 32C120 90 175 124 309 189.8S498 116 620 211"/><path d="M-30 27C120 84 175 130 309 192S498 123 620 216"/><path d="M-30 22C120 78 175 136 309 194.2S498 130 620 221"/><path d="M-30 17C120 72 175 142 309 196.4S498 137 620 226"/><path d="M-30 12C120 66 175 148 309 198.60000000000002S498 144 620 231"/></svg>
+              <div class="owner"><span>TICKET HOLDER</span><b id="owner">Lin</b></div>
+            </div>
+            <div class="ticket-end"><small>SEAT</small><strong>A12</strong><span></span></div>
           </div>
-          <textarea id="draft" rows="5" spellcheck="false" autocomplete="off"></textarea>
-          <div class="actions">
-            <button id="copy" class="primary">Copy prompt <span aria-hidden="true">⧉</span></button>
-            <button id="reset">Reset example</button>
-          </div>
-          <p id="feedback" role="status"></p>
+          <div class="queue"><div>Waitlist</div><div id="queue">Mia → Mia → Noah</div></div>
         </div>
+        <div class="playground">
+          <div class="stepper" id="steps" aria-hidden="true"><span class="on">Compare</span><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg><span>Repair</span><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg><span>Apply</span></div>
+          <div id="demo-state" aria-live="polite" aria-atomic="true"></div>
+          <div class="demo-buttons">
+            <a class="primary" id="download-now" href="#download" hidden>Get Arcbolt <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></svg></a>
+            <button class="primary" id="next" type="button">Compare two solutions <svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></button>
+            <button class="reset" id="restart" type="button" hidden><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></svg> Reset</button>
+          </div>
+          <small>Two scripted implementations. The checks run here. No live AI call.</small>
+        </div>
+      </div>
+      <details class="source"><summary><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" /></svg> Inspect the actual demo code <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary>
+        <pre id="code"></pre></details>
+      <noscript>Enable JavaScript for the exercise.</noscript>
+    </section>
+
+    <section id="evidence" class="inner evidence">
+      <div class="divide"></div>
+      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3" />
+  <path d="M12 6h5a2 2 0 0 1 2 2v7" />
+  <path d="m15 9-3-3 3-3" />
+  <circle cx="19" cy="18" r="3" />
+  <path d="M12 18H7a2 2 0 0 1-2-2V9" />
+  <path d="m9 15 3 3-3 3" /></svg> RECORDED RUNS <span></span>Windows · Node 24 · Python 3.12</div>
+      <div class="title-row">
+        <h2>What happens when<br>an agent falls short?</h2>
+        <p>Two real runs on public bugs. DeepSeek Flash hit a five-request limit. We checked its partial changes, then asked Codex to continue in the same copy.</p>
+      </div>
+      <div class="relay">
+        <div class="switch" role="group" aria-label="Pick a real bug">
+        <button data-lab="0" type="button" aria-pressed="true">Keep capitals after Chinese text</button><button data-lab="1" type="button" aria-pressed="false">Make short durations unambiguous</button>
+        </div>
+        <div id="relay-card" aria-live="polite"></div>
+      </div>
+      <div class="small-title"><h3>Six direct Codex runs</h3><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md">Method and limits <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+      <div class="proof-list">
+        <a class="proof" href="https://github.com/sindresorhus/camelcase/commit/c02f56b1557506103280d96496b1ff8f96803f8c">
+          <div class="proof-name"><b>camelcase</b><small>GitHub</small></div>
+          <span>Keep capitals after Chinese text</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 35 passed</span>
+          <small>83s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sindresorhus/pretty-ms/commit/c501a70c1954ca23b0d5407b081e72e6da90ca6f">
+          <div class="proof-name"><b>pretty-ms</b><small>GitHub</small></div>
+          <span>Make short durations unambiguous</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 58 passed</span>
+          <small>70s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/tj/commander.js/commit/46c6f6b12829496c1bab71ab11fe00f140d4b3ff">
+          <div class="proof-name"><b>commander.js</b><small>GitHub</small></div>
+          <span>Keep help text in the right section</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 29 passed</span>
+          <small>112s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/python-humanize/humanize/commit/08cf2c3026cfd7c553e397e1d91ea069eb2a4978">
+          <div class="proof-name"><b>humanize</b><small>GitHub</small></div>
+          <span>Round fractions to whole numbers</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 232 passed</span>
+          <small>80s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sympy/sympy/tree/fdc707f73a65a429935c01532cd3970d3355eab6">
+          <div class="proof-name"><b>sympy</b><small>SWE-bench Verified</small></div>
+          <span>Preserve single-item tuples</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 97 passed · 20 skipped</span>
+          <small>175s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sphinx-doc/sphinx/tree/21698c14461d27933864d73e6fba568a154e83b3">
+          <div class="proof-name"><b>sphinx</b><small>SWE-bench Verified</small></div>
+          <span>Render tricky keyboard shortcuts</span>
+          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg> 35 passed</span>
+          <small>210s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></small></a>
+      </div>
+      <p class="explain">Each run started from the original commit with no previous patch.
+        486 checks passed across the selected files, 20 skipped. These are selected local runs, not a leaderboard score.</p>
+      <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-evidence.zip" class="text-link"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> Get the patches and run records</a>
+    </section>
+    <section class="inner workspace" id="workspace">
+      <div class="divide"></div>
+      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M9 21V9" /></svg> LOCAL WORKBENCH <span></span>Actual app screenshot</div>
+      <div class="title-row">
+        <h2>Watch the work.<br>Decide what lands.</h2>
+        <p>Connect Codex, Claude Code, Pi or an ACP agent. Review each patch, edit the code, rerun checks, then apply or undo from one window.</p>
+      </div>
+      <figure>
+        <a target="_blank" rel="noopener" href="./assets/desk.webp"><img loading="lazy" width="1440" height="900" src="./assets/desk.webp" alt="Arcbolt showing the competing patches, the activity timeline and both verification rounds. Open full size."></a>
+        <figcaption>The same ticket example runs locally in two separate Git copies.</figcaption>
+      </figure>
+      <div class="features">
+        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <circle cx="18" cy="6" r="3" />
+  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+  <path d="M12 12v3" /></svg><h3>Start from a real issue</h3>
+          <p>Paste a public GitHub issue or pick one of six reproducible bugs, including two from SWE-bench Verified.</p></article>
+        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4" />
+  <path d="M20 7H4" />
+  <path d="m8 21-4-4 4-4" />
+  <path d="M4 17h16" /></svg><h3>Switch without starting over</h3>
+          <p>Set a fallback agent and a round limit. The next agent inherits the current files and a summary of failures.</p></article>
+        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" />
+  <path d="M17 21v-2" />
+  <path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" />
+  <path d="M21 21v-2" />
+  <path d="M3 5V3" />
+  <path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" />
+  <path d="M7 5V3" /></svg><h3>Bring your own model</h3>
+          <p>Use DeepSeek, browse live Hugging Face routes or connect a compatible local gateway such as Magpie.</p></article>
+      </div>
+    </section>
+    <section id="download" class="inner download">
+      <div>
+        <div class="eyebrow"><span class="slash"></span> Arcbolt <em>v2.0</em></div>
+        <h2>Try it on your machine.</h2>
+        <p>Install Git, unzip the Windows build, then open <b>Start.cmd</b>. The sample needs no API key.</p>
+        <div class="buttons">
+          <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip" class="primary"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> Windows x64</a>
+          <a href="https://github.com/hebertzhu/arcbolt#quick-start" class="link">Run from source <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+        </div>
+        <small>Source builds require Git and Node.js 22.19+ (24 recommended). External agents may incur charges.</small>
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <span>Agent Foundry · <a href="https://github.com/hebertzhu/agent-foundry/blob/main/LICENSE">MIT</a></span>
-    <a href="https://github.com/hebertzhu/agent-foundry/blob/main/skills/agent-foundry/SKILL.md">SKILL.md ↗</a>
-    <a href="https://github.com/hebertzhu/agent-foundry/tree/gh-pages">Demo source ↗</a>
+  <footer class="inner"><a href="#start" class="brand"><img src="./assets/mark.svg" alt="" width="28" height="28"> Arcbolt</a>
+    <div>
+      <a href="https://github.com/hebertzhu/arcbolt">Guide</a><a href="https://github.com/hebertzhu/arcbolt/releases/latest">Releases</a><a href="https://github.com/hebertzhu/arcbolt/issues">Issues</a><a href="https://github.com/hebertzhu/arcbolt/blob/main/LICENSE">MIT</a>
+    </div>
   </footer>
-</body>
-</html>
+</body></html>
