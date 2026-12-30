@@ -1,1 +1,8 @@
-skills/agent-foundry/SKILL.md text eol=lf linguist-detectable
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.woff2 binary
+*.jpg binary
+*.webp binary
+*.png binary
+*.patch -text -diff
+records/**/UPSTREAM-LICENSE.txt -text

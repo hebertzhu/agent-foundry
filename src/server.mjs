@@ -1,0 +1,237 @@
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'node:http'
+import { randomBytes } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { Workbench } from './workbench.mjs'
+import { clean, ensure } from './process.mjs'
+import { startSample } from './sample.mjs'
+import { profileData } from './agents.mjs'
+import { discover } from './hub.mjs'
+import { catalog } from './gateway.mjs'
+import { projectSkills, skillText, issue } from './context.mjs'
+import { tasks, installTask, replay } from './practice.mjs'
+import { inspect, pickFolder } from './projects.mjs'
+
+let editor
+async function loadEditor() {
+  try {
+    return await readFile(new URL('../web/editor.mjs', import.meta.url))
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e
+  }
+  const { build } = await import('esbuild')
+  const result = await build({
+    entryPoints: [fileURLToPath(new URL('./editor.mjs', import.meta.url))],
+    bundle: true,
+    write: false,
+    minify: true,
+    platform: 'browser',
+    format: 'esm',
+    target: 'es2022',
+  })
+  return result.outputFiles[0].contents
+}
+
+const mime = {
+  html: 'text/html; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  mjs: 'text/javascript; charset=utf-8',
+  svg: 'image/svg+xml',
+  webp: 'image/webp',
+  woff2: 'font/woff2',
+  png: 'image/png',
+}
+
+async function route(w, name, data) {
+  switch (name) {
+    case 'state':
+      return w.state()
+    case 'skills': {
+      const project = w.config.projects.find((p) => p.id === data.project)
+      ensure(project, 'Choose a project')
+      if (data.path) {
+        ensure(data.head === project.head, 'The project changed. Reopen project skills before starting.')
+        return skillText(project, data.path)
+      }
+      const current = await w.project({ root: project.root })
+      return { head: current.head, paths: await projectSkills(current) }
+    }
+    case 'issue':
+      return issue(data.url)
+    case 'browse-project':
+      return pickFolder()
+    case 'inspect':
+      return inspect(data.root)
+    case 'project':
+      return w.project(data)
+    case 'purge':
+      return w.purge(data.id)
+    case 'forget':
+      return w.forget(data.id)
+    case 'profile':
+      return w.profile(data)
+    case 'unprofile':
+      return w.removeProfile(data.id)
+    case 'hub':
+      return discover()
+    case 'models':
+      return catalog(profileData({ ...data, kind: 'gateway' }, '', true))
+    case 'parallel':
+      return w.parallel(data.value)
+    case 'start':
+      return (await w.create(data)).map((r) => r.id)
+    case 'practice':
+      return tasks
+    case 'replay':
+      return (await replay(w, data.id, !!data.zh)).map((r) => r.id)
+    case 'import':
+      return installTask(w, data.id)
+    case 'sample':
+      return (await startSample(w, !!data.zh)).map((r) => r.id)
+    case 'decision': {
+      const answer = w.approvals.get(data.request)
+      ensure(answer, 'Permission request expired')
+      return answer(data.allow === true)
+    }
+  }
+  const run = w.get(data.id)
+  switch (name) {
+    case 'run':
+      return { ...run, cwd: w.workspace(run) }
+    case 'stop':
+      return w.cancel(run)
+    case 'enqueue':
+      return w.enqueue(run, data)
+    case 'continue':
+      return w.resume(run, data)
+    case 'check':
+      return w.resume(run, data, true)
+    case 'adopt':
+      return w.adopt(run, data)
+    case 'undo':
+      return w.adopt(run, data, true)
+    case 'archive':
+      return w.archive(run)
+    case 'remove':
+      return w.remove(run)
+    case 'patch':
+      return w.patch(run, data.hash)
+    case 'files':
+      return w.browse(run, data.search)
+    case 'read':
+      return w.read(run, data.name)
+    case 'edit':
+      return w.edit(run, data)
+    case 'report':
+      return w.report(run)
+    default:
+      throw new Error('Unknown action')
+  }
+}
+
+function subscribe(w, res) {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', Connection: 'keep-alive' })
+  res.write('data: ready\n\n')
+  let timeout
+  const notify = () => {
+    if (timeout) return
+    timeout = setTimeout(() => {
+      timeout = null
+      res.write('data: changed\n\n')
+    }, 130)
+  }
+  w.listeners.add(notify)
+  const heartbeat = setInterval(() => res.write(': ping\n\n'), 15000)
+  res.on('close', () => {
+    w.listeners.delete(notify)
+    clearInterval(heartbeat)
+    clearTimeout(timeout)
+  })
+}
+
+async function receive(req) {
+  let size = 0
+  const chunks = []
+  for await (const chunk of req) {
+    size += chunk.length
+    ensure(size < 2500000, 'Request too large')
+    chunks.push(chunk)
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+}
+
+export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
+  const token = randomBytes(32).toString('base64url')
+  let address
+  const server = createServer(async (req, res) => {
+    const nonce = randomBytes(18).toString('base64')
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self'; style-src 'self' 'nonce-" +
+        nonce +
+        "'",
+    )
+    try {
+      const path = req.url
+      if (
+        req.headers.host !== address ||
+        (req.headers.origin && req.headers.origin !== 'http://' + address)
+      ) {
+        res.writeHead(403).end()
+        return
+      }
+      if (req.method === 'GET') {
+        const name = path === '/' ? 'index.html' : path.slice(1)
+        const ext = name.split('.').pop()
+        if (!Object.hasOwn(mime, ext) || !/^[\w-]+(?:\/[\w-]+)?\.[a-z0-9]+$/.test(name)) {
+          res.writeHead(404).end()
+          return
+        }
+        let file
+        if (name === 'editor.mjs')
+          file = await (editor ||= loadEditor().catch((e) => {
+            editor = null
+            throw e
+          }))
+        else file = await readFile(new URL('../web/' + name, import.meta.url))
+        if (name === 'index.html') file = file.toString('utf8').replace('STYLE_NONCE', nonce)
+        res.writeHead(200, { 'Content-Type': mime[ext] }).end(file)
+        return
+      }
+      if (
+        req.method !== 'POST' ||
+        req.headers.authorization !== 'Bearer ' + token ||
+        !path.startsWith('/api/')
+      ) {
+        res.writeHead(403).end('{"error":"Open the link printed by the local launcher."}')
+        return
+      }
+      const data = await receive(req)
+      if (path === '/api/events') return subscribe(w, res)
+      const result = await route(w, path.slice(5), data)
+      res
+        .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+        .end(JSON.stringify({ result: result ?? null }))
+    } catch (e) {
+      if (!res.headersSent)
+        res.writeHead(e.code === 'ENOENT' ? 404 : 400, { 'Content-Type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify({ error: clean(e.message, 1800) }))
+    }
+  })
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(port, '127.0.0.1', () => {
+      address = '127.0.0.1:' + server.address().port
+      resolve()
+    })
+  })
+  const close = async () => {
+    server.close()
+    server.closeAllConnections()
+    await w.close()
+  }
+  return { url: 'http://' + address + '/#' + token, close, workbench: w }
+}

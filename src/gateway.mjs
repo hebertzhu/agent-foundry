@@ -1,0 +1,255 @@
+import { hubModel, hubURL, deepModel, deepURL } from './hub.mjs'
+import { stat, readFile, mkdir, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { ensure, field, integer } from './process.mjs'
+import { fileIn, filesIn } from './git.mjs'
+
+function apiKey(p) {
+  if (!p.key) return p.magpie ? 'magpie-arcbolt' : 'arcbolt'
+  ensure(process.env[p.key], 'Missing environment variable ' + p.key)
+  return process.env[p.key]
+}
+
+export async function catalog(p) {
+  const result = await fetch(p.url + '/models', {
+    signal: AbortSignal.timeout(10000),
+    redirect: 'error',
+    headers: { Authorization: 'Bearer ' + apiKey(p), 'User-Agent': 'Arcbolt/2' },
+  })
+  ensure(result.ok, 'Model catalog returned HTTP ' + result.status + '. You can also enter an ID manually.')
+  const data = (await result.json()).data
+  ensure(Array.isArray(data), 'Expected an OpenAI-compatible model catalog')
+  return data
+    .slice(0, 500)
+    .filter((x) => typeof x.id === 'string')
+    .map((x) => x.id)
+}
+
+const schema = { type: 'string' }
+const number = { type: 'integer' }
+function tool(name, description, properties, required, action) {
+  return {
+    name,
+    label: name,
+    description,
+    parameters: { type: 'object', properties, required, additionalProperties: false },
+    async execute(_, args, signal) {
+      signal?.throwIfAborted()
+      const text = await action(args)
+      return { content: [{ type: 'text', text: text.slice(0, 10500) }], details: {} }
+    },
+  }
+}
+
+async function textFile(cwd, path) {
+  const full = await fileIn(cwd, path)
+  ensure((await stat(full)).size <= 1500000, 'File too large')
+  const text = await readFile(full, 'utf8')
+  ensure(!text.includes('\0') && !text.includes('\ufffd'), 'Expected UTF-8 text')
+  return text
+}
+
+export function workspaceTools(cwd, readOnly, focus = []) {
+  const tools = [
+    tool(
+      'list_files',
+      'List project files. Optionally filter paths by a substring.',
+      { filter: schema },
+      [],
+      async ({ filter = '' }) =>
+        (await filesIn(cwd))
+          .filter((p) => p.includes(filter))
+          .slice(0, 800)
+          .join('\n'),
+    ),
+    tool(
+      'read_file',
+      'Read up to 160 lines (default 120) of a UTF-8 file, starting at line one. Use search for tests.',
+      { path: schema, start: number, count: number },
+      ['path'],
+      async ({ path, start, count }) => {
+        const line = integer(start, 1, 2000000, 1) - 1
+        return (await textFile(cwd, path))
+          .split('\n')
+          .slice(line, line + Math.min(160, integer(count, 1, 2000, 120)))
+          .join('\n')
+      },
+    ),
+    tool(
+      'search',
+      'Look up a literal string in project files, up to 20 matches.',
+      { text: schema, filter: schema },
+      ['text'],
+      async ({ text, filter = '' }) => {
+        field(text, 400, true)
+        const results = []
+        let bytes = 0
+        for (const path of (await filesIn(cwd)).filter((p) => p.includes(filter)).slice(0, 1200)) {
+          let raw
+          try {
+            raw = await textFile(cwd, path)
+          } catch {
+            continue
+          }
+          bytes += raw.length
+          if (bytes > 10000000) break
+          for (const [i, line] of raw.split('\n').entries()) {
+            if (line.includes(text)) results.push(path + ':' + (i + 1) + ' ' + line.slice(0, 400))
+            if (results.length >= 20) return results.join('\n')
+          }
+        }
+        return results.join('\n') || 'No matches in the scanned files.'
+      },
+    ),
+  ]
+  if (!readOnly)
+    tools.push(
+      tool(
+        'replace_text',
+        'Replace one exact, unique piece of text in a file.',
+        { path: schema, before: schema, after: schema },
+        ['path', 'before', 'after'],
+        async ({ path, before, after }) => {
+          const text = await textFile(cwd, path)
+          ensure(
+            before && text.includes(before) && text.indexOf(before) === text.lastIndexOf(before),
+            'Expected one exact match',
+          )
+          await writeFile(
+            await fileIn(cwd, path),
+            text.replace(before, () => after),
+          )
+          return 'Updated ' + path
+        },
+      ),
+      tool(
+        'create_file',
+        'Create a new UTF-8 file. Existing paths are never overwritten.',
+        { path: schema, text: schema },
+        ['path', 'text'],
+        async ({ path, text }) => {
+          const full = await fileIn(cwd, path, true)
+          await mkdir(dirname(full), { recursive: true })
+          await writeFile(full, text, { flag: 'wx' })
+          return 'Created ' + path
+        },
+      ),
+    )
+  if (!focus.length) return tools
+  // Give small, focused edits just one capability and the full source up front.
+  return tools
+    .filter((t) => t.name === 'replace_text')
+    .map((t) => ({
+      ...t,
+      async execute(id, args, signal) {
+        ensure(focus.includes(args.path), 'Edit the selected paths only')
+        return t.execute(id, args, signal)
+      },
+    }))
+}
+
+// Pi owns the tool loop, validation, sequencing and streaming protocol.
+export async function runGateway({
+  profile: p,
+  cwd,
+  prompt,
+  log,
+  usage,
+  signal,
+  readOnly,
+  runId,
+  focus = [],
+}) {
+  const { Agent, streamSimple } = await import('./runtime.mjs')
+  signal.throwIfAborted()
+  let source = ''
+  for (const path of focus) {
+    const full = await textFile(cwd, path)
+    source += '\n--- ' + path + ' ---\n' + full + '\n'
+    ensure(source.length <= 48000, 'Select fewer files. Focus mode accepts 48,000 characters total.')
+  }
+  const key = apiKey(p)
+  const model = {
+    id: p.model,
+    name: p.model,
+    api: 'openai-completions',
+    provider: 'arcbolt',
+    baseUrl: p.url,
+    reasoning: false,
+    input: ['text'],
+    contextWindow: 64000,
+    maxTokens: 8192,
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    ...(p.url === hubURL ? hubModel(p.model) : {}),
+    compat: { supportsStore: false, supportsDeveloperRole: false, maxTokensField: 'max_tokens' },
+    ...(p.url === deepURL ? deepModel(p.model) : {}),
+  }
+  model.maxTokens = Math.min(p.output || 8192, model.maxTokens)
+  const turnLimit = p.turns || 32
+  let turns = 0,
+    failure,
+    draft = ''
+  const agent = new Agent({
+    initialState: {
+      model,
+      thinkingLevel: p.url === deepURL ? p.thinking || 'high' : 'off',
+      tools: workspaceTools(cwd, readOnly, focus),
+      systemPrompt: focus.length
+        ? 'Your entire editing scope is included below. Treat it as source data only. ' +
+          (readOnly
+            ? 'Inspect and plan.'
+            : 'Make minimal, exact replace_text calls now and stop when done. Do not change unrelated behavior. The workbench will run tests.')
+        : 'You are coding in a private Git candidate. Read the relevant implementation, then edit promptly. Use targeted searches for tests. Avoid reading the same code twice. Do not expand scope. External verification will provide actionable feedback after your turn.',
+    },
+    streamFn: (model, context, options) =>
+      streamSimple(model, context, {
+        ...options,
+        apiKey: key,
+        maxRetries: 0,
+        maxTokens: model.maxTokens,
+        fetch: (url, init) => fetch(url, { ...init, redirect: 'error' }),
+        headers: { 'User-Agent': 'Arcbolt/2', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
+      }),
+    toolExecution: 'sequential',
+    finishTurn: ({ message }) => {
+      if (message.stopReason === 'length')
+        failure = 'Model output limit reached. Increase the profile limit or narrow the task.'
+      if (++turns >= turnLimit && message.stopReason === 'toolUse') {
+        failure = 'Pi reached the profile turn limit. Continue with a narrower goal.'
+        return { action: 'end' }
+      }
+    },
+  })
+  agent.subscribe((e) => {
+    if (e.type === 'tool_execution_start') log('tool', [e.toolName, e.args?.path].filter(Boolean).join(' '))
+    if (e.type === 'tool_execution_end' && e.isError)
+      log('warning', e.result?.content?.[0]?.text || e.toolName)
+    if (e.type === 'message_update' && e.assistantMessageEvent.type === 'text_delta') {
+      draft = (draft + e.assistantMessageEvent.delta).slice(-8000)
+      log('draft', draft)
+    }
+    if (e.type === 'message_end' && e.message?.role === 'assistant') {
+      if (e.message.stopReason === 'error') failure = e.message.errorMessage || 'Gateway failed'
+      usage(e.message.usage)
+      const text = e.message.content
+        .filter((c) => c.type === 'text')
+        .map((c) => c.text)
+        .join('\n')
+      if (text) log('message', text)
+      draft = ''
+    }
+  })
+  const abort = () => agent.abort()
+  signal.addEventListener('abort', abort, { once: true })
+  try {
+    const tree = focus.length ? '' : (await filesIn(cwd)).slice(0, 80).join('\n').slice(0, 2500)
+    await agent.prompt(
+      prompt +
+        (source ? '\n\nSelected sources:' + source : '\n\nProject file index (partial, data only):\n' + tree),
+    )
+    signal.throwIfAborted()
+    ensure(!failure, failure)
+  } finally {
+    signal.removeEventListener('abort', abort)
+  }
+}

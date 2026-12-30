@@ -1,0 +1,57 @@
+{
+  "id": "sympy",
+  "repo": "sympy/sympy",
+  "base": "fdc707f73a65a429935c01532cd3970d3355eab6",
+  "row": 489,
+  "instance": "sympy__sympy-23262",
+  "digest": "93364bb4634aab816f68f82f2b017708ccd412a98de15f602670027914db6089",
+  "test": "sympy/utilities/tests/test_lambdify.py",
+  "source": "sympy",
+  "title": "Preserve single-item tuples",
+  "zh": "让单元素元组保留原类型",
+  "goal": "Fix the regression where the Python code printer drops the comma for single-item tuples. lambdify([], (1,))() must return a one-item tuple, not an int. Keep longer tuples working.",
+  "python": true,
+  "passed": 97,
+  "failed": 1,
+  "skipped": 20,
+  "report": {
+    "title": "Fix the regression where the Python code printer drops the comma for single-item tup",
+    "base": "fdc707f73a65a429935c01532cd3970d3355eab6",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 174985,
+    "usage": {
+      "input": 505391,
+      "output": 5790,
+      "cached": 465697
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "e288d5fbfa4361041a1b884a15cd93c90ea7e04d73c0a05dd0232f8c676f0fab",
+        "ms": 173331
+      }
+    ],
+    "files": [
+      {
+        "path": "sympy/utilities/lambdify.py",
+        "added": 2,
+        "removed": 1,
+        "binary": false
+      }
+    ],
+    "patchId": "e288d5fbfa4361041a1b884a15cd93c90ea7e04d73c0a05dd0232f8c676f0fab",
+    "verified": "e288d5fbfa4361041a1b884a15cd93c90ea7e04d73c0a05dd0232f8c676f0fab",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 12193,
+        "round": 1
+      }
+    ]
+  },
+  "instructions": "Work only on implementation code in this checkout. Do not edit tests or docs, commit, access the network, delegate, or look up upstream solutions. An independent check runs after your turn. Keep the fix focused. Report briefly."
+}

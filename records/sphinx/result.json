@@ -1,0 +1,57 @@
+{
+  "id": "sphinx",
+  "repo": "sphinx-doc/sphinx",
+  "base": "21698c14461d27933864d73e6fba568a154e83b3",
+  "row": 409,
+  "instance": "sphinx-doc__sphinx-8621",
+  "digest": "d97debe60d0cc5894c5eb53db8aa0f8f258491bc2d516611c704b37a988c317a",
+  "test": "tests/test_markup.py",
+  "source": "sphinx",
+  "title": "Render tricky keyboard shortcuts",
+  "zh": "正确展示含特殊符号的快捷键",
+  "goal": "The Sphinx kbd role renders keyboard shortcuts incorrectly in HTML when separator characters are themselves keys. For example, the key '-' is a single key, and Alt+^ should show Alt and caret as keys separated by '+'. Fix this behavior without breaking regular shortcuts.",
+  "python": true,
+  "passed": 35,
+  "failed": 2,
+  "skipped": 0,
+  "report": {
+    "title": "The Sphinx kbd role renders keyboard shortcuts incorrectly in HTML when separator ch",
+    "base": "21698c14461d27933864d73e6fba568a154e83b3",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 210073,
+    "usage": {
+      "input": 654891,
+      "output": 7979,
+      "cached": 568449
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "face1a547df043e8c3391f63439730327c926d34214ab223d26d8b4cd671d3be",
+        "ms": 208862
+      }
+    ],
+    "files": [
+      {
+        "path": "sphinx/builders/html/transforms.py",
+        "added": 6,
+        "removed": 11,
+        "binary": false
+      }
+    ],
+    "patchId": "face1a547df043e8c3391f63439730327c926d34214ab223d26d8b4cd671d3be",
+    "verified": "face1a547df043e8c3391f63439730327c926d34214ab223d26d8b4cd671d3be",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 8075,
+        "round": 1
+      }
+    ]
+  },
+  "instructions": "Work only on implementation code in this checkout. Do not edit tests or docs, commit, access the network, delegate, or look up upstream solutions. An independent check runs after your turn. Keep the fix focused. Report briefly."
+}

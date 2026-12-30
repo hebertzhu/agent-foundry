@@ -1,0 +1,460 @@
+import { randomUUID, createHash } from 'node:crypto'
+import { join, isAbsolute, matchesGlob, dirname, basename } from 'node:path'
+import { realpath, readFile, writeFile, rm, mkdir, stat, readdir } from 'node:fs/promises'
+import { selectedSkills } from './context.mjs'
+import { Harness } from './harness.mjs'
+import { active, atomic, now } from './store.mjs'
+import { allowedPath, applyPatch, fileIn, filesIn, git, inside, projectInfo } from './git.mjs'
+import { available, profileData } from './agents.mjs'
+import { clean, commands, ensure, field, integer, program } from './process.mjs'
+
+function patterns(value) {
+  const list = field(value, 1500)
+    .split(/\r?\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  ensure(list.length <= 20, 'Use at most 20 protection rules')
+  for (const p of list) {
+    ensure(p.length < 180 && !isAbsolute(p) && !p.includes('..'), 'Expected relative globs')
+    matchesGlob('example', p)
+  }
+  return list
+}
+
+function focusFiles(value) {
+  const files = field(value, 1200)
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  ensure(files.length <= 5 && files.every(allowedPath), 'Select up to five project files')
+  return [...new Set(files)]
+}
+
+function getProfile(profiles, id) {
+  const profile = profiles.find((p) => p.id === id)
+  ensure(profile, 'Unknown agent profile')
+  ensure(available(profile), 'Missing command or environment variable for ' + profile.name)
+  return profile
+}
+
+export class Workbench extends Harness {
+  locks = new Set()
+  accepting = new Set()
+  purging = new Set()
+
+  state() {
+    return {
+      home: this.home,
+      parallel: this.config.parallel,
+      projects: this.config.projects,
+      git: !!program('git'),
+      profiles: this.profiles().map((p) => ({ ...p, available: available(p) })),
+      runs: [...this.runs.values()].sort((a, b) => b.createdAt - a.createdAt).map((r) => this.brief(r)),
+    }
+  }
+
+  async project(data) {
+    const info = await projectInfo(data.root)
+    ensure(
+      !inside(this.runRoot, info.root) && !inside(info.root, this.home),
+      'Keep Arcbolt data outside the project',
+    )
+    const existing = this.config.projects.find((p) => p.root === info.root)
+    ensure(!this.purging.has(existing?.id), 'Cleanup in progress')
+    const item = {
+      ...info,
+      name: existing?.practice ? existing.name : info.name,
+      id: existing?.id || randomUUID(),
+      verify: commands(data.verify ?? existing?.verify.join('\n')),
+      setup: commands(data.setup ?? existing?.setup.join('\n')),
+      protect: patterns(data.protect ?? existing?.protect.join('\n')),
+      instructions: field(data.instructions ?? existing?.instructions, 4000),
+      defaults: existing?.defaults || {},
+    }
+    if (existing) Object.assign(existing, item)
+    else this.config.projects.push(item)
+    this.persist()
+    return existing || item
+  }
+
+  forget(id) {
+    ensure(![...this.runs.values()].some((r) => r.projectId === id), 'Remove the project’s runs first')
+    this.config.projects = this.config.projects.filter((p) => p.id !== id)
+    this.persist()
+  }
+
+  async purge(id) {
+    const project = this.config.projects.find((p) => p.id === id)
+    ensure(
+      project?.managedBase && (project.practice || project.example),
+      'Only Arcbolt examples and practice projects can be cleared',
+    )
+    ensure(!this.purging.has(id), 'Cleanup in progress')
+    const runs = [...this.runs.values()].filter((r) => r.projectId === id)
+    ensure(
+      runs.every((r) => !active.has(r.status) && !r.appliedHash && !this.locks.has(r.id)),
+      'Stop runs and undo applied patches first',
+    )
+    this.purging.add(id)
+    try {
+      const { root } = project
+      const dir = project.practice ? dirname(root) : root
+      const parent = join(this.home, project.practice ? 'practice' : 'examples')
+      const pattern = project.practice ? /^[a-z-]+-[a-f0-9-]{36}$/ : /^tickets-[a-f0-9]{8}$/
+      ensure(
+        dirname(dir) === parent &&
+          pattern.test(basename(dir)) &&
+          (await realpath(dir)) === dir &&
+          (await realpath(root)) === root,
+        'Unexpected project location',
+      )
+      ensure(
+        !this.config.projects.some((p) => p.id !== id && inside(dir, p.root)),
+        'Another project is registered inside this one',
+      )
+      if (project.practice) {
+        ensure(
+          basename(root) === 'base' && (await readdir(dir)).sort().join(',') === 'base,verification',
+          'Unexpected practice files',
+        )
+      }
+      const info = await projectInfo(root)
+      ensure(
+        info.root === root && info.head === project.managedBase && !info.dirty,
+        'Original project changed. Keep your files and remove the project manually.',
+      )
+      const extra = await git(root, ['ls-files', '--others', '-z'])
+      const refs = await git(root, ['for-each-ref', '--format=%(objectname)'])
+      ensure(
+        !extra &&
+          !refs
+            .trim()
+            .split('\n')
+            .some((hash) => hash && hash !== project.managedBase),
+        'The project contains extra files or branches',
+      )
+      for (const run of runs) {
+        const folder = this.folder(run)
+        ensure(inside(this.runRoot, folder) && (await realpath(folder)) === folder, 'Run folder changed')
+      }
+      for (const run of runs) {
+        await rm(this.folder(run), { recursive: true, force: true, maxRetries: 2 })
+        this.runs.delete(run.id)
+      }
+      await rm(dir, { recursive: true, force: true, maxRetries: 2 })
+      this.forget(id)
+    } finally {
+      this.purging.delete(id)
+    }
+  }
+
+  profile(data) {
+    const current = this.config.profiles.find((p) => p.id === data.id)
+    ensure(!data.id || current, 'Built-in profiles are read-only. Create a copy.')
+    ensure(
+      !current ||
+        ![...this.runs.values()].some(
+          (r) => active.has(r.status) && [r.profile, r.fallback, r.next?.profile].includes(current.id),
+        ),
+      'Profile in use',
+    )
+    const item = profileData(data, current?.id || randomUUID())
+    if (current) this.config.profiles.splice(this.config.profiles.indexOf(current), 1, item)
+    else this.config.profiles.push(item)
+    this.persist()
+    return item
+  }
+
+  removeProfile(id) {
+    ensure(
+      ![...this.runs.values()].some(
+        (r) => active.has(r.status) && [r.profile, r.fallback, r.next?.profile].includes(id),
+      ),
+      'Profile in use',
+    )
+    this.config.profiles = this.config.profiles.filter((p) => p.id !== id)
+    this.persist()
+  }
+
+  parallel(value) {
+    this.config.parallel = integer(value, 1, 4, 2)
+    this.persist()
+    this.pump()
+  }
+
+  async create(data, sample = null, record = null) {
+    const project = this.config.projects.find((p) => p.id === data.project)
+    ensure(project && !this.purging.has(data.project), 'Choose a Git project')
+    const info = await projectInfo(project.root)
+    ensure(project.root === info.root, 'Project path changed')
+    const goal = field(data.goal, 16000, true)
+    if (data.skills?.length)
+      ensure(
+        data.skillRevision === undefined || data.skillRevision === info.head,
+        'The project changed. Reopen project skills before starting.',
+      )
+    const skills = await selectedSkills({ ...project, head: info.head }, data.skills)
+    const mode = data.mode === 'plan' ? 'plan' : 'build'
+    const group = randomUUID()
+    const focus = focusFiles(data.focus)
+    const list = data.profiles
+    ensure(Array.isArray(list) && list.length >= 1 && list.length <= 4, 'Select one to four profiles')
+    if (record) ensure(project.practice && record.base === info.head, 'Practice project revision changed')
+    const profiles = list.map(
+      (id) =>
+        record?.variants.find((p) => p.id === id) ||
+        sample?.find((p) => p.id === id) ||
+        getProfile(this.profiles(), id),
+    )
+    const rounds = integer(data.rounds, 1, 6, 2)
+    const minutes = integer(data.minutes, 1, 120, 15)
+    const fallback = data.fallback ? getProfile(this.profiles(), data.fallback).id : ''
+    const verify = data.verify == null ? project.verify : commands(data.verify)
+    const seed = data.seed && this.get(data.seed)
+    let patch = ''
+    if (seed) {
+      ensure(
+        seed.base === info.head && seed.projectId === project.id && !active.has(seed.status),
+        'Choose a finished checkpoint on this commit',
+      )
+      patch = await this.patch(seed, data.hash)
+    }
+    const runs = []
+    for (const [index, agent] of profiles.entries()) {
+      const run = {
+        id: randomUUID(),
+        group,
+        projectId: project.id,
+        root: project.root,
+        base: info.head,
+        branch: info.branch,
+        practice: project.practice,
+        focus,
+        title: field(data.title, 100) || goal.split('\n')[0].slice(0, 84),
+        goal,
+        profile: agent.id,
+        agent: agent.name,
+        fallback,
+        mode,
+        rounds,
+        minutes,
+        round: 0,
+        setup: record ? [] : [...project.setup],
+        verify: [...verify],
+        protect: record ? [] : [...project.protect],
+        instructions: [project.instructions, skills].filter(Boolean).join('\n\n'),
+        skills: data.skills || [],
+        createdAt: now(),
+        elapsed: 0,
+        usage: { input: 0, output: 0, cached: 0 },
+        status: 'queued',
+        messages: [],
+        history: [],
+        events: [],
+        checks: [],
+        change: null,
+        lane: index + 1,
+        ...(sample ? { sample: agent } : {}),
+      }
+      await mkdir(this.folder(run), { mode: 0o700 })
+      if (record) {
+        run.replay = { id: agent.id, task: project.practice }
+        if (agent.patch) {
+          run.seed = 'replay'
+          atomic(join(this.folder(run), 'seed.patch'), agent.patch)
+        }
+      }
+      if (seed) {
+        if (patch) {
+          run.seed = seed.id
+          atomic(join(this.folder(run), 'seed.patch'), patch)
+        }
+        run.messages.push({ role: 'Previous goal', text: seed.goal.slice(0, 1800) })
+      }
+      if (info.dirty) this.event(run, 'notice', 'Only the last commit is included')
+      runs.push(run)
+    }
+    ensure(this.config.projects.includes(project) && !this.purging.has(project.id), 'Project was removed')
+    Object.assign(project, info, { name: project.practice ? project.name : info.name })
+    if (!sample && !record) project.defaults = { profiles: list, fallback, rounds, minutes }
+    this.persist()
+    for (const run of runs) {
+      this.runs.set(run.id, run)
+      this.schedule(run, record ? 'verify' : 'build')
+    }
+    return runs
+  }
+
+  async locked(run, fn) {
+    ensure(
+      !this.purging.has(run.projectId) && !this.locks.has(run.id) && !active.has(run.status),
+      'Wait for this candidate to finish',
+    )
+    this.locks.add(run.id)
+    try {
+      return await fn()
+    } finally {
+      this.locks.delete(run.id)
+    }
+  }
+
+  enqueue(run, data) {
+    ensure(
+      !run.sample && active.has(run.status) && run.action !== 'verify' && run.status !== 'stopping',
+      'No active agent',
+    )
+    if (data.cancel) delete run.next
+    else {
+      const profile = getProfile(this.profiles(), data.profile || run.profile)
+      run.next = { profile: profile.id, note: field(data.note, 8000, true), name: profile.name }
+    }
+    this.persist(run)
+  }
+
+  async resume(run, data, verifyOnly = false) {
+    return this.locked(run, async () => {
+      ensure(!run.appliedHash, 'Undo the applied patch or start a new candidate')
+      if (!verifyOnly) {
+        ensure(!run.sample, 'Start a new sample pair')
+        const agent = getProfile(this.profiles(), data.profile ?? run.profile)
+        delete run.replay
+        const note = field(data.note, 8000)
+        if (note) {
+          run.messages.push({ role: 'user', text: note })
+          delete run.undelivered
+        }
+        this.event(run, 'user', note || agent.name)
+        run.feedback = run.error || ''
+        run.profile = agent.id
+        run.agent = agent.name
+        run.fallback = data.fallback ? getProfile(this.profiles(), data.fallback).id : ''
+        run.rounds = integer(data.rounds, 1, 6, run.rounds)
+        if (data.mode === 'build') run.mode = 'build'
+      }
+      if (data.focus != null) run.focus = focusFiles(data.focus)
+      if (data.verify != null) run.verify = commands(data.verify)
+      if (verifyOnly) ensure(run.verify.length && run.mode !== 'plan', 'Provide a verification command')
+      this.schedule(run, verifyOnly ? 'verify' : 'build')
+      return run.id
+    })
+  }
+
+  async adopt(run, data, reverse = false) {
+    return this.locked(run, async () => {
+      ensure(!this.accepting.has(run.root), 'Another patch operation is in progress')
+      this.accepting.add(run.root)
+      try {
+        ensure(
+          run.change?.files.length && data.hash === run.change.hash,
+          'The reviewed change is out of date',
+        )
+        if (!reverse) {
+          ensure(
+            run.status === 'passed' && run.verified === data.hash,
+            'Verify this exact patch before applying',
+          )
+          const fresh = await this.capture(run)
+          if (fresh.hash !== data.hash) {
+            this.status(run, 'unverified')
+            throw new Error('Candidate changed. Review it and run the checks again.')
+          }
+        }
+        run.appliedHash = await applyPatch(
+          run,
+          await this.patch(run, data.hash),
+          join(this.folder(run), 'undo.json'),
+          reverse,
+        )
+        this.event(run, reverse ? 'undo' : 'adopt', run.change.files.map((f) => f.path).join(', '))
+        this.status(run, reverse ? 'passed' : 'applied')
+        return run.id
+      } finally {
+        this.accepting.delete(run.root)
+      }
+    })
+  }
+
+  async browse(run, search = '') {
+    ensure(run.ready, 'Waiting for the checkout')
+    const q = field(search, 180).toLowerCase()
+    const names = (await filesIn(this.workspace(run))).filter((name) => name.toLowerCase().includes(q))
+    return { total: names.length, paths: names.slice(0, 250) }
+  }
+
+  async read(run, name) {
+    const full = await fileIn(this.workspace(run), name)
+    ensure((await stat(full)).size <= 600000, 'File exceeds the editor limit')
+    const text = await readFile(full, 'utf8')
+    ensure(!text.includes('\0') && !text.includes('\ufffd'), 'The editor supports UTF-8 text')
+    return { name, text, hash: createHash('sha256').update(text).digest('hex') }
+  }
+
+  async edit(run, data) {
+    return this.locked(run, async () => {
+      ensure(!run.appliedHash && run.mode !== 'plan' && !run.sample, 'This candidate is read-only')
+      ensure(
+        typeof data.text === 'string' && data.text.length < 600000 && !data.text.includes('\0'),
+        'Invalid file content',
+      )
+      const original = await this.read(run, data.name)
+      ensure(original.hash === data.hash, 'File changed on disk. Reopen it.')
+      let text = data.text
+      if (original.text.includes('\r\n')) text = text.replace(/\r?\n/g, '\r\n')
+      await writeFile(await fileIn(this.workspace(run), data.name), text)
+      delete run.replay
+      run.verified = null
+      this.event(run, 'edit', data.name)
+      this.status(run, 'unverified')
+      await this.capture(run)
+      this.persist(run)
+    })
+  }
+
+  async remove(run) {
+    return this.locked(run, async () => {
+      ensure(!run.appliedHash, 'Undo the patch first or archive it after committing')
+      const folder = this.folder(run)
+      ensure((await realpath(folder)) === folder && inside(this.runRoot, folder), 'Run folder changed')
+      await rm(folder, { recursive: true, force: true, maxRetries: 2 })
+      this.runs.delete(run.id)
+      this.notify(run.id)
+    })
+  }
+
+  async archive(run) {
+    return this.locked(run, async () => {
+      ensure(
+        run.appliedHash && (await projectInfo(run.root)).head !== run.base,
+        'Commit the adopted change first',
+      )
+      run.appliedHash = null
+      await rm(join(this.folder(run), 'undo.json'), { force: true })
+      this.status(run, 'archived')
+    })
+  }
+
+  report(run) {
+    return {
+      id: run.id,
+      replay: run.replay,
+      title: run.title,
+      base: run.base,
+      status: run.status,
+      agent: run.agent,
+      elapsedMs: run.elapsed,
+      usage: run.usage,
+      history: run.history,
+      files: run.change?.files,
+      patchId: run.change?.hash,
+      verified: run.verified || null,
+      checks: run.checks.map(({ code, kind, duration, round, counts }) => ({
+        code,
+        kind,
+        duration,
+        round,
+        counts,
+      })),
+      error: run.error ? clean(run.error, 800) : undefined,
+    }
+  }
+}

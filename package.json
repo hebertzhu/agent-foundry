@@ -1,0 +1,45 @@
+{
+  "name": "arcbolt",
+  "version": "2.0.0",
+  "description": "A local workbench for coding agents. Race implementations, verify changes, hand off failures and undo safely.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "arcbolt": "bin/arcbolt.mjs"
+  },
+  "scripts": {
+    "start": "node bin/arcbolt.mjs",
+    "doctor": "node bin/arcbolt.mjs doctor",
+    "site": "node site/build.mjs",
+    "build:portable": "node scripts/pack.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "repository": "github:hebertzhu/arcbolt",
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.16.1",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-go": "6.0.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-rust": "6.0.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "@codemirror/view": "6.44.5",
+    "@earendil-works/pi-agent-core": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "codemirror": "6.0.2",
+    "cross-spawn": "7.1.2",
+    "which": "5.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

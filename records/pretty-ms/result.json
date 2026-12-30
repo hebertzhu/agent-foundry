@@ -1,0 +1,75 @@
+{
+  "id": "pretty-ms",
+  "repo": "sindresorhus/pretty-ms",
+  "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+  "ref": "c501a70c1954ca23b0d5407b081e72e6da90ca6f",
+  "blob": "7c13b222600214d8934c590528f8627b8beaf49c",
+  "test": "test.js",
+  "source": "index.js",
+  "title": "Make short durations unambiguous",
+  "zh": "修复让人误读的时长显示",
+  "goal": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an hours field even for short durations. Under a minute keep seconds too. Other formats should not change.",
+  "passed": 58,
+  "failed": 2,
+  "skipped": 0,
+  "report": {
+    "title": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an",
+    "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 69982,
+    "usage": {
+      "input": 205693,
+      "output": 2501,
+      "cached": 175593
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "040b22b961f21c368044323334a7906535f6f11d938392fe8301a91e5a233817",
+        "ms": 69350
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 6,
+        "removed": 4,
+        "binary": false
+      }
+    ],
+    "patchId": "040b22b961f21c368044323334a7906535f6f11d938392fe8301a91e5a233817",
+    "verified": "040b22b961f21c368044323334a7906535f6f11d938392fe8301a91e5a233817",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 665,
+        "round": 1
+      }
+    ]
+  },
+  "handoff": {
+    "first": "DeepSeek Flash",
+    "model": "deepseek-flash",
+    "requestLimit": 5,
+    "outputLimit": 2500,
+    "firstChecksPassed": 56,
+    "firstStatus": "error",
+    "firstRuntimeMs": 4877,
+    "firstTokens": {
+      "input": 16421,
+      "output": 856,
+      "cached": 12928
+    },
+    "firstPatch": "e221e09b46e95289a8e120169856a09e3c8716360095bb0ad28587451b6ebf1e",
+    "instruction": "Complete the original requirement. An earlier agent left an incomplete change. Repair or replace the implementation as needed. Stay local, do not look up the original solution, and do not edit tests.",
+    "second": "Codex",
+    "secondChecksPassed": 58,
+    "secondPatch": "ca1cc00994ac90542ac7841f4427ab4f463b7854963ee5be6d4dec2881a716d0",
+    "extraMs": 83095
+  },
+  "instructions": "Work only on implementation code in this checkout. Do not edit tests or docs, commit, access the network, delegate, or look up upstream solutions. An independent check runs after your turn. Keep the fix focused. Report briefly."
+}

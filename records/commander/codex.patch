@@ -1,0 +1,28 @@
+diff --git a/lib/help.js b/lib/help.js
+index 6afac74a14053eeafdb9b5e110ccfcecd62ffc01..83d2cd805477b66fea21dba7618fae90623d4ff1 100644
+--- a/lib/help.js
++++ b/lib/help.js
+@@ -87,14 +87,15 @@ export class Help {
+       const removeLong = helpOption.long && cmd._findOption(helpOption.long);
+       if (!removeShort && !removeLong) {
+         visibleOptions.push(helpOption); // no changes needed
+-      } else if (helpOption.long && !removeLong) {
+-        visibleOptions.push(
+-          cmd.createOption(helpOption.long, helpOption.description),
+-        );
+-      } else if (helpOption.short && !removeShort) {
+-        visibleOptions.push(
+-          cmd.createOption(helpOption.short, helpOption.description),
+-        );
++      } else {
++        const flag =
++          (!removeLong && helpOption.long) ||
++          (!removeShort && helpOption.short);
++        if (flag) {
++          const option = cmd.createOption(flag, helpOption.description);
++          option.helpGroupHeading = helpOption.helpGroupHeading;
++          visibleOptions.push(option);
++        }
+       }
+     }
+     if (this.sortOptions) {

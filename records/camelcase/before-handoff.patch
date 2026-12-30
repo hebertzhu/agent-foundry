@@ -1,0 +1,62 @@
+diff --git a/index.js b/index.js
+index 61bd318ef7bbd51359c46e224237e0f1ca2939b7..13e1cdeefc801f611f9c21fff14fa558aff43eab 100644
+--- a/index.js
++++ b/index.js
+@@ -30,6 +30,11 @@ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutive
+ 	let isLastCharUpper = false;
+ 	let isLastLastCharUpper = false;
+ 	let isLastLastCharPreserved = false;
++	// A caseless character (e.g. a CJK letter or a digit) keeps the state of the last cased character, so `用户Id` and `foo中文Bar` still split before the capital.
++	let lastCasedCharLower = false;
++	let lastCasedCharUpper = false;
++	let lastLastCasedCharUpper = false;
++	let lastLastCasedCharPreserved = false;
+ 
+ 	for (let index = 0; index < characters.length; index++) {
+ 		const character = characters[index];
+@@ -40,7 +45,8 @@ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutive
+ 		// Default true for early positions activates the preserveConsecutiveUppercase guard
+ 		isLastLastCharPreserved = index > 2 ? characters[index - 3] === '-' : true;
+ 
+-		if (isLastCharLower && UPPERCASE.test(character)) {
++		// Splitting before a capital: either the directly preceding character is lowercase, or a caseless character follows the last cased character, which was lowercase.
++		if ((isLastCharLower || lastCasedCharLower) && UPPERCASE.test(character)) {
+ 			// FooBar → Foo-Bar (insert separator before uppercase)
+ 			characters.splice(index, 0, '-');
+ 			isLastCharLower = false;
+@@ -50,6 +56,7 @@ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutive
+ 		} else if (
+ 			isLastCharUpper
+ 			&& isLastLastCharUpper
++			&& lastCasedCharUpper && lastLastCasedCharUpper
+ 			&& LOWERCASE.test(character)
+ 			&& (!isLastLastCharPreserved || preserveConsecutiveUppercase)
+ 		) {
+@@ -59,13 +66,21 @@ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutive
+ 			isLastCharUpper = false;
+ 			isLastCharLower = true;
+ 		} else {
+-			isLastCharLower
+-				= toLowerCase(character) === character
+-					&& toUpperCase(character) !== character;
++			const isLower = toLowerCase(character) === character
++				&& toUpperCase(character) !== character;
++			const isUpper = toUpperCase(character) === character
++				&& toLowerCase(character) !== character;
++
++			isLastCharLower = isLower;
+ 			isLastLastCharUpper = isLastCharUpper;
+-			isLastCharUpper
+-				= toUpperCase(character) === character
+-					&& toLowerCase(character) !== character;
++			isLastCharUpper = isUpper;
++
++			if (isLower || isUpper) {
++				lastLastCasedCharUpper = lastCasedCharUpper;
++				lastCasedCharUpper = isUpper;
++				lastCasedCharLower = isLower;
++				lastLastCasedCharPreserved = isLastLastCharPreserved;
++			}
+ 		}
+ 	}
+ 

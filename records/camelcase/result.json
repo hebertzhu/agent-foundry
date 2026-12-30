@@ -1,0 +1,75 @@
+{
+  "id": "camelcase",
+  "repo": "sindresorhus/camelcase",
+  "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+  "ref": "c02f56b1557506103280d96496b1ff8f96803f8c",
+  "blob": "e16e5ce66bb2fdb5466a7613394fc5b8ff9df6db",
+  "test": "test.js",
+  "source": "index.js",
+  "title": "Keep capitals after Chinese text",
+  "zh": "中文后面的英文大写丢了",
+  "goal": "Fix camelCase losing the capital letter after text from a script without letter case, for instance 用户Id and foo中文Bar. Preserve digit and punctuation behavior.",
+  "passed": 35,
+  "failed": 1,
+  "skipped": 0,
+  "report": {
+    "title": "Fix camelCase losing the capital letter after text from a script without letter case",
+    "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 83236,
+    "usage": {
+      "input": 294901,
+      "output": 3188,
+      "cached": 254744
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "1705262061aa402a0876d554bd38500aa7f94326e583ac0ba0d84a8ded3a11fe",
+        "ms": 82684
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 7,
+        "removed": 7,
+        "binary": false
+      }
+    ],
+    "patchId": "1705262061aa402a0876d554bd38500aa7f94326e583ac0ba0d84a8ded3a11fe",
+    "verified": "1705262061aa402a0876d554bd38500aa7f94326e583ac0ba0d84a8ded3a11fe",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 552,
+        "round": 1
+      }
+    ]
+  },
+  "handoff": {
+    "first": "DeepSeek Flash",
+    "model": "deepseek-flash",
+    "requestLimit": 5,
+    "outputLimit": 2500,
+    "firstChecksPassed": 32,
+    "firstStatus": "error",
+    "firstRuntimeMs": 5976,
+    "firstTokens": {
+      "input": 19105,
+      "output": 1491,
+      "cached": 15360
+    },
+    "firstPatch": "d3af3d32fe8f03cd4186c57d587bc1c39691863618c2be970b023d73870cca51",
+    "instruction": "Complete the original requirement. An earlier agent left an incomplete change. Repair or replace the implementation as needed. Stay local, do not look up the original solution, and do not edit tests.",
+    "second": "Codex",
+    "secondChecksPassed": 35,
+    "secondPatch": "71d3fb0090d000bcbaf800a411fa8b40ced0a849305d7736f28644de06f04f9e",
+    "extraMs": 102996
+  },
+  "instructions": "Work only on implementation code in this checkout. Do not edit tests or docs, commit, access the network, delegate, or look up upstream solutions. An independent check runs after your turn. Keep the fix focused. Report briefly."
+}

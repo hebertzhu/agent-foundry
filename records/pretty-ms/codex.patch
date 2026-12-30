@@ -1,0 +1,21 @@
+diff --git a/index.js b/index.js
+index fc3fd4a58d5b9cbc7ea88c6e12ba25133f2e3b70..3e6380b7c4bcceaeac489c28f39e99ace29e166f 100644
+--- a/index.js
++++ b/index.js
+@@ -71,10 +71,12 @@ export default function prettyMilliseconds(milliseconds, options) {
+ 	let result = [];
+ 
+ 	const add = (value, long, short, valueString) => {
+-		if (
+-			(result.length === 0 || !options.colonNotation)
+-			&& isZero(value)
+-			&& !(short === 'm' && options.colonNotation)) {
++		const keepZero = options.colonNotation && (
++			result.length > 0
++			|| short === 'm'
++			|| (short === 'h' && options.hideSeconds)
++		);
++		if (isZero(value) && !keepZero) {
+ 			return;
+ 		}
+ 

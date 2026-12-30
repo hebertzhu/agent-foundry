@@ -1,0 +1,42 @@
+diff --git a/index.js b/index.js
+index fc3fd4a58d5b9cbc7ea88c6e12ba25133f2e3b70..ab7aa164c77a407da83d192a739b45f01c0a7281 100644
+--- a/index.js
++++ b/index.js
+@@ -53,6 +53,8 @@ export default function prettyMilliseconds(milliseconds, options) {
+ 	// eslint-disable-next-line unicorn/prefer-math-abs -- `Math.abs()` throws on a bigint, and the bigint path reaches here.
+ 	milliseconds = milliseconds < 0 ? -milliseconds : milliseconds; // Cannot use `Math.abs()` because of BigInt support.
+ 
++	const keepHoursForShortColonDuration = options.hideSeconds;
++
+ 	if (options.colonNotation) {
+ 		options.compact = false;
+ 		options.formatSubMilliseconds = false;
+@@ -71,10 +73,16 @@ export default function prettyMilliseconds(milliseconds, options) {
+ 	let result = [];
+ 
+ 	const add = (value, long, short, valueString) => {
++		const keepZeroField = options.colonNotation
++			&& (
++				short === 'm'
++				|| (short === 'h' && keepHoursForShortColonDuration)
++			);
++
+ 		if (
+ 			(result.length === 0 || !options.colonNotation)
+ 			&& isZero(value)
+-			&& !(short === 'm' && options.colonNotation)) {
++			&& !keepZeroField) {
+ 			return;
+ 		}
+ 
+@@ -120,7 +128,9 @@ export default function prettyMilliseconds(milliseconds, options) {
+ 	const secondsStepsPerSecond = 10n ** BigInt(secondsDecimalDigits);
+ 
+ 	// A duration under a minute has no coarser field, so hiding the seconds would leave nothing to carry its value.
+-	const hideSeconds = options.hideSeconds && value >= minute;
++	// In colon notation an empty minutes field is kept, so seconds are only forced back for durations under a second.
++	const hideSeconds = options.hideSeconds
++		&& !(options.colonNotation && value < second);
+ 
+ 	// `subSecondsAsDecimals` moves the value into the seconds field, so it only applies when that field is rendered and can represent the value, at least one step of the seconds digits. Otherwise the value is lost.
+ 	const canShowAsDecimalSeconds = options.subSecondsAsDecimals

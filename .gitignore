@@ -1,14 +1,18 @@
-# Local projects and secrets
+# Local configuration, run data and build outputs
 .env
 .env.*
 !.env.example
-.agent-foundry/
+.arcbolt/
 .agents/
 .claude/
 .codex/
 .cursor/
 .gemini/
 node_modules/
+dist/
+coverage/
+*.log
 __pycache__/
 .DS_Store
 Thumbs.db
+launch-kit/

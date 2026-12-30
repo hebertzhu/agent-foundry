@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util'
+import { spawn } from 'node:child_process'
+import { resolve } from 'node:path'
+import { createInterface } from 'node:readline/promises'
+import { stdin, stdout } from 'node:process'
+import { active, homePath } from '../src/store.mjs'
+import { ensure, execute, integer, program } from '../src/process.mjs'
+import { Workbench } from '../src/workbench.mjs'
+import { serve } from '../src/server.mjs'
+import { startSample } from '../src/sample.mjs'
+import { replay, tasks } from '../src/practice.mjs'
+import { defaults } from '../src/agents.mjs'
+
+const help = `Arcbolt 2.0.0
+  arcbolt [--project <folder>] [--no-open] [--port <port>]
+  arcbolt doctor
+  arcbolt sample
+  arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx> [--json]
+  arcbolt run --project <folder> --goal "..." --check "node --test"
+              [--agent codex,pi] [--fallback <profile>] [--plan]
+              [--rounds 2] [--minutes 15] [--json]
+  arcbolt list
+  arcbolt patch --id <run>
+  arcbolt report --id <run>
+
+Run on trusted Git projects. Only committed files are checked out.
+The optional --check argument runs a local process inside the candidate.
+Use the UI to apply a verified patch. Set ARCBOLT_HOME to move run data.`
+
+function openBrowser(url) {
+  const [name, args] =
+    process.platform === 'win32'
+      ? ['rundll32.exe', ['url.dll,FileProtocolHandler', url]]
+      : process.platform === 'darwin'
+        ? ['open', [url]]
+        : ['xdg-open', [url]]
+  const p = spawn(name, args, { stdio: 'ignore', detached: true, windowsHide: true })
+  p.on('error', () => console.log('Open the printed address in your browser.'))
+  p.unref()
+}
+
+async function doctor() {
+  console.log('Node ' + process.version + ' · ' + process.platform + '\nData ' + homePath())
+  for (const name of ['git', ...defaults.map((p) => p.kind)]) {
+    if (!program(name)) {
+      console.log(name + ' · unavailable')
+      if (name === 'git') process.exitCode = 1
+      continue
+    }
+    const result = await execute(name, ['--version'], { kind: 'agent', timeout: 8000 }).catch(() => null)
+    console.log(name + ' · ' + (result?.stdout?.trim().split('\n')[0] || 'version unknown'))
+  }
+  console.log('Pi SDK · built in\nACP · built in')
+}
+
+async function waitForRuns(w, runs, json) {
+  const ids = new Set(runs.map((r) => r.id))
+  const previous = new Map()
+  const listener = async (id) => {
+    if (!ids.has(id)) return
+    const run = w.get(id)
+    if (run.status === previous.get(id)) return
+    previous.set(id, run.status)
+    if (!json) console.error(run.agent, run.id.slice(0, 8), run.status)
+    if (run.approval) {
+      const decide = w.approvals.get(run.approval.id)
+      if (json || !stdin.isTTY) decide?.(false)
+      else {
+        const input = createInterface({ input: stdin, output: stdout })
+        try {
+          decide?.(
+            (await input.question('Allow once? ' + run.approval.title + ' [y/N] ')).toLowerCase() === 'y',
+          )
+        } finally {
+          input.close()
+        }
+      }
+    }
+  }
+  w.listeners.add(listener)
+  for (const r of runs) listener(r.id)
+  while (runs.some((r) => active.has(r.status))) {
+    await Promise.allSettled([...w.jobs.values()].map((j) => j.done))
+  }
+  w.listeners.delete(listener)
+  if (json)
+    console.log(
+      JSON.stringify(
+        runs.map((r) => w.report(r)),
+        null,
+        2,
+      ),
+    )
+  else
+    for (const r of runs) {
+      console.log([r.id, r.status, r.answer, r.error].filter(Boolean).join('\n'))
+    }
+  if (!runs.some((r) => ['passed', 'planned'].includes(r.status) || (r.status === 'unchanged' && r.verified)))
+    process.exitCode = 1
+}
+
+async function main() {
+  const {
+    values: v,
+    positionals: [command = 'open', target],
+  } = parseArgs({
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      'no-open': { type: 'boolean' },
+      json: { type: 'boolean' },
+      plan: { type: 'boolean' },
+      ...Object.fromEntries(
+        ['project', 'port', 'check', 'goal', 'agent', 'rounds', 'minutes', 'fallback', 'id'].map((k) => [
+          k,
+          { type: 'string' },
+        ]),
+      ),
+    },
+  })
+  if (v.help || command === 'help') return console.log(help)
+  if (command === 'doctor') return doctor()
+  const w = new Workbench()
+  let server
+  const interrupt = async () => {
+    if (server) await server.close()
+    else for (const run of w.runs.values()) if (active.has(run.status)) w.cancel(run)
+    process.exitCode = 130
+  }
+  process.once('SIGINT', interrupt)
+  process.once('SIGTERM', interrupt)
+  try {
+    const p = v.project ? await w.project({ root: resolve(v.project) }) : null
+    switch (command) {
+      case 'open':
+        server = await serve({ port: integer(v.port, 0, 65535, 0), workbench: w })
+        console.log(
+          '\nArcbolt · local workbench\n' +
+            server.url +
+            '\n\nKeep this address private. Press Ctrl+C to close.\n',
+        )
+        if (!v['no-open']) openBrowser(server.url)
+        break
+      case 'list':
+        console.log(
+          JSON.stringify(
+            { profiles: w.profiles().map((p) => ({ name: p.name, id: p.id })), runs: w.state().runs },
+            null,
+            2,
+          ),
+        )
+        break
+      case 'patch': {
+        const run = w.get(v.id)
+        stdout.write(await w.patch(run, run.change?.hash))
+        break
+      }
+      case 'report':
+        console.log(JSON.stringify(w.report(w.get(v.id)), null, 2))
+        break
+      case 'replay': {
+        ensure(
+          tasks.some((t) => t.id === target),
+          'Choose an exercise: ' + tasks.map((t) => t.id).join(', '),
+        )
+        const runs = await replay(w, target)
+        await waitForRuns(w, runs, v.json)
+        if (
+          runs.some(
+            (r) => r.status !== (['original', 'before-handoff'].includes(r.replay.id) ? 'failed' : 'passed'),
+          )
+        )
+          process.exitCode = 1
+        break
+      }
+      case 'sample':
+        await waitForRuns(w, await startSample(w, false), v.json)
+        break
+      case 'run': {
+        ensure(p && v.goal, 'Expected --project and --goal')
+        const runs = await w.create({
+          project: p.id,
+          goal: v.goal,
+          profiles: (v.agent || 'codex').split(','),
+          rounds: v.rounds,
+          minutes: v.minutes,
+          verify: v.check,
+          fallback: v.fallback,
+          mode: v.plan ? 'plan' : 'build',
+        })
+        await waitForRuns(w, runs, v.json)
+        break
+      }
+      default:
+        throw new Error(help)
+    }
+  } finally {
+    if (!server) await w.close()
+  }
+}
+
+main().catch((err) => {
+  console.error('Arcbolt · ' + err.message)
+  process.exitCode = 1
+})

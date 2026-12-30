@@ -1,0 +1,56 @@
+{
+  "id": "humanize",
+  "repo": "python-humanize/humanize",
+  "base": "e1a5c7c9efe9f82edc89a2df8c2b599516a87dcb",
+  "ref": "08cf2c3026cfd7c553e397e1d91ea069eb2a4978",
+  "blob": "cf55ee1d2cde0db2324ced0193d4366577e44a51",
+  "test": "tests/test_number.py",
+  "source": "src",
+  "title": "Round fractions to whole numbers",
+  "zh": "修复分数进位时的错误显示",
+  "goal": "Fix fractional so values that round to an integer render as that integer. Avoid mixed outputs like 2 1/1. Keep correct negative results and ordinary fractions.",
+  "python": true,
+  "passed": 232,
+  "failed": 5,
+  "skipped": 0,
+  "report": {
+    "title": "Fix fractional so values that round to an integer render as that integer. Avoid mixe",
+    "base": "e1a5c7c9efe9f82edc89a2df8c2b599516a87dcb",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 79851,
+    "usage": {
+      "input": 254352,
+      "output": 2488,
+      "cached": 222173
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "6069b13884a134f7d93b33096f89ba319090f42c04a057d7779efbae9b1f1522",
+        "ms": 79328
+      }
+    ],
+    "files": [
+      {
+        "path": "src/humanize/number.py",
+        "added": 2,
+        "removed": 4,
+        "binary": false
+      }
+    ],
+    "patchId": "6069b13884a134f7d93b33096f89ba319090f42c04a057d7779efbae9b1f1522",
+    "verified": "6069b13884a134f7d93b33096f89ba319090f42c04a057d7779efbae9b1f1522",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1940,
+        "round": 1
+      }
+    ]
+  },
+  "instructions": "Work only on implementation code in this checkout. Do not edit tests or docs, commit, access the network, delegate, or look up upstream solutions. An independent check runs after your turn. Keep the fix focused. Report briefly."
+}

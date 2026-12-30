@@ -1,0 +1,37 @@
+diff --git a/sphinx/builders/html/transforms.py b/sphinx/builders/html/transforms.py
+index c91da57e993fb4a3579a4e0c531c57ac95b0e20a..d457fefc38eedac3193d2d791fb85404a5f15874 100644
+--- a/sphinx/builders/html/transforms.py
++++ b/sphinx/builders/html/transforms.py
+@@ -37,26 +37,21 @@ class KeyboardTransform(SphinxPostTransform):
+     """
+     default_priority = 400
+     builders = ('html',)
+-    pattern = re.compile(r'(-|\+|\^|\s+)')
++    # Consume at least one character per key so a separator can itself be a key.
++    pattern = re.compile(r'(.+?)([-+^]|\s+|$)')
+ 
+     def run(self, **kwargs: Any) -> None:
+         matcher = NodeMatcher(nodes.literal, classes=["kbd"])
+         for node in self.document.traverse(matcher):  # type: nodes.literal
+-            parts = self.pattern.split(node[-1].astext())
+-            if len(parts) == 1:
++            keys = self.pattern.findall(node[-1].astext())
++            if len(keys) <= 1:
+                 continue
+ 
+             node.pop()
+-            while parts:
+-                key = parts.pop(0)
++            for key, sep in keys:
+                 node += nodes.literal('', key, classes=["kbd"])
+-
+-                try:
+-                    # key separator (ex. -, +, ^)
+-                    sep = parts.pop(0)
++                if sep:
+                     node += nodes.Text(sep)
+-                except IndexError:
+-                    pass
+ 
+ 
+ def setup(app: Sphinx) -> Dict[str, Any]:

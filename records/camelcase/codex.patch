@@ -1,0 +1,48 @@
+diff --git a/index.js b/index.js
+index 61bd318ef7bbd51359c46e224237e0f1ca2939b7..aecbcf9a3134ea3ccb9e4909794838b9f8ce05b3 100644
+--- a/index.js
++++ b/index.js
+@@ -1,5 +1,6 @@
+ const UPPERCASE = /\p{Uppercase_Letter}/v;
+ const LOWERCASE = /\p{Lowercase_Letter}/v;
++const UNCASED_LETTER = /[\p{Letter}--\p{Cased}]/v;
+ const ALPHABETIC = /\p{Alphabetic}/v;
+ // A decimal digit in any script, not only ASCII like `\d`. Other \p{Number} characters, such as superscripts and Roman numerals, are not digit runs.
+ const DIGIT = /\p{Decimal_Number}/v;
+@@ -26,7 +27,7 @@ const LETTER_AFTER_NUMBER = /(?<=\p{Decimal_Number})\p{Alphabetic}(?!\p{Mark}*[
+ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutiveUppercase) => {
+ 	// Iterate code points with their combining marks, not code units. Letters outside the basic multilingual plane need a surrogate pair, so indexing the string directly would see two meaningless halves per letter.
+ 	const characters = string.split(CHARACTER_BOUNDARY);
+-	let isLastCharLower = false;
++	let isLastCharLowerOrUncased = false;
+ 	let isLastCharUpper = false;
+ 	let isLastLastCharUpper = false;
+ 	let isLastLastCharPreserved = false;
+@@ -40,10 +41,10 @@ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutive
+ 		// Default true for early positions activates the preserveConsecutiveUppercase guard
+ 		isLastLastCharPreserved = index > 2 ? characters[index - 3] === '-' : true;
+ 
+-		if (isLastCharLower && UPPERCASE.test(character)) {
++		if (isLastCharLowerOrUncased && UPPERCASE.test(character)) {
+ 			// FooBar → Foo-Bar (insert separator before uppercase)
+ 			characters.splice(index, 0, '-');
+-			isLastCharLower = false;
++			isLastCharLowerOrUncased = false;
+ 			isLastLastCharUpper = isLastCharUpper;
+ 			isLastCharUpper = true;
+ 			index++;
+@@ -57,11 +58,10 @@ const preserveCamelCase = (string, toLowerCase, toUpperCase, preserveConsecutive
+ 			characters.splice(index - 1, 0, '-');
+ 			isLastLastCharUpper = isLastCharUpper;
+ 			isLastCharUpper = false;
+-			isLastCharLower = true;
++			isLastCharLowerOrUncased = true;
+ 		} else {
+-			isLastCharLower
+-				= toLowerCase(character) === character
+-					&& toUpperCase(character) !== character;
++			isLastCharLowerOrUncased = UNCASED_LETTER.test(character)
++				|| (toLowerCase(character) === character && toUpperCase(character) !== character);
+ 			isLastLastCharUpper = isLastCharUpper;
+ 			isLastCharUpper
+ 				= toUpperCase(character) === character

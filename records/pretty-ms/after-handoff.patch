@@ -1,0 +1,23 @@
+diff --git a/index.js b/index.js
+index fc3fd4a58d5b9cbc7ea88c6e12ba25133f2e3b70..34e4b50e929ab84bd41438e8a8f8d71cfc5c8f8a 100644
+--- a/index.js
++++ b/index.js
+@@ -71,10 +71,14 @@ export default function prettyMilliseconds(milliseconds, options) {
+ 	let result = [];
+ 
+ 	const add = (value, long, short, valueString) => {
+-		if (
+-			(result.length === 0 || !options.colonNotation)
+-			&& isZero(value)
+-			&& !(short === 'm' && options.colonNotation)) {
++		// With `hideSeconds`, keep the hours field even when a duration under a minute still shows seconds.
++		const keepZeroField = options.colonNotation && (
++			result.length > 0
++			|| short === 'm'
++			|| (short === 'h' && options.hideSeconds)
++		);
++
++		if (isZero(value) && !keepZeroField) {
+ 			return;
+ 		}
+ 

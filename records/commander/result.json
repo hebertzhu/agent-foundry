@@ -1,0 +1,55 @@
+{
+  "id": "commander",
+  "repo": "tj/commander.js",
+  "base": "3b4365777fe3df372c67226054b1021279b629cb",
+  "ref": "46c6f6b12829496c1bab71ab11fe00f140d4b3ff",
+  "blob": "f73f7df71cbb714e5da2f5441e24abd9f61ca791",
+  "test": "tests/helpGroup.test.js",
+  "source": "lib",
+  "title": "Keep help text in the right section",
+  "zh": "让帮助选项留在正确的分组",
+  "goal": "When one of the default help flags conflicts with a user-defined option, the remaining flag loses its help group. Keep it in its assigned group whichever flag is taken.",
+  "passed": 29,
+  "failed": 2,
+  "skipped": 0,
+  "report": {
+    "title": "When one of the default help flags conflicts with a user-defined option, the remaini",
+    "base": "3b4365777fe3df372c67226054b1021279b629cb",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 112029,
+    "usage": {
+      "input": 316726,
+      "output": 3859,
+      "cached": 282631
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "4d2dcd5028332a2bd37d78c099d059242e135fd935842fb0e17af661db75625c",
+        "ms": 111516
+      }
+    ],
+    "files": [
+      {
+        "path": "lib/help.js",
+        "added": 9,
+        "removed": 8,
+        "binary": false
+      }
+    ],
+    "patchId": "4d2dcd5028332a2bd37d78c099d059242e135fd935842fb0e17af661db75625c",
+    "verified": "4d2dcd5028332a2bd37d78c099d059242e135fd935842fb0e17af661db75625c",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 474,
+        "round": 1
+      }
+    ]
+  },
+  "instructions": "Work only on implementation code in this checkout. Do not edit tests or docs, commit, access the network, delegate, or look up upstream solutions. An independent check runs after your turn. Keep the fix focused. Report briefly."
+}

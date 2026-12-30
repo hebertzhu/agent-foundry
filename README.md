@@ -1,70 +1,68 @@
 <p align="center">
-  <a href="https://hebertzhu.github.io/agent-foundry/"><img src=".github/cover.jpg" width="100%" alt="Agent Foundry — Change. Keep. Prove."></a>
+  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt — One task. Multiple agents. Keep the patch that passes."></a>
 </p>
-
-<p align="center"><strong>Give your coding agent one case to fix and one to protect.</strong></p>
-
 <p align="center">
-  <a href="https://hebertzhu.github.io/agent-foundry/"><strong>Try it live ↗</strong></a>　·　<a href="README.zh-CN.md">简体中文</a>　·　<a href="skills/agent-foundry/SKILL.md">Read the skill</a>　·　<a href="https://github.com/hebertzhu/agent-foundry/tree/gh-pages">Demo source</a>　·　<a href="LICENSE">MIT</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+<p align="center">
+  <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try it in your browser</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start">Run from source</a> &nbsp;·&nbsp;
+  <a href="docs/evidence.md">Inspect the evidence</a>
 </p>
 
-## Would you merge this fix?
+# Arcbolt
 
-A report shows a dash instead of zero. This one-line patch brings zero back.
+**A local workbench for coding agents.** Give up to four agents the same task in separate Git copies. Run your checks on each patch, compare the changes side by side, and choose what goes back into your project.
 
-```diff
-- const label = v => String(v || "—")
-+ const label = v => String(v ?? "—")
-```
+If an agent runs out of requests or misses a case, the next one can continue with its files and the failed checks. No need to paste a transcript into a new chat.
 
-| Input | Before | Patch | Expected |
-| :--- | :--- | :--- | :--- |
-| `0` | `"—"` | `"0"` | `"0"` ✓ |
-| `""` | `"—"` | `""` | `"—"` ✗ |
+[![Arcbolt local workbench, showing two alternatives for a ticket return and the checks that separated them](site/assets/desk.webp)](https://hebertzhu.github.io/arcbolt/#workspace)
 
-<details>
-<summary><strong>See a fix that passes both cases</strong></summary>
+## Quick start
 
-`??` keeps an empty string. Here the report needs a dash for empty cells, so give numeric zero its own branch.
+**Windows x64** · Install [Git](https://git-scm.com/downloads), extract the [portable build](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. Keep the terminal open while you work.
 
-```js
-const label = v => v === 0 ? "0" : String(v || "—")
-```
-
-[Run all three versions](https://hebertzhu.github.io/agent-foundry/?case=zero#demo) in your browser. Try the [root path](https://hebertzhu.github.io/agent-foundry/?case=path#demo) or [literal search](https://hebertzhu.github.io/agent-foundry/?case=search#demo) next.
-
-</details>
-
-## Try it in one message
-
-Paste this into any coding agent. No install required.
-
-```text
-Change: Show numeric zero as "0" in the report.
-Keep: Empty strings must still display as "—".
-Prove: Run both inputs before and after. Show the actual outputs.
-```
-
-With the skill installed, “Fix the missing zero” is enough to get started. The agent looks for a second case in your tests and existing usage. For a review, try “Find a counterexample to this patch. Leave files untouched.”
-
-## Install the skill
-
-Run one command in your project. The [Skills CLI](https://github.com/vercel-labs/skills) requires Node.js 22.20+.
-
-**Codex** · invoke with `$agent-foundry`
+**From source** · Use Git and Node.js 22.19+ (24 recommended).
 
 ```sh
-npx skills@1.13.1 add hebertzhu/agent-foundry -a codex --copy
+git clone https://github.com/hebertzhu/arcbolt.git
+cd arcbolt
+npm ci --ignore-scripts
+npm start
 ```
 
-**Claude Code** · invoke with `/agent-foundry`
+1. **Try it offline.** Click **Run a guided example**. Two scripted solutions handle a returned concert ticket. Check why one leaves a fan stranded, apply the fix to the example, then undo it.
+2. **Recheck a real bug.** Open **Public tasks → Recheck** on the first issue. Arcbolt downloads a pinned project and runs the upstream checks locally. No model account needed.
+3. **Use your project.** Add a trusted Git folder. Choose setup and verification commands, select agents and start. One option is an installed, authenticated Codex CLI. [Connect another model →](docs/guide.md#agents)
 
-```sh
-npx skills@1.13.1 add hebertzhu/agent-foundry -a claude-code --copy
-```
+## What happens when an agent stops?
 
-Prefer a manual copy? Put [SKILL.md](skills/agent-foundry/SKILL.md) in `.agents/skills/agent-foundry/` for Codex or `.claude/skills/agent-foundry/` for Claude Code. The skill has no runtime dependencies.
+On a real [camelcase regression](https://github.com/sindresorhus/camelcase/commit/c02f56b1557506103280d96496b1ff8f96803f8c), the original code changed `用户Id` to `用户id`. We capped DeepSeek Flash at five requests and then **manually** handed the unfinished copy to Codex.
 
----
+| Version tested | Checks passed | Inspect |
+| --- | ---: | --- |
+| Original commit | 34 / 35 | [Source](https://github.com/sindresorhus/camelcase/tree/6b271bd43045a6c6f71e815bb7bf24f964767c46) |
+| DeepSeek Flash at the cap | 32 / 35 | [Partial patch](records/camelcase/before-handoff.patch) |
+| Codex after handoff | 35 / 35 | [Final patch](records/camelcase/after-handoff.patch) |
+| Codex from scratch | 35 / 35 | [Independent patch](records/camelcase/codex.patch) |
 
-**Coming from 0.x?** The [old packs and installer](https://github.com/hebertzhu/agent-foundry/tree/2371fc8492f6b8de86480c895f6f4176dafc88b1) stay in Git history. Back up local edits before replacing an existing `agent-foundry` folder. [Release notes](https://github.com/hebertzhu/agent-foundry/releases/latest)
+The intermediate patch introduced two additional failures. Seeing those failures is why Arcbolt runs the checks itself. [Replay the handoff](https://hebertzhu.github.io/arcbolt/#evidence) or run `node bin/arcbolt.mjs replay camelcase` with the workbench closed.
+
+Six independent Codex runs on selected public problems produced **486 passing checks and 20 skips** on Windows. Two problems came from SWE-bench Verified. This small, local evaluation does not measure relative model quality or establish a leaderboard score. [Protocols, failures and limits](docs/evidence.md)
+
+## Inside the workbench
+
+| When you want to… | What to do |
+| --- | --- |
+| Work across projects | Keep per-project settings, draft tasks from public GitHub issues, or attach selected project skills. |
+| Compare approaches | Start with a plan or run up to four profiles. Inspect their patches and test output together. |
+| Get unstuck | Queue a follow-up, set a fallback agent, continue the same copy or fork an earlier patch. |
+| Finish by hand | Edit in CodeMirror, run checks again, then export, apply or undo the verified patch. |
+| Choose a provider | Connect Codex, Claude Code, Pi CLI, ACP, DeepSeek or an OpenAI-compatible endpoint. Browse live tool routes on Hugging Face. |
+
+[Agent setup and CLI](docs/guide.md) · [How the design evolved](docs/design.md) · [Releases](https://github.com/hebertzhu/arcbolt/releases) · [Report a problem](https://github.com/hebertzhu/arcbolt/issues)
+
+**Trust boundary.** Arcbolt serves its UI on loopback. Agents and check commands can execute code on your machine. Git copies separate changes but do not isolate processes. Remote models can receive your prompt and source code and may charge for usage. Use trusted projects and review every patch. [Details](docs/guide.md#trust-and-data)
+
+MIT · [Third-party notices](licenses/) · [Original v1 skill](https://github.com/hebertzhu/arcbolt/tree/v1.0.0)

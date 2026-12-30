@@ -1,0 +1,46 @@
+{
+  "title": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an",
+  "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+  "status": "passed",
+  "agent": "Codex",
+  "elapsedMs": 124150,
+  "usage": {
+    "input": 380279,
+    "output": 4545,
+    "cached": 303804
+  },
+  "history": [
+    {
+      "agent": "Offline provider",
+      "round": 1,
+      "status": "error",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 354
+    },
+    {
+      "agent": "Codex",
+      "round": 2,
+      "status": "passed",
+      "hash": "040b22b961f21c368044323334a7906535f6f11d938392fe8301a91e5a233817",
+      "ms": 123259
+    }
+  ],
+  "files": [
+    {
+      "path": "index.js",
+      "added": 6,
+      "removed": 4,
+      "binary": false
+    }
+  ],
+  "patchId": "040b22b961f21c368044323334a7906535f6f11d938392fe8301a91e5a233817",
+  "verified": "040b22b961f21c368044323334a7906535f6f11d938392fe8301a91e5a233817",
+  "checks": [
+    {
+      "code": 0,
+      "kind": "check",
+      "duration": 615,
+      "round": 2
+    }
+  ]
+}
