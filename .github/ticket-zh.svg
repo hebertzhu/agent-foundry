@@ -1,0 +1,60 @@
+<svg width="920" height="214" viewBox="0 0 920 214" xmlns="http://www.w3.org/2000/svg">
+  <title>小林持有 A12 座位票。候补队列中，小米排了两次，阿诺紧跟其后。</title>
+  <defs>
+    <linearGradient id="orange" x2=".9" y2=".8">
+      <stop stop-color="#ffb77c"/>
+      <stop offset="1" stop-color="#ff762e"/>
+    </linearGradient>
+    <clipPath id="ticket">
+      <path d="M42 30 H241 a10 10 0 0 0 20 0 H358 q14 0 14 14 V170 q0 14 -14 14 H261 a10 10 0 0 0 -20 0 H42 q-14 0 -14 -14 V44 q0 -14 14 -14Z"/>
+    </clipPath>
+    <path id="next" d="m0 0 9 9-9 9" stroke="#94949a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </defs>
+  <rect width="920" height="214" rx="23" fill="#151517"/>
+  <g clip-path="url(#ticket)">
+    <path fill="url(#orange)" d="M24 24h352v176H24z"/>
+    <g fill="none" stroke="#871e00" stroke-width=".85" opacity=".46">
+    <path d="M-20 66 C56 24 80 146 186 97 S232 36 279 60"/>
+    <path d="M-20 73 C56 33 80 150 186 102 S232 44 279 67"/>
+    <path d="M-20 80 C56 42 80 154 186 107 S232 52 279 74"/>
+    <path d="M-20 87 C56 51 80 158 186 112 S232 60 279 81"/>
+    <path d="M-20 94 C56 60 80 162 186 117 S232 68 279 88"/>
+    <path d="M-20 101 C56 69 80 166 186 122 S232 76 279 95"/>
+    <path d="M-20 108 C56 78 80 170 186 127 S232 84 279 102"/>
+    <path d="M-20 115 C56 87 80 174 186 132 S232 92 279 109"/>
+    <path d="M-20 122 C56 96 80 178 186 137 S232 100 279 116"/>
+    <path d="M-20 129 C56 105 80 182 186 142 S232 108 279 123"/>
+    <path d="M-20 136 C56 114 80 186 186 147 S232 116 279 130"/>
+    <path d="M-20 143 C56 123 80 190 186 152 S232 124 279 137"/>
+    <path d="M-20 150 C56 132 80 194 186 157 S232 132 279 144"/>
+    <path d="M-20 157 C56 141 80 198 186 162 S232 140 279 151"/>
+    <path d="M-20 164 C56 150 80 202 186 167 S232 148 279 158"/>
+    <path d="M-20 171 C56 159 80 206 186 172 S232 156 279 165"/>
+    <path d="M-20 178 C56 168 80 210 186 177 S232 164 279 172"/>
+    </g>
+    <path d="M251 24h130v171H251z" fill="#ffeece"/>
+    <path stroke="#534737" stroke-dasharray="3 4" d="M251 42v130"/>
+    <path d="M279 135h66m-66 4h66m-66 3h66m-66 7h66m-66 3h66" stroke="#28231e" stroke-width="2"/>
+    <path d="M279 145h66m-66 13h66" stroke="#28231e" stroke-width="4"/>
+  </g>
+  <g font-family="Segoe UI,Microsoft YaHei,Arial,sans-serif" font-weight="700" fill="#211c19">
+    <text x="51" y="71" font-size="23" letter-spacing="-.6">WAVE<tspan font-weight="400">LIVE</tspan></text>
+    <text x="51" y="120" font-size="20">持票人</text>
+    <text x="50" y="162" font-size="36">小林</text>
+    <g text-anchor="middle">
+      <text x="312" y="72" font-size="20">座位</text>
+      <text x="312" y="115" font-size="38">A12</text>
+    </g>
+    <text x="417" y="74" font-size="27" fill="#dedde0">候补名单</text>
+    <g transform="translate(418 99)" text-anchor="middle" font-size="29">
+      <rect width="128" height="68" rx="14" fill="#35251f" stroke="#ab6548" stroke-width="2"/>
+      <rect x="168" width="128" height="68" rx="14" fill="#35251f" stroke="#ab6548" stroke-width="2"/>
+      <rect x="336" width="128" height="68" rx="14" fill="#232529" stroke="#505057" stroke-width="2"/>
+      <text x="64" y="44" fill="#ffac7c">小米</text>
+      <text x="232" y="44" fill="#ffac7c">小米</text>
+      <text x="400" y="44" fill="#f6f6f8">阿诺</text>
+      <use href="#next" x="143" y="25"/>
+      <use href="#next" x="311" y="25"/>
+    </g>
+  </g>
+</svg>

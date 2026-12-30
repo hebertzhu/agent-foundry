@@ -17,6 +17,42 @@
 
 请求用完了，或者漏修了一处？换个模型接手已有的改动和报错，省去来回复制对话的麻烦。
 
+<details>
+<summary><strong>在 GitHub 试一题 · 小林退了票，你会采用哪份代码？</strong></summary>
+
+![小林持有 A12 的票。小米候补了两次，阿诺排在后面。](.github/ticket-zh.svg)
+
+**规则**　第一位候补拿到票，每人只能排一次，没人候补才把座位放回票池。点开方案看结果。
+
+<details>
+<summary>A　释放座位，保留原候补名单</summary>
+
+**没通过。** 小林退了票，A12 却空着。小米明明排第一，还是没拿到票。
+
+</details>
+
+<details>
+<summary>B　给排在第一位的小米一张票，删除队首记录</summary>
+
+**还差一步。** 小米已经拿到票，候补名单却是 `小米 → 阿诺`。下一次退票，她还能再领一张。
+
+</details>
+
+<details>
+<summary>查看修复和验收结果</summary>
+
+**先按入队顺序去重，再把票给队首。** 小米拿到 A12，只有阿诺继续候补。三条规则全部通过。
+
+```diff
+- const [next, ...rest] = queue
++ const [next, ...rest] = new Set(queue)
+```
+
+这是预设示例的结果。[查看实际函数和验收条件](web/tickets.mjs) · [下载演示，亲手采用再撤回](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)
+
+</details>
+</details>
+
 [![本地工作台实拍。两份方案处理同一张退票，右侧显示每轮验收结果](site/assets/desk-zh.webp)](https://hebertzhu.github.io/arcbolt/zh/#workspace)
 
 ## 快速开始

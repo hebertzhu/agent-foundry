@@ -17,6 +17,42 @@
 
 If an agent runs out of requests or misses a case, the next one can continue with its files and the failed checks. No need to paste a transcript into a new chat.
 
+<details>
+<summary><strong>Try a review on GitHub · Lin returns a ticket. Which patch would you keep?</strong></summary>
+
+![Lin holds seat A12. Mia joined the waitlist twice, followed by Noah.](.github/ticket.svg)
+
+**The rules** · Give the ticket to the first fan in line. Nobody can queue twice. Only release the seat if nobody is waiting. Expand a patch to see what happens.
+
+<details>
+<summary>A · Release the seat and keep the waitlist</summary>
+
+**Failed.** Lin returned the ticket, but seat A12 is empty. Mia was first in line and still has no ticket.
+
+</details>
+
+<details>
+<summary>B · Give Mia the ticket and remove the first entry</summary>
+
+**Almost.** Mia gets A12, but the waitlist still reads `Mia → Noah`. She could take the next ticket too.
+
+</details>
+
+<details>
+<summary>Reveal the fix and the check results</summary>
+
+**Deduplicate in arrival order before assigning the ticket.** Mia gets A12 and only Noah stays in line. All three checks pass.
+
+```diff
+- const [next, ...rest] = queue
++ const [next, ...rest] = new Set(queue)
+```
+
+These are the recorded outcomes of the scripted example. [Inspect the functions and checks](web/tickets.mjs) · [Download the demo to apply and undo](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)
+
+</details>
+</details>
+
 [![Arcbolt local workbench, showing two alternatives for a ticket return and the checks that separated them](site/assets/desk.webp)](https://hebertzhu.github.io/arcbolt/#workspace)
 
 ## Quick start
