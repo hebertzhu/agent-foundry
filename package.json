@@ -12,6 +12,7 @@
     "start": "node bin/arcbolt.mjs",
     "doctor": "node bin/arcbolt.mjs doctor",
     "site": "node site/build.mjs",
+    "site:offline": "node site/build.mjs --offline",
     "build:portable": "node scripts/pack.mjs"
   },
   "engines": {

@@ -9,12 +9,16 @@ const releases = repo + '/releases/latest'
 const download = releases + '/download/Arcbolt-windows-x64.zip'
 const evidence = releases + '/download/Arcbolt-evidence.zip'
 const root = fileURLToPath(new URL('..', import.meta.url))
-const output = resolve(process.argv[2] || join(root, 'dist', 'site'))
+const offline = process.argv[2] === '--offline'
+const output = resolve(
+  process.argv[offline ? 3 : 2] || join(root, 'dist', offline ? 'Arcbolt-demo' : 'site'),
+)
 const data = JSON.parse(await readFile(join(root, 'records', 'summary.json'), 'utf8'))
 const i = icon
 function render(zh) {
   const t = (en, cn) => (zh ? cn : en)
-  const base = zh ? '../' : './'
+  const base = zh && !offline ? '../' : './'
+  const other = offline ? t('Arcbolt.html', 'Arcbolt-en.html') : t('./zh/', '../')
   const title = t(
     'Arcbolt — One task. Multiple coding agents. Verified patches.',
     'Arcbolt 电弧 · 多个 AI 编程代理，一套验收标准',
@@ -56,7 +60,7 @@ function render(zh) {
   <link rel="icon" href="${base}assets/mark.svg">
   <link rel="preload" href="${base}assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${base}site.css">
-  <script type="module" src="${base}demo.mjs"></script>
+  ${offline ? '<script defer src="demo.js"></script>' : '<script type="module" src="' + base + 'demo.mjs"></script>'}
 </head>
 <body>
   <a class="skip" href="#try">${t('Try the demo', '跳转到交互演示')}</a>
@@ -69,7 +73,7 @@ function render(zh) {
         <a href="#workspace">${t('Workbench', '工作台')}</a>
       </div>
       <div class="right">
-        <a id="locale" href="${zh ? '../' : './zh/'}" lang="${zh ? 'en' : 'zh-CN'}">${t('中文', 'English')}</a>
+        <a id="locale" href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${t('中文', 'English')}</a>
         <a class="outline" href="${repo}" aria-label="GitHub">${i('git-branch', 16)} GitHub ${i('arrow-up-right', 15)}</a>
       </div>
     </nav>
@@ -203,18 +207,39 @@ function render(zh) {
 </body></html>`
 }
 
-await mkdir(join(output, 'zh'), { recursive: true })
+if (!offline) await mkdir(join(output, 'zh'), { recursive: true })
 await mkdir(join(output, 'assets'), { recursive: true })
 await mkdir(join(output, 'licenses'), { recursive: true })
-for (const zh of [false, true]) await writeFile(join(output, zh ? 'zh' : '', 'index.html'), render(zh))
-await writeFile(join(output, '.nojekyll'), '')
-await writeFile(join(output, 'results.json'), JSON.stringify(data))
-for (const name of ['icons.mjs', 'tickets.mjs']) await copyFile(join(root, 'web', name), join(output, name))
-for (const name of ['site.css', 'demo.mjs']) await copyFile(join(root, 'site', name), join(output, name))
+await copyFile(join(root, 'LICENSE'), join(output, 'LICENSE'))
+await copyFile(join(root, 'site', 'site.css'), join(output, 'site.css'))
+if (offline) {
+  // Browsers restrict module imports and fetch on file: URLs. Bundle a classic script with the records.
+  const { build } = await import('esbuild')
+  const script = await readFile(join(root, 'site', 'demo.mjs'), 'utf8')
+  const request = "await fetch(new URL('./results.json', import.meta.url))"
+  if (!script.includes(request)) throw Error('Missing results loader in demo.mjs')
+  const contents = script.replace(request, () => 'new Response(' + JSON.stringify(JSON.stringify(data)) + ')')
+  await build({
+    stdin: { contents, resolveDir: join(root, 'web'), sourcefile: 'demo.mjs' },
+    outfile: join(output, 'demo.js'),
+    bundle: true,
+    format: 'iife',
+    target: 'es2022',
+  })
+  await writeFile(join(output, 'Arcbolt.html'), render(true))
+  await writeFile(join(output, 'Arcbolt-en.html'), render(false))
+} else {
+  for (const zh of [false, true]) await writeFile(join(output, zh ? 'zh' : '', 'index.html'), render(zh))
+  await writeFile(join(output, '.nojekyll'), '')
+  await writeFile(join(output, 'results.json'), JSON.stringify(data))
+  for (const name of ['icons.mjs', 'tickets.mjs']) await copyFile(join(root, 'web', name), join(output, name))
+  await copyFile(join(root, 'site', 'demo.mjs'), join(output, 'demo.mjs'))
+}
 for (const name of ['mark.svg', 'Inter.woff2', 'PlexMono.woff2', 'NotoSC.woff2'])
   await copyFile(join(root, 'web', name), join(output, 'assets', name))
 for (const name of ['Lucide', 'Inter', 'PlexMono', 'NotoSC'])
   await copyFile(join(root, 'licenses', name + '.txt'), join(output, 'licenses', name + '.txt'))
 for (const name of ['arcbolt.webp', 'share.jpg', 'share-zh.jpg', 'desk.webp', 'desk-zh.webp'])
-  await copyFile(join(root, 'site', 'assets', name), join(output, 'assets', name))
+  if (!offline || !name.startsWith('share'))
+    await copyFile(join(root, 'site', 'assets', name), join(output, 'assets', name))
 console.log('Built Arcbolt site in', output)

@@ -21,6 +21,8 @@
 
 ## 快速开始
 
+**只想体验一下？** [下载离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)，完整解压后双击 `Arcbolt.html`。用预设代码试一次退票、候补和撤回，无需安装 Git 或配置密钥。
+
 **Windows x64** · 装好 [Git](https://git-scm.com/downloads)，解压[便携版](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip)，双击 **Start.cmd**。已包含 Node.js，使用时保持终端打开。
 
 **从源码启动** · 需要 Git 和 Node.js 22.19 以上版本，推荐使用 24。

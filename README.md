@@ -21,6 +21,8 @@ If an agent runs out of requests or misses a case, the next one can continue wit
 
 ## Quick start
 
+**Try it without installing anything.** Extract the [offline demo](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Try two scripted ticket fixes, check the results and undo. No Git or model key required.
+
 **Windows x64** · Install [Git](https://git-scm.com/downloads), extract the [portable build](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. Keep the terminal open while you work.
 
 **From source** · Use Git and Node.js 22.19+ (24 recommended).

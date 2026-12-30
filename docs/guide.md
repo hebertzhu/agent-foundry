@@ -12,6 +12,8 @@ The launcher prints a private loopback URL and opens the workbench. If your brow
 - **Public tasks → Recheck** retrieves a pinned public revision and checks recorded patches in separate local copies. No model credentials needed. Review the code before executing it.
 - **Public tasks → Solve** opens the original problem as a draft for your own agent. No model runs until you start. See the [environment requirements](evidence.md#python-environments) for Python.
 
+For a presentation without internet access, extract the [offline demo](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. To build it from the current main branch, run `npm ci --ignore-scripts` followed by `npm run site:offline` and keep the entire `dist/Arcbolt-demo` directory. External links and downloads still need a connection.
+
 ## Your first project
 
 1. Add a trusted Git folder with at least one commit. Select a folder or paste an absolute path. **Check** inspects the current commit and may suggest commands. Review them before filling the fields.

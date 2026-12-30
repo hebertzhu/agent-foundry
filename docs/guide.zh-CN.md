@@ -16,6 +16,8 @@
 
 两版代码是预设的。本机示例真的会创建 Git 副本并运行 Node 检查。网页体验只运行浏览器内的同一组 JavaScript 函数。两者都不会调用收费模型。
 
+如果要在断网环境中展示，可直接解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)并打开 `Arcbolt.html`。自行构建时，在当前主分支源码目录中运行 `npm ci --ignore-scripts` 和 `npm run site:offline`，保留整个 `dist/Arcbolt-demo` 目录。下载链接和上游问题等外链仍需联网。
+
 ## 复验开源问题
 
 1. 打开「公开实战题」。先试第一题「中文后面的英文大写丢了」，只需要 Git 和 Node.js。
