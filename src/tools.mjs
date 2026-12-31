@@ -1,3 +1,4 @@
+import manifest from '../package.json' with { type: 'json' }
 import { randomUUID } from 'node:crypto'
 import { endpoint } from './connections.mjs'
 import { field, commandParts, program, childEnvironment, ensure, clean } from './process.mjs'
@@ -36,7 +37,7 @@ export async function useTool(w, data) {
     'Confirm the current tool destination.',
   )
   const deadline = AbortSignal.timeout(60000)
-  const client = new McpClient({ name: 'arcbolt', version: '3.0.0', timeoutMs: 20000, roots: [] })
+  const client = new McpClient({ name: 'arcbolt', version: manifest.version, timeoutMs: 20000, roots: [] })
   let transport
   if (record.mode === 'stdio') {
     const [name, ...args] = commandParts(record.command)

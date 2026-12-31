@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import manifest from '../package.json' with { type: 'json' }
 import { parseArgs } from 'node:util'
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -12,7 +13,7 @@ import { startSample } from '../src/sample.mjs'
 import { replay, tasks, verifiedReplay } from '../src/practice.mjs'
 import { defaults } from '../src/agents.mjs'
 
-const help = `Arcbolt 3.0.0
+const help = `Arcbolt ${manifest.version}
   arcbolt [--project <folder>] [--no-open] [--port <port>]
   arcbolt doctor
   arcbolt sample

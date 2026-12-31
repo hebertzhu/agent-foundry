@@ -1,3 +1,4 @@
+import manifest from '../package.json' with { type: 'json' }
 import { Readable, Writable } from 'node:stream'
 import { client, ndJsonStream, methods, PROTOCOL_VERSION } from './runtime.mjs'
 import { commandParts, ensure, launch, terminate } from './process.mjs'
@@ -41,7 +42,7 @@ export async function runAcp({ profile, cwd, signal, prompt, log, ask, readOnly,
     const init = await ctx.request(methods.agent.initialize, {
       protocolVersion: PROTOCOL_VERSION,
       clientCapabilities: {},
-      clientInfo: { name: 'arcbolt', version: '2.0.0' },
+      clientInfo: { name: 'arcbolt', version: manifest.version },
     })
     ensure(init.protocolVersion === PROTOCOL_VERSION, 'Unsupported ACP protocol version')
     const session = await ctx.request(methods.agent.session.new, { cwd, mcpServers: [] })
