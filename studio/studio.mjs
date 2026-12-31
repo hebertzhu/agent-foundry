@@ -1,3 +1,4 @@
+import { workbookEvents } from './workbook-panel.mjs'
 import { comparison } from './compare.mjs'
 import { matchEvents, setupMatch } from './match-panel.mjs'
 import { canCompare, inferComparison, withHeader } from './matching.mjs'
@@ -574,11 +575,13 @@ function paletteOpen() {
     { c: 'medium' },
   )
 }
+const workbook = workbookEvents(s)
 const matches = matchEvents(s, { finishNew, change, openReport, current: () => comparison(s.report) })
 const reviews = reviewEvents(s, { draw, change, editCell, editItem })
 const corrections = correctionEvents(s, change)
 const agents = agentEvents(s, { change, refresh, navigate, save, showHome, openReport })
 const actions = {
+  ...workbook.actions,
   ...matches.actions,
   ...reviews.actions,
   ...agents.actions,
@@ -897,6 +900,7 @@ const actions = {
 }
 const forms = {
   ...reviews.forms,
+  ...workbook.forms,
   ...matches.forms,
   ...agents.forms,
   ...corrections.forms,
@@ -1066,6 +1070,8 @@ document.addEventListener('focusout', (e) => {
 document.addEventListener('change', async (event) => {
   const n = event.target
   try {
+    if (n.id === 'template-file') return await workbook.choose(n.files[0])
+    if (n.name === 'target-sheet') return workbook.target(n)
     if (n.id === 'fresh') return await updateFromFiles([...n.files])
     if (['match', 'stack'].includes(n.form?.dataset.submit)) return matches.onChange(n)
     if (n.name === 'edit-column') return editCell(s, { src: s.cell.source, line: s.cell.line, col: n.value })

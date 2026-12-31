@@ -11,7 +11,8 @@ const unable = () =>
   )
 function field(value) {
   if (typeof value === 'number' && Number.isFinite(value)) return value
-  const s = tidy(value)
+  // Keep source whitespace. Normalization belongs to the matching or analysis rule.
+  const s = String(value ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
   requireThat(
     s.length <= limits.field,
     t('A cell exceeds 30,000 characters. Split it first.', '有单元格超过 3 万字，请先拆分。'),

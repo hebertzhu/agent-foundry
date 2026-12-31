@@ -1,5 +1,5 @@
 // Read text and cell values only. Never resolve a reference outside the selected ZIP.
-import { unzipSync, strFromU8 } from 'fflate'
+import { unzipSync, strFromU8, strToU8, zipSync } from 'fflate'
 import { limits, requireThat } from './common.mjs'
 
 const elements = (doc, tag) => (doc ? [...doc.getElementsByTagNameNS('*', tag)] : [])
@@ -229,4 +229,238 @@ export function read(name, bytes, ext, api) {
     return paragraphs(load(path)).join('\n')
   })
   return [makeText(name, slides, 'slide', warnings)]
+}
+
+// Append to an explicitly selected, self-contained workbook. Preserve the
+// other ZIP members verbatim after decompression. No formula evaluation.
+const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+function letters(value) {
+  let out = ''
+  for (let i = value + 1; i > 0; i = Math.floor((i - 1) / 26))
+    out = String.fromCharCode(65 + ((i - 1) % 26)) + out
+  return out
+}
+function serial(iso, base1904) {
+  if (!/^\d{4}-\d{2}-\d{2}(?:T\d\d:\d\d:\d\d)?$/.test(iso)) return
+  if (iso === '1900-02-29' && !base1904) return 60
+  const ms = Date.parse(iso + (iso.length === 10 ? 'T00:00:00Z' : 'Z'))
+  if (!Number.isFinite(ms)) return
+  const n = (ms - Date.UTC(base1904 ? 1904 : 1899, base1904 ? 0 : 11, base1904 ? 1 : 30)) / 86400000
+  const result = !base1904 && n < 61 ? n - 1 : n
+  if (result >= 0 && excelDate(result, base1904) === iso) return result
+}
+function hasData(c) {
+  return !!first(c, 'f') || !!first(c, 'v')?.textContent || !!first(c, 'is')?.textContent
+}
+export function openCopy(bytes, t) {
+  const fail = t(
+    'Choose a plain XLSX without macros, external links or embedded objects.',
+    '请选择不含宏、外部链接或嵌入对象的普通 XLSX。',
+  )
+  const size = t('This template exceeds the workbook limit.', '此模板超过工作簿上限。')
+  const invalid = t(
+    'Unsupported workbook layout. Use a simple data sheet.',
+    '工作簿结构不支持，请选择普通数据表。',
+  )
+  let total = 0
+  const names = new Set()
+  const entries = unzipSync(bytes, {
+    filter: ({ name, originalSize }) => {
+      requireThat(
+        /^(?:\[Content_Types\]\.xml|_rels\/\.rels|docProps\/(?:app|core|custom)\.xml|xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|theme\/theme\d+\.xml|worksheets\/(?:sheet\d+\.xml|_rels\/sheet\d+\.xml\.rels)|printerSettings\/printerSettings\d+\.bin))$/.test(
+          name,
+        ) && !names.has(name),
+        fail,
+      )
+      names.add(name)
+      total += originalSize
+      requireThat(names.size <= 500 && total <= limits.archive, size)
+      return true
+    },
+  })
+  const parse = (name, optional = false) => {
+    if (!entries[name] && optional) return null
+    requireThat(entries[name], invalid)
+    const s = strFromU8(entries[name])
+    requireThat(!/<!DOCTYPE|<!ENTITY/i.test(s), invalid)
+    const doc = new DOMParser().parseFromString(s, 'application/xml')
+    requireThat(!first(doc, 'parsererror'), invalid)
+    return doc
+  }
+  for (const name of names)
+    if (name.endsWith('.rels')) {
+      for (const link of elements(parse(name), 'Relationship')) {
+        const dst = link.getAttribute('Target') || ''
+        requireThat(
+          (link.getAttribute('TargetMode') || 'Internal') === 'Internal' &&
+            !/^[a-z][a-z0-9+.-]*:|^[/\\]{2}|\\/i.test(dst),
+          fail,
+        )
+      }
+    }
+  requireThat(
+    !/macroEnabled|vbaProject|externalLink|oleObject|activeX/i.test(
+      strFromU8(entries['[Content_Types].xml'] || new Uint8Array()),
+    ),
+    fail,
+  )
+  const book = parse('xl/workbook.xml')
+  requireThat(
+    !first(book, 'workbookProtection')?.attributes.length && !first(book, 'externalReferences'),
+    invalid,
+  )
+  const base1904 = ['1', 'true'].includes(first(book, 'workbookPr')?.getAttribute('date1904'))
+  const links = related(parse, 'xl', 'workbook'),
+    dateStyles = dates(parse)
+  const shared = elements(parse('xl/sharedStrings.xml', true), 'si').map(textOf)
+  const sheetList = elements(book, 'sheet').filter(
+    (s) => !['hidden', 'veryHidden'].includes(s.getAttribute('state')),
+  )
+  requireThat(sheetList.length > 0 && sheetList.length <= limits.sources, size)
+  const paths = new Set()
+  function inspect(sheet) {
+    const path = links.get(relId(sheet)),
+      name = sheet.getAttribute('name')
+    requireThat(/^xl\/worksheets\/sheet\d+\.xml$/.test(path) && !paths.has(path), invalid)
+    paths.add(path)
+    const doc = parse(path)
+    const area = first(doc, 'sheetData')
+    requireThat(area?.namespaceURI === spreadsheet, invalid)
+    let last = 0,
+      width = 0,
+      head = 0,
+      order = 0
+    const labels = [],
+      booleans = new Set()
+    const blocked = !!(
+      first(doc, 'sheetProtection') ||
+      first(doc, 'mergeCell') ||
+      first(doc, 'tableParts') ||
+      first(doc, 'autoFilter')
+    )
+    const rows = elements(area, 'row')
+    const seed = []
+    for (const row of rows) {
+      const n = Number(row.getAttribute('r'))
+      requireThat(n > order && Number.isInteger(n) && n <= 1048576, invalid)
+      order = n
+      const cells = elements(row, 'c')
+      const populated = cells.some(hasData)
+      if (populated) {
+        last = n
+        if (!head) head = n
+      }
+      for (const cell of cells) {
+        const ref = cell.getAttribute('r') || ''
+        const i = columnIndex(ref)
+        requireThat(i >= 0 && i < limits.cols && ref === letters(i) + n, invalid)
+        const kind = cell.getAttribute('t')
+        width = Math.max(width, i + 1)
+        if (kind === 'b') booleans.add(i)
+        if (n === head) {
+          const value = first(cell, 'v')?.textContent || ''
+          labels[i] = kind === 'inlineStr' ? textOf(cell) : kind === 's' ? (shared[+value] ?? '') : value
+        }
+        const style = cell.getAttribute('s')
+        if (style && (dateStyles[+style] || !populated)) seed[i] = style
+      }
+    }
+    return { path, doc, area, rows, name, last, width, labels, booleans, blocked, seed }
+  }
+  const sheets = sheetList.map(inspect)
+  const tabs = sheets.map(({ name, last, width, labels, blocked }) => ({
+    name,
+    last,
+    width,
+    labels: Array.from({ length: width }, (_, i) => labels[i] || ''),
+    blocked,
+  }))
+  function append(sheet, matrix) {
+    const { doc, area, last, width, seed, booleans } = sheet
+    requireThat(!sheet.blocked && matrix.length && last + matrix.length <= 1048576, invalid)
+    const newWidth = matrix[0].length
+    requireThat(newWidth && newWidth <= limits.cols && newWidth * matrix.length <= 100000, size)
+    const create = (tag) => doc.createElementNS(spreadsheet, tag)
+    const emptyRows = new Map(
+      sheet.rows
+        .filter((row) => Number(row.getAttribute('r')) > last)
+        .map((row) => [+row.getAttribute('r'), row]),
+    )
+    const anchors = [...emptyRows.values()]
+    let cursor = 0
+    for (const [k, values] of matrix.entries()) {
+      const n = k + 1 + last
+      requireThat(values.length === newWidth, invalid)
+      const prior = emptyRows.get(n)
+      const row = prior || create('row')
+      if (!prior) {
+        row.setAttribute('r', String(n))
+        area.insertBefore(row, anchors[cursor] || null)
+      } else cursor++
+      const blanks = elements(row, 'c')
+      const prev = new Map(blanks.map((cell) => [columnIndex(cell.getAttribute('r')), cell]))
+      requireThat(!blanks.some(hasData), invalid)
+      const extra = blanks.find((cell) => columnIndex(cell.getAttribute('r')) >= newWidth) || null
+      for (const cell of blanks) if (columnIndex(cell.getAttribute('r')) < newWidth) cell.remove()
+      for (let j = 0; j < values.length; j++) {
+        let value = values[j]
+        const cell = prev.get(j) || create('c')
+        const style = cell.getAttribute('s') || seed[j]
+        if ((value === '' || value == null) && !prev.has(j)) continue
+        row.insertBefore(cell, extra)
+        cell.setAttribute('r', letters(j) + n)
+        if (style) cell.setAttribute('s', style)
+        if (value === '' || value == null) continue
+        cell.replaceChildren()
+        const asDate = style && dateStyles[+style] === 'date' ? serial(String(value), base1904) : undefined
+        if (asDate !== undefined) value = asDate
+        const bool = booleans.has(j) && ['TRUE', 'FALSE'].includes(value)
+        if (typeof value === 'number' || bool) {
+          cell.setAttribute('t', bool ? 'b' : 'n')
+          const v = create('v')
+          v.textContent = bool ? (value === 'TRUE' ? '1' : '0') : String(value)
+          cell.append(v)
+        } else {
+          const string = String(value)
+          requireThat(string.length <= 32767, size)
+          cell.setAttribute('t', 'inlineStr')
+          const span = create('is'),
+            v = create('t')
+          v.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve')
+          v.textContent = string
+          span.append(v)
+          cell.append(span)
+        }
+      }
+    }
+    const dimension = first(doc, 'dimension')
+    const end = Math.max(last + matrix.length, +sheet.rows.at(-1)?.getAttribute('r') || 0)
+    dimension?.setAttribute('ref', 'A1:' + letters(Math.max(width, newWidth) - 1) + end)
+    return strToU8(new XMLSerializer().serializeToString(doc))
+  }
+  let used = false
+  function write(plans) {
+    requireThat(
+      !used && plans.length && new Set(plans.map((v) => v.tab)).size === plans.length,
+      t('Choose a different target sheet for each result.', '请为不同结果指定不同的工作表。'),
+    )
+    used = true
+    const out = { ...entries }
+    for (const plan of plans) {
+      const sheet = sheets[plan.tab]
+      requireThat(
+        sheet && (!plan.emptyOnly || !sheet.last),
+        t(
+          'Choose an empty sheet. Existing rows will not be overwritten.',
+          '请选择空白工作表，已有记录不会被覆盖。',
+        ),
+      )
+      out[sheet.path] = append(sheet, plan.matrix)
+    }
+    requireThat(Object.values(out).reduce((sum, v) => sum + v.length, 0) <= limits.archive, size)
+    return new Blob([zipSync(out, { level: 4 })], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+  }
+  return { tabs, write }
 }

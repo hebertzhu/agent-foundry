@@ -42,6 +42,7 @@ export function matchMethod(r) {
   return [
     t('Match by ', '识别列 ') + r.rule.keys.map(pair).join(' + '),
     r.rule.digits ? t('Ignoring leading zeros', '纯数字编号忽略前导零') : '',
+    r.rule.trim ? t('Ignoring outer spaces', '忽略编号首尾空格') : '',
     r.rule.fold ? t('Ignoring case', '编号不区分大小写') : '',
     r.rule.values.length
       ? t('Check ', '比较 ') + r.rule.values.map(pair).join(' · ')

@@ -224,7 +224,7 @@ export function stackTables(sources, columns) {
   for (const table of sources) {
     const map = new Map(table.headers.map((v, i) => [v.toLowerCase(), i]))
     const cols = names.map((h) => map.get(h.toLowerCase()))
-    const source = displayName(table)
+    const source = table.tab && sources.every((s) => s.name === table.name) ? table.tab : displayName(table)
     for (const r of table.rows)
       rows.push({ line: rows.length + 1, cells: [...cols.map((c) => r.cells[c] ?? ''), source, r.line] })
   }

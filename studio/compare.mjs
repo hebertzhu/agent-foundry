@@ -42,7 +42,15 @@ export function checkComparison(input, sources) {
   const keys = columns(input.keys, 1, 16),
     values = columns(input.values, 0, 256)
   ok(typeof input.digits === 'boolean' && typeof input.fold === 'boolean')
-  return { ...rule, keys, values, digits: input.digits, fold: input.fold }
+  ok(input.trim === undefined || typeof input.trim === 'boolean')
+  return {
+    ...rule,
+    keys,
+    values,
+    digits: input.digits,
+    fold: input.fold,
+    ...(input.trim ? { trim: true } : {}),
+  }
 }
 export function checkedPrice(price) {
   if (price == null) return null
@@ -74,7 +82,9 @@ export function checkedPrice(price) {
 }
 
 export const trimmedKey = (v, rule) => {
-  let x = String(v ?? '').trim()
+  let x = String(v ?? '')
+  if (!x.trim()) return ''
+  if (rule.trim) x = x.trim()
   if (rule.digits && /^[0-9]+$/.test(x)) x = x.replace(/^0+(?=\d)/, '')
   return rule.fold ? x.toLowerCase() : x
 }

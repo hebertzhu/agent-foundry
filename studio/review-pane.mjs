@@ -185,7 +185,7 @@ export function changesView(s) {
     ${price ? moneyBlock(price) : ''}
     <div class="row wrap review-actions">
     ${table ? (price ? action('out-budget', 'FileSpreadsheet', t('Budget & updated list', '预算与最新清单')) : action('price', 'Calculator', t('Calculate budget', '算预算'))) + action('lookup', 'TableProperties', t('Bring in columns', '补充字段')) : ''}
-    ${action('email-copy', 'Mail', t('Draft email', '起草邮件'))}${action('delta-csv', 'Download', t('All changes · CSV', '全部变化 · CSV'))}
+    ${table && c.added + c.removed + c.changed ? action('use-workbook', 'FileUp', t('Fill template', '填入模板')) : ''}${action('email-copy', 'Mail', t('Draft email', '起草邮件'))}${action('delta-csv', 'Download', t('All changes · CSV', '全部变化 · CSV'))}
     </div>
     <div class="review-filters"><div class="tabs-diff">${tabs}</div></div>
     <div class="review-search"><label>${icon('Search', 15)}${field('diff-search', state.q, 'type="search" maxlength="160" aria-label="' + t('Find a record', '查找记录') + '" placeholder="' + (table ? t('Search both tables', '搜索两张表的内容') : t('Search both texts', '搜索两份正文')) + '"')}</label>
@@ -383,7 +383,7 @@ export function dataView(s) {
   const row = (list, tag) =>
     '<tr>' + list.map((x) => '<' + tag + '>' + esc(cut(String(x), 250)) + '</' + tag + '>').join('') + '</tr>'
   return `<section class="result-table"><div class="row wrap between"><h2>${fmt(n)} ${t('rows', '行')} · ${fmt(a.headers.length)} ${t('columns', '列')}</h2>
-   ${action('data-csv', 'Download', t('Save result · CSV', '结果表 · CSV'))}</div>
+   <div class="row wrap">${action('use-workbook', 'FileUp', t('Fill template', '填入模板'))}${action('data-csv', 'Download', t('Save result · CSV', '结果表 · CSV'))}</div></div>
    <div class="few-lines" role="region" tabindex="0" aria-label="${t('Result table', '结果表')}"><table><thead>${row(a.headers, 'th')}</thead><tbody>${a.rows
      .slice(start, start + 20)
      .map((r) => row(r.cells, 'td'))

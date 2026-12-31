@@ -100,7 +100,7 @@ function optionsPanel(x) {
   return `<div class="match-controls">
     <div class="row between wrap"><h3>${t('How do you identify the same record?', '哪几列能认出同一条记录？')}</h3>${add('keys', t('Add identifier', '再加一列'))}</div>
     ${rule.keys.map((_, i) => columnRow(x, 'keys', i)).join('')}
-    <div class="row wrap rule-options">${check('match-digits', t('Ignore leading zeros on numeric IDs', '纯数字编号忽略前导零'), rule.digits)}${check('match-fold', t('Ignore letter case in IDs', '编号不区分大小写'), rule.fold)}</div>
+    <div class="row wrap rule-options">${check('match-digits', t('Ignore leading zeros on numeric IDs', '纯数字编号忽略前导零'), rule.digits)}${check('match-fold', t('Ignore letter case in IDs', '编号不区分大小写'), rule.fold)}${check('match-trim', t('Ignore outer spaces in IDs', '忽略编号首尾空格'), rule.trim)}</div>
     ${better ? `<div class="pair-suggest">${icon('Lightbulb')}<span>${t('If 2 and 0002 mean the same ID, ignoring leading zeros finds ' + fmt(better.matched) + ' pairs.', '如果 2 与 0002 是同一编号，忽略前导零可匹配 ' + fmt(better.matched) + ' 对。')}</span>${btn('try-digits', '', t('Apply', '应用'), { c: 'textual' })}</div>` : ''}
     <div class="pair-score" role="status"><strong>${countLabel}</strong><span>${t('Added ', '新增 ') + fmt(c.added)}</span><span>${t('Removed ', '移除 ') + fmt(c.removed)}</span>${c.changed ? '<span>' + t('Changed ', '有变化 ') + fmt(c.changed) + '</span>' : ''}${c.uncertain ? '<em>' + t('Check ' + fmt(c.uncertain) + ' ambiguous rows', fmt(c.uncertain) + ' 行重号或空号，需核对') + '</em>' : ''}</div>
     <details class="fields-fold" ${x.expanded ? 'open' : ''}><summary>${note} · ${t('Choose fields', '选择字段')}</summary>
@@ -165,7 +165,12 @@ export function setupMatch(
     const locate = ([, j]) => pair.map((sheet) => sheet.headers.indexOf(oldTable.headers[j]))
     const keys = old.comparison.keys.map(locate)
     if (keys.every((p) => !p.includes(-1))) {
-      Object.assign(x.rule, { keys, fold: old.comparison.fold, digits: old.comparison.digits })
+      Object.assign(x.rule, {
+        keys,
+        trim: !!old.comparison.trim,
+        fold: old.comparison.fold,
+        digits: old.comparison.digits,
+      })
       autoFields(x)
     }
   }
