@@ -2,7 +2,7 @@ import { join, matchesGlob } from 'node:path'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
-import { confirmCopy } from './brief.mjs'
+import { confirmCopy, diagnostic } from './brief.mjs'
 import { runAgent } from './agents.mjs'
 import { checkout, git, snapshot, summary } from './git.mjs'
 import { clean, ensure, commandParts, execute } from './process.mjs'
@@ -223,7 +223,7 @@ export class Harness extends Store {
         await this.capture(run)
         return {
           status: 'failed',
-          error: 'Verification failed · ' + result.command + '\n' + (result.output || 'exit ' + result.code),
+          error: 'Verification failed\n' + (result.output || 'exit ' + result.code),
         }
       }
     }
@@ -252,15 +252,14 @@ export class Harness extends Store {
       (c) => c.kind === 'check' && c.code && c.round > (run.scopeStart || 0),
     )
     const previousDiff = files && feedback ? (await this.patch(run, run.change.hash)).slice(0, 3000) : ''
-    let evidence = [
-      feedback?.slice(-1900),
-      lastCheck && feedback && !feedback.includes(lastCheck.output) ? lastCheck.output.slice(-1500) : '',
+    const evidence = [
+      feedback && diagnostic(this, run, feedback).slice(-1900),
+      lastCheck && feedback && !feedback.includes(lastCheck.output)
+        ? diagnostic(this, run, lastCheck.output).slice(-1500)
+        : '',
     ]
       .filter(Boolean)
       .join('\n')
-    for (const path of [this.home, run.root, process.env.TEMP, process.env.TMPDIR].filter(Boolean)) {
-      evidence = evidence.replaceAll(path, '<local>').replaceAll(path.replaceAll('\\', '/'), '<local>')
-    }
     return [
       run.mode === 'plan'
         ? 'Inspect and propose a plan only. Do not write files.'

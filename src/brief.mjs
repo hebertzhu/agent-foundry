@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { isAbsolute, parse } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { formatDiffExcerpt } from './excerpt.mjs'
 import { firstRequest, outputLimit } from './gateway.mjs'
 import { snapshot } from './git.mjs'
@@ -90,13 +92,39 @@ export function selectedLessons(project, ids = []) {
   })
 }
 
+// Keep the diagnostic, not a local command line. Old run errors embedded the
+// verification command. Windows test output may use JSON, slash paths or URLs.
+export function diagnostic(w, run, value) {
+  let text = clean(value).replace(/^Verification failed · [^\r\n]*/, 'Verification failed')
+  const forms = new Set()
+  for (const path of [
+    w.home,
+    run.root,
+    process.env.TEMP,
+    process.env.TMPDIR,
+    process.env.USERPROFILE,
+    process.env.HOME,
+  ]) {
+    if (!path || !isAbsolute(path) || path.length <= parse(path).root.length) continue
+    forms.add(path)
+    forms.add(path.replaceAll('\\', '/'))
+    forms.add(JSON.stringify(path).slice(1, -1))
+    forms.add(pathToFileURL(path).href)
+  }
+  for (const form of [...forms].sort((a, b) => b.length - a.length)) {
+    const literal = form.replace(/[.*+?^${}()|[\]\\]/g, (ch) => '\\' + ch)
+    text = text.replace(new RegExp(literal, process.platform === 'win32' ? 'gi' : 'g'), '<local>')
+  }
+  return text
+}
+
 async function selection(w, run, data, patch) {
   const blocks = []
   if (data.last === true && run.messages.length) {
     const last = run.messages.at(-1)
     blocks.push('Previous message:\n' + last.role + ' · ' + last.text)
   }
-  if (data.failure === true && run.error) blocks.push('Failure:\n' + run.error)
+  if (data.failure === true && run.error) blocks.push('Failure:\n' + diagnostic(w, run, run.error))
   if (data.notes?.length) {
     ensure(Array.isArray(data.notes) && data.notes.length <= 20, 'Choose up to 20 notes')
     const notes = await lineNotes(w, run)
