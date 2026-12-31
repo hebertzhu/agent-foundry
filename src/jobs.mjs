@@ -1,3 +1,4 @@
+import { localComparison } from './extract.mjs'
 import { correctionFor } from './criteria.mjs'
 import { randomUUID } from 'node:crypto'
 import { PrioritySemaphore, delayUnlessAborted } from './permits.mjs'
@@ -228,6 +229,14 @@ export class Jobs extends Shelf {
     }
   }
   async runNode(job, node, signal) {
+    signal.throwIfAborted()
+    const local = localComparison(job, node)
+    if (local) {
+      node.result = local
+      node.state = 'done'
+      this.touch(job)
+      return
+    }
     let correction = '',
       checkedDraft = null
     for (let index = 0; index < job.attempts; index++) {
@@ -287,7 +296,9 @@ export class Jobs extends Shelf {
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
         const checked = checkedResult(result.text, job, node === job.nodes.at(-1), checkedDraft)
-        const issues = checked.notes?.filter((n) => !checked.extraction || n.issue !== 'blank')
+        const issues = checked.notes?.filter(
+          (n) => !checked.extraction || !['blank', 'disagreement'].includes(n.issue),
+        )
         // A content review is never a routing failure. Reuse this same profile
         // once, only when explicitly requested and within the existing limits.
         if (

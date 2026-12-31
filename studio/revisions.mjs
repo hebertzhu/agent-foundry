@@ -15,6 +15,9 @@ const levels = () => ({
   max: t('Max', '最高'),
 })
 const roles = () => ({
+  read: t('Read the fields', '独立提取'),
+  audit: t('Check the premise', '独立检查提问前提'),
+  resolve: t('Compare and resolve', '比对原文，复核分歧'),
   draft: t('Draft', '起草'),
   analysis: t('Analysis', '分析'),
   counter: t('Check assumptions', '核对假设'),
@@ -60,7 +63,16 @@ export function attemptLog(node, job) {
     node.deps.every((id) => job.nodes.some((n) => n.id === id && n.state === 'done'))
   return (
     '<div class="attempts">' +
-    (node.attempts.length ? node.attempts.map(item).join('') : labelFor(job, node.profile)) +
+    (node.attempts.length
+      ? node.attempts.map(item).join('')
+      : !node.result?.local
+        ? labelFor(job, node.profile)
+        : '') +
+    (node.result?.local
+      ? '<small>' +
+        t('Same answers and locations. No third request.', '两次结果和出处一致，已省去第三次请求。') +
+        '</small>'
+      : '') +
     (current?.route ? '<small class="receipt-line">' + esc(routeName(current.route)) + '</small>' : '') +
     (node.issue && node.issue !== current?.issue
       ? '<p class="warning">' + esc(issueName(node.issue)) + '</p>'
@@ -179,6 +191,7 @@ export async function checkRevision(s, form) {
    ${job.recheck && affected.includes(job.nodes.at(-1)) ? '<p>' + (job.cap - job.calls > affected.length ? t('One optional correction within these limits, using the same connection.', '上述上限内，可由同一个连接自动修订一次。') : t('No spare attempt for an automatic correction.', '没有剩余次数用于自动修订，可返回追加。')) + '</p>' : ''}
    ${fieldSummary(job.fields)}${criteriaSummary(job.criteria)}${budget}${shortList(keep, t('Kept · ', '保留 · '))}${shortList(other, t('Still paused · ', '仍暂停 · '))}
    </div>
+   ${job.mode === 'cross' && job.step === 'resolve' ? '<p>' + t('Redoing the comparison asks for every field, including agreements.', '主动重做比对会重新询问全部字段，包括双方一致的项。') + '</p>' : ''}
    ${steps}
    ${job.fallback ? '<div class="route-stop"><div>' + t('Fallback', '允许备用') + '</div><div>' + labelFor(job, job.fallback) + '</div></div>' : '<p>' + t('No fallback', '不切换备用连接') + '</p>'}
    ${job.feedback ? '<p class="pre">' + t('Notes · ', '补充说明 · ') + esc(job.feedback) + '</p>' : ''}

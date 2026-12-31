@@ -18,7 +18,7 @@ function closure(nodes, id) {
   return selected
 }
 function invalidate(n) {
-  if (n.result) {
+  if (n.result && !n.result.local) {
     const last = n.attempts.findLast((a) => a.state === 'done')
     if (last) last.previous = n.result
   }
@@ -49,6 +49,11 @@ export function revisePlan(w, saved, data) {
     )
     affected = closure(job.nodes, id)
     selected.feedback = field(data.feedback, 1500)
+    if (job.mode === 'cross') {
+      const final = job.nodes.at(-1)
+      final.forced = selected.role === 'resolve'
+      if (!final.forced) delete final.feedback
+    }
     if (affected.has('combine')) job.approved = false
   } else {
     affected = new Set(job.nodes.filter((n) => n.state !== 'done').map((n) => n.id))

@@ -97,7 +97,10 @@ export function material(raw, purpose = 'brief') {
 }
 export function createPlan(w, data) {
   const mode = data.mode || 'solo'
-  ensure(['solo', 'review', 'team', 'custom'].includes(mode), 'Unsupported plan')
+  ensure(
+    ['solo', 'review', 'team', 'custom'].includes(mode) || (mode === 'cross' && data.purpose === 'extract'),
+    'Unsupported plan',
+  )
   const purpose = data.purpose || 'brief'
   ensure(outcomes.includes(purpose), 'Unsupported output type')
   const previous = field(data.previous, 10000)
@@ -117,7 +120,11 @@ export function createPlan(w, data) {
   const fallback = data.fallback ? register(profileFor(w, data.fallback)) : ''
   const node = (id, role, profile, deps = [], task = '') =>
     nodes.push({ id, role, task, profile, deps, state: 'pending', attempts: [], result: null })
-  if (mode === 'team' || mode === 'custom') {
+  if (mode === 'cross') {
+    node('read', 'read', lead)
+    node('audit', 'audit', other)
+    node('resolve', 'resolve', lead, ['read', 'audit'])
+  } else if (mode === 'team' || mode === 'custom') {
     if (mode === 'team') {
       node('analysis', 'analysis', lead)
       node('counter', 'counter', other)
@@ -263,7 +270,7 @@ export function checkedResult(text, job, finalStep = true, previous = null) {
   } catch {
     throw Error('Return only valid JSON that follows the required schema.')
   }
-  if (job.purpose === 'extract') return readExtraction(v, job, previous)
+  if (job.purpose === 'extract') return readExtraction(v, job, previous, finalStep)
   if (job.purpose === 'analysis') return readPlan(v, job.sources)
   if (job.purpose === 'actions') return readActions(v, job.sources)
   ensure(

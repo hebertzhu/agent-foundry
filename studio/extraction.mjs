@@ -31,6 +31,14 @@ export function fieldSummary(fields) {
   return '<p>' + t('Requested fields · ', '提取字段 · ') + esc(labels.join(' / ')) + '</p>'
 }
 function stateText(row) {
+  if (row.comparison === 'same')
+    return row.state === 'found'
+      ? t('Same value and source in both readings', '两次取值和位置一致')
+      : t('Both readings left blank', '两次均留空')
+  if (row.comparison === 'different' && row.state === 'found')
+    return t('Different readings, check source', '两次有分歧，请复核出处')
+  if (row.comparison === 'revised' && row.state === 'found')
+    return t('Revisited, check source', '已重新提取，请复核出处')
   const state = {
     found: t('Located in cited text', '已在所引片段定位'),
     blank: t('No explicit value returned', '未提供明确值'),
@@ -68,6 +76,48 @@ function passage(row, sources) {
     '</small></div>'
   )
 }
+function compareField(job, row) {
+  if (!row.comparison || row.comparison === 'same') return ''
+  const originals = job.nodes
+    .slice(0, 2)
+    .map((n) =>
+      passage(
+        n.result.extraction.find((x) => x.id === row.id),
+        job.sources,
+      ),
+    )
+    .join('')
+  const pair = job.nodes
+    .slice(0, 2)
+    .map((n, i) => {
+      const r = n.result.extraction.find((x) => x.id === row.id)
+      const name = i === 0 ? t('First read', '独立提取') : t('Premise check', '前提核对')
+      return (
+        '<p><strong>' +
+        name +
+        '</strong> · ' +
+        (r.state === 'found' ? esc(r.value) + ' · ' + esc(r.ref) : stateText(r)) +
+        '</p>'
+      )
+    })
+    .join('')
+  return (
+    '<div class="callout"><strong>' +
+    (row.comparison === 'different'
+      ? t('Check the two readings', '请核对两次不同的结果')
+      : t('Earlier readings', '前两次结果')) +
+    '</strong>' +
+    pair +
+    (originals
+      ? '<details><summary>' +
+        t('Show original passages', '展开原文对照') +
+        '</summary>' +
+        originals +
+        '</details>'
+      : '') +
+    '</div>'
+  )
+}
 export function extractionView(job, node) {
   const rows = node.result.extraction,
     found = rows.filter((r) => r.state === 'found')
@@ -79,6 +129,7 @@ export function extractionView(job, node) {
         '<div class="plan-output extracted-field"><small>' +
         esc(row.label) +
         '</small>' +
+        compareField(job, row) +
         (row.state === 'found'
           ? '<strong class="pre">' +
             esc(row.value) +
@@ -111,14 +162,20 @@ export function extractionView(job, node) {
   )
 }
 export function reviewBlanks(last) {
+  const different = last.result.extraction.some((r) => r.comparison && r.comparison !== 'same')
   return (
     '<div class="callout" id="figure-check"><strong>' +
     t('Some fields need review', '还有字段需要核对') +
     '</strong><p>' +
-    t(
-      'Missing or uncertain values remain blank. Run the final step again, or confirm a partial export.',
-      '未确认的值保留为空。你可以重做最后一步，也可以确认后导出不完整的表格。',
-    ) +
+    (different
+      ? t(
+          'Compare the highlighted alternatives with the original text. A matching quote can still answer a different question.',
+          '请对照原文检查分歧和留空项。即便文字完全一致，也可能答非所问。',
+        )
+      : t(
+          'Missing or uncertain values remain blank. Run the final step again, or confirm a partial export.',
+          '未确认的值保留为空。你可以重做最后一步，也可以确认后导出不完整的表格。',
+        )) +
     '</p>' +
     (last.revisionIssue
       ? '<p>' + t('Revision failed. The first pass was kept.', '修订未完成，已保留第一稿。') + '</p>'
@@ -126,7 +183,9 @@ export function reviewBlanks(last) {
     btn('fix-figures', 'RefreshCcw', t('Review another attempt', '准备重新提取'), { c: 'textual' }) +
     check(
       'checkedFigures',
-      t('I reviewed the blanks and want to keep this result', '已核对空白项，仍保留这一版'),
+      different
+        ? t('I reviewed the differences and any blanks', '已核对分歧与空白项，保留本版')
+        : t('I reviewed the blanks and want to keep this result', '已核对空白项，仍保留这一版'),
       false,
     ) +
     '</div>'
@@ -141,7 +200,7 @@ export async function saveFields(job, reviewed) {
   )
   requireThat(
     !last.notes?.length || reviewed || job.figuresReviewed,
-    t('Review the blanks first.', '请先确认空白项。'),
+    t('Check all highlighted fields first.', '请先核对已提示的字段。'),
   )
   const data = last.extraction.map((r) => {
     const source = job.sources.find((s) => s.key === r.ref)

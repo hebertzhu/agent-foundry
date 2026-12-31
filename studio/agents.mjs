@@ -118,6 +118,9 @@ export const badges = () => ({
   stopping: t('Stopping', '停止中'),
 })
 const roles = () => ({
+  read: t('Read the fields', '独立提取'),
+  audit: t('Check the premise', '独立检查提问前提'),
+  resolve: t('Compare and resolve', '比对原文，复核分歧'),
   draft: t('Draft', '起草'),
   analysis: t('Analyze', '分析'),
   counter: t('Check assumptions', '核对假设'),
@@ -127,6 +130,7 @@ const roles = () => ({
 })
 const modes = () => ({
   solo: t('Draft only', '单模型起草'),
+  cross: t('Read twice → Check differences', '独立读两遍 → 只复核分歧'),
   review: t('Draft → Review', '起草 → 复核'),
   team: t('Parallel analysis → Combine → Review', '分工分析 → 整合 → 复核'),
   custom: t('Custom assignments', '自定分工'),
@@ -298,7 +302,7 @@ export function assignment(s, options = {}) {
     .map(([id, o]) => btn('fill-prompt', 'Bookmark', o.name, { data: { id }, c: 'meta' }))
     .join('')}${btn('keep-prompt', 'Plus', t('Save prompt', '保存提示词'), { c: 'textual', size: 14 })}</div>
   ${s.teams.length ? '<div class="row wrap team-presets"><small>' + t('Use a saved team', '使用已存分工') + '</small>' + s.teams.map((team) => btn('use-team', 'Users', team.name, { data: { id: team.id }, c: 'meta' })).join('') + '</div>' : ''}
-  ${label(t('Workflow', '工作方式'), select('mode', modes(), prefs.mode || 'solo'))}
+  ${label(t('Workflow', '工作方式'), select('mode', modes(), prefs.mode === 'cross' && purpose !== 'extract' ? 'solo' : prefs.mode || 'solo'))}
   <div class="pair">${label(t('Writer', '主笔'), select('primary', who, front))}<div id="reviewer">${label(t('Reviewer', '复核'), select('reviewer', who, second))}</div></div>
   <div id="part-list">${parts}</div>
   <div id="manual">${check('gate', t('Pause for my approval before combining', '整合前等我确认'), true)}</div>
@@ -331,7 +335,16 @@ function planValues(s) {
     task: data['part' + i]?.trim(),
     profile: data['role' + i],
   })).filter((o) => o.task)
-  const stepCount = mode === 'solo' ? 1 : mode === 'review' ? 2 : mode === 'team' ? 4 : parts.length + 2
+  const stepCount =
+    mode === 'solo'
+      ? 1
+      : mode === 'review'
+        ? 2
+        : mode === 'cross'
+          ? 3
+          : mode === 'team'
+            ? 4
+            : parts.length + 2
   return {
     scope: s.report.id,
     routeRevision: data.routeRevision,
@@ -384,6 +397,8 @@ function scopeReview(s) {
   ]
   $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
   const extracting = v.purpose === 'extract'
+  const cross = $('dialog').querySelector('select[name=mode] option[value=cross]')
+  cross.disabled = cross.hidden = !extracting
   $('extract-picker').hidden = !extracting
   $('extract-picker').querySelector('textarea').disabled = !extracting
   $('delivery-rules').hidden = v.purpose !== 'brief'
@@ -411,6 +426,14 @@ function scopeReview(s) {
     t(' attempts', ' 次尝试') +
     '</strong>' +
     fieldSummary(v.fields) +
+    (v.mode === 'cross'
+      ? '<p>' +
+        t(
+          'Two independent reads of all selected passages. Both can use the same connection. If they disagree, the writer gets those fields, both suggestions and the passages again. Review all differences before using the table.',
+          '两次独立阅读所选原文，可以用同一个模型。只有分歧项会连同双方建议、所选原文再次发给主笔。采用前需核对分歧。',
+        ) +
+        '</p>'
+      : '') +
     (extracting && v.recheck
       ? '<p>' +
         t(
@@ -836,6 +859,10 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         ),
       )
       const fields = $('dialog').querySelector('form').elements
+      requireThat(
+        team.mode !== 'cross' || fields.purpose.value === 'extract',
+        t('Select Fill a table from original text first.', '请先选择「从原文提取字段填表」。'),
+      )
       for (const key of ['mode', 'primary', 'reviewer', 'fallback', 'attempts']) fields[key].value = team[key]
       if (!team.reviewer) fields.reviewer.value = team.primary
       fields.gate.checked = team.gate
@@ -960,7 +987,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
             track(doc)
             doc.drafts.push({
               id: jobId,
-              by: last.attempts.at(-1).label,
+              by: last.result.local ? t('Two independent reads', '两次独立阅读') : last.attempts.at(-1).label,
               sections,
               ungrounded: flow.purpose === 'write',
               stale: doc.updated > flow.created,
@@ -1085,7 +1112,11 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
     }
     if (node.form?.dataset.submit === 'launch' && node.name !== 'consent') {
       node.form.elements.consent.checked = false
+      if (node.name === 'mode' && node.value === 'cross')
+        node.form.elements.reviewer.value = node.form.elements.primary.value
       if (node.name === 'purpose') {
+        if (node.value !== 'extract' && node.form.elements.mode.value === 'cross')
+          node.form.elements.mode.value = 'solo'
         const goal = node.form.elements.goal
         if (
           goal.value === suggestedGoal(s.purpose) ||
