@@ -4,5 +4,9 @@
 *.jpg binary
 *.webp binary
 *.png binary
+*.uasset binary
+*.glb binary
+*.blend binary
+*.mp4 binary
 *.patch -text -diff
 records/**/UPSTREAM-LICENSE.txt -text

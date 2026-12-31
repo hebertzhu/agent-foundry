@@ -16,3 +16,13 @@ __pycache__/
 .DS_Store
 Thumbs.db
 launch-kit/
+
+# Unreal Editor writes these next to the sample project.
+examples/ue/Driftglass/.vs/
+examples/ue/Driftglass/*.sln
+examples/ue/Driftglass/*.slnx
+examples/ue/Driftglass/Binaries/
+examples/ue/Driftglass/Build/
+examples/ue/Driftglass/DerivedDataCache/
+examples/ue/Driftglass/Intermediate/
+examples/ue/Driftglass/Saved/

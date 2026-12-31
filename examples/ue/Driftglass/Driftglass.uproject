@@ -1,0 +1,41 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "Two original arcade games made with Arcbolt",
+  "Modules": [
+    {
+      "Name": "Driftglass",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "ProceduralMeshComponent",
+      "Enabled": true
+    },
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true,
+      "TargetAllowList": [
+        "Editor"
+      ]
+    },
+    {
+      "Name": "AndroidFileServer",
+      "Enabled": false
+    },
+    { "Name": "AIAssistant", "Enabled": false },
+    { "Name": "LiveDebugViewMcp", "Enabled": false },
+    { "Name": "UnrealCanvas", "Enabled": false },
+    { "Name": "UnrealCanvasAnnotations", "Enabled": false },
+    { "Name": "UnrealCanvasBridge", "Enabled": false },
+    { "Name": "UnrealConsoleRuntime", "Enabled": false },
+    { "Name": "ModularTestRunnerEditor", "Enabled": false },
+    {
+      "Name": "ModelContextProtocol",
+      "Enabled": false
+    }
+  ]
+}
