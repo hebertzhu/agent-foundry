@@ -104,6 +104,7 @@ export function checkFigures(body, evidence) {
       (item) => item.v.toString(),
     ),
   )
+  for (const e of evidence) if (e.impact) known.add(new Exact(e.impact.value).toString())
   const unmatched = [
     ...new Set(
       numbers(text)

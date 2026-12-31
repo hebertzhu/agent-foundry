@@ -1,3 +1,4 @@
+import { openLedger, updateLedger, copyLedger, downloadLedger } from './ledger.mjs'
 import { local } from './storage.mjs'
 import { t, fmt, esc, cut, displayName, locationLabel, requireThat, zh } from './common.mjs'
 import {
@@ -60,7 +61,7 @@ function moneyBlock(c) {
   return `<section class="price-block">
   <div><small>${c.excluded ? t('Estimate · unresolved rows excluded', '暂估 · 不含待核对记录') : t('Budget impact', '预算变化')}</small><h3>${esc(priceTitle(c))}</h3>
     <p>${esc(priceMethod(c.price))}</p>
-    <div class="row wrap">${action('price', 'Calculator', t('Edit inputs', '调整计算'))}${action('price-explain', 'Info', t('See calculation', '怎么算的'))}</div>
+    <div class="row wrap">${action('price', 'Calculator', t('Edit inputs', '调整计算'))}${action('price-explain', 'Info', t('See calculation', '怎么算的'))}${action('ledger', 'Copy', t('Fill template text', '用复算值填模板'))}</div>
   </div>
   <div class="price-ledger">
     ${row(t('Quantity', '数量'), fmt(c.before.units), fmt(c.after.units))}
@@ -492,6 +493,14 @@ export function reviewEvents(s, { draw, change, editCell, editItem }) {
       element?.focus({ preventScroll: true })
     },
     price: () => priceDialog(s),
+    ledger: () => openLedger(s.report),
+    'ledger-preset': ({ key }) => {
+      updateLedger(s.report, 'preset', key)
+    },
+    'ledger-insert': ({ key }) => {
+      updateLedger(s.report, 'insert', key)
+    },
+    'copy-ledger': () => copyLedger(s.report),
     'price-explain': () => showCost(s),
     'drop-price': () => {
       change((d) => {
@@ -543,6 +552,7 @@ export function reviewEvents(s, { draw, change, editCell, editItem }) {
   return {
     actions,
     forms: {
+      ledger: () => downloadLedger(s.report),
       price: (form) => {
         const value = checkedPrice(formValues(form))
         costs(comparison(s.report), value)
@@ -578,6 +588,7 @@ export function reviewEvents(s, { draw, change, editCell, editItem }) {
       },
     },
     onInput: (n) => {
+      if (n.form?.dataset.submit === 'ledger' && n.name === 'template') updateLedger(s.report)
       if (n.form?.dataset.submit === 'price') previewPrice(s, n.form)
       if (n.name === 'diff-search' || n.name === 'not-reviewed') {
         const v = pstate(s)

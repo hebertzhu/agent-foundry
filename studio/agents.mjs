@@ -1,3 +1,4 @@
+import { ruleFields, criteriaSummary, describeIssue } from './criteria.mjs'
 import { routeName, modelNotice, issueName } from './observations.mjs'
 import { attemptLog, reviseForm, checkRevision, applyRevision } from './revisions.mjs'
 import {
@@ -52,6 +53,7 @@ import {
 function warnings(notes, section) {
   const note = notes?.find((n) => n.section === section)
   if (!note) return ''
+  const checks = note.criteria?.map((i) => '<p>' + esc(describeIssue(i)) + '</p>').join('') || ''
   const amounts = note.numbers?.length
     ? '<p>' +
       t(
@@ -78,25 +80,22 @@ function warnings(notes, section) {
       (f) => '<p class="arithmetic">' + t('Possible calculation', '可供核对的算式') + ' · ' + esc(f) + '</p>',
     )
     .join('')
-  return '<div class="warning">' + impact + amounts + hints + '</div>'
+  return '<div class="warning">' + checks + impact + amounts + hints + '</div>'
 }
 function figureNotice(job) {
   const last = job.nodes.at(-1)
   const notes = last.result?.notes
   if (job.state === 'closed' && job.figuresReviewed)
-    return (
-      '<p class="callout">' +
-      t('Flagged numbers kept after manual review.', '核对后选择了保留有提示的数字。') +
-      '</p>'
-    )
+    return '<p class="callout">' + t('Kept after manual review.', '已人工核对并选择保留。') + '</p>'
   if (job.purpose !== 'brief' || !notes?.length || job.state !== 'review') return ''
+  const format = notes.some((n) => n.criteria?.length)
   const sections = notes.map((n) => n.section).join(', ')
   return `<div class="callout" id="figure-check">
  <strong>${t('Check these paragraphs before adding', '加入成果前请先核对段落')} · ${esc(sections)}</strong>
  ${last.revisionIssue ? '<p>' + t('Could not revise. The first result is still here.', '自动修订未完成，已保留第一稿。') + ' · ' + esc(issueName(last.revisionIssue) || last.revisionIssue) + '</p>' : ''}
  <p>${t('Open the cited sources above, or ask for one revision. An unmatched number can also be a valid estimate.', '可点上方引用查看依据，也可以只修订最后一步。未匹配的数字也可能是合理推算。')}</p>
- ${btn('fix-figures', 'RefreshCcw', t('Review a correction', '准备修订数字'), { c: 'textual' })}
- ${check('checkedFigures', t('I checked the flagged numbers and want to keep them', '已核对标出的数字，仍然保留'), false)}
+ ${btn('fix-figures', 'RefreshCcw', format ? t('Prepare a revision', '按验收要求修订') : t('Review a correction', '准备修订数字'), { c: 'textual' })}
+ ${check('checkedFigures', t('I reviewed the warnings and want to keep this version', '已逐项核对提示，仍然保留这一版'), false)}
  </div>`
 }
 const supportsEffort = (p) =>
@@ -302,7 +301,7 @@ export function assignment(s, options = {}) {
   <div class="pair">${label(t('If a step fails', '失败后交给'), select('fallback', { '': t('No fallback', '不切换'), ...who }, prefs.fallback || ''))}
   ${label(t('Attempts per step', '每步最多尝试'), select('attempts', { 1: '1', 2: '2', 3: '3' }, prefs.attempts || 1))}</div>
   <div id="effort-group" hidden>${label(t('DeepSeek reasoning for this task', '本次任务的 DeepSeek 推理'), select('effort', { off: t('Off', '关'), low: t('Low', '低'), high: t('High', '高'), max: t('Max', '最高') }, 'high'), t('Official Chat connection only. Reasoning can use more output tokens.', '仅作用于官方 Chat 连接。推理会占用输出额度。'))}</div>
-  <div id="recheck-group">${check('recheck', t('If numbers look wrong, ask the same connection to revise the final step once', '数字有疑点时，允许原连接自动修订最后一步一次'), false)}<small>${t('Uses an allowed attempt and the same budget.', '计入尝试次数和原预算。')}</small></div>
+  <div id="recheck-group">${ruleFields()}${check('recheck', t('If a check fails, let the same connection revise the final step once', '验收未通过或数字有疑点时，允许原连接自动修订最后一步一次'), false)}<small>${t('Uses an allowed attempt and the same budget.', '计入尝试次数和原预算。')}</small></div>
   <details><summary>${t('Save this workflow', '保存这套分工')}</summary>
   <div class="row wrap">${label(t('Name', '分工名称'), field('team-name', '', 'maxlength="120"'))}${btn('keep-team', 'Bookmark', t('Save team', '保存分工'))}</div>
   <small>${t('Saves roles, connection choices and retry settings on this computer. Review destinations each time.', '保存角色分工、所选连接和重试方式，不保留材料与本次需求。每次执行前请核对去向。')}</small>
@@ -342,6 +341,17 @@ function planValues(s) {
     gate: !!data.gate,
     fallback: data.fallback,
     attempts: +data.attempts,
+    criteria:
+      data.purpose === 'brief'
+        ? {
+            columns: data.columns,
+            numeric: !!data.numeric,
+            separator: data.separator,
+            paragraphs: data.paragraphs,
+            characters: data.characters,
+            terms: data.terms,
+          }
+        : null,
     recheck: data.purpose === 'brief' && data.attempts > 1 && !!data.recheck,
     effort: [
       data.primary,
@@ -369,10 +379,14 @@ function scopeReview(s) {
   ]
   $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
   $('recheck-group').hidden = v.purpose !== 'brief'
+  for (const e of $('recheck-group').querySelectorAll('input,select,textarea'))
+    e.disabled = v.purpose !== 'brief'
   const endpoints = ids.map((i) => {
     const p = usable(s).find((p) => p.id === i)
     return p ? p.name + ' · ' + routeName(p.route) : t('Connection no longer available', '原连接已失效')
   })
+  const numeric = $('dialog').querySelector('[name=numeric]')
+  if (numeric) numeric.disabled = !v.criteria?.columns
   const previous = formPrevious()
   function formPrevious() {
     const box = $('dialog').querySelector('[name=previous]')
@@ -387,8 +401,9 @@ function scopeReview(s) {
     v.cap +
     t(' attempts', ' 次尝试') +
     '</strong>' +
+    criteriaSummary(v.criteria) +
     (v.recheck
-      ? '<p>' + t('Includes one possible revision for flagged figures.', '含一次可选的数字修订。') + '</p>'
+      ? '<p>' + t('Includes one optional revision after a local check.', '含一次可选的自动修订。') + '</p>'
       : '') +
     (previous ? '<p>' + t('Includes an earlier draft.', '含上方的原草稿。') + '</p>' : '') +
     '<p>' +
@@ -716,14 +731,22 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
     'fix-figures': () => {
       const last = s.flow.nodes.at(-1)
       const ids = last.result.notes.map((n) => n.section).join(', ')
-      const feedback = t(
-        'Recheck amounts in paragraph(s) ' +
-          ids +
-          '. Quote exact source values, units and direction. Distinguish the total from the change and remove unsupported estimates.',
-        '请重新核对第 ' +
-          ids +
-          ' 段的数字。按原始材料保留精确数值、单位和增减方向，区分合计与差额，去掉无依据的估算。',
-      )
+      const issues = last.result.notes.flatMap((n) => n.criteria || [])
+      const feedback = issues.length
+        ? (
+            t(
+              'Revise the final answer. Also check the figures against the sources. ',
+              '按原要求修订，核对数字和出处。',
+            ) + issues.map(describeIssue).join(' / ')
+          ).slice(0, 1480)
+        : t(
+            'Recheck amounts in paragraph(s) ' +
+              ids +
+              '. Quote exact source values, units and direction. Distinguish the total from the change and remove unsupported estimates.',
+            '请重新核对第 ' +
+              ids +
+              ' 段的数字。按原始材料保留精确数值、单位和增减方向，区分合计与差额，去掉无依据的估算。',
+          )
       reviseForm(s, choices(s), last.id, { feedback })
     },
     'revise-step': ({ step }) => reviseForm(s, choices(s), step),
@@ -840,7 +863,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       flow.figuresReviewed = $('dialog').querySelector('[name=checkedFigures]')?.checked === true
       requireThat(
         flow.purpose !== 'brief' || !result.notes?.length || flow.figuresReviewed,
-        t('Check the flagged numbers first.', '请先核对标出的数字。'),
+        t('Review the warnings first.', '请先逐项核对提示。'),
       )
       const last = flow.nodes.at(-1)
       const d = s.report,

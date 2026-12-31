@@ -1,3 +1,4 @@
+import { correctionFor } from './criteria.mjs'
 import { randomUUID } from 'node:crypto'
 import { PrioritySemaphore, delayUnlessAborted } from './permits.mjs'
 import { classify, receipt, retryDecision, summary } from './routing.mjs'
@@ -285,7 +286,7 @@ export class Jobs extends Shelf {
         deadline.throwIfAborted()
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
-        const checked = checkedResult(result.text, job)
+        const checked = checkedResult(result.text, job, node === job.nodes.at(-1))
         // A figure review is never a routing failure. Reuse this same profile
         // once, only when explicitly requested and within the existing limits.
         if (
@@ -296,11 +297,7 @@ export class Jobs extends Shelf {
           index + 1 < job.attempts &&
           tries.length + 1 < job.cap
         ) {
-          const sections = checked.notes.map((n) => n.section).join(', ')
-          correction =
-            'A local check flagged numbers in paragraphs ' +
-            sections +
-            '. Redraft from the source. Quote the exact values and units. Distinguish old and new totals from the amount of change. Remove numbers without evidence or use a supported formula.'
+          correction = correctionFor(checked.notes)
           attempt.state = 'done'
           attempt.ms = Date.now() - attempt.started
           attempt.previous = checked

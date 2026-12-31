@@ -1,3 +1,4 @@
+import { ledgerSource } from './ledger.mjs'
 import { comparison, costs, operations, rowId } from './compare.mjs'
 import { describeComparison, priceTitle } from './review-export.mjs'
 import { t, cut, refLabel } from './common.mjs'
@@ -10,7 +11,12 @@ export function scopeForChanges(s, q, other) {
   const add = (item) => entries.push({ ...item, key: 'S' + (entries.length + 1) })
   const facts = describeComparison(doc)
   const price = costs(r, doc.price)
-  const summary = [...facts.slice(0, 2), ...facts.slice(3), facts[2]].join('\n')
+  const summary = [
+    ...facts.slice(0, 2),
+    ...facts.slice(3),
+    ...(price ? [ledgerSource(price)] : []),
+    facts[2],
+  ].join('\n')
   add({
     where: t('Computed here · selected fields and rules', '本机复算 · 选定字段与规则'),
     text: cut(summary, 1950),

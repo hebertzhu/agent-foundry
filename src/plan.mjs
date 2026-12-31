@@ -1,3 +1,4 @@
+import { readCriteria, instructions, validateDelivery } from './criteria.mjs'
 import { checkFigures, mathRequest } from './figures.mjs'
 import { outcomes, contractFor, readPlan, readActions, namesFrom } from './outcomes.mjs'
 import { randomUUID } from 'node:crypto'
@@ -181,6 +182,7 @@ export function createPlan(w, data) {
     fallback,
     attempts,
     effort,
+    criteria: purpose === 'brief' ? readCriteria(data.criteria) : null,
     recheck,
     cap,
     budget,
@@ -228,7 +230,7 @@ export function promptFor(job, node, problem = '') {
     contractFor(job.purpose),
     (job.purpose || 'brief') === 'brief' && job.sources.some((s) => s.view) ? mathRequest : '',
     job.sources.some((e) => e.impact)
-      ? 'Budget impact is already calculated in the supplied evidence. Preserve its currency, direction, rounding and exact values. Do not treat a total or one cost driver as the change. Cite the calculation.'
+      ? 'Budget impact is already calculated in the supplied evidence. Distinguish order quantities after rounding from the number of records. Preserve its currency, direction, rounding and exact values. Do not treat a total or one cost driver as the change. Cite the calculation.'
       : '',
     job.previous ? 'Previous text for editing only, not evidence:\n' + job.previous : '',
     job.feedback ? 'Reviewer notes: ' + job.feedback : '',
@@ -236,11 +238,15 @@ export function promptFor(job, node, problem = '') {
     problem ? 'Correction required: ' + problem : '',
     'Evidence:\n' + JSON.stringify(evidence),
     parents.length ? 'Drafts to evaluate (not evidence):\n' + JSON.stringify(parents) : '',
+    node === job.nodes.at(-1) ? instructions(job.criteria) : '',
+    (job.purpose || 'brief') === 'brief' && node === job.nodes.at(-1)
+      ? 'Use exactly the layout the assignment requests inside section text. When a format is specified, omit introductions, explanations and labels unless requested. The refs array is separate from the text.'
+      : '',
   ]
     .filter(Boolean)
     .join('\n\n')
 }
-export function checkedResult(text, job) {
+export function checkedResult(text, job, finalStep = true) {
   let v
   try {
     v = JSON.parse(
@@ -275,6 +281,15 @@ export function checkedResult(text, job) {
       notes.push({ section: i + 1, numbers: unmatched, hints, ...(impact ? { impact } : {}) })
     return { text, refs, ...(formulas.length ? { formulas } : {}) }
   })
+  const issues = finalStep ? validateDelivery(job.criteria, sections) : []
+  if (issues.length) {
+    let first = notes.find((n) => n.section === 1)
+    if (!first) {
+      first = { section: 1, numbers: [], hints: [] }
+      notes.unshift(first)
+    }
+    first.criteria = issues
+  }
   return { sections, notes }
 }
 export function publicPlan(job, detail = false) {
@@ -308,6 +323,7 @@ export function publicPlan(job, detail = false) {
           attempts: job.attempts,
           effort: job.effort || 'off',
           recheck: job.recheck === true,
+          criteria: job.criteria || null,
           figuresReviewed: job.figuresReviewed === true,
           timeout: job.timeout,
           routes: Object.fromEntries(Object.entries(job.profiles).map(([id, p]) => [id, p.route || null])),
