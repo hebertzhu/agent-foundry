@@ -748,6 +748,20 @@ textarea.compact {
   color: var(--accent);
   opacity: 1;
 }
+#retry-high {
+  margin-top: 12px;
+}
+#retry-high .pick span {
+  white-space: normal;
+}
+#retry-high .pick:has(:disabled),
+#retry-high .pick input:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+#retry-cost {
+  margin: 7px 0 0;
+}
 .note,
 .tip {
   font-size: 12px;
@@ -2390,6 +2404,22 @@ dialog .toast {
   }
 }
 
+.effort-log > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.effort-log small {
+  display: block;
+}
+.effort-log > div > span:last-child {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .case-diff {
   padding: 10px 14px;
   font-size: 12px;

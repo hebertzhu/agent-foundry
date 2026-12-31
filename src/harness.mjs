@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { compareChecks, failureExcerpt } from './checks.mjs'
 import { confirmCopy, diagnostic } from './brief.mjs'
-import { runAgent } from './agents.mjs'
+import { runAgent, canRetryHigh } from './agents.mjs'
 import { checkout, git, snapshot, summary } from './git.mjs'
 import { clean, ensure, commandParts, execute } from './process.mjs'
 import { atomic, now, Store } from './store.mjs'
@@ -361,14 +361,16 @@ export class Harness extends Store {
       .join('\n\n')
   }
 
-  async turn(run, signal, feedback, dispatch) {
-    const profile = this.profiles().find((p) => p.id === run.profile) || (run.sample ? run.sample : null)
+  async turn(run, signal, feedback, dispatch, high = false) {
+    const saved = this.profiles().find((p) => p.id === run.profile) || (run.sample ? run.sample : null)
+    ensure(!high || (saved && canRetryHigh(saved)), 'Reasoning settings changed. Review this profile.')
+    const profile = high ? { ...saved, thinking: 'high' } : saved
     ensure(profile, 'Profile no longer exists. Choose a different agent.')
     const timeout = run.minutes * 60000
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(timeout)])
     const before = run.answer
-    run.agent = profile.name
-    this.event(run, 'agent', profile.name + (profile.model ? ' · ' + profile.model : ''))
+    run.agent = profile.name + (high ? ' · High' : '')
+    this.event(run, 'agent', run.agent + (profile.model ? ' · ' + profile.model : ''))
     this.status(run, 'running')
     try {
       if (dispatch) {
@@ -431,19 +433,23 @@ export class Harness extends Store {
         }
       }
       let rounds = action === 'verify' || run.mode === 'plan' ? 1 : run.rounds
+      let high = false
       for (let i = 0; i < rounds; i++) {
         signal.throwIfAborted()
         run.round++
         const start = now()
+        const usageBefore = { ...run.usage }
         let result,
+          limitReached = false,
           interrupted = ''
         const lastHash = run.change?.hash
         if (action !== 'verify') {
           try {
-            await this.turn(run, signal, feedback, i === 0 ? dispatch : null)
+            await this.turn(run, signal, feedback, i === 0 ? dispatch : null, high)
           } catch (e) {
             signal.throwIfAborted()
             if (e.handoffConflict) throw e
+            limitReached = e.limitReached === true
             interrupted = clean(e.message, 1200)
             this.event(run, 'warning', interrupted)
             const current = await this.capture(run)
@@ -463,12 +469,24 @@ export class Harness extends Store {
           hash: run.change.hash,
           ms: now() - start,
           interrupted: Boolean(interrupted),
+          ...(action === 'build'
+            ? {
+                usage: Object.fromEntries(
+                  Object.entries(run.usage).map(([k, total]) => [k, total - usageBefore[k]]),
+                ),
+              }
+            : {}),
+          ...(run.retryHigh && action === 'build'
+            ? { thinking: high ? 'high' : this.profiles().find((p) => p.id === run.profile)?.thinking }
+            : {}),
           ...(dispatch && i === 0 ? { handoff: dispatch.stamp } : {}),
         })
         run.error = clean(result.error || '')
         if (run.next) {
           const next = run.next
           delete run.next
+          delete run.retryHigh
+          high = false
           if (next.profile !== run.profile) {
             run.scope = randomUUID()
             run.scopeStart = run.round
@@ -483,6 +501,12 @@ export class Harness extends Store {
           continue
         }
         if (state === 'error') {
+          if (run.retryHigh && limitReached && !high && i + 1 < rounds) {
+            high = true
+            feedback = interrupted
+            this.event(run, 'retry', interrupted)
+            continue
+          }
           if (!run.fallback || run.profile === run.fallback || i + 1 >= rounds) break
           this.event(run, 'handoff', interrupted)
           feedback = interrupted
@@ -498,6 +522,7 @@ export class Harness extends Store {
         }
         feedback = run.error
         this.event(run, 'retry', feedback.slice(-700))
+        if (run.retryHigh) high = true
         if (run.fallback) run.profile = run.fallback
       }
     } catch (e) {

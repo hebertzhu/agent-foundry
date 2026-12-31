@@ -142,6 +142,35 @@ function showBuildMode(form) {
   el('build-options').hidden = mode === 'plan'
   el('repair-notice').hidden = mode !== 'repair'
   form.elements.verify.required = mode === 'repair'
+  form.elements.verify.closest('label').querySelector('small').textContent =
+    mode === 'repair'
+      ? t(
+          'Required. One command per line. Use a check that fails before the fix.',
+          '必填，每行一条。请选择能复现问题的验收命令。',
+        )
+      : t('One per line. Leave blank to review and export only.', '每行一条。留空时只能审阅和导出。')
+  const selected = new FormData(form).getAll('profiles')
+  const agent = selected.length === 1 && s.profiles.find((p) => p.id === selected[0])
+  const show = mode !== 'plan' && agent?.canRetryHigh
+  const input = form.elements.retryHigh
+  el('retry-high').hidden = !show
+  input.checked = false
+  input.disabled =
+    !show ||
+    !!form.elements.fallback.value ||
+    +form.elements.rounds.value < 2 ||
+    !form.elements.verify.value.trim()
+  if (show) {
+    el('retry-cost').textContent = input.disabled
+      ? t(
+          'Add checks, allow at least two rounds and keep “Same agent” under Retry policy.',
+          '请填写验收命令，在「重试与限制」中保留原代理，允许至少两轮。',
+        )
+      : t(
+          'The same DeepSeek model will retry with high reasoning if verification fails or the agent hits a limit. It may take longer and cost more. This task only.',
+          '验收失败或代理达到执行上限后，同一个 DeepSeek 模型会切到高推理重试。可能更慢、费用更高。仅本任务生效。',
+        )
+  }
 }
 function clearDraft(id) {
   delete s.drafts[id]
@@ -219,6 +248,8 @@ function draw(rebuild = false) {
     if (rebuild || s.viewed !== key) {
       el('main').innerHTML = s.projects.length ? compose(s) : welcome(s)
       restoreDraft(s.project)
+      const start = el('main').querySelector('form[data-form="start"]')
+      if (start) showBuildMode(start)
       pendingGoal(s)
       if (!narrow()) el('main').querySelector('[autofocus]')?.focus()
       s.viewed = key
@@ -915,6 +946,7 @@ async function submit(form) {
       throw new Error(t('Choose one to four agents.', '请选择一至四个执行代理。'))
     const [id] = await api('start', {
       ...values,
+      retryHigh: values.retryHigh === 'on',
       profiles,
       lessons: new FormData(form).getAll('lesson'),
       skills: s.contexts[s.project],
@@ -1007,11 +1039,17 @@ document.addEventListener('change', (e) => {
   const node = e.target
   if (node.name === 'tree' && node.form?._intake) treeChanged(node)
   if (node.name === 'project') openDraft(node.value).catch(showError)
-  if (node.name === 'mode' && node.form?.dataset.form === 'start') showBuildMode(node.form)
+  if (
+    ['mode', 'profiles', 'fallback', 'rounds', 'verify'].includes(node.name) &&
+    node.form?.dataset.form === 'start'
+  )
+    showBuildMode(node.form)
   if (node.name === 'kind') presetChanged()
   if (node.name !== 'project') stashDraft(node.form)
 })
 document.addEventListener('input', (e) => {
+  if (['rounds', 'verify'].includes(e.target.name) && e.target.form?.dataset.form === 'start')
+    showBuildMode(e.target.form)
   if (
     e.target.form?.dataset.form === 'profile' &&
     ['url', 'protocol', 'kind', 'key'].includes(e.target.name)

@@ -129,6 +129,11 @@ export function compose(s) {
       <div id="build-options">
       <p id="repair-notice" class="notice" hidden>${t('Run checks on the original commit in each copy. If all pass, no agent runs. Otherwise send a short failure excerpt to the agent and check again after the fix. Use trusted commands with no secrets in their output.', '先在各副本验收原版。全部通过就不调用代理。失败时将部分出错信息交给代理，修复后再验收。仅运行可信命令，确保输出不含敏感信息。')}</p>
       ${check(p.verify.join('\n'), true)}
+      <div id="retry-high" hidden>
+        <label class="pick"><input type="checkbox" name="retryHigh" disabled aria-describedby="retry-cost">
+        ${icon('refresh-cw', 17)}<span>${t('Use high reasoning after failure', '失败后开启高推理')}</span>${icon('check', 14)}</label>
+        <p class="note" id="retry-cost"></p>
+      </div>
       <details class="config"><summary>${t('Retry policy & limits', '重试与限制')}${icon('chevron-down', 14)}</summary>
         <div class="row">
           ${label(t('Max rounds', '最多轮次'), rounds(d.rounds))}

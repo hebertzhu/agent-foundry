@@ -594,6 +594,7 @@ function comparisonLines(data) {
 }
 function checks(r) {
   const entries = [...r.checks].reverse()
+  const attempts = r.history.filter((h) => h.thinking)
   const checkpoint = r.history.filter((h) => h.hash && !h.hash.startsWith('e3b0c44298fc1c149afbf4c8996fb924'))
   return `<div class="check-content">
     <div class="review-summary">
@@ -608,6 +609,25 @@ function checks(r) {
       }
     </div>
     ${r.baseline ? `<p class="notice">${esc(baselineNote(r))}</p>` : ''}
+    ${
+      attempts.length
+        ? `<div class="effort-log">
+      ${attempts
+        .map((h) => {
+          const mode = {
+            off: t('Reasoning off', '关推理'),
+            low: t('Low reasoning', '低推理'),
+            high: t('High reasoning', '高推理'),
+          }[h.thinking]
+          const used = h.usage && (h.usage.input || h.usage.output)
+          return `<div>${stateIcon(h.status)}<span>${t('Round ', '第 ')}${h.round}${t(' · ', ' 轮 · ')}${esc(mode || h.thinking)}
+          ${used ? `<small>${t('In / out', '输入 / 输出')} · ${tokens(h.usage.input)} / ${tokens(h.usage.output)}</small>` : ''}</span>
+          <span>${time(h.ms)}</span></div>`
+        })
+        .join('')}
+    </div>`
+        : ''
+    }
     <div class="review-title">${t('Verification', '验收记录')}${!active(r.status) && r.mode !== 'plan' && !r.appliedHash ? small('check', 'play', t('Run checks', '运行验收')) : ''}</div>
     ${
       entries.length

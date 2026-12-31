@@ -204,6 +204,7 @@ export async function runGateway({
   let stalled = 0
   let turns = 0,
     failure,
+    limitReached = false,
     draft = ''
   const agent = new Agent({
     initialState: {
@@ -227,13 +228,17 @@ export async function runGateway({
       const edits = toolResults.filter((t) => t.toolName === 'replace_text' || t.toolName === 'create_file')
       if (edits.length) stalled = edits.some((t) => !t.isError) ? 0 : stalled + 1
       if (stalled >= 3) {
+        limitReached = true
         failure =
           'Three failed edit turns without a write. Check the source and continue with a shorter, unique fragment.'
         return { action: 'end' }
       }
-      if (message.stopReason === 'length')
+      if (message.stopReason === 'length') {
+        limitReached = true
         failure = 'Model output limit reached. Increase the profile limit or narrow the task.'
+      }
       if (++turns >= turnLimit && message.stopReason === 'toolUse') {
+        limitReached = true
         failure = 'Pi reached the profile turn limit. Continue with a narrower goal.'
         return { action: 'end' }
       }
@@ -263,7 +268,7 @@ export async function runGateway({
   try {
     await agent.prompt(request.body)
     signal.throwIfAborted()
-    ensure(!failure, failure)
+    if (failure) throw Object.assign(new Error(failure), { limitReached })
   } finally {
     signal.removeEventListener('abort', abort)
   }

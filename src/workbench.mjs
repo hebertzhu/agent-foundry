@@ -14,7 +14,7 @@ import { selectedSkills } from './context.mjs'
 import { Harness } from './harness.mjs'
 import { active, atomic, now } from './store.mjs'
 import { allowedPath, applyPatch, fileIn, filesIn, git, inside, projectInfo } from './git.mjs'
-import { available, profileData } from './agents.mjs'
+import { available, canRetryHigh, profileData } from './agents.mjs'
 import { clean, commands, ensure, field, integer, program } from './process.mjs'
 
 function shortTitle(goal) {
@@ -93,6 +93,7 @@ export class Workbench extends Harness {
         route: receipt(p),
         probe: this.probes.get(p.id),
         available: available(p),
+        canRetryHigh: canRetryHigh(p),
         temporary: hasTemporary(p),
       })),
       runs: [...this.runs.values()].sort((a, b) => b.createdAt - a.createdAt).map((r) => this.brief(r)),
@@ -341,6 +342,21 @@ export class Workbench extends Harness {
     const fallback = data.fallback ? getProfile(this.profiles(), data.fallback).id : ''
     const verify = data.verify == null ? project.verify : commands(data.verify)
     const reproduce = data.mode === 'repair'
+    if (data.retryHigh) {
+      ensure(
+        data.retryHigh === true &&
+          !sample &&
+          !record &&
+          !imported &&
+          profiles.length === 1 &&
+          canRetryHigh(profiles[0]) &&
+          mode === 'build' &&
+          !fallback &&
+          rounds >= 2 &&
+          verify.length,
+        'High retry needs one official DeepSeek Chat profile set to off or low, checks and at least two rounds, without another fallback. / 失败后高推理需要一个关闭或低推理的 DeepSeek 官方 Chat 配置、验收命令和至少两轮，不能另选接力代理。',
+      )
+    }
     if (reproduce) {
       ensure(
         !sample && !imported && !record && !data.seed,
@@ -391,6 +407,7 @@ export class Workbench extends Harness {
         fallback,
         mode,
         ...(reproduce ? { reproduce: true } : {}),
+        ...(data.retryHigh ? { retryHigh: true } : {}),
         rounds,
         minutes,
         round: 0,
@@ -534,6 +551,7 @@ export class Workbench extends Harness {
       const scope = randomUUID()
       if (checksChanged) run.baseline.changed = true
       Object.assign(run, desired, { scope, scopeStart: run.round })
+      delete run.retryHigh
       delete run.replay
       delete run.feedback
       if (note) {
@@ -690,6 +708,7 @@ export class Workbench extends Harness {
       id: run.id,
       replay: run.replay,
       baseline: run.baseline,
+      ...(run.retryHigh ? { retryHigh: true } : {}),
       title: run.title,
       base: run.base,
       status: run.status,

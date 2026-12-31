@@ -1,5 +1,5 @@
 import { configured, endpoint, readAmount } from './connections.mjs'
-import { hubURL, deepURL } from './hub.mjs'
+import { hubURL, deepURL, deepModel } from './hub.mjs'
 import { clean, commandParts, ensure, execute, field, integer, program } from './process.mjs'
 
 export const defaults = [
@@ -58,6 +58,19 @@ export function available(p) {
   if (p.kind === 'gateway') return configured(p)
   if (p.kind === 'sample') return true
   return !!program(p.kind === 'acp' ? commandParts(p.command)[0] : p.kind)
+}
+
+// Only the official Chat adapter maps these levels for code execution.
+// Do not infer capability from a proxy's model name.
+export function canRetryHigh(p) {
+  if (p.kind !== 'gateway' || p.url !== deepURL || (p.protocol || 'chat') !== 'chat') return false
+  if (!['off', 'low'].includes(p.thinking)) return false
+  try {
+    const model = deepModel(p.model)
+    return Boolean(model.reasoning && model.thinkingLevelMap?.high)
+  } catch {
+    return false
+  }
 }
 
 export function cliArgs(p, readOnly = false, documents = false) {
