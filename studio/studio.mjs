@@ -1,3 +1,8 @@
+import { comparison } from './compare.mjs'
+import { matchEvents, setupMatch } from './match-panel.mjs'
+import { canCompare, inferComparison, withHeader } from './matching.mjs'
+import { reviewEvents } from './review-pane.mjs'
+import { linkVersion } from './report.mjs'
 import { workingTable } from './adjustments.mjs'
 import { correctionEvents, editCell, refreshEstimate } from './corrections.mjs'
 import { goalPanel, sendGoal, receiveChecks, addChecks } from './bridge.mjs'
@@ -214,6 +219,11 @@ function change(fn, stats = false, repaint = true) {
   s.history.capture(doc)
   fn(doc)
   if (stats) {
+    if (doc.previous) doc.previous.reviewed = false
+    if (doc.comparison) {
+      doc.reviewed = []
+      s.difference = null
+    }
     s.stats = calculate(doc)
     doc.drafts.forEach((d) => (d.stale = true))
   }
@@ -223,6 +233,7 @@ function change(fn, stats = false, repaint = true) {
 function step(undo) {
   if (s.history.step(s.report, undo)) {
     s.stats = calculate(s.report)
+    s.difference = null
     changed()
     draw(true)
   }
@@ -230,6 +241,11 @@ function step(undo) {
 function renew() {
   editing = null
   s.history = new History()
+  s.difference = null
+  s.outputStart = 0
+  s.pairing = null
+  s.stacking = null
+  s.look = null
   s.stats = new Map()
   s.report = null
   s.copyNeeded = false
@@ -267,11 +283,49 @@ async function openReport(item, created = false) {
     await save()
   }
 }
+function composeSources() {
+  const pair = !s.template && canCompare(s.sources)
+  const preview = !s.template && inferComparison(s.sources, s.prompt, s.kind)
+  const stack = !s.template && s.sources.filter((v) => v.kind === 'table').length > 1
+  const start = document.querySelector('.compose-row [data-do="start"] span')
+  if (start)
+    start.textContent = preview
+      ? t('Compare', '比较变化')
+      : local
+        ? t('Organize', '本机整理')
+        : t('Start', '开始整理')
+  const note = preview
+    ? '<span>' +
+      t('Check both versions and decide how to match them.', '下一步可选两份材料，确认如何对照。') +
+      '</span>'
+    : ''
+  const shortcuts =
+    pair || stack
+      ? '<div class="match-shortcuts">' +
+        note +
+        (pair && !preview
+          ? btn('start-compare', 'Columns2', t('Compare files', '比较变化'), { c: 'textual compact' })
+          : '') +
+        (stack ? btn('start-stack', 'Rows3', t('Combine rows', '合并明细'), { c: 'textual compact' }) : '') +
+        (preview
+          ? btn(
+              'use-one',
+              'File',
+              s.sources.some((v) => v.kind === 'table')
+                ? t('Use one', '只看一份')
+                : t('Combine notes', '合写简报'),
+              { c: 'textual compact' },
+            )
+          : '') +
+        '</div>'
+      : ''
+  return shortcuts + (preview ? '' : chooseInput(s))
+}
 function composeHint() {
   if (!$('input-hint')) return
   const has = s.sources.length > 0
   $('chips').innerHTML = chips(s.sources)
-  $('start-sheet').innerHTML = chooseInput(s)
+  $('start-sheet').innerHTML = composeSources()
   const typed = s.prompt.trim()
   $('pin-paste').hidden = !typed
   $('prompt').placeholder = has
@@ -379,6 +433,8 @@ async function start(useAI = false, intent = '') {
     goal.length <= 4000,
     t('Keep the request under 4,000 characters.', '请将需求控制在 4,000 字以内。'),
   )
+  if (!s.template && inferComparison(materials, goal, kind) && !promptOnly)
+    return setupMatch(s, { sources: materials, goal, ai: useAI })
   if (s.template && needMapping(s, materials, goal)) return
   const d = promptOnly
     ? writeRequest(goal)
@@ -387,7 +443,42 @@ async function start(useAI = false, intent = '') {
       : draft(materials, goal, kind, '', ['auto', 'table'].includes(kind) ? s.sheetId : '')
   return finishNew(d, useAI, promptOnly)
 }
-async function finishNew(d, useAI = false, promptOnly = false) {
+async function updateFromFiles(files) {
+  if (!files.length) return
+  const d = s.report
+  requireThat(d && !reading, t('Wait for the current operation.', '请等待当前操作完成。'))
+  reading = true
+  try {
+    const docs = []
+    for (const file of files) docs.push(...(await parseFile(file)))
+    requireThat(s.report === d, t('Project changed. Try again.', '成果已切换，请重新选择。'))
+    const materials = allowSources(docs)
+    if (d.comparison) {
+      const base = structuredClone(d.sources.find((s) => s.id === d.comparison.after))
+      const pair = allowSources([base, ...materials])
+      requireThat(
+        materials.some((u) => u.kind === base.kind),
+        t('Add a new version of the same type.', '请添加同一类型的新版。'),
+      )
+      return setupMatch(s, { sources: pair, goal: '', old: d, mode: base.kind })
+    }
+    const template = recipe(d, d.title)
+    const state = { template, reviewMapping: true }
+    const tables = materials.map((u) => (u.kind === 'table' ? withHeader(u) : u))
+    if (needMapping(state, tables, '')) {
+      s.mapping = { ...state.mapping, previous: d }
+      return
+    }
+    return finishNew(applyRecipe(template, tables), false, false, d)
+  } finally {
+    reading = false
+  }
+}
+async function finishNew(d, useAI = false, promptOnly = false, previous = null) {
+  if (previous && previous === s.report) {
+    d.title = cut(previous.title + t(' · updated', ' · 新版'), 200)
+    linkVersion(previous, s.stats, d)
+  }
   s.mapping = null
   s.reviewMapping = false
   const aim = promptOnly
@@ -483,10 +574,44 @@ function paletteOpen() {
     { c: 'medium' },
   )
 }
+const matches = matchEvents(s, { finishNew, change, openReport, current: () => comparison(s.report) })
+const reviews = reviewEvents(s, { draw, change, editCell, editItem })
 const corrections = correctionEvents(s, change)
 const agents = agentEvents(s, { change, refresh, navigate, save, showHome, openReport })
 const actions = {
+  ...matches.actions,
+  ...reviews.actions,
   ...agents.actions,
+  'use-one': () => {
+    s.kind = s.sources.some((src) => src.kind === 'table') ? 'table' : 'brief'
+    $('kind').value = s.kind
+    composeHint()
+  },
+  'fresh-version': () =>
+    dialog(
+      t('Update from new material', '更新材料'),
+      '<p>' +
+        t(
+          'Keep the original version. The new project gets a summary of previous figures and source names. Existing manual corrections, prose and approvals stay with the original.',
+          '保留原版，新版只沿用做法、上版统计摘要和来源名称。手工修正、旧正文和批准都留在原版。',
+        ) +
+        '</p><p class="muted">' +
+        (s.report.comparison
+          ? t(
+              'The right side becomes the starting point. Check identifier and price assumptions again.',
+              '本次的新版将作为下次的原版，请重新确认识别列和价格。',
+            )
+          : t(
+              'Choose the replacement files. You can match columns before recalculating.',
+              '请选择替换材料。重新计算前可以确认列名。',
+            )) +
+        '</p>',
+      cancel() + btn('fresh-files', 'FileUp', t('Select files', '选择新版文件'), { c: 'primary' }),
+    ),
+  'fresh-files': () => {
+    close()
+    $('fresh').click()
+  },
   ...corrections.actions,
   rail: () => {
     if (small()) {
@@ -771,6 +896,8 @@ const actions = {
   },
 }
 const forms = {
+  ...reviews.forms,
+  ...matches.forms,
   ...agents.forms,
   ...corrections.forms,
   'to-code': (form) => sendGoal(form, s, save),
@@ -778,7 +905,7 @@ const forms = {
   'map-columns': async (form) => {
     const template = mappedTemplate(s, form)
     const d = applyRecipe(template, s.mapping.materials, s.mapping.goal)
-    return finishNew(d)
+    return finishNew(d, false, false, s.mapping.previous)
   },
   close: () => close(),
   view: (form) => {
@@ -928,7 +1055,10 @@ document.addEventListener('input', (event) => {
   else if (n.name?.startsWith('filter-val-') || n.hasAttribute('data-valuekey') || n.name === 'group-name') {
     clearTimeout(previewTimer)
     previewTimer = setTimeout(() => preview(s), 180)
-  } else agents.onInput(n)
+  } else {
+    reviews.onInput(n)
+    agents.onInput(n)
+  }
 })
 document.addEventListener('focusout', (e) => {
   if (editing === e.target) editing = null
@@ -936,6 +1066,8 @@ document.addEventListener('focusout', (e) => {
 document.addEventListener('change', async (event) => {
   const n = event.target
   try {
+    if (n.id === 'fresh') return await updateFromFiles([...n.files])
+    if (['match', 'stack'].includes(n.form?.dataset.submit)) return matches.onChange(n)
     if (n.name === 'edit-column') return editCell(s, { src: s.cell.source, line: s.cell.line, col: n.value })
     if (n.name === 'finished') {
       dlg.querySelector('[name=evidence]').disabled = n.checked
@@ -947,7 +1079,7 @@ document.addEventListener('change', async (event) => {
     else if (n.name?.startsWith('map-sheet-')) updateMapping(s, n)
     else if (n.name === 'start-table') {
       s.sheetId = n.value
-      $('start-sheet').innerHTML = chooseInput(s)
+      $('start-sheet').innerHTML = composeSources()
       $('start-sheet').querySelector('select')?.focus({ preventScroll: true })
     } else if (n.name === 'kind') {
       s.kind = n.value
@@ -1078,6 +1210,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && s.dirty) save().catch(problem)
 })
 async function init() {
+  $('fresh').accept = formats
   $('files').accept = formats
   try {
     s.info = await storage.overview()
@@ -1099,7 +1232,7 @@ async function init() {
         if (s.info.documents.some((d) => d.id === id)) await openReport(id)
       }
     }
-    if (['nature', 'revenue', 'interview', 'launch'].includes(query.get('example'))) {
+    if (['nature', 'revenue', 'interview', 'launch', 'budget', 'agreement'].includes(query.get('example'))) {
       const demo = example(
         query.get('example'),
         local ? '' : new URLSearchParams(location.hash.slice(1)).get('station'),

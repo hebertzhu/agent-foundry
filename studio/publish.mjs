@@ -59,6 +59,7 @@ async function workbook(doc) {
       throw Error(
         local(doc, 'Export fewer reports or omit source rows.', '请减少分析页数量，或取消附带原始行。'),
       )
+    const marked = new Set(sheet.highlight || [])
     const data = [
       sheet.header.map((h) => ({
         value: text(h),
@@ -95,19 +96,29 @@ async function workbook(doc) {
                 '单元格超出 Excel 长度限制，请导出 Markdown。',
               ),
             )
+          const formula = sheet.formula?.[String.fromCharCode(65 + j) + (i + 2)]
           return {
             value,
+            ...(formula ? { formula } : {}),
             type: typeof value === 'number' ? Number : String,
             fontFamily: font,
             fontSize: 11,
             textColor: '#' + (j === 0 ? navy : deep),
-            backgroundColor: i % 2 ? '#' + paper : '#FFFFFF',
+            backgroundColor: marked.has(i) ? '#D8F4E9' : i % 2 ? '#' + paper : '#FFFFFF',
+            ...(marked.has(i) ? { fontWeight: 'bold' } : {}),
             alignVertical: 'center',
             height,
             ...(typeof value === 'number'
               ? {
                   align: 'right',
-                  format: sheet.percent === j ? '0.00%' : Number.isInteger(v) ? '#,##0' : '#,##0.00####',
+                  format:
+                    sheet.percent === j || sheet.percentRows?.includes(i)
+                      ? '0.00%'
+                      : sheet.moneyRows?.includes(i)
+                        ? '#,##0.00##'
+                        : Number.isInteger(v)
+                          ? '#,##0'
+                          : '#,##0.00####',
                 }
               : { wrap: true }),
           }

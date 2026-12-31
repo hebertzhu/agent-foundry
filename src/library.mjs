@@ -71,8 +71,9 @@ export class Shelf {
 
 function metadata(d) {
   ensure(
-    d?.schema === 'arcbolt.work/1' &&
-      ['brief', 'actions', 'table'].includes(d.kind) &&
+    ['arcbolt.work/1', 'arcbolt.work/2'].includes(d?.schema) &&
+      (['brief', 'actions', 'table'].includes(d.kind) ||
+        (d.kind === 'compare' && d.schema === 'arcbolt.work/2')) &&
       Array.isArray(d.sources),
     'Unknown project format',
   )
@@ -82,6 +83,10 @@ function metadata(d) {
     kind: d.kind,
     updated: d.updated,
     revision: d.revision,
+    attention:
+      (Array.isArray(d.actions) ? d.actions.filter((a) => !a?.done).length : 0) +
+      (Array.isArray(d.comments) ? d.comments.filter((c) => !c?.done).length : 0) +
+      (d.previous && !d.previous.reviewed ? 1 : 0),
     files: d.sources.slice(0, 3).map((s) => field(s.name, 300)),
   }
 }

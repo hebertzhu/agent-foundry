@@ -1,3 +1,4 @@
+import { newSheets } from './review-export.mjs'
 import { editLog } from './adjustments.mjs'
 import { t, fmt, tidy, cleanFileName, refLabel, titleFor, displayName, requireThat } from './common.mjs'
 import { statusNames, renderValue } from './analysis.mjs'
@@ -23,6 +24,7 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     [t('Type', '类型'), copy.kind],
   ]
   if (copy.goal) summary.push([t('Request', '需求'), report.goal])
+  newSheets(report, copy, summary, sourceRows, finished)
   const prose = (heading, items) => {
     if (items.length) sections.push({ kind: 'text', heading, items })
   }

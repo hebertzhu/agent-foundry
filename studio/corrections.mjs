@@ -14,6 +14,8 @@ import {
   toast,
 } from './ui.mjs'
 import { editLog, maxEdits } from './adjustments.mjs'
+import { comparison, comparisonTitle, costs } from './compare.mjs'
+import { priceTitle } from './review-export.mjs'
 import { calculate, serialize } from './report.mjs'
 import { renderValue } from './analysis.mjs'
 const valueText = (v) => (v === '' ? t('(blank)', '（空白）') : cut(v, 100))
@@ -94,7 +96,19 @@ export function refreshEstimate(s, form) {
   const el = form.querySelector('#correction-preview')
   if (!el) return
   try {
-    const { stats } = proposed(s, form)
+    const { stats, next } = proposed(s, form)
+    if (s.report.comparison) {
+      const delta = comparison({ ...s.report, edits: next })
+      const cost = costs(delta, s.report.price)
+      el.textContent = [
+        comparisonTitle(delta),
+        cost ? priceTitle(cost) : '',
+        t('Recheck the updated matches after applying.', '应用后请重新核对匹配结果。'),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      return
+    }
     const views = s.report.views.filter((v) => v.source === s.cell.source)
     el.innerHTML =
       views

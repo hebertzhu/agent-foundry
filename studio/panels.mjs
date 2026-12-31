@@ -118,7 +118,22 @@ export function exportsPanel(s) {
   ]
   dialog(
     t('Export', '导出成果'),
-    '<div class="exports">' +
+    (s.report.comparison
+      ? '<p class="muted">' +
+        t(
+          'Summary by default. For the change log and both lists in Excel, include the original rows. You can also use the CSV and budget buttons on the comparison.',
+          '默认导出变化摘要。需要 Excel 变化明细与两边清单时，请勾选附带原始行。也可使用对照页的 CSV 和预算按钮。',
+        ) +
+        '</p>'
+      : s.report.outputTable
+        ? '<p class="muted">' +
+          t(
+            'Excel and CSV include the combined table. Final copy excludes it.',
+            'Excel、CSV 含处理后的明细表。勾选交付版会省略这张表。',
+          ) +
+          '</p>'
+        : '') +
+      '<div class="exports">' +
       options
         .map(
           ([ext, ico, name, hint]) =>
@@ -160,7 +175,7 @@ export function sources(s) {
         src,
       ) => `<div class="source-line"><div class="row between"><strong>${esc(displayName(src))}</strong><span>${fmt((src.rows || src.units).length)} ${src.kind === 'table' ? t('rows', '行') : t('blocks', '段')}</span></div>
   ${src.warnings.map((w) => '<p class="muted">' + esc(w) + '</p>').join('')}
-  <div class="toolbar wrap">${btn('read-src', 'Eye', t('Inspect', '浏览'), { data: { src: src.id } })}${src.kind === 'table' ? btn('header', 'Table2', t('Header row', '修改表头'), { data: { src: src.id } }) : ''}</div></div>`,
+  <div class="toolbar wrap">${btn('read-src', 'Eye', t('Inspect', '浏览'), { data: { src: src.id } })}${src.kind === 'table' && !s.report.comparison && !s.report.outputTable ? btn('header', 'Table2', t('Header row', '修改表头'), { data: { src: src.id } }) : ''}</div></div>`,
     )
     .join('')
   dialog(
@@ -207,9 +222,9 @@ export function commentPanel(s, target = 'summary') {
     { form: 'comment' },
   )
 }
-export function editItem(s, key, type) {
+export function editItem(s, key, type, prepared = null) {
   const item = [...s.report.actions, ...s.report.notes].find((x) => x.id === key)
-  const a = item || (type === 'task' ? actionFrom('') : noteFrom({ text: '' }, 'note'))
+  const a = item || prepared || (type === 'task' ? actionFrom('') : noteFrom({ text: '' }, 'note'))
   s.edit = a
   const task = a.owner !== undefined
   const html =
@@ -282,7 +297,9 @@ export function morePanel(s) {
   const list = [
     ...(local ? [['to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务')]] : []),
     ['copy-report', 'Copy', t('Save as a new copy', '另存副本')],
-    ['save-method', 'Bookmark', t('Save as template', '存为模板')],
+    ...(!s.report.comparison && !s.report.outputTable
+      ? [['save-method', 'Bookmark', t('Save as template', '存为模板')]]
+      : []),
     ['sources', 'Paperclip', t('Source material', '原始材料')],
     ['comments', 'MessageCircle', t('Comments', '批注')],
     ['copy', 'Clipboard', t('Copy Markdown', '复制 Markdown')],

@@ -18,6 +18,9 @@ import { inferKind, extractActions, clips } from './organize.mjs'
 import { chooseTable, importedTitle } from './sheets.mjs'
 import { allowSources } from './inputs.mjs'
 
+import { comparison, checkComparison, checkedPrice, rowId } from './compare.mjs'
+import { checkPrevious, previousVersion } from './versions.mjs'
+const enhanced = 'arcbolt.work/2'
 const schema = 'arcbolt.work/1'
 const kinds = ['actions', 'brief', 'table']
 const invalid = () => t('This file is incomplete or incompatible.', '文件内容不完整或版本不兼容。')
@@ -107,7 +110,7 @@ export function cleanView(v, sources) {
   return data
 }
 function sanitizeData(v, sources) {
-  ok(kinds.includes(v.kind))
+  ok(kinds.includes(v.kind) || (v.kind === 'compare' && v.schema === enhanced))
   const title = str(v.title, 250),
     goal = str(v.goal, 4000),
     body = str(v.body, 50000)
@@ -168,7 +171,13 @@ function sanitizeData(v, sources) {
       })),
     })),
   }))
+  const compare = v.kind === 'compare'
+  const rule = compare ? checkComparison(v.comparison, sources) : null
+  const price = compare && rule.keys ? checkedPrice(v.price) : null
+  const read = compare ? list(v.reviewed || [], 5000).map(uid) : []
+  ok(new Set(read).size === read.length)
   return {
+    ...(compare ? { comparison: rule, price, reviewed: read } : {}),
     kind: v.kind,
     edits: checkedEdits(v.edits ?? [], sources),
     title,
@@ -191,18 +200,64 @@ export function readSnapshot(data, copy = true) {
       throw Error(invalid())
     }
   }
-  ok(data?.schema === schema)
+  ok(data?.schema === schema || data?.schema === enhanced)
   const sources = cleanSources(data.sources)
   const report = {
     ...sanitizeData(data, sources),
     sources,
-    schema,
+    schema: data.schema,
+    ...(data.schema === enhanced
+      ? {
+          previous: checkPrevious(data.previous, copy),
+          outputTable: data.outputTable ? uid(data.outputTable) : null,
+        }
+      : {}),
     id: copy ? id() : uid(data.id),
     updated: copy ? Date.now() : data.updated,
     revision: copy ? 0 : data.revision,
   }
   ok(integer(report.revision, 0, 1e9) && integer(report.updated, 0, 1e14))
+  if (report.outputTable)
+    ok(
+      report.kind === 'table' && sources.some((src) => src.kind === 'table' && src.id === report.outputTable),
+    )
+  if (report.kind === 'compare') {
+    const result = comparison(report)
+    const valid = new Set(result.entries.map(rowId))
+    ok(report.reviewed.every((key) => valid.has(key)))
+  }
   return report
+}
+export function compareReport(sources, rule, goal = '', title = '', price = null) {
+  allowSources(sources)
+  const checked = checkComparison(rule, sources)
+  const report = {
+    ...writeRequest(goal.trim() || titleFor('compare')),
+    kind: 'compare',
+    schema: enhanced,
+    goal: tidy(goal).slice(0, 4000),
+    sources,
+    comparison: checked,
+    price: checked.keys ? checkedPrice(price) : null,
+    reviewed: [],
+    previous: null,
+  }
+  const result = comparison(report)
+  report.title = cut(
+    title || [result.before.tab || result.before.name, result.after.tab || result.after.name].join(' → '),
+    130,
+  )
+  return report
+}
+export function outputReport(table) {
+  const d = draft([table], '', 'brief', table.name)
+  return { ...d, schema: enhanced, kind: 'table', outputTable: table.id, views: [], notes: [] }
+}
+export function linkVersion(old, stats, next) {
+  next.schema = enhanced
+  next.previous = previousVersion(old, stats, next)
+  serialize(next)
+  return next
 }
 export function serialize(doc) {
   const raw = JSON.stringify(doc)
@@ -279,6 +334,13 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
     accepted: [],
   }
 }
+export function attentionCount(d) {
+  return (
+    (d.actions || []).filter((a) => !a.done).length +
+    (d.comments || []).filter((c) => !c.done).length +
+    (d.previous && !d.previous.reviewed ? 1 : 0)
+  )
+}
 export function summarize(report) {
   return {
     id: report.id,
@@ -286,6 +348,7 @@ export function summarize(report) {
     kind: report.kind,
     revision: report.revision,
     updated: report.updated,
+    attention: attentionCount(report),
     files: report.sources.map((s) => displayName(s)).slice(0, 3),
   }
 }

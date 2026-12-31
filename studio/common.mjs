@@ -79,6 +79,7 @@ export function locationLabel(source, line) {
 export const displayName = (src) => src.name + (src.tab ? ' · ' + src.tab : '')
 export const titleFor = (kind) =>
   ({
+    compare: t('Compare versions', '版本对照'),
     table: t('Data report', '数据报告'),
     actions: t('Action list', '行动清单'),
     brief: t('Source brief', '资料简报'),

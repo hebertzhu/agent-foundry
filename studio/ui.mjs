@@ -1,6 +1,21 @@
 import {
   Activity,
   ArrowLeft,
+  ArrowLeftRight,
+  Columns2,
+  ListFilter,
+  GitCompareArrows,
+  FileDiff,
+  Rows3,
+  Minus,
+  Unlink,
+  ArrowDown,
+  Mail,
+  Calculator,
+  TableProperties,
+  Redo,
+  ScanLine,
+  CircleAlert,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
@@ -108,6 +123,21 @@ import { t, esc, zh } from './common.mjs'
 const icons = {
   Activity,
   ArrowLeft,
+  ArrowLeftRight,
+  Columns2,
+  ListFilter,
+  GitCompareArrows,
+  FileDiff,
+  Rows3,
+  Minus,
+  Unlink,
+  ArrowDown,
+  Mail,
+  Calculator,
+  TableProperties,
+  Redo,
+  ScanLine,
+  CircleAlert,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
@@ -315,7 +345,7 @@ export const check = (name, title, on = false, attr = '') =>
   esc(title) +
   '</span></label>'
 export const kindIcon = (k) =>
-  ({ table: 'ChartColumnBig', actions: 'ListChecks', brief: 'NotebookPen' })[k] || 'File'
+  ({ compare: 'Columns2', table: 'ChartColumnBig', actions: 'ListChecks', brief: 'NotebookPen' })[k] || 'File'
 export const formValues = (form) => Object.fromEntries(new FormData(form))
 export const textInto = (id, v) => {
   if ($(id)) $(id).textContent = v

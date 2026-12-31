@@ -1,5 +1,5 @@
 import { t, zh } from './common.mjs'
-import { draft } from './report.mjs'
+import { draft, compareReport } from './report.mjs'
 import { parseCSV, makeText } from './inputs.mjs'
 import observations from './penguins.mjs'
 
@@ -29,9 +29,96 @@ export function samples() {
       type: t('Interviews  ·  Brief', '访谈  ·  资料简报'),
       out: t('Find evidence for a product decision.', '用原话支持产品决策。'),
     },
+    {
+      key: 'budget',
+      name: t('Update a project budget', '更新门店预算'),
+      type: t('Two lists · Excel & email', '两份名单 · 预算与邮件'),
+      out: t('How much more should we set aside?', '名单变了，预算要多留多少？'),
+    },
+    {
+      key: 'agreement',
+      name: t('Review a revised proposal', '核对两版方案'),
+      type: t('Documents · Review', '文档 · 变化与待办'),
+      out: t('What commitments changed?', '哪些承诺有变化？'),
+    },
   ]
 }
 export function example(key, station = '') {
+  if (key === 'budget') {
+    const names = t(
+      'Pier,Orchard,West Gate,East Market,River,Central,Union,Lake,Harbor,Station,Park,Meadow',
+      '码头店,果园店,西门店,东市店,滨江店,中心店,广场店,湖畔店,海港店,车站店,公园店,草地店',
+    ).split(',')
+    const make = (current) => {
+      const head = t('Store ID,Store,Delivery', '店号,门店,送达日期')
+      const ids = current ? [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      const data = ids.map((i) =>
+        [
+          current ? String(i).padStart(4, '0') : String(i),
+          names[i - 1],
+          i === 4 && current ? '03-18' : '03-16',
+        ].join(','),
+      )
+      return parseCSV(
+        current ? t('Confirmed.csv', '确认名单.csv') : t('Initial.csv', '原始名单.csv'),
+        [head, ...data].join('\n'),
+      )
+    }
+    const a = make(false),
+      b = make(true)
+    const note = makeText(
+      t('Procurement.txt', '采购通知.txt'),
+      t(
+        'Each location gets 10 sets. Order 5% extra and round to the nearest set. The cost per set rose from $40 to $45. Store IDs are the same with or without zeros on the left.',
+        '每家门店配 10 套，额外预留 5%，按套四舍五入。每套从 40 元涨到 45 元。店号左侧补零不影响识别。',
+      ),
+    )
+    return compareReport(
+      [a, b, note],
+      {
+        before: a.id,
+        after: b.id,
+        keys: [[0, 0]],
+        values: [
+          [1, 1],
+          [2, 2],
+        ],
+        digits: true,
+        fold: false,
+      },
+      t(
+        'Fictional example · Check the changed stores, then update the budget and draft an email.',
+        '虚构练习 · 核对门店变化，更新预算，起草一封通知。',
+      ),
+      t('Spring displays', '春季门店陈列预算'),
+      { old: 40, now: 45, reserve: 5, quantity: 10, currency: t('USD', 'CNY'), round: 'round' },
+    )
+  }
+  if (key === 'agreement') {
+    const a = makeText(
+      t('Draft.txt', '草案.txt'),
+      t(
+        'Exhibition plan\nInstall by 12 April.\nFree admission for students.\nTours run every hour.',
+        '展览方案\n4月12日完成布展。\n学生免票。\n每小时安排一次讲解。',
+      ),
+    )
+    const b = makeText(
+      t('Revised.txt', '修订案.txt'),
+      t(
+        'Exhibition plan\nInstall by 14 April.\nFree admission for students.\nTours run every 30 minutes.\nArrange a sign language interpreter for opening day.',
+        '展览方案\n4月14日完成布展。\n学生免票。\n每半小时安排一次讲解。\n开幕当天安排手语翻译。',
+      ),
+    )
+    return compareReport(
+      [a, b],
+      { before: a.id, after: b.id },
+      t(
+        'Fictional example · Check delivery dates and assign follow-up.',
+        '虚构练习 · 核对布展日期，把变更内容转成待办。',
+      ),
+      t('Exhibition plan', '展览方案修订'),
+    )
+  }
   if (key === 'revenue') {
     const s = parseCSV(
       t('Weekly stores.csv', '门店周报.csv'),

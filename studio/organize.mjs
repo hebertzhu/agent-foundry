@@ -29,6 +29,17 @@ function ownerOf(text) {
   const m = owner.exec(text)
   return m ? m.slice(1).find(Boolean) || '' : ''
 }
+function assigned(text) {
+  if (flag.test(text)) return true
+  if (
+    decision.test(text) ||
+    /^#{1,6}\s/.test(text) ||
+    /\bversion\s+v?\d+\.\d+|\/commit\/[\da-f]{7,}/i.test(text)
+  )
+    return false
+  const name = ownerOf(text)
+  return !!name && !text.includes('@' + name + '/')
+}
 export function actionFrom(text, ref = null) {
   const done = /^\s*(?:[-*•]\s*)?\[[xX✓]\]|^(?:已完成|done)\b/i.test(text)
   return {
@@ -72,8 +83,7 @@ export function extractActions(sources) {
     }
   }
   for (const { text, ref } of candidates(sources)) {
-    if (!flag.test(text) && !ownerOf(text)) continue
-    if (decision.test(text) && !flag.test(text)) continue
+    if (!assigned(text)) continue
     if (/^(?:待办|跟进|下一步|行动项|tasks|actions?|todo)\s*[:：]?\s*$/i.test(text)) continue
     list.push(actionFrom(text, ref))
     if (list.length > 2000) break
@@ -137,7 +147,7 @@ export function inferKind(sources, goal = '', sheet = chooseTable(sources, goal)
   if (sheet && sheetRole(sheet) === 'tasks') return 'actions'
   if (sheet) return 'table'
   if (/简报|摘要|研究|调研|报告|brief|research|summary/i.test(goal)) return 'brief'
-  return candidates(sources).some((v) => flag.test(v.text) || ownerOf(v.text)) ? 'actions' : 'brief'
+  return candidates(sources).some((v) => assigned(v.text)) ? 'actions' : 'brief'
 }
 export function materialIndex(report, aggregates, query = '', max = 50) {
   const entries = []

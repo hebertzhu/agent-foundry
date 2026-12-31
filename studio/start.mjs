@@ -140,7 +140,7 @@ export function sampleGrid(all = false) {
   return (
     '<div class="sample-grid">' +
     samples()
-      .slice(0, all ? 4 : 3)
+      .slice(0, all ? 6 : 3)
       .map(
         (x) =>
           `<button class="sample ${x.key}" data-do="example" data-key="${x.key}"><div class="art">${illustration(x.key)}${icon('ArrowUpRight', 16)}</div><strong>${x.name}</strong><span>${x.type}</span></button>`,
@@ -163,8 +163,8 @@ export function home(s) {
   const subtitle = recipe
     ? t('Add new files. The saved column settings will be applied.', '换一份材料，沿用已保存的列和计算口径。')
     : t(
-        'Bring a spreadsheet, notes or a document. Leave with a report you can edit.',
-        '放入表格、纪要或文档，整理成能核对、可编辑的成果。',
+        'Compare files, turn notes into actions or build a report you can edit.',
+        '对照两份文件，整理会议待办，或从表格做一份可编辑的报告。',
       )
   return `<section class="home">
     ${s.info.recovered ? '<div class="warning" role="alert">' + t('Could not read settings.json. The original is untouched. New settings use settings.recovered.json in the same folder.', '无法读取 settings.json，原文件已保留。新配置将使用同目录的 settings.recovered.json。') + '</div>' : ''}
@@ -174,7 +174,7 @@ export function home(s) {
       <div id="start-sheet"></div>
       <textarea rows="3" id="prompt" maxlength="2000000" spellcheck="false" aria-label="${t('Request or material', '需求或原始材料')}" placeholder="${local ? t('Drop a sheet, paste notes, or tell AI what to draft…', '拖入表格、粘贴原文，或告诉 AI 具体要写什么…') : t('Drop files or paste source text here…', '拖入文件或粘贴原文…')}">${esc(s.prompt)}</textarea>
       <div class="compose-row">${btn('add', 'Paperclip', t('Add files', '添加文件'), { c: 'quiet' })}
-      <div class="kind">${recipe ? btn('detach', 'X', t('Remove template', '取消模板')) : select('kind', { auto: t('Auto', '自动识别'), table: titleFor('table'), actions: titleFor('actions'), brief: titleFor('brief'), text: t('Use as text', '当作原文') }, s.kind, 'id="kind" aria-label="' + t('Format', '成果类型') + '"')}</div>
+      <div class="kind">${recipe ? btn('detach', 'X', t('Remove template', '取消模板')) : select('kind', { auto: t('Auto', '自动识别'), compare: titleFor('compare'), table: titleFor('table'), actions: titleFor('actions'), brief: titleFor('brief'), text: t('Use as text', '当作原文') }, s.kind, 'id="kind" aria-label="' + t('Format', '成果类型') + '"')}</div>
       ${local && !recipe ? btn('start-ai', 'Sparkles', t('Ask AI', '交给 AI'), { c: 'soft start-ai' }) : ''}
       ${btn('start', 'ArrowUp', local ? t('Organize', '本机整理') : t('Start', '开始整理'), { c: 'primary start' })}</div>
       <div class="drop-hint">${icon('FileUp', 28)}${t('Release to add files', '松开即可添加材料')}</div>
@@ -186,6 +186,11 @@ export function home(s) {
     ${recipe?.views.length ? check('match-columns', t('Match the columns before calculating', '计算前手动匹配列名'), s.reviewMapping) : ''}
     <div id="pending" class="faint" role="status"></div>
     <div class="row between examples-title"><h2>${t('Start with an example', '用一份示例试试')}</h2>${btn('examples', '', t('View all', '查看全部'), { after: icon('ArrowRight', 14), c: 'textual' })}</div>
+    <button class="spotlight" data-do="example" data-key="budget">
+      <span class="spot-art" aria-hidden="true"><i>−1</i><i>+3</i></span>
+      <span><b>${t('The list changed. How much extra do we need?', '门店名单变了，预算要多留多少？')}</b><small>${t('Compare two lists, check the math and draft an email.', '对照两份名单，算清差额，起草通知。')}</small></span>
+      <span>${t('Try it', '试一试')} ${icon('ArrowRight', 15)}</span>
+    </button>
     ${sampleGrid()}
     <div class="home-foot">${
       local
