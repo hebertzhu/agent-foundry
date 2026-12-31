@@ -1,3 +1,4 @@
+import { configured, endpoint, readAmount } from './connections.mjs'
 import { hubURL, deepURL } from './hub.mjs'
 import { clean, commandParts, ensure, execute, field, integer, program } from './process.mjs'
 
@@ -15,16 +16,11 @@ export function profileData(input, id, partial = false) {
   ensure(!model || /^[\p{L}\p{N}_][\p{L}\p{N}_.:\/@~+-]*$/u.test(model), 'Invalid model ID')
   const result = { id, kind, name, model }
   if (kind === 'gateway') {
-    const url = new URL(field(input.url, 600, true))
-    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
-    ensure(
-      !url.username &&
-        !url.password &&
-        !url.hash &&
-        !url.search &&
-        (url.protocol === 'https:' || (url.protocol === 'http:' && local)),
-      'Use a local HTTP endpoint or an HTTPS base URL without credentials',
-    )
+    const target = endpoint(input.url),
+      url = new URL(target.url),
+      local = target.local
+    const protocol = field(input.protocol, 20) || 'chat'
+    ensure(['chat', 'messages', 'responses'].includes(protocol), 'Unsupported API protocol')
     const key = field(input.key, 90)
     ensure(
       !key ||
@@ -37,6 +33,10 @@ export function profileData(input, id, partial = false) {
     ensure(['off', 'low', 'high', 'max'].includes(thinking), 'Unsupported reasoning setting')
     Object.assign(result, {
       thinking,
+      protocol,
+      sessionOnly: !key && Boolean(input.sessionOnly),
+      priceIn: readAmount(input.priceIn),
+      priceOut: readAmount(input.priceOut),
       url: url.href.replace(/\/+$/, ''),
       key,
       turns: integer(input.turns, 1, 100, 32),
@@ -55,18 +55,19 @@ export function profileData(input, id, partial = false) {
 }
 
 export function available(p) {
-  if (p.kind === 'gateway') return !p.key || Boolean(process.env[p.key])
+  if (p.kind === 'gateway') return configured(p)
   if (p.kind === 'sample') return true
   return !!program(p.kind === 'acp' ? commandParts(p.command)[0] : p.kind)
 }
 
-export function cliArgs(p, readOnly = false) {
+export function cliArgs(p, readOnly = false, documents = false) {
   const model = p.model ? ['--model', p.model] : []
   switch (p.kind) {
     case 'codex':
       return [
         'exec',
         '--ephemeral',
+        ...(documents ? ['--skip-git-repo-check'] : []),
         '--sandbox',
         readOnly ? 'read-only' : 'workspace-write',
         '--no-subagents',
@@ -85,6 +86,7 @@ export function cliArgs(p, readOnly = false) {
         '--output-format',
         'stream-json',
         '--verbose',
+        ...(documents ? ['--tools', '', '--no-session-persistence'] : []),
         '--permission-mode',
         readOnly ? 'plan' : 'acceptEdits',
         ...model,
@@ -95,8 +97,9 @@ export function cliArgs(p, readOnly = false) {
         'json',
         '--no-session',
         '--print',
-        '--tools',
-        readOnly ? 'read,grep,find,ls' : 'read,edit,write,grep,find,ls',
+        ...(documents
+          ? ['--no-tools', '--no-extensions', '--no-skills']
+          : ['--tools', readOnly ? 'read,grep,find,ls' : 'read,edit,write,grep,find,ls']),
         ...model,
       ]
     default:
@@ -111,7 +114,17 @@ function content(blocks, log) {
   }
 }
 
-export async function runCli({ cwd, profile, prompt, log, usage, signal, readOnly, timeout }) {
+export async function runCli({
+  cwd,
+  profile,
+  prompt,
+  log,
+  usage,
+  signal,
+  readOnly,
+  timeout,
+  documents = false,
+}) {
   let failure,
     completed = false,
     answer = ''
@@ -119,7 +132,7 @@ export async function runCli({ cwd, profile, prompt, log, usage, signal, readOnl
     if (type === 'message') answer = value
     log(type, value)
   }
-  const result = await execute(profile.kind, cliArgs(profile, readOnly), {
+  const result = await execute(profile.kind, cliArgs(profile, readOnly, documents), {
     cwd,
     signal,
     kind: 'agent',

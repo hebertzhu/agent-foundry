@@ -1,0 +1,268 @@
+import { t, fmt, tidy, cleanFileName, refLabel, titleFor, displayName, requireThat } from './common.mjs'
+import { statusNames, renderValue } from './analysis.mjs'
+import { calculate, citeParts, serialize } from './report.mjs'
+import { loadFeature } from './inputs.mjs'
+
+export function makeDelivery(report, sourceRows = false, finished = false) {
+  const tables = calculate(report)
+  const sections = [],
+    sheets = []
+  const copy = {
+    title: report.title || titleFor(report.kind),
+    goal: finished ? '' : report.goal,
+    finished,
+    sections,
+    sheets,
+    language: t('en', 'zh'),
+    kind: titleFor(report.kind),
+    sourceRows,
+  }
+  const summary = [
+    [t('Title', '标题'), copy.title],
+    [t('Type', '类型'), copy.kind],
+  ]
+  if (copy.goal) summary.push([t('Request', '需求'), report.goal])
+  const prose = (heading, items) => {
+    if (items.length) sections.push({ kind: 'text', heading, items })
+  }
+  if (report.body) {
+    const body = report.body.split('\n').filter((v) => v.trim())
+    prose(
+      finished ? '' : t('Summary', '结论与说明'),
+      body.map((text) => ({ text })),
+    )
+    for (const text of body) summary.push([t('Summary', '结论与说明'), text])
+  }
+  for (const [index, v] of report.views.entries()) {
+    const a = tables.get(v.id)
+    const s = report.sources.find((x) => x.id === v.source)
+    const heading = a.title || a.axis + '  /  ' + a.label
+    const coverage = Object.entries(a.reasons)
+      .filter(([k, n]) => n > 0)
+      .map(([k, n]) => statusNames()[k] + ' ' + fmt(n))
+      .join(' · ')
+    const total =
+      a.total === null
+        ? t('No matching records', '没有匹配的记录')
+        : a.label + '  ' + renderValue(a.total, a.perc)
+    const rows = a.groups.map((g) => [g.label, g.value, g.n])
+    const heads = [a.axis, a.label, t('Rows', '记录数')]
+    const source = finished ? [a.axis, a.label, a.filters].filter(Boolean).join(' / ') : a.method
+    sections.push({
+      kind: 'groups',
+      chart: a.chart,
+      heading,
+      source,
+      description: coverage,
+      total,
+      headline: a.headline,
+      heads,
+      rows,
+      perc: a.perc,
+      totalValue: a.total,
+    })
+    summary.push(
+      [heading, a.headline],
+      [t('Overall', '总体'), a.total],
+      [t('Method', '统计口径'), source],
+      [t('Coverage', '范围'), coverage],
+    )
+    sheets.push({
+      name: t('Analysis ', '分析 ') + (index + 1),
+      header: heads,
+      rows,
+      percent: a.perc ? 1 : -1,
+      widths: [42, 28, 18],
+    })
+    if (sourceRows && !finished) {
+      const workRows = a.records.map((rec) => [rec.row.line, statusNames()[rec.reason], ...rec.row.cells])
+      sheets.push({
+        name: t('Evidence ', '依据 ') + (index + 1),
+        header: [t('Row', '行号'), t('Status', '计入情况'), ...s.headers],
+        rows: workRows,
+        widths: [12, 17],
+      })
+    }
+    if (a.mapping && !finished)
+      sheets.push({
+        name: t('Category key ', '分类对照 ') + (index + 1),
+        header: [s.headers[v.key], a.mapping.name],
+        rows: a.mapping.pairs,
+        widths: [45, 36],
+      })
+  }
+  if (report.actions.length) {
+    const heads = [
+      t('Task', '事项'),
+      t('Owner', '负责人'),
+      t('Due', '截止'),
+      t('Status', '进度'),
+      t('Source', '来源'),
+    ]
+    const rows = report.actions.map((a) => [
+      a.text,
+      a.owner,
+      a.due,
+      a.done ? t('Done', '已完成') : t('Open', '待办'),
+      refLabel(report.sources, a.ref),
+    ])
+    const heading = t('Action list', '行动清单')
+    const description =
+      t('Completed', '已完成') +
+      ' ' +
+      report.actions.filter((x) => x.done).length +
+      ' / ' +
+      report.actions.length
+    if (finished) {
+      heads.pop()
+      for (const row of rows) row.pop()
+    }
+    sections.push({ kind: 'actions', heading, heads, rows, description })
+    sheets.push({ name: heading, header: heads, rows, widths: [60, 18, 20, 14, 44] })
+    summary.push([heading, description])
+  }
+  if (!finished && report.notes.length) {
+    const heading = t('Notes & excerpts', '摘录与笔记')
+    const items = report.notes.map((n) => ({
+      text: n.text,
+      source: refLabel(report.sources, n.ref) + (n.tag === 'edited' ? t(' · edited', ' · 已改写') : ''),
+    }))
+    prose(heading, items)
+    sheets.push({
+      name: heading,
+      header: [t('Text', '内容'), t('Source', '来源')],
+      rows: items.map((a) => [a.text, a.source]),
+      widths: [80, 48],
+    })
+  }
+  if (!finished)
+    for (const d of report.drafts) {
+      const heading =
+        t('AI draft', 'AI 草案') + ' · ' + d.by + (d.stale ? t(' · recheck sources', ' · 需重新核对') : '')
+      const items = d.sections.map((s) => ({
+        text: s.text,
+        source: [
+          ...(s.formulas || []),
+          ...s.evidence.map((e) => e.key + ' · ' + e.where + ' — ' + e.text),
+        ].join(' / '),
+      }))
+      prose(heading, items)
+      for (const item of items) summary.push([heading, item.text], [t('Evidence', '依据'), item.source])
+    }
+  requireThat(
+    !finished || sections.length,
+    t('Write a summary or promote an AI draft first.', '请先写好正文或把 AI 草案转入正文。'),
+  )
+  const sources = finished
+    ? []
+    : report.sources.map((s) => [
+        displayName(s),
+        s.kind === 'table' ? t('Rows', '行') : t('Text blocks', '文字片段'),
+        (s.rows || s.units).length,
+        s.warnings.join(' · '),
+      ])
+  if (!finished)
+    for (const s of report.sources)
+      if (s.warnings.length) summary.push([displayName(s), s.warnings.join(' · ')])
+  sheets.unshift({
+    name: t('Report', '报告'),
+    header: [t('Field', '项目'), t('Details', '内容')],
+    rows: summary,
+    widths: [34, 90],
+  })
+  if (!finished)
+    sheets.push({
+      name: t('Sources', '来源'),
+      header: [t('Material', '材料'), t('Units', '类型'), t('Count', '数量'), t('Notes', '说明')],
+      rows: sources,
+      widths: [46, 20, 16, 64],
+    })
+  if (sourceRows && !finished) {
+    const quotes = citeParts(report)
+    if (quotes.length)
+      sheets.push({
+        name: t('Excerpts', '引用原文'),
+        header: [t('Source', '来源'), t('Original text', '原文')],
+        rows: quotes.map((q) => [refLabel(report.sources, q.ref), q.text]),
+        widths: [36, 90],
+      })
+  }
+  copy.sources = sources
+  return copy
+}
+function safeCell(v) {
+  const text = String(v ?? '')
+  const quote = typeof v !== 'number' && /^(?:\s*[=+\-@＝＋－＠]|[\t\r\n])/.test(text) ? "'" : ''
+  return '"' + quote + text.replaceAll('"', '""') + '"'
+}
+export const csv = (sheet) =>
+  '\uFEFF' + [sheet.header, ...sheet.rows].map((r) => r.map(safeCell).join(',')).join('\r\n') + '\r\n'
+const md = (v) =>
+  String(v ?? '')
+    .replace(/([\\`*_{}[\]()<>|#!~])/g, '\\$1')
+    .replace(/\r?\n/g, '  \n')
+export function markdown(doc) {
+  const out = ['# ' + md(doc.title), '', md(doc.goal), '']
+  for (const s of doc.sections) {
+    if (s.heading) out.push('## ' + md(s.heading), '')
+    if (s.source) out.push(md(s.source), '')
+    if (s.headline) out.push('**' + md(s.headline) + '**', '')
+    if (s.total) out.push(md(s.total), '')
+    if (s.description) out.push(md(s.description), '')
+    if (s.items)
+      for (const item of s.items) {
+        out.push(md(item.text), '')
+        if (item.source) out.push('> ' + md(item.source), '')
+      }
+    else if (s.kind === 'actions')
+      for (const [text, owner, due, status, ref] of s.rows) {
+        out.push(
+          '- [' +
+            (['Done', '已完成'].includes(status) ? 'x' : ' ') +
+            '] ' +
+            md([text, owner, due, ref].filter(Boolean).join(' · ')),
+        )
+      }
+    else {
+      const row = (values) => '| ' + values.map((x) => md(x).replace(/\r?\n/g, ' ')).join(' | ') + ' |'
+      out.push(row(s.heads), row(s.heads.map(() => '---')))
+      for (const [key, value, n] of s.rows) out.push(row([key, s.perc ? renderValue(value, true) : value, n]))
+    }
+    out.push('')
+  }
+  if (doc.sources.length) out.push('## ' + t('Sources', '来源'), '')
+  for (const [name, unit, count, note] of doc.sources)
+    out.push('- ' + md([name, unit + ' ' + count, note].filter(Boolean).join(' · ')))
+  return out.join('\n') + '\n'
+}
+export function download(name, blob) {
+  const url = URL.createObjectURL(blob),
+    a = document.createElement('a')
+  a.download = name
+  a.href = url
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+export async function deliver(report, ext, extra = false, finished = false) {
+  const name = cleanFileName(report.title)
+  if (ext === 'arcbolt')
+    return download(name + '.arcbolt.json', new Blob([serialize(report)], { type: 'application/json' }))
+  const doc = makeDelivery(report, extra, finished)
+  if (ext === 'md')
+    return download(name + '.md', new Blob([markdown(doc)], { type: 'text/markdown;charset=utf-8' }))
+  if (ext === 'csv')
+    return download(
+      name + '.csv',
+      new Blob(
+        [csv(doc.sheets[1]?.name === t('Sources', '来源') ? doc.sheets[0] : doc.sheets[1] || doc.sheets[0])],
+        { type: 'text/csv;charset=utf-8' },
+      ),
+    )
+  requireThat(['docx', 'pptx', 'xlsx'].includes(ext), 'Unsupported format')
+  await loadFeature('publish')
+  const out = await globalThis.ArcPublish.create(ext, doc)
+  requireThat(out.size > 100, t('Empty export.', '未能生成文件。'))
+  download(name + '.' + ext, out)
+}

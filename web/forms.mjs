@@ -201,7 +201,7 @@ export function profileForm(p = {}, copy = false) {
     ['cc', 'CC Switch'],
     ['deepseek', 'DeepSeek'],
     ['hf', 'Hugging Face'],
-    ['gateway', t('OpenAI-compatible gateway', 'OpenAI 兼容网关')],
+    ['gateway', t('Custom model gateway', '自定义模型网关')],
   ]
   modal(
     p.id && !copy ? t('Edit profile', '编辑配置') : t('New profile', '新建配置'),
@@ -212,12 +212,30 @@ export function profileForm(p = {}, copy = false) {
       ${label(t('Engine', '执行方式'), select('kind', selection, preset))}</div>
     <div id="gateway-group" ${gateway ? '' : 'hidden'}>
       ${label('Base URL', input('url', p.url, 'http://127.0.0.1:3425/v1'))}
+      ${label(
+        t('Protocol', '协议'),
+        select(
+          'protocol',
+          [
+            ['chat', 'Chat Completions'],
+            ['responses', 'Responses'],
+            ['messages', 'Anthropic Messages'],
+          ],
+          p.protocol || 'chat',
+        ),
+      )}
+      <input type="hidden" name="sessionOnly" value="${p.sessionOnly || p.temporary ? '1' : ''}">
+      <div class="note" id="credential-note">${p.temporary ? t('Session key active. Changes to the endpoint, protocol or key source will discard it.', '临时密钥已生效。变更地址、协议或密钥来源会清除它。') : p.sessionOnly ? t('Add a session key in Models & tools in the main workspace.', '请回工作台的「模型与工具」填入临时密钥。') : ''}</div>
       ${label(t('Key environment variable', '密钥环境变量名'), input('key', p.key, 'ARCBOLT_KEY_NAME'), t('Leave blank for a keyless local service. Never paste an API key here.', '本机免密服务可以留空。只填环境变量名称，请勿粘贴密钥。'))}
       <div class="tip" id="preset-hint"></div>
       <details class="config"><summary>${t('Tool loop limits', '工具调用限制')}${icon('chevron-down', 14)}</summary>
       <div class="row">
         ${label(t('Max requests per round', '每轮请求上限'), `<input name="turns" type="number" min="1" max="100" value="${p.turns || 32}" required>`)}
         ${label(t('Output per request', '每次输出 token 上限'), `<input name="output" type="number" min="256" max="32768" value="${p.output || 8192}" required>`)}
+      </div>
+      <div class="row">
+        ${label(t('Input USD / 1M', '输入美元 / 百万 token'), `<input name="priceIn" type="number" min="0" max="100000" step="any" value="${esc(p.priceIn ?? '')}">`)}
+        ${label(t('Output USD / 1M', '输出美元 / 百万 token'), `<input name="priceOut" type="number" min="0" max="100000" step="any" value="${esc(p.priceOut ?? '')}">`)}
       </div>
       <div id="thinking-group">${label(
         t('Reasoning', '推理强度'),
@@ -279,6 +297,11 @@ export function presetChanged(reset = true) {
   el('thinking-group').hidden = k !== 'deepseek'
   model.placeholder = gateway ? t('Model ID', '模型 ID') : t('Use CLI default', '使用命令行默认模型')
   if (reset) {
+    f.elements.protocol.value = 'chat'
+    f.elements.priceIn.value = ''
+    f.elements.priceOut.value = ''
+    f.elements.sessionOnly.value = ''
+    el('credential-note').textContent = ''
     key.value = k === 'deepseek' ? 'DEEPSEEK_API_KEY' : k === 'hf' ? 'HF_TOKEN' : ''
     url.value =
       k === 'deepseek'
@@ -310,8 +333,8 @@ export function presetChanged(reset = true) {
                 '请在 CC Switch 中启用本地代理，确认端口和供应商路由。',
               )
             : t(
-                'Use a Chat Completions endpoint with streaming and tool calls.',
-                '需要支持流式响应和工具调用的 Chat Completions 接口。',
+                'Use the protocol supported by the gateway. Code tasks need streaming and tool calls.',
+                '请选择网关支持的协议。代码任务需要流式响应和工具调用。',
               )
 }
 

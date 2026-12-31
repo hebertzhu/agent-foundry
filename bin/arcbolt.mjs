@@ -12,11 +12,11 @@ import { startSample } from '../src/sample.mjs'
 import { replay, tasks } from '../src/practice.mjs'
 import { defaults } from '../src/agents.mjs'
 
-const help = `Arcbolt 2.0.0
+const help = `Arcbolt 3.0.0
   arcbolt [--project <folder>] [--no-open] [--port <port>]
   arcbolt doctor
   arcbolt sample
-  arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx> [--json]
+  arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx|indent-string|decamelize> [--json]
   arcbolt run --project <folder> --goal "..." --check "node --test"
               [--agent codex,pi] [--fallback <profile>] [--plan]
               [--rounds 2] [--minutes 15] [--json]
@@ -45,7 +45,7 @@ async function doctor() {
   for (const name of ['git', ...defaults.map((p) => p.kind)]) {
     if (!program(name)) {
       console.log(name + ' · unavailable')
-      if (name === 'git') process.exitCode = 1
+      if (name === 'git') console.log('Document work is available. Install Git for coding projects.')
       continue
     }
     const result = await execute(name, ['--version'], { kind: 'agent', timeout: 8000 }).catch(() => null)
@@ -135,6 +135,7 @@ async function main() {
     switch (command) {
       case 'open':
         server = await serve({ port: integer(v.port, 0, 65535, 0), workbench: w })
+        if (p) server.url = server.url.replace('/#', '/code#')
         console.log(
           '\nArcbolt · local workbench\n' +
             server.url +

@@ -1,0 +1,122 @@
+import { t, zh } from './common.mjs'
+import { draft } from './report.mjs'
+import { parseCSV, makeText } from './inputs.mjs'
+import observations from './penguins.mjs'
+
+export function samples() {
+  return [
+    {
+      key: 'revenue',
+      name: t('Compare store sales', '做一份门店周报'),
+      type: t('Excel  ·  Weekly report', 'Excel  ·  销售分析'),
+      out: t('Which region leads?', '哪个区域卖得最好？'),
+    },
+    {
+      key: 'launch',
+      name: t('Turn notes into tasks', '把会议纪要变成待办'),
+      type: t('Notes  ·  Action list', '纪要  ·  行动清单'),
+      out: t('Who owns what, by when?', '谁负责？什么时候交？'),
+    },
+    {
+      key: 'nature',
+      name: t('Explore field observations', '分析企鹅观测数据'),
+      type: t('Research  ·  344 observations', '研究  ·  344 条真实观测'),
+      out: t('How do species compare?', '哪一类企鹅更重？'),
+    },
+    {
+      key: 'interview',
+      name: t('Compare two interviews', '对照两份用户访谈'),
+      type: t('Interviews  ·  Brief', '访谈  ·  资料简报'),
+      out: t('Find evidence for a product decision.', '用原话支持产品决策。'),
+    },
+  ]
+}
+export function example(key) {
+  if (key === 'revenue') {
+    const s = parseCSV(
+      t('Weekly stores.csv', '门店周报.csv'),
+      t(
+        'Region,Store,Revenue,Orders,Date\nEast,River,18600,124,2026-06-01\nSouth,Park,12200,87,2026-06-01\nNorth,Old Town,8400,60,2026-06-02\nWest,Hill,6700,54,2026-06-02\nEast,Harbor,15700,112,2026-06-03\nSouth,Palm,9100,64,2026-06-03\nWest,Valley,4400,27,2026-06-04\nNorth,Lake,11500,88,2026-06-04\nEast,Market,10500,76,2026-06-05\nNorth,Central,6900,43,2026-06-05\nSouth,Garden,11500,78,2026-06-06\nWest,Plaza,5500,36,2026-06-06\nNorth,Station,,42,2026-06-07',
+        '区域,门店,销售额,订单数,日期\n华东,滨江店,18600,124,2026-06-01\n华南,公园店,12200,87,2026-06-01\n华北,老城店,8400,60,2026-06-02\n西南,山城店,6700,54,2026-06-02\n华东,海港店,15700,112,2026-06-03\n华南,棕榈店,9100,64,2026-06-03\n西南,溪谷店,4400,27,2026-06-04\n华北,湖畔店,11500,88,2026-06-04\n华东,市集店,10500,76,2026-06-05\n华北,中心店,6900,43,2026-06-05\n华南,花园店,11500,78,2026-06-06\n西南,广场店,5500,36,2026-06-06\n华北,车站店,,42,2026-06-07',
+      ),
+    )
+    s.warnings = [t('Fictional stores for practice.', '练习用虚构门店数据。')]
+    return draft(
+      [s],
+      t('Sum revenue by region. Flag incomplete records.', '按区域汇总销售额，找出缺报的门店。'),
+      'table',
+      t('Weekly sales review', '门店销售周报'),
+    )
+  }
+  if (key === 'nature') {
+    const s = parseCSV('penguins.csv', observations)
+    s.warnings = [
+      t(
+        'Palmer Station LTER · Gorman et al. · palmerpenguins (CC0). Body mass in grams.',
+        'Palmer Station LTER · Gorman 等 · palmerpenguins（CC0）。体重单位为克。',
+      ),
+    ]
+    const d = draft(
+      [s],
+      t(
+        'Compare mean body mass in grams by species. Exclude missing weights.',
+        '按物种比较平均体重，体重单位为克，排除缺失的测量值。',
+      ),
+      'table',
+      t('Palmer penguins · body mass', '帕尔默群岛企鹅 · 平均体重'),
+    )
+    Object.assign(d.views[0], { key: 0, metric: 5, op: 'avg', period: 'raw' })
+    return d
+  }
+  if (key === 'launch') {
+    const s = makeText(
+      t('Launch notes.md', '发布会纪要.md'),
+      t(
+        'Product launch · meeting notes\nDecision: Open the preview to returning customers first.\nAction: @Mina finish the bilingual invitation by 2027-01-04.\nAction: @Sam confirm the venue by 2027-01-05.\n- [x] @Noah confirm the demo laptop.\nAction: prepare a fallback recording by 2027-01-08.\nRisk: The venue has not confirmed the network connection.',
+        '新品发布会 · 项目例会\n决定：先邀请老用户参加小范围体验。\n待办：@林夕 在 1月4日 前交付中英文邀请函。\n待办：@周舟 在 1月5日 前确认场地。\n- [x] @陈曦 确认演示电脑。\n待办：在 1月8日 前准备一份备用录屏。\n风险：场地还没有确认网络条件。',
+      ),
+    )
+    s.warnings = [t('Fictional meeting for practice.', '练习用虚构会议。')]
+    return draft(
+      [s],
+      t(
+        'Prepare an action list and identify missing owners or dates.',
+        '整理行动清单，标出缺少负责人或截止日期的事项。',
+      ),
+      'actions',
+      t('Launch checklist', '新品发布 · 行动清单'),
+    )
+  }
+  const sources = zh
+    ? [
+        [
+          '门店访谈.txt',
+          '门店负责人访谈\n每天闭店后要花二十分钟对账。\n现在的表格没告诉我漏填了哪笔订单。\n最想要的是直接定位差异。',
+        ],
+        [
+          '运营访谈.txt',
+          '运营负责人访谈\n周报的汇总已经够用了，但月末才发现费用没有分摊。\n希望每项差异都能看到负责人和原始单据。',
+        ],
+      ]
+    : [
+        [
+          'Store interview.txt',
+          'Store lead\nClosing out the books takes twenty minutes each day.\nThe spreadsheet does not show which order is missing.\nI want to jump to the discrepancy.',
+        ],
+        [
+          'Operations interview.txt',
+          'Operations lead\nThe weekly totals work, but I only notice unallocated costs at month end.\nI want to see an owner and the source receipt for each discrepancy.',
+        ],
+      ]
+  return draft(
+    sources.map(([name, body]) =>
+      makeText(name, body, 'line', [t('Fictional interview for practice.', '练习用虚构访谈。')]),
+    ),
+    t(
+      'Compare the two accounts. Cite the original observations.',
+      '找出双方共同遇到的问题，保留原话作为依据。',
+    ),
+    'brief',
+    t('Field interviews', '用户访谈摘要'),
+  )
+}

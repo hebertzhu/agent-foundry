@@ -1,29 +1,11 @@
+import { accessKey, catalogData } from './connections.mjs'
 import { hubModel, hubURL, deepModel, deepURL } from './hub.mjs'
 import { stat, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { ensure, field, integer } from './process.mjs'
 import { fileIn, filesIn } from './git.mjs'
 
-function apiKey(p) {
-  if (!p.key) return p.magpie ? 'magpie-arcbolt' : 'arcbolt'
-  ensure(process.env[p.key], 'Missing environment variable ' + p.key)
-  return process.env[p.key]
-}
-
-export async function catalog(p) {
-  const result = await fetch(p.url + '/models', {
-    signal: AbortSignal.timeout(10000),
-    redirect: 'error',
-    headers: { Authorization: 'Bearer ' + apiKey(p), 'User-Agent': 'Arcbolt/2' },
-  })
-  ensure(result.ok, 'Model catalog returned HTTP ' + result.status + '. You can also enter an ID manually.')
-  const data = (await result.json()).data
-  ensure(Array.isArray(data), 'Expected an OpenAI-compatible model catalog')
-  return data
-    .slice(0, 500)
-    .filter((x) => typeof x.id === 'string')
-    .map((x) => x.id)
-}
+export const catalog = catalogData
 
 const schema = { type: 'string' }
 const number = { type: 'integer' }
@@ -160,7 +142,9 @@ export async function runGateway({
   runId,
   focus = [],
 }) {
-  const { Agent, streamSimple } = await import('./runtime.mjs')
+  const { Agent, streamSimple, streamResponses, streamMessages } = await import('./runtime.mjs')
+  const stream =
+    p.protocol === 'responses' ? streamResponses : p.protocol === 'messages' ? streamMessages : streamSimple
   signal.throwIfAborted()
   let source = ''
   for (const path of focus) {
@@ -168,13 +152,18 @@ export async function runGateway({
     source += '\n--- ' + path + ' ---\n' + full + '\n'
     ensure(source.length <= 48000, 'Select fewer files. Focus mode accepts 48,000 characters total.')
   }
-  const key = apiKey(p)
+  const key = accessKey(p) || 'arcbolt'
   const model = {
     id: p.model,
     name: p.model,
-    api: 'openai-completions',
+    api:
+      p.protocol === 'responses'
+        ? 'openai-responses'
+        : p.protocol === 'messages'
+          ? 'anthropic-messages'
+          : 'openai-completions',
     provider: 'arcbolt',
-    baseUrl: p.url,
+    baseUrl: p.protocol === 'messages' ? p.url.replace(/\/v1$/, '') : p.url,
     reasoning: false,
     input: ['text'],
     contextWindow: 64000,
@@ -182,7 +171,7 @@ export async function runGateway({
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     ...(p.url === hubURL ? hubModel(p.model) : {}),
     compat: { supportsStore: false, supportsDeveloperRole: false, maxTokensField: 'max_tokens' },
-    ...(p.url === deepURL ? deepModel(p.model) : {}),
+    ...(p.url === deepURL && (!p.protocol || p.protocol === 'chat') ? deepModel(p.model) : {}),
   }
   model.maxTokens = Math.min(p.output || 8192, model.maxTokens)
   const turnLimit = p.turns || 32
@@ -202,13 +191,13 @@ export async function runGateway({
         : 'You are coding in a private Git candidate. Read the relevant implementation, then edit promptly. Use targeted searches for tests. Avoid reading the same code twice. Do not expand scope. External verification will provide actionable feedback after your turn.',
     },
     streamFn: (model, context, options) =>
-      streamSimple(model, context, {
+      stream(model, context, {
         ...options,
         apiKey: key,
         maxRetries: 0,
         maxTokens: model.maxTokens,
         fetch: (url, init) => fetch(url, { ...init, redirect: 'error' }),
-        headers: { 'User-Agent': 'Arcbolt/2', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
+        headers: { 'User-Agent': 'Arcbolt/3', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
       }),
     toolExecution: 'sequential',
     finishTurn: ({ message }) => {

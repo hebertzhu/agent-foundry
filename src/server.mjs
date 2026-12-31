@@ -1,3 +1,7 @@
+import { toolSetup, useTool } from './tools.mjs'
+import { publicPlan } from './plan.mjs'
+import { maxDocument } from './library.mjs'
+import { generate } from './connections.mjs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
@@ -12,6 +16,24 @@ import { projectSkills, skillText, issue } from './context.mjs'
 import { tasks, installTask, replay } from './practice.mjs'
 import { inspect, pickFolder } from './projects.mjs'
 
+const bundles = new Map()
+async function studioPart(name) {
+  if (!bundles.has(name))
+    bundles.set(
+      name,
+      readFile(new URL('../web/' + name, import.meta.url))
+        .catch(async (e) => {
+          if (e.code !== 'ENOENT') throw e
+          const { buildPart } = await import('../scripts/studio.mjs')
+          return (await buildPart(name.slice(0, -3))).bytes
+        })
+        .catch((e) => {
+          bundles.delete(name)
+          throw e
+        }),
+    )
+  return bundles.get(name)
+}
 let editor
 async function loadEditor() {
   try {
@@ -36,6 +58,7 @@ const mime = {
   html: 'text/html; charset=utf-8',
   css: 'text/css; charset=utf-8',
   mjs: 'text/javascript; charset=utf-8',
+  js: 'text/javascript; charset=utf-8',
   svg: 'image/svg+xml',
   webp: 'image/webp',
   woff2: 'font/woff2',
@@ -44,6 +67,58 @@ const mime = {
 
 async function route(w, name, data) {
   switch (name) {
+    case 'tool-setup':
+      return toolSetup(w, data)
+    case 'tool-use':
+      return useTool(w, data)
+    case 'method-add': {
+      const item = w.methods.add(data)
+      w.notify()
+      return item
+    }
+    case 'method-remove':
+      w.methods.delete(data.id)
+      w.notify()
+      return
+    case 'overview':
+      return {
+        ...w.state(),
+        methods: w.methods.list(),
+        tools: w.config.tools || [],
+        documents: w.docs.list(),
+        workflows: w.workflows.list(),
+        damaged: w.docs.bad + w.workflows.bad + w.methods.bad,
+      }
+    case 'document':
+      return w.docs.read(data.id)
+    case 'document-save': {
+      const item = w.docs.save(data)
+      w.notify()
+      return item
+    }
+    case 'document-remove': {
+      const associated = w.workflows.list().filter((j) => j.scope === data.id)
+      ensure(
+        !associated.some((j) => ['queued', 'running', 'stopping'].includes(j.state)),
+        'Stop active work first.',
+      )
+      w.docs.remove(data.id, data.revision)
+      for (const j of associated) w.workflows.forget(j.id)
+      w.notify()
+      return
+    }
+    case 'flow-create':
+      return w.workflows.launch(data)
+    case 'flow':
+      return publicPlan(w.workflows.get(data.id), true)
+    case 'flow-stop':
+      return w.workflows.stop(data.id)
+    case 'flow-resume':
+      return w.workflows.resume(data)
+    case 'flow-review':
+      return w.workflows.resolve(data.id, data.result)
+    case 'flow-remove':
+      return w.workflows.forget(data.id)
     case 'state':
       return w.state()
     case 'skills': {
@@ -75,7 +150,20 @@ async function route(w, name, data) {
     case 'hub':
       return discover()
     case 'models':
-      return catalog(profileData({ ...data, kind: 'gateway' }, '', true))
+    case 'probe': {
+      const p = profileData({ ...data, kind: 'gateway' }, data.id || '', name === 'models')
+      const start = Date.now()
+      if (name === 'models') return catalog(p, data.secret)
+      const r = await generate(
+        p,
+        'Reply with the single word OK.',
+        AbortSignal.timeout(45000),
+        500,
+        data.secret,
+      )
+      ensure(r.text?.trim(), 'The provider returned no text.')
+      return { ms: Date.now() - start, usage: r.usage }
+    }
     case 'parallel':
       return w.parallel(data.value)
     case 'start':
@@ -154,7 +242,7 @@ async function receive(req) {
   const chunks = []
   for await (const chunk of req) {
     size += chunk.length
-    ensure(size < 2500000, 'Request too large')
+    ensure(size <= (req.url === '/api/document-save' ? maxDocument : 2500000), 'Request too large')
     chunks.push(chunk)
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
@@ -184,7 +272,8 @@ export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
         return
       }
       if (req.method === 'GET') {
-        const name = path === '/' ? 'index.html' : path.slice(1)
+        const page = path.split('?')[0]
+        const name = page === '/' ? 'index.html' : page === '/code' ? 'code.html' : page.slice(1)
         const ext = name.split('.').pop()
         if (!Object.hasOwn(mime, ext) || !/^[\w-]+(?:\/[\w-]+)?\.[a-z0-9]+$/.test(name)) {
           res.writeHead(404).end()
@@ -196,8 +285,10 @@ export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
             editor = null
             throw e
           }))
+        else if (/^(studio|office|publish|pdf)\.js$/.test(name)) file = await studioPart(name)
         else file = await readFile(new URL('../web/' + name, import.meta.url))
-        if (name === 'index.html') file = file.toString('utf8').replace('STYLE_NONCE', nonce)
+        if (name === 'index.html' || name === 'code.html')
+          file = file.toString('utf8').replace('STYLE_NONCE', nonce)
         res.writeHead(200, { 'Content-Type': mime[ext] }).end(file)
         return
       }

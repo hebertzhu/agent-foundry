@@ -1,0 +1,876 @@
+import { addMethod } from './methods.mjs'
+import { id, t, esc, fmt, cut, zh, ranked, timestamp, requireThat } from './common.mjs'
+import { api } from './storage.mjs'
+import {
+  btn,
+  mini,
+  icon,
+  field,
+  label,
+  area,
+  submit,
+  cancel,
+  select,
+  check,
+  $,
+  dialog,
+  formValues,
+  confirmAction,
+  close,
+  toast,
+  problem,
+  localGet,
+  localSet,
+} from './ui.mjs'
+import { findPresets, presets, snapshot, apiNames, aliases, exportProfile } from './presets.mjs'
+import { download } from './delivery.mjs'
+import { makeText, allowSources } from './inputs.mjs'
+import {
+  aims,
+  availableAims,
+  scopeHTML,
+  plannedHTML,
+  previewSettings,
+  suggestedGoal,
+  newTasks,
+} from './planning.mjs'
+
+export const badges = () => ({
+  queued: t('Queued', '排队中'),
+  pending: t('Next', '待执行'),
+  running: t('Working', '执行中'),
+  waiting: t('Your approval', '等你确认'),
+  review: t('Review draft', '待审阅'),
+  closed: t('Reviewed', '已审阅'),
+  failed: t('Needs attention', '需处理'),
+  done: t('Complete', '完成'),
+  stopped: t('Stopped', '已停止'),
+  interrupted: t('Interrupted', '中断'),
+  stopping: t('Stopping', '停止中'),
+})
+const roles = () => ({
+  draft: t('Draft', '起草'),
+  analysis: t('Analyze', '分析'),
+  counter: t('Check assumptions', '核对假设'),
+  custom: t('Subtask', '子任务'),
+  combine: t('Combine', '整合'),
+  review: t('Review & revise', '复核修订'),
+})
+const modes = () => ({
+  solo: t('Draft only', '单模型起草'),
+  review: t('Draft → Review', '起草 → 复核'),
+  team: t('Parallel analysis → Combine → Review', '分工分析 → 整合 → 复核'),
+  custom: t('Custom assignments', '自定分工'),
+})
+const status = (state) => '<span class="status s-' + state + '">' + esc(badges()[state] || state) + '</span>'
+const amount = (n) => (n == null ? t('Unknown', '未知') : '$' + n.toFixed(5))
+const host = (p) => (p.url ? new URL(p.url).host : t('Signed-in CLI', '已安装命令行'))
+const usable = (s) => s.info.profiles.filter((p) => p.kind !== 'acp' && p.available)
+const choices = (s) =>
+  Object.fromEntries(
+    usable(s).map((p) => [p.id, p.name + (p.model ? ' · ' + p.model : '') + ' · ' + host(p)]),
+  )
+const toolHint = () =>
+  t(
+    'Only connect a server you trust. Local commands have your user permissions. Each tool call is manual.',
+    '只连接信任的服务。本机进程拥有你的用户权限，每次调用工具都由你手动确认。',
+  )
+
+export function providers(s) {
+  const profiles = s.info.profiles,
+    list = s.info.workflows
+  const calls = list.reduce((n, j) => n + j.calls, 0)
+  const known = list.filter((j) => j.cost != null)
+  const total = known.reduce((n, j) => n + j.cost, 0)
+  const tools = s.info.tools || []
+  return `<section class="pane"><div class="row between wrap"><h1>${t('Models & tools', '模型与工具')}</h1>
+  <div class="toolbar">${btn('portable', 'Upload', t('Import', '导入'))}${btn('connection', 'Plus', t('Add connection', '添加连接'), { c: 'primary' })}</div></div>
+  <p class="muted">${t('Use a CLI you already have or connect a model. API keys entered here expire when the local server closes.', '可以沿用已安装的命令行，或接入模型。在这里填写的密钥只在本机服务运行期间有效。')}</p>
+  <div class="list">${profiles
+    .map(
+      (
+        p,
+      ) => `<div class="list-row profile"><div class="prefix">${icon(p.kind === 'gateway' ? 'Network' : 'SquareTerminal', 20)}</div>
+    <div class="expand"><strong>${esc(p.name)} <small>${esc(p.kind === 'gateway' ? apiNames[p.protocol || 'chat'] : p.kind)}</small></strong>
+    <small>${esc([p.model, host(p), p.temporary ? t('Session key', '临时密钥') : p.key].filter(Boolean).join(' · '))}</small></div>
+    <span class="status ${p.available ? 's-done' : 's-pending'}">${p.available ? (p.kind === 'gateway' ? t('Configured', '已配置') : t('Installed', '已检测')) : t('Unavailable', '未就绪')}</span>
+    <div class="toolbar">${p.kind === 'gateway' ? mini('edit-connection', 'Pencil', t('Edit or test', '编辑或测试'), { id: p.id }) + mini('export-connection', 'Download', t('Export without key', '导出无密钥设置'), { id: p.id }) : mini('code-settings', 'Settings', t('CLI settings', '命令行配置'))}</div>
+    </div>`,
+    )
+    .join('')}</div>
+  <h2>${t('Document tasks', '文档任务用量')}</h2>
+  <div class="callout"><strong>${fmt(calls)} ${t('attempts', '次尝试')} · ${t('Estimated', '预估花费')} ${known.length ? amount(total) : t('Unknown', '未知')}</strong><p>${t('Cost covers only jobs with complete usage and entered rates. Failed calls may be billed. CLI logins are managed externally.', '费用只含用量完整且已填费率的任务，失败也可能计费。命令行登录由对应客户端管理。')}</p>${btn('flows', 'History', t('Review attempts', '查看各次调用'), { c: 'textual' })}</div>
+  <div class="row between wrap"><h2>MCP ${t('tools', '工具')}</h2>${btn('tool-edit', 'Plus', t('Add server', '添加服务'))}</div>
+  <p class="muted">${toolHint()}</p>
+  <div class="list">${tools.map((x) => `<div class="list-row"><div class="expand"><strong>${esc(x.name)}</strong><small>${esc(x.url || x.command)}</small></div>${btn('tool-list', 'ListChecks', t('List tools', '列出工具'), { data: { id: x.id } })}${mini('tool-edit', 'Pencil', t('Edit', '编辑'), { id: x.id })}</div>`).join('')}</div>
+  <div class="row between wrap"><h2>${t('Code & integration', '代码与集成')}</h2>${btn('code-settings', 'Settings', t('CLI, ACP & Hugging Face', '命令行、ACP 与 Hugging Face'))}</div></section>`
+}
+export function presetResults(q = '') {
+  return (
+    findPresets(q)
+      .map((p) =>
+        btn('preset', '', p.name === 'Custom' ? t('Custom endpoint', '自定义地址') : p.name, {
+          c: 'preset',
+          data: { index: p.index },
+          after: icon('ChevronRight', 14),
+        }),
+      )
+      .join('') || '<p>' + t('No match. Try Custom.', '没有匹配项，请试试自定义地址。') + '</p>'
+  )
+}
+export function connectionForm(s, p) {
+  s.profile = p
+  if (!p)
+    return dialog(
+      t('Add a connection', '添加连接'),
+      field(
+        'preset-query',
+        '',
+        'type="search" autofocus placeholder="' +
+          t('Find a provider or gateway', '搜索模型、供应商和网关') +
+          '" aria-label="' +
+          t('Find a provider', '搜索供应商') +
+          '"',
+      ) +
+        '<div class="preset-grid" id="preset-list">' +
+        presetResults() +
+        '</div>',
+    )
+  const price = 'type="number" min="0" max="100000" step="any"'
+  const attr = 'autocomplete="off" spellcheck="false"'
+  const html = `<div class="properties"><div class="pair">${label(t('Display name', '显示名称'), field('name', p.name === 'Custom' ? '' : p.name, 'required maxlength="56" autofocus'))}
+    ${label(t('Protocol', '协议'), select('protocol', apiNames, p.protocol || 'chat'))}</div>
+    ${label('Base URL', field('url', p.url, 'type="url" required placeholder="https://…/v1" ' + attr), t('Only send credentials to the service that issued the key.', '请确认域名，密钥只能发往签发它的服务。'))}
+    ${label(t('Session API key', '本次启动使用的 API Key'), field('secret', '', 'type="password" autocomplete="new-password" maxlength="8192" placeholder="' + (p.temporary ? t('Saved for this session', '本次启动已保存') : t('Optional for local models', '本机免密模型可不填')) + '"'), t('Kept in server memory until exit. Never exported.', '仅保存在当前进程内存，退出失效，不随设置导出。'))}
+    ${p.temporary ? check('clearSecret', t('Forget session key when saving', '保存时清除当前临时密钥')) : ''}
+    ${label(t('Or environment variable', '或使用环境变量名'), field('key', p.key, 'placeholder="ARCBOLT_KEY_TEAM" ' + attr), t('ARCBOLT_KEY_* or DEEPSEEK_API_KEY / HF_TOKEN for the official service.', '可填 ARCBOLT_KEY_*。DeepSeek、HF 官方地址也可用对应的 DEEPSEEK_API_KEY 或 HF_TOKEN。'))}
+    <div class="row model-picker"><div class="expand">${label(t('Model ID', '模型 ID'), field('model', p.model, 'maxlength="180" required ' + attr))}</div>${btn('models', 'RefreshCcw', t('Load models', '拉取模型'))}</div>
+    <div id="model-list"></div>
+    <details><summary>${t('Limits, pricing & coding', '限制、价格和编程设置')}</summary><div class="pair">${label(t('Input USD / 1M', '输入美元 / 百万 token'), field('priceIn', p.priceIn ?? '', price))}
+    ${label(t('Output USD / 1M', '输出美元 / 百万 token'), field('priceOut', p.priceOut ?? '', price))}</div>
+    <div class="pair">${label(t('Max output per call', '单次最大输出'), field('output', p.output || 8192, 'type="number" min="256" max="32768"'))}
+    ${label(t('Coding calls / turn', '每轮编程请求上限'), field('turns', p.turns || 24, 'type="number" min="1" max="100"'))}</div>
+    ${label(t('DeepSeek coding effort', 'DeepSeek 编程推理'), select('thinking', { off: t('Off', '关'), low: t('Low', '低'), high: t('High', '高'), max: t('Maximum', '最高') }, p.thinking || 'off'))}
+    ${check('magpie', t('Send session ID to local Magpie', '向本机 Magpie 传递会话编号'), p.magpie)}</details>
+    <p class="muted" role="status" id="probe-result">${t('A live test sends one short request and may cost money.', '连通测试将发送一条极短请求，可能产生费用。')}</p></div>`
+  dialog(
+    p.id ? t('Edit connection', '编辑连接') : t('Connect model', '连接模型'),
+    html,
+    (p.id ? mini('remove-connection', 'Trash2', t('Delete', '删除'), { id: p.id }) : '') +
+      btn('probe', 'Activity', t('Test live', '连通测试')) +
+      submit(t('Save', '保存')),
+    { form: 'connection' },
+  )
+}
+function connectionData(s) {
+  const data = formValues($('dialog').querySelector('form'))
+  const changed = s.profile.url !== data.url?.trim() || (s.profile.protocol || 'chat') !== data.protocol
+  if (data.secret && data.key)
+    throw Error(t('Choose either a session key or an environment name.', '临时密钥和环境变量请选择一项。'))
+  return {
+    ...data,
+    id: s.profile.id || '',
+    kind: 'gateway',
+    magpie: !!data.magpie,
+    clearSecret: !!data.clearSecret || Boolean(data.key) || changed,
+    sessionOnly: !!data.secret || (!data.key && !!s.profile.sessionOnly),
+  }
+}
+function modelList(s, q = '') {
+  const items = ranked(s.models, q, (x) => x + ' ' + (snapshot(x)?.base || ''), 90)
+  return (
+    items
+      .map((x) =>
+        btn('use-model', '', x, {
+          c: 'model-result',
+          data: { model: x },
+          after: snapshot(x) ? '<small>' + esc(snapshot(x).date) + '</small>' : '',
+        }),
+      )
+      .join('') || '<p>' + t('No matching model.', '没有匹配的模型。') + '</p>'
+  )
+}
+export function history(s) {
+  return `<section class="pane"><h1>${t('AI tasks', 'AI 任务')}</h1><p class="muted">${t('Open a task to see the evidence, attempts, reviewer and result.', '打开任务，查看模型使用的依据、每次尝试、复核和结果。')}</p>
+  <div class="list">${s.info.workflows.map((j) => `<div class="list-row"><button class="fill" data-do="open-flow" data-id="${j.id}">${icon('Workflow', 20)}<div><strong>${esc(j.title)}</strong><small>${timestamp(j.updated)} · ${modes()[j.mode]} · ${j.calls} ${t('attempts', '次尝试')}</small></div>${status(j.state)}</button>${!['running', 'queued', 'stopping'].includes(j.state) ? mini('delete-flow', 'Trash2', t('Delete', '删除'), { id: j.id }) : ''}</div>`).join('') || '<div class="empty">' + t('Open a report and choose Ask AI to start.', '打开一份成果，点「请 AI 协助」即可开始。') + '</div>'}</div></section>`
+}
+export function assignment(s, options = {}) {
+  const d = s.report,
+    who = choices(s),
+    ids = Object.keys(who)
+  if (!ids.length)
+    return dialog(
+      t('Connect a model', '连接模型'),
+      '<p>' +
+        t(
+          'You can keep working locally without a model. Connect a provider when you want a draft or a second review.',
+          '本机整理无需模型。需要 AI 帮助撰写或复核时，再添加一个连接。',
+        ) +
+        '</p>',
+      cancel() + btn('providers', 'SlidersHorizontal', t('Models & tools', '模型与工具'), { c: 'primary' }),
+    )
+  const prefs = localGet('roles-' + d.id, {})
+  const opt = s.prompts
+  const front = ids.includes(prefs.primary) ? prefs.primary : ids[0]
+  const second = ids.includes(prefs.reviewer) ? prefs.reviewer : ids[1] || front
+  const outputs = availableAims(s)
+  const purpose = outputs[options.purpose] ? options.purpose : outputs.brief ? 'brief' : 'write'
+  s.purpose = purpose
+  s.firstAsk = options.initial || false
+  const parts = [0, 1, 2, 3]
+    .map(
+      (i) =>
+        `<div class="pair">${label(t('Assignment ', '分工 ') + (i + 1), field('part' + i, '', 'maxlength="550" placeholder="' + (i === 0 ? t('Summarize findings', '归纳发现') : i === 1 ? t('Find conflicting evidence', '找出矛盾证据') : t('Optional', '可选')) + '"'))}${label(t('Connection', '使用连接'), select('role' + i, who, i % 2 ? second : front))}</div>`,
+    )
+    .join('')
+  const html = `<div class="properties">
+  ${label(t('Output', '希望得到什么？'), select('purpose', outputs, purpose))}
+  ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || suggestedGoal(purpose), 'rows="3" required maxlength="4000" autofocus'))}
+  ${options.previous ? label(t('Earlier draft to include', '一并发送的原草案'), area('previous', options.previous, 'rows="4" maxlength="10000"')) : ''}
+  <div class="row wrap">${Object.entries(opt)
+    .map(([id, o]) => btn('fill-prompt', 'Bookmark', o.name, { data: { id }, c: 'meta' }))
+    .join('')}${btn('keep-prompt', 'Plus', t('Save prompt', '保存提示词'), { c: 'textual', size: 14 })}</div>
+  ${s.teams.length ? '<div class="row wrap team-presets"><small>' + t('Use a saved team', '使用已存分工') + '</small>' + s.teams.map((team) => btn('use-team', 'Users', team.name, { data: { id: team.id }, c: 'meta' })).join('') + '</div>' : ''}
+  ${label(t('Workflow', '工作方式'), select('mode', modes(), prefs.mode || 'solo'))}
+  <div class="pair">${label(t('Writer', '主笔'), select('primary', who, front))}<div id="reviewer">${label(t('Reviewer', '复核'), select('reviewer', who, second))}</div></div>
+  <div id="part-list">${parts}</div>
+  <div id="manual">${check('gate', t('Pause for my approval before combining', '整合前等我确认'), true)}</div>
+  <div class="pair">${label(t('If a step fails', '失败后交给'), select('fallback', { '': t('No fallback', '不切换'), ...who }, prefs.fallback || ''))}
+  ${label(t('Attempts per step', '每步最多尝试'), select('attempts', { 1: '1', 2: '2', 3: '3' }, prefs.attempts || 1))}</div>
+  <details><summary>${t('Save this workflow', '保存这套分工')}</summary>
+  <div class="row wrap">${label(t('Name', '分工名称'), field('team-name', '', 'maxlength="120"'))}${btn('keep-team', 'Bookmark', t('Save team', '保存分工'))}</div>
+  <small>${t('Saves roles, connection choices and retry settings on this computer. Review destinations each time.', '保存角色分工、所选连接和重试方式，不保留材料与本次需求。每次执行前请核对去向。')}</small>
+  </details>
+  <details><summary>${t('Estimated budget & timeout', '估算预算与超时')}</summary>
+    <div class="pair">${label(t('Estimated USD ceiling', '预估美元上限'), field('budget', '', 'type="number" min="0.00001" step="any"'), t('Requires prices. Estimates only, cannot cap provider bills.', '需填费率。估算不能限制供应商账单。'))}
+    ${label(t('Seconds / attempt', '每次超时秒数'), field('timeout', 180, 'type="number" min="10" max="1800"'))}</div>
+    ${label(t('Max output tokens per API request', '每次 API 最大输出 token'), field('output', 2200, 'type="number" min="300" max="8192"'))}</details>
+   <div id="send-controls">${scopeHTML(s, purpose)}</div>
+   <div class="callout" role="status" id="scope-review"></div>
+   ${check('consent', t('I allow these targets to process the request, selected evidence and intermediate drafts. CLI tools use their own configuration and may access this computer.', '同意以下连接处理需求、选中材料和中间草案。命令行沿用自身配置，可能访问本机。').replace('以下', '上述'), false, 'required')}</div>`
+  dialog(t('Ask AI', '请 AI 协助'), html, cancel() + submit(t('Run', '开始执行'), 'Play'), {
+    form: 'launch',
+    c: 'medium',
+  })
+  scopeReview(s)
+}
+function planValues(s) {
+  const form = $('dialog').querySelector('form')
+  const data = formValues(form)
+  const mode = data.mode
+  const parts = Array.from({ length: 4 }, (_, i) => ({
+    task: data['part' + i]?.trim(),
+    profile: data['role' + i],
+  })).filter((o) => o.task)
+  const stepCount = mode === 'solo' ? 1 : mode === 'review' ? 2 : mode === 'team' ? 4 : parts.length + 2
+  return {
+    scope: s.report.id,
+    purpose: data.purpose,
+    previous: data.previous || '',
+    mode,
+    parts: mode === 'custom' ? parts : [],
+    goal: data.goal,
+    primary: data.primary,
+    reviewer: mode === 'solo' ? '' : data.reviewer,
+    gate: !!data.gate,
+    fallback: data.fallback,
+    attempts: +data.attempts,
+    cap: stepCount * Number(data.attempts),
+    budget: data.budget,
+    timeout: data.timeout,
+    output: data.output,
+    zh,
+    sources: s.toSend.filter((e) => data['send-' + e.key]),
+  }
+}
+function scopeReview(s) {
+  const v = planValues(s)
+  $('reviewer').hidden = v.mode === 'solo'
+  $('manual').hidden = !['team', 'custom'].includes(v.mode)
+  $('part-list').hidden = v.mode !== 'custom'
+  const ids = [
+    ...new Set([v.primary, v.reviewer, v.fallback, ...v.parts.map((p) => p.profile)].filter(Boolean)),
+  ]
+  const endpoints = ids.map((i) => choices(s)[i])
+  const previous = formPrevious()
+  function formPrevious() {
+    const box = $('dialog').querySelector('[name=previous]')
+    if (box) box.closest('label').hidden = box.disabled = !['write', 'brief'].includes(v.purpose)
+    return box && !box.disabled && box.value.trim()
+  }
+  $('scope-review').innerHTML =
+    '<strong>' +
+    (v.purpose === 'write'
+      ? t('Request only · up to ', '起草内容 · 最多 ')
+      : v.sources.length + t(' selected · up to ', ' 份选中 · 最多 ')) +
+    v.cap +
+    t(' attempts', ' 次尝试') +
+    '</strong>' +
+    (previous ? '<p>' + t('Includes an earlier draft.', '含上方的原草稿。') + '</p>' : '') +
+    '<p>' +
+    endpoints.map(esc).join('<br>') +
+    '</p><small>' +
+    t(
+      'API steps make one request per attempt. A CLI call can use more.',
+      'API 每次尝试发一条请求，CLI 内部可能产生多次请求。',
+    ) +
+    '</small>'
+}
+export const activeJobs = (j) => ['running', 'queued', 'stopping'].includes(j.state)
+function progressHTML(j, report) {
+  const lines = j.nodes
+    .map(
+      (
+        n,
+      ) => `<div class="step"><div class="row between"><strong>${esc(n.task || roles()[n.role])}</strong>${status(n.state)}</div>
+    <small>${esc(j.profiles[n.profile])}</small>
+    ${n.attempts.map((a) => `<p class="attempt">${esc(a.label)} · ${a.ms == null ? '…' : (a.ms / 1000).toFixed(1) + 's'} · ${a.input == null ? t('Usage unknown', '用量未知') : fmt(a.input) + ' / ' + fmt(a.output) + ' tokens'}${a.error ? ' · ' + esc(a.error) : ''}</p>`).join('')}
+    ${
+      n.result
+        ? '<details ' +
+          (n === j.nodes.at(-1) || j.state === 'waiting' ? 'open' : '') +
+          '><summary>' +
+          t('Read output', '查看内容') +
+          '</summary>' +
+          plannedHTML(j, n, report) +
+          n.result.sections
+            .map(
+              (x, i) =>
+                '<p class="pre">' +
+                esc(x.text) +
+                '</p>' +
+                (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
+                '<div class="row wrap">' +
+                x.refs
+                  .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
+                  .join('') +
+                '</div>' +
+                (n.result.notes.find((item) => item.section === i + 1)
+                  ? '<p class="warning">' +
+                    t(
+                      'Compare numbers to originals, including rounding',
+                      '下列数字未直接匹配原文，需核对舍入或推算',
+                    ) +
+                    ' · ' +
+                    esc(n.result.notes.find((item) => item.section === i + 1).numbers.join(', ')) +
+                    '</p>' +
+                    (n.result.notes.find((item) => item.section === i + 1).hints || [])
+                      .map(
+                        (f) =>
+                          '<p class="arithmetic">' +
+                          t('Possible calculation', '可供核对的算式') +
+                          ' · ' +
+                          esc(f) +
+                          '</p>',
+                      )
+                      .join('')
+                  : ''),
+            )
+            .join('') +
+          '</details>'
+        : ''
+    }
+    </div>`,
+    )
+    .join('')
+  const help = {
+    analysis: t(
+      'Preview calculated locally from the suggested columns. Check the filters before accepting.',
+      '按建议的字段在本机复算。采用前请核对指标、单位和筛选条件。',
+    ),
+    actions: t('Check each assignment before adding tasks.', '请逐条核对负责人、日期和原文。'),
+    write: t('Written without source files. Review all details.', '本次起草未附带资料，请核对所有内容。'),
+  }
+  return `<p class="pre">${esc(j.goal)}</p><div class="row wrap">${status(j.state)}<small>${j.calls} / ${j.cap} ${t('attempts', '次尝试')} · ${t('Estimated', '估算')} ${amount(j.cost)}</small></div>
+  ${j.error ? '<p class="warning">' + esc(j.error) + '</p>' : ''}
+  <div id="read-ref"></div>${lines}<p class="muted">${help[j.purpose] || t('Citation IDs were checked. Confirm the meaning and numbers before using the draft.', '系统检查了引用编号。采用前请核对原文、数字和含义。')}</p>`
+}
+export async function viewFlow(s, id, update = false) {
+  const job = await api('flow', { id })
+  if (update && (!$('dialog').open || s.flow?.id !== id || !$('flow-state'))) return
+  if (update && job.updated === s.flow.updated) return
+  s.flow = job
+  const active = activeJobs(job),
+    waiting = job.state === 'waiting'
+  const actionable = ['failed', 'stopped', 'interrupted', 'waiting'].includes(job.state)
+  const fields = actionable
+    ? label(
+        t('Instructions for the remaining steps', '给后续步骤的补充要求'),
+        area('feedback', job.feedback, 'maxlength="1500" rows="3"'),
+      ) +
+      (!waiting
+        ? label(
+            t('Change remaining steps to', '剩余步骤改用'),
+            select('primary', { '': t('Keep current targets', '保留原连接'), ...choices(s) }, ''),
+            t(
+              'A new choice sends the selected evidence and prior drafts to that connection.',
+              '更换连接后，选中的材料和现有草稿会发往新连接。',
+            ),
+          ) +
+          label(
+            t('Allow extra attempts', '允许追加尝试'),
+            field('extra', '2', 'type="number" min="0" max="12"'),
+          )
+        : '')
+    : ''
+  const footer = active
+    ? btn('stop-flow', 'Square', t('Stop', '停止'), { c: 'danger', data: { id } })
+    : actionable
+      ? submit(waiting ? t('Approve & combine', '确认并整合') : t('Resume', '继续执行'), 'Play')
+      : job.state === 'review'
+        ? btn('dismiss-flow', '', t('Discard draft', '放弃草案'), { data: { id } }) +
+          btn('accept-flow', 'Check', t('Add to report', '加入成果'), { c: 'primary', data: { id } })
+        : btn('close', 'Check', t('Done', '完成'), { c: 'primary' })
+  const linked = s.report?.id === job.scope ? s.report : null
+  const replace =
+    job.state === 'review' && linked && job.purpose === 'analysis' && linked.views.length
+      ? check(
+          'replace-views',
+          t('Replace current analyses (undo available)', '替换当前分析（可以撤销）'),
+          false,
+        )
+      : ''
+  const scroll = update ? $('dialog').querySelector('.dlg-body')?.scrollTop || 0 : 0
+  dialog(
+    aims()[job.purpose] + ' · ' + modes()[job.mode],
+    '<div id="flow-state">' + progressHTML(job, linked) + '</div>' + replace + fields,
+    footer,
+    { form: 'resume', c: 'medium' },
+  )
+  if (update) $('dialog').querySelector('.dlg-body').scrollTop = scroll
+}
+export async function refreshFlow(s) {
+  if ($('flow-state') && s.flow && activeJobs(s.flow)) return viewFlow(s, s.flow.id, true)
+}
+
+function editTool(s, x = {}) {
+  s.editTool = x
+  dialog(
+    t('MCP server', 'MCP 服务'),
+    '<p class="warning">' +
+      toolHint() +
+      '</p>' +
+      label(t('Name', '名称'), field('name', x.name, 'required maxlength="80" autofocus')) +
+      label(
+        t('Transport', '连接方式'),
+        select(
+          'tool-mode',
+          { http: 'Streamable HTTP', stdio: t('Local program', '本机程序') },
+          x.mode || 'http',
+        ),
+      ) +
+      label(
+        t('URL or command, no secrets', '地址或命令，不要包含密钥'),
+        field('target', x.url || x.command, 'required maxlength="1000"'),
+      ),
+    (x.id ? mini('tool-remove', 'Trash2', t('Delete', '删除'), { id: x.id }) : '') +
+      cancel() +
+      submit(t('Save only', '仅保存')),
+    { form: 'tool' },
+  )
+}
+async function listTools(s, item) {
+  s.tool = item
+  const target = item.url || item.command
+  const title = t('Allow tool discovery?', '允许列出工具？')
+  confirmAction(title, toolHint() + '\n\n' + target, async () => {
+    toast(t('Connecting…', '正在连接…'))
+    const tools = await api('tool-use', { id: item.id, target, confirm: true })
+    s.tools = tools
+    const rows = tools
+      .map((x, i) =>
+        btn('tool-config', 'Boxes', x.name, {
+          data: { i },
+          c: 'option',
+          tip: x.description,
+          after: icon('ChevronRight', 16),
+        }),
+      )
+      .join('')
+    dialog(item.name, rows || '<p>' + t('No tools returned.', '未返回工具。') + '</p>')
+  })
+}
+function toolConfig(s, i) {
+  const tool = s.tools[i]
+  s.pick = tool
+  dialog(
+    tool.name,
+    '<p>' +
+      esc(tool.description) +
+      '</p><pre>' +
+      esc(tool.inputSchema) +
+      '</pre>' +
+      label(t('Arguments (JSON)', '参数（JSON）'), area('args', '{}', 'rows="6" maxlength="8000"')) +
+      '<p class="warning">' +
+      esc(s.tool.url || s.tool.command) +
+      '</p>' +
+      check(
+        'approve',
+        t(
+          'I reviewed these arguments and allow this call, including any side effects.',
+          '我已核对参数，允许这次调用及其可能产生的操作。',
+        ),
+        false,
+        'required',
+      ),
+    cancel() + submit(t('Call once', '调用一次'), 'Play'),
+    { form: 'tool-run' },
+  )
+}
+export function agentEvents(s, { change, refresh, navigate, save, append, openReport, showHome }) {
+  const profile = (id) => s.info.profiles.find((x) => x.id === id)
+  const tool = (id) => s.info.tools.find((x) => x.id === id)
+  const actions = {
+    connection: () => connectionForm(s),
+    'edit-connection': ({ id }) => connectionForm(s, profile(id)),
+    preset: ({ index }) => connectionForm(s, presets[+index]),
+    'remove-connection': ({ id }) =>
+      confirmAction(
+        t('Delete connection?', '删除连接？'),
+        profile(id).name,
+        async () => {
+          await api('unprofile', { id })
+          await refresh()
+        },
+        t('Delete', '删除'),
+        true,
+      ),
+    'export-connection': ({ id }) =>
+      download(
+        'connection.arcbolt.json',
+        new Blob([JSON.stringify(exportProfile(profile(id)), null, 2)], { type: 'application/json' }),
+      ),
+    models: async () => {
+      const values = connectionData(s)
+      const target = $('model-list')
+      target.textContent = t('Loading…', '正在读取…')
+      try {
+        const list = await api('models', values)
+        if (target !== $('model-list')) return
+        s.models = list
+        target.innerHTML =
+          field(
+            'model-query',
+            '',
+            'type="search" aria-label="' +
+              t('Filter models', '筛选模型') +
+              '" placeholder="' +
+              list.length +
+              t(' models', ' 个模型') +
+              '"',
+          ) +
+          '<div id="matches">' +
+          modelList(s) +
+          '</div>'
+        target.querySelector('input').focus()
+      } catch (e) {
+        target.textContent = ''
+        throw e
+      }
+    },
+    'use-model': ({ model }) => {
+      $('dialog').querySelector('[name=model]').value = model
+      $('model-list').replaceChildren()
+    },
+    probe: async () => {
+      const target = $('probe-result')
+      target.textContent = t('Sending one short request…', '发送一条测试请求…')
+      try {
+        const got = await api('probe', connectionData(s))
+        target.textContent =
+          t('Connected', '已连通') +
+          ' · ' +
+          got.ms +
+          ' ms · ' +
+          (got.usage.input ?? '?') +
+          ' / ' +
+          (got.usage.output ?? '?') +
+          ' tokens'
+      } catch (e) {
+        target.textContent = t(
+          'Request failed. Check the endpoint and model.',
+          '请求失败，请核对地址与模型。',
+        )
+        throw e
+      }
+    },
+    ask: () => assignment(s),
+    'filter-scope': () => {
+      const form = $('dialog').querySelector('form')
+      const q = form.elements['scope-query'].value.trim()
+      $('send-controls').innerHTML = scopeHTML(s, form.elements.purpose.value, q)
+      form.elements.consent.checked = false
+      scopeReview(s)
+    },
+    'toggle-refs': () => {
+      const checks = [...document.querySelectorAll('.ref-toggle')],
+        on = !checks.every((c) => c.checked)
+      for (const c of checks) c.checked = on
+      $('dialog').querySelector('[name=consent]').checked = false
+      scopeReview(s)
+    },
+    'fill-prompt': ({ id }) => {
+      const n = $('dialog').querySelector('[name=goal]')
+      n.value = s.prompts[id].text
+      onInput(n)
+    },
+    'keep-prompt': async () => {
+      const text = $('dialog').querySelector('[name=goal]').value.trim()
+      if (!text) return
+      await addMethod(s, { schema: 'arcbolt.prompt/1', name: cut(text, 16), text })
+      $('dialog').querySelector('[data-do=keep-prompt] span').textContent = t('Saved locally', '已在本机保存')
+    },
+    'use-team': ({ id }) => {
+      const team = s.teams.find((x) => x.id === id),
+        who = choices(s)
+      requireThat(
+        team &&
+          [team.primary, team.reviewer, team.fallback, ...team.parts.map((p) => p.profile)]
+            .filter(Boolean)
+            .every((v) => who[v]),
+        t(
+          'A saved connection is unavailable. Check Models & tools first.',
+          '分工所需的连接已失效，请先检查「模型与工具」。',
+        ),
+      )
+      const fields = $('dialog').querySelector('form').elements
+      for (const key of ['mode', 'primary', 'reviewer', 'fallback', 'attempts']) fields[key].value = team[key]
+      if (!team.reviewer) fields.reviewer.value = team.primary
+      fields.gate.checked = team.gate
+      fields.consent.checked = false
+      for (let i = 0; i < 4; i++) {
+        fields['part' + i].value = team.parts[i]?.task || ''
+        fields['role' + i].value = team.parts[i]?.profile || team.primary
+      }
+      scopeReview(s)
+    },
+    'keep-team': async () => {
+      const name = $('dialog').querySelector('[name=team-name]').value.trim()
+      requireThat(name, t('Enter a name.', '请输入分工名称。'))
+      const v = planValues(s)
+      requireThat(
+        v.mode !== 'custom' || v.parts.length >= 2,
+        t('Add at least two assignments.', '至少填写两项分工。'),
+      )
+      await addMethod(s, { ...v, schema: 'arcbolt.team/1', name })
+      $('dialog').querySelector('[data-do=keep-team] span').textContent = t('Saved locally', '已在本机保存')
+    },
+    'open-flow': ({ id }) => viewFlow(s, id),
+    'stop-flow': async ({ id }) => {
+      await api('flow-stop', { id })
+      await viewFlow(s, id)
+    },
+    'delete-flow': ({ id }) =>
+      confirmAction(
+        t('Delete execution record?', '删除执行记录？'),
+        t(
+          'This deletes the stored task excerpts and outputs. Saved reports are unchanged.',
+          '将删除此任务的材料摘录和模型输出，保留已保存的成果。',
+        ),
+        async () => {
+          await api('flow-remove', { id })
+          await refresh()
+        },
+        t('Delete', '删除'),
+        true,
+      ),
+    'ref-detail': ({ key }) => {
+      const e = s.flow.sources.find((x) => x.key === key)
+      const box = $('read-ref')
+      box.innerHTML =
+        '<div class="callout"><strong>' +
+        esc(e.key + ' · ' + e.where) +
+        '</strong><p class="pre">' +
+        esc(e.text) +
+        '</p></div>'
+      box.scrollIntoView({ block: 'nearest' })
+    },
+    'dismiss-flow': async ({ id }) => {
+      await api('flow-review', { id, result: 'dismissed' })
+      close()
+      await refresh()
+    },
+    'accept-flow': async ({ id: jobId }) => {
+      const flow = s.flow
+      requireThat(flow?.id === jobId && flow.scope, t('Open the linked report first.', '请先打开对应成果。'))
+      if (s.report?.id !== flow.scope) {
+        await openReport(flow.scope)
+        return viewFlow(s, jobId)
+      }
+      const result = flow.nodes.at(-1).result
+      const last = flow.nodes.at(-1)
+      const d = s.report,
+        accepted = d.accepted || []
+      let target = ''
+      if (!accepted.includes(jobId) && !d.drafts.some((x) => x.id === jobId)) {
+        const track = (doc) => {
+          ;(doc.accepted ??= []).push(jobId)
+        }
+        if (result.views) {
+          const replace = $('dialog').querySelector('[name=replace-views]')?.checked
+          const newViews = previewSettings(d, result).map((x) => x.v)
+          requireThat(
+            (replace ? 0 : d.views.length) + newViews.length <= 12,
+            t('Up to 12 analyses. Remove older views first.', '最多 12 张分析表，请先删除旧分析。'),
+          )
+          target = '#v-' + newViews[0].id
+          change((doc) => {
+            track(doc)
+            doc.views = replace ? newViews : [...doc.views, ...newViews]
+          }, true)
+        } else if (result.items) {
+          const items = newTasks(d, flow)
+          requireThat(
+            items.length,
+            t(
+              'No new tasks found. Close the draft or review the existing list.',
+              '没有新的事项，可放弃草案或查看现有清单。',
+            ),
+          )
+          requireThat(d.actions.length + items.length <= 2000, t('Action list is full.', '行动清单已满。'))
+          change((doc) => {
+            track(doc)
+            doc.actions.push(...items)
+          })
+          target = '.actions-block'
+        } else {
+          const sections = result.sections.map((a) => ({
+            text: a.text,
+            formulas: a.formulas || [],
+            evidence: a.refs.map((key) => {
+              const e = flow.sources.find((e) => e.key === key)
+              return e.ref &&
+                !d.sources.some(
+                  (src) =>
+                    src.id === e.ref.source && (src.units || src.rows).some((r) => r.line === e.ref.line),
+                )
+                ? { ...e, ref: null }
+                : e
+            }),
+          }))
+          requireThat(d.drafts.length < 50, t('Remove an older draft first.', '请先删除一份旧草稿。'))
+          change((doc) => {
+            track(doc)
+            doc.drafts.push({
+              id: jobId,
+              by: last.attempts.at(-1).label,
+              sections,
+              ungrounded: flow.purpose === 'write',
+              stale: doc.updated > flow.created,
+            })
+          })
+          target = '.draft-section'
+        }
+      }
+      await save()
+      await api('flow-review', { id: jobId, result: 'accepted' })
+      close()
+      await refresh()
+      if (target)
+        Array.from(document.querySelectorAll(target))
+          .at(-1)
+          ?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    },
+    'tool-edit': ({ id }) => editTool(s, tool(id)),
+    'tool-list': ({ id }) => listTools(s, tool(id)),
+    'tool-config': ({ i }) => toolConfig(s, +i),
+    'tool-remove': async ({ id }) => {
+      await api('tool-setup', { id, remove: true })
+      close()
+      await refresh()
+    },
+    'tool-attach': async () => {
+      const input = makeText(s.tool.name + ' · ' + s.pick.name, s.toolText)
+      close()
+      await showHome()
+      s.sources = allowSources([...s.sources, input])
+      await navigate('new')
+    },
+  }
+  const forms = {
+    connection: async () => {
+      const x = connectionData(s)
+      if (!x.key && !x.secret && !x.sessionOnly && x.url.startsWith('https:')) x.sessionOnly = true
+      await api('profile', x)
+      close()
+      await refresh()
+      toast(t('Connection saved', '已保存连接'))
+    },
+    launch: async () => {
+      const data = planValues(s)
+      const f = $('dialog').querySelector('form')
+      requireThat(
+        f.elements.consent.checked,
+        t('Review the destinations before continuing.', '请先确认发送范围。'),
+      )
+      requireThat(
+        !data.fallback || data.attempts > 1,
+        t('A fallback needs two or more attempts.', '选择备用连接时至少允许两次尝试。'),
+      )
+      await save()
+      requireThat(
+        data.purpose === 'write' || data.sources.length,
+        t('Select evidence first.', '请先勾选一份材料。'),
+      )
+      const job = await api('flow-create', { ...data, revision: s.report.revision })
+      const { primary, reviewer, fallback, mode, attempts } = data
+      localSet('roles-' + s.report.id, { primary, reviewer, fallback, mode, attempts })
+      await viewFlow(s, job.id)
+      await refresh()
+    },
+    resume: async (form) => {
+      const job = await api('flow-resume', { id: s.flow.id, ...formValues(form) })
+      await viewFlow(s, job.id)
+      await refresh()
+    },
+    tool: async (form) => {
+      const v = formValues(form)
+      await api('tool-setup', {
+        id: s.editTool.id,
+        name: v.name,
+        mode: v['tool-mode'],
+        url: v.target,
+        command: v.target,
+      })
+      close()
+      await refresh()
+    },
+    'tool-run': async (form) => {
+      const result = await api('tool-use', {
+        id: s.tool.id,
+        target: s.tool.url || s.tool.command,
+        tool: s.pick.name,
+        args: formValues(form).args,
+        confirm: form.elements.approve.checked,
+      })
+      s.toolText = result
+      dialog(
+        t('Tool result', '工具结果'),
+        '<pre>' + esc(result) + '</pre>',
+        cancel() + btn('tool-attach', 'Paperclip', t('Use as new input', '作为新材料'), { c: 'primary' }),
+      )
+    },
+  }
+  function onInput(node) {
+    if (node.name === 'preset-query') $('preset-list').innerHTML = presetResults(node.value)
+    if (node.name === 'model-query') $('matches').innerHTML = modelList(s, node.value)
+    if (node.form?.dataset.submit === 'connection' && ['url', 'protocol'].includes(node.name)) {
+      node.form.elements.secret.value = ''
+      node.form.elements.key.value = ''
+      $('model-list').replaceChildren()
+    }
+    if (node.form?.dataset.submit === 'launch' && node.name !== 'consent') {
+      node.form.elements.consent.checked = false
+      if (node.name === 'purpose') {
+        const goal = node.form.elements.goal
+        if (goal.value === suggestedGoal(s.purpose)) goal.value = suggestedGoal(node.value)
+        s.purpose = node.value
+        $('send-controls').innerHTML = scopeHTML(s, node.value)
+      }
+      if (node.name === 'fallback' && node.value && node.form.elements.attempts.value === '1')
+        node.form.elements.attempts.value = '2'
+      scopeReview(s)
+    }
+  }
+  return { actions, forms, onInput }
+}

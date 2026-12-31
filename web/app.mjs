@@ -528,6 +528,9 @@ async function handle(button) {
   const { act, id, name, hash, tab, model } = button.dataset
   const r = s.run
   switch (act) {
+    case 'documents':
+      location.href = '/'
+      return
     case 'close':
       sheet.close()
       return
@@ -923,6 +926,8 @@ async function submit(form) {
     if (['magpie', 'hf', 'gateway', 'cc', 'deepseek'].includes(values.kind)) {
       values.magpie = values.kind === 'magpie'
       values.kind = 'gateway'
+      values.sessionOnly = !values.key && (!!values.sessionOnly || values.url.startsWith('https:'))
+      values.clearSecret = Boolean(values.key)
     }
     await api('profile', values)
     await refresh(true)
@@ -984,6 +989,16 @@ document.addEventListener('change', (e) => {
   if (node.name !== 'project') stashDraft(node.form)
 })
 document.addEventListener('input', (e) => {
+  if (e.target.form?.dataset.form === 'profile' && ['url', 'protocol'].includes(e.target.name)) {
+    const fields = e.target.form.elements
+    fields.key.value = ''
+    el('model-list').replaceChildren()
+    el('model-state').textContent = ''
+    el('credential-note').textContent = t(
+      'Check the new address. Set the appropriate key again.',
+      '请核对新地址，重新设置对应的密钥。',
+    )
+  }
   if (e.target.name === 'root' && el('suggestions')) el('suggestions').hidden = true
   if (e.target.name !== 'project') stashDraft(e.target.form)
 })
@@ -1017,6 +1032,10 @@ async function start() {
       )
     await refresh(true)
     listen()
+    if (sessionStorage.getItem('open-settings')) {
+      sessionStorage.removeItem('open-settings')
+      profileList(s)
+    }
   } catch (e) {
     el('main').innerHTML =
       `<div class="home"><div class="start-box"><h1>Arcbolt</h1><p>${esc(e.message)}</p></div></div>`

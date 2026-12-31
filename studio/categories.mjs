@@ -1,0 +1,145 @@
+import { t, tidy, requireThat, cut, esc, fmt } from './common.mjs'
+
+// Keep the mapping explicit. No fuzzy matches or jumps to unrelated categories.
+export function categorySettings(view) {
+  const chart = view.chart ?? 'bar'
+  requireThat(['bar', 'pie', 'trend'].includes(chart), t('Unsupported chart.', '不支持该图表类型。'))
+  const title = tidy(view.title)
+  requireThat(title.length <= 120, t('Shorten the analysis title.', '请缩短分析标题。'))
+  let mapping = null
+  if (view.mapping) {
+    const { name, pairs } = view.mapping
+    requireThat(
+      typeof name === 'string' &&
+        name.trim() &&
+        name.length <= 100 &&
+        Array.isArray(pairs) &&
+        pairs.length &&
+        pairs.length <= 300,
+      t('Give the group a name and add at least one assignment.', '请填写新分组名称，至少设置一条分类。'),
+    )
+    const saved = new Set()
+    mapping = {
+      name: tidy(name),
+      strict: view.mapping.strict !== false,
+      pairs: pairs.map((pair) => {
+        requireThat(
+          Array.isArray(pair) &&
+            pair.length === 2 &&
+            pair.every((v) => typeof v === 'string' && v.trim() && v.length <= 300) &&
+            !saved.has(tidy(pair[0])),
+          t('Each value needs a unique mapping.', '每个原值只能设置一次分类，内容不能留空。'),
+        )
+        saved.add(tidy(pair[0]))
+        return pair.map(tidy)
+      }),
+    }
+  }
+  return { chart, mapping, title }
+}
+export function settingsForCalculation(v) {
+  const settings = categorySettings(v)
+  const data = settings.mapping
+  const values = new Map(data?.pairs || [])
+  if (data)
+    requireThat(
+      v.key >= 0 && v.period === 'raw',
+      t('Category mapping needs a column with original values.', '分类需要先选择一列并以原值分组。'),
+    )
+  function map(part) {
+    if (!data || !part) return part
+    if (values.has(part)) return values.get(part)
+    requireThat(!data.strict, t('Choose a category for ', '请补充分组规则 · ') + cut(part, 80))
+    return part
+  }
+  return { ...settings, map }
+}
+export function chartIssue(style, op, groups, total) {
+  if (style === 'pie') {
+    if (!['sum', 'count'].includes(op))
+      return t('Shares require a sum or row count.', '占比图需要求和或记录数。')
+    if (!groups.length || total <= 0 || groups.some((g) => g.value < 0))
+      return t('Shares need non-negative values and a positive total.', '占比图要求各组非负且合计大于零。')
+    if (groups.length > 12)
+      return t(
+        'Combine categories for a pie chart with up to 12 slices.',
+        '饼图最多展示 12 组，请先合并分类。',
+      )
+  }
+  if (style === 'trend' && groups.length > 50)
+    return t(
+      'Limit the trend to 50 groups with a filter or a wider time unit.',
+      '折线图最多展示 50 组，请先筛选或扩大日期单位。',
+    )
+  return ''
+}
+export const palette = [
+  '215CDE',
+  '008077',
+  '8056C5',
+  'D88420',
+  'CC4E57',
+  '377FAD',
+  '659B3C',
+  'DE6585',
+  '6B6ED1',
+  'AF6529',
+  '189BAE',
+  '78869C',
+]
+export function composition(groups, total) {
+  let at = -25
+  const arcs = groups
+    .map((g, i) => {
+      const n = (100 * g.value) / total
+      const segment =
+        '<circle cx="60" cy="60" r="47" pathLength="100" fill="none" stroke="#' +
+        palette[i] +
+        '" stroke-width="18" stroke-dasharray="' +
+        n +
+        ' ' +
+        (100 - n) +
+        '" stroke-dashoffset="' +
+        -at +
+        '"><title>' +
+        esc(g.label) +
+        ' · ' +
+        fmt(n, 2) +
+        '%</title></circle>'
+      at += n
+      return segment
+    })
+    .join('')
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 120 120" class="parts-chart">' +
+    arcs +
+    '<text x="60" y="64" text-anchor="middle" font-size="14" fill="currentColor">100%</text></svg>'
+  )
+}
+export function trend(groups) {
+  const values = groups.map((g) => g.value)
+  const min = Math.min(...values),
+    max = Math.max(...values)
+  const points = values.map((v, i) => [
+    values.length === 1 ? 260 : 14 + (492 * i) / (values.length - 1),
+    max === min ? 68 : 120 - (106 * (v - min)) / (max - min),
+  ])
+  return (
+    '<svg class="spark" aria-hidden="true" viewBox="0 0 520 144"><path d="M10 14H510M10 67H510M10 120H510" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 5"/><polyline fill="none" stroke="currentColor" stroke-width="2" points="' +
+    points.map((p) => p.join(',')).join(' ') +
+    '"/>' +
+    points
+      .map(
+        ([x, y], i) =>
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="3.2" fill="currentColor"><title>' +
+          esc(groups[i].label + ' · ' + groups[i].value) +
+          '</title></circle>',
+      )
+      .join('') +
+    '</svg>'
+  )
+}

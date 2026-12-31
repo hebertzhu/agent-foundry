@@ -64,6 +64,7 @@ export function sidebar(s) {
     .join('')
   return `<div class="brand"><img src="mark.svg" alt="" width="28" height="28">Arcbolt${small('toggle-nav', 'panel-left', t('Close sidebar', '收起侧栏'))}</div>
     <div class="nav-buttons">
+      ${action('documents', 'arrow-left', t('File workspace', '文件工作台'), '', 'nav-search')}
       ${action('new', 'square-pen', t('New task', '新建任务'), '', 'nav-new')}
       ${action('search', 'search', t('Find tasks', '查找任务'), '', 'nav-search')}
     </div>

@@ -1,25 +1,28 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#121315" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#f7f8fa">
+    <meta name="color-scheme" content="light dark">
     <title>Arcbolt</title>
-    <link rel="icon" href="mark.svg" />
-    <link rel="preload" href="Inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="workbench.css" />
-    <script nonce="STYLE_NONCE" type="module" src="app.mjs"></script>
+    <link rel="icon" href="mark.svg">
+    <link rel="preload" href="Inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="studio.css">
+    <script defer src="studio.js"></script>
   </head>
   <body>
-    <div id="shell" class="shell">
-      <aside id="sidebar"></aside>
-      <button class="overlay" type="button" data-act="toggle-nav" aria-label="Close"></button>
-      <header id="bar"></header>
-      <main id="main" tabindex="-1"><div class="loading">Arcbolt</div></main>
-      <aside id="review"></aside>
+    <a class="skip" href="#workspace">Skip to workspace · 跳到工作区</a>
+    <div id="studio">
+      <aside id="rail"></aside>
+      <button type="button" class="shade" data-do="rail" aria-label="Close · 关闭导航"></button>
+      <header id="top"></header>
+      <main id="workspace" tabindex="-1"><div class="loading">Arcbolt</div></main>
     </div>
-    <dialog id="sheet"></dialog>
-    <div id="toasts" role="status" aria-live="polite"></div>
+    <input type="file" multiple hidden id="files">
+    <input type="file" hidden id="portable" accept=".json,.arcbolt">
+    <dialog id="dialog" aria-labelledby="dlg-title"></dialog>
+    <div role="status" aria-live="polite" id="notice" hidden></div>
     <noscript>JavaScript is required · 请启用 JavaScript</noscript>
   </body>
 </html>

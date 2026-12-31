@@ -3,12 +3,6 @@ setlocal
 cd /d "%~dp0"
 title Arcbolt
 if exist "%~dp0runtime\node.exe" set "PATH=%~dp0runtime;%PATH%"
-where git >nul 2>&1
-if errorlevel 1 (
-  echo Git is required. Get it at https://git-scm.com/download/win
-  pause
-  exit /b 1
-)
 where node >nul 2>&1
 if errorlevel 1 (
   echo Install Node.js 24 LTS from https://nodejs.org

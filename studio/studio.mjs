@@ -1,0 +1,992 @@
+import { needMapping, updateMapping, mappedTemplate } from './remap.mjs'
+import { loadMethods, addMethod, removeMethod } from './methods.mjs'
+import { fillGroups } from './group-editor.mjs'
+import {
+  t,
+  zh,
+  language,
+  esc,
+  id,
+  cut,
+  fmt,
+  tidy,
+  displayName,
+  original,
+  titleFor,
+  requireThat,
+} from './common.mjs'
+import {
+  $,
+  localGet,
+  localSet,
+  dialog,
+  close,
+  toast,
+  problem,
+  confirmAction,
+  btn,
+  mini,
+  label,
+  field,
+  area,
+  check,
+  cancel,
+  submit,
+  formValues,
+  select,
+} from './ui.mjs'
+import { example } from './examples.mjs'
+import { allowSources, formats, makeText, parseFile, pasted, reheader } from './inputs.mjs'
+import {
+  history as jobs,
+  providers,
+  agentEvents,
+  connectionForm,
+  refreshFlow,
+  assignment,
+} from './agents.mjs'
+import { home, navigation, topbar, library, chips } from './start.mjs'
+import { local, storage, subscribe, api } from './storage.mjs'
+import {
+  History,
+  readSnapshot,
+  draft,
+  writeRequest,
+  calculate,
+  recipe,
+  applyRecipe,
+  serialize,
+} from './report.mjs'
+import { deliver, download, markdown, makeDelivery } from './delivery.mjs'
+import {
+  result,
+  evidence,
+  sourceDialog,
+  viewEditor,
+  readEditor,
+  preview,
+  fixEditor,
+  searchMaterials,
+  searchHits,
+} from './results.mjs'
+import { suggest, analyze } from './analysis.mjs'
+import {
+  help,
+  exportsPanel,
+  sources,
+  commentPanel,
+  editItem,
+  morePanel,
+  editDraft,
+  claim,
+  palette,
+  examplesView,
+  methods,
+} from './panels.mjs'
+import { noteFrom, actionFrom } from './organize.mjs'
+
+const query = new URLSearchParams(location.search)
+const defaultLang = document.documentElement.dataset.language
+let pref
+try {
+  pref = localStorage.getItem('language')
+} catch {}
+language((query.get('lang') || defaultLang || pref || navigator.language).startsWith('zh'))
+const standard = () => ({ documents: [], workflows: [], profiles: [], tools: [], runs: [] })
+const s = {
+  info: standard(),
+  sources: [],
+  prompt: '',
+  kind: 'auto',
+  page: 'new',
+  report: null,
+  stats: new Map(),
+  history: new History(),
+  dirty: false,
+  editNo: 0,
+  saveText: '',
+  recipes: [],
+  prompts: {},
+  teams: [],
+  fold: localGet('fold', false),
+  dark: localGet('dark', matchMedia('(prefers-color-scheme: dark)').matches),
+  taskFilter: 'all',
+  showCount: 30,
+  unavailable: false,
+}
+const stage = $('workspace'),
+  shell = $('studio'),
+  dlg = $('dialog')
+const small = () => matchMedia('(max-width: 870px)').matches
+const noteSaved = () => (storage.volatile ? t('This tab only', '仅当前页面') : t('Saved', '已保存'))
+const setTheme = () => (document.documentElement.dataset.theme = s.dark ? 'dark' : 'light')
+setTheme()
+shell.classList.toggle('collapsed', !small() && localGet('collapse', false))
+let saving,
+  timer,
+  editing,
+  refreshIndex = 0
+function paintNav() {
+  const scroll = $('rail').querySelector('.rail-scroll')?.scrollTop || 0
+  $('rail').innerHTML = navigation(s)
+  $('rail').querySelector('.rail-scroll').scrollTop = scroll
+  $('top').innerHTML = topbar(s)
+  for (const key of ['undo', 'redo']) {
+    const b = $('top').querySelector('[data-do="' + key + '"]')
+    if (b) b.disabled = !(key === 'undo' ? s.history.before : s.history.after).length
+  }
+}
+function draw(preserve = false) {
+  const scroll = preserve ? stage.scrollTop : 0
+  const views = {
+    new: home,
+    report: result,
+    providers,
+    library,
+    examples: examplesView,
+    methods,
+    flows: jobs,
+  }
+  stage.innerHTML = views[s.page](s)
+  stage.scrollTop = scroll
+  paintNav()
+  document.title = (s.report?.title ? cut(s.report.title, 48) + ' · ' : '') + 'Arcbolt'
+  if (!preserve) stage.focus({ preventScroll: true })
+  if (s.page === 'new') composeHint()
+}
+async function refresh(redraw = true) {
+  const i = ++refreshIndex
+  const info = await storage.overview()
+  if (i !== refreshIndex) return
+  s.info = info
+  loadMethods(s)
+  if (s.page === 'new' || s.page === 'report' || !redraw) paintNav()
+  else if (!(s.page === 'library' && document.activeElement.name === 'filter-work')) draw(true)
+  await refreshFlow(s)
+}
+async function save() {
+  clearTimeout(timer)
+  if (saving) await saving
+  if (!s.report || !s.dirty) return
+  const d = s.report,
+    current = s.editNo
+  saving = storage
+    .save(d)
+    .then((m) => {
+      d.revision = m.revision
+      d.updated = m.updated
+      if (s.report === d) {
+        if (current === s.editNo) s.dirty = false
+        s.saveText = s.dirty ? t('Editing…', '正在编辑…') : noteSaved()
+        s.info.documents = [m, ...s.info.documents.filter((x) => x.id !== m.id)]
+        paintNav()
+      }
+    })
+    .catch((e) => {
+      s.saveText = t('Not saved', '未保存')
+      paintNav()
+      throw e
+    })
+    .finally(() => (saving = null))
+  await saving
+  if (s.dirty && d === s.report) return save()
+}
+function changed() {
+  s.editNo++
+  s.saveText = t('Saving…', '保存中…')
+  s.dirty = true
+  paintNav()
+  clearTimeout(timer)
+  timer = setTimeout(() => save().catch(problem), 420)
+}
+function change(fn, stats = false, repaint = true) {
+  const doc = s.report
+  s.history.capture(doc)
+  fn(doc)
+  if (stats) {
+    s.stats = calculate(doc)
+    doc.drafts.forEach((d) => (d.stale = true))
+  }
+  changed()
+  if (repaint) draw(true)
+}
+function step(undo) {
+  if (s.history.step(s.report, undo)) {
+    s.stats = calculate(s.report)
+    changed()
+    draw(true)
+  }
+}
+function renew() {
+  editing = null
+  s.history = new History()
+  s.stats = new Map()
+  s.report = null
+  s.saveText = ''
+  s.showCount = 30
+  s.taskFilter = 'all'
+  s.templateHint = ''
+  s.flow = null
+}
+async function navigate(page) {
+  await save()
+  close()
+  shell.classList.remove('open')
+  renew()
+  s.page = page
+  draw()
+}
+async function showHome() {
+  return navigate('new')
+}
+async function openReport(item, created = false) {
+  await save()
+  const d = typeof item === 'string' ? await storage.open(item) : item
+  const stats = calculate(d)
+  close()
+  shell.classList.remove('open')
+  renew()
+  s.report = d
+  s.page = 'report'
+  s.stats = stats
+  s.saveText = noteSaved()
+  draw()
+  if (created) {
+    changed()
+    await save()
+  }
+}
+function composeHint() {
+  if (!$('input-hint')) return
+  const has = s.sources.length > 0
+  $('chips').innerHTML = chips(s.sources)
+  $('input-hint').textContent = has
+    ? t(
+        'Local rules · check the suggested fields before sharing',
+        '本地规则整理 · 交付前请核对建议的列与口径',
+      )
+    : s.prompt.trim()
+      ? local && s.kind === 'auto'
+        ? t(
+            'Organize treats text as material. Ask AI uses it as a request.',
+            '本机整理将文字当作原文，交给 AI 则按需求起草。',
+          )
+        : t('Pasted text becomes source material.', '粘贴内容作为原始材料。')
+      : t('Excel, CSV, PDF, Word, PowerPoint and text', '支持 Excel、CSV、PDF、Word、PPT 和文本')
+}
+async function addFiles(files, toReport = false) {
+  if (!files?.length) return
+  const host = toReport ? s.report : s
+  const startSources = host.sources
+  const next = [],
+    errors = []
+  const pending = $('pending')
+  for (const item of files) {
+    if (pending) pending.textContent = t('Reading ', '正在读取 ') + item.name
+    try {
+      const incoming = await parseFile(item)
+      allowSources([...startSources, ...next, ...incoming])
+      next.push(...incoming)
+    } catch (e) {
+      errors.push(item.name + ' · ' + e.message)
+    }
+  }
+  if (pending) pending.textContent = ''
+  if (toReport) {
+    requireThat(host === s.report, t('The report has changed.', '成果已切换，请重新添加。'))
+    if (next.length) {
+      s.report.sources.push(...next)
+      s.history = new History()
+      changed()
+      draw(true)
+      searchMaterials(s, next[0].id)
+    }
+  } else {
+    s.sources = [...startSources, ...next]
+    composeHint()
+  }
+  if (errors.length)
+    dialog(
+      t('Some materials need attention', '部分材料需要处理'),
+      '<p class="pre">' + esc(errors.join('\n')) + '</p>',
+      btn('close', 'Check', t('OK', '知道了'), { c: 'primary' }),
+    )
+}
+async function start(useAI = false) {
+  if (s.page !== 'new') return
+  const txt = s.prompt.trim()
+  requireThat(
+    s.sources.length || txt,
+    t('Add a file or paste some source text.', '请添加文件或粘贴原始材料。'),
+  )
+  const kind = s.kind === 'text' ? 'brief' : s.kind
+  const promptOnly = useAI && !s.sources.length && s.kind === 'auto' && txt.length <= 4000
+  const materials = s.sources.length ? s.sources : promptOnly ? [] : [pasted(txt, undefined, s.kind)]
+  const goal = s.sources.length || promptOnly ? txt : ''
+  requireThat(
+    goal.length <= 4000,
+    t('Keep the request under 4,000 characters.', '请将需求控制在 4,000 字以内。'),
+  )
+  if (s.template && needMapping(s, materials, goal)) return
+  const d = promptOnly
+    ? writeRequest(goal)
+    : s.template
+      ? applyRecipe(s.template, materials, goal)
+      : draft(materials, goal, kind)
+  return finishNew(d, useAI, promptOnly)
+}
+async function finishNew(d, useAI = false, promptOnly = false) {
+  s.mapping = null
+  s.reviewMapping = false
+  const aim = promptOnly
+    ? 'write'
+    : d.kind === 'table'
+      ? 'analysis'
+      : d.kind === 'actions'
+        ? 'actions'
+        : 'brief'
+  await openReport(d, true)
+  s.kind = 'auto'
+  s.template = null
+  s.prompt = ''
+  s.sources = []
+  if (useAI) assignment(s, { purpose: aim })
+}
+async function setLanguage() {
+  await save()
+  language(!zh)
+  try {
+    localStorage.setItem('language', zh ? 'zh' : 'en')
+  } catch {}
+  if (s.report) {
+    s.stats = calculate(s.report)
+    s.saveText = noteSaved()
+  }
+  close()
+  draw(true)
+}
+async function portable(file) {
+  if (!file) return
+  requireThat(file.size <= 24 * 1024 * 1024, t('File exceeds 24 MiB.', '文件超过 24 MiB。'))
+  const raw = await file.text()
+  let data
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    throw Error(
+      t('Select an Arcbolt project, connection or template file.', '请选择 Arcbolt 交接文件、连接或模板。'),
+    )
+  }
+  if (data.schema === 'arcbolt.connection/1' && local) {
+    const { name, model, url, protocol, output, turns, thinking, priceIn, priceOut } = data
+    await navigate('providers')
+    return connectionForm(s, {
+      name,
+      model,
+      url,
+      protocol,
+      output,
+      turns,
+      thinking,
+      priceIn,
+      priceOut,
+      id: '',
+      kind: 'gateway',
+    })
+  }
+  if (data.schema === 'arcbolt.recipe/1') {
+    await addMethod(s, data)
+    return navigate('methods')
+  }
+  const d = readSnapshot(data)
+  return openReport(d, true)
+}
+async function leaveForCode(run = '', settings = false) {
+  await save()
+  if (run) sessionStorage.setItem('run', run)
+  if (settings) sessionStorage.setItem('open-settings', '1')
+  location.href = '/code'
+}
+function paletteOpen() {
+  dialog(
+    t('Find an action or project', '查找操作或任务'),
+    field(
+      'palette',
+      '',
+      'type="search" autofocus placeholder="' +
+        t('Search by title, source or action', '搜索标题、材料或操作') +
+        '" aria-label="' +
+        t('Search', '搜索') +
+        '"',
+    ) +
+      '<div id="palette">' +
+      palette(s) +
+      '</div>',
+    '',
+    { c: 'medium' },
+  )
+}
+const agents = agentEvents(s, { change, refresh, navigate, save, showHome, openReport })
+const actions = {
+  ...agents.actions,
+  rail: () => {
+    if (small()) {
+      shell.classList.toggle('open')
+      if (shell.classList.contains('open')) $('rail').querySelector('button').focus()
+    } else {
+      shell.classList.toggle('collapsed')
+      localSet('collapse', shell.classList.contains('collapsed'))
+    }
+  },
+  new: () => {
+    s.template = null
+    return showHome()
+  },
+  open: ({ id }) => openReport(id),
+  example: ({ key }) => openReport(example(key), true),
+  library: () => navigate('library'),
+  methods: () => navigate('methods'),
+  providers: () => navigate('providers'),
+  flows: () => navigate('flows'),
+  code: () => leaveForCode(),
+  'code-run': ({ id }) => leaveForCode(id),
+  'code-settings': () => leaveForCode('', true),
+  examples: () => navigate('examples'),
+  language: setLanguage,
+  theme: () => {
+    s.dark = !s.dark
+    localSet('dark', s.dark)
+    setTheme()
+    paintNav()
+  },
+  help: () => help(s),
+  close: close,
+  search: paletteOpen,
+  collapse: () => {
+    s.fold = !s.fold
+    localSet('fold', s.fold)
+    paintNav()
+  },
+  add: () => {
+    s.fileTarget = false
+    $('files').click()
+  },
+  'more-input': () => {
+    close()
+    s.fileTarget = true
+    $('files').click()
+  },
+  portable: () => {
+    close()
+    $('portable').click()
+  },
+  'remove-input': ({ id }) => {
+    s.sources = s.sources.filter((x) => x.id !== id)
+    composeHint()
+  },
+  start: () => start(false),
+  'start-ai': () => start(true),
+  undo: () => step(true),
+  redo: () => step(false),
+  export: () => exportsPanel(s),
+  more: () => morePanel(s),
+  sources: () => sources(s),
+  download: async ({ ext }) => {
+    const add = dlg.querySelector('[name=evidence]')?.checked
+    await deliver(s.report, ext, add, dlg.querySelector('[name=finished]')?.checked)
+    close()
+    toast(t('Download started', '已开始下载'))
+  },
+  print: () => {
+    close()
+    window.print()
+  },
+  copy: async () => {
+    await navigator.clipboard.writeText(
+      markdown(makeDelivery(s.report, false, dlg.querySelector('[name=finished]')?.checked)),
+    )
+    close()
+    toast(t('Copied', '已复制'))
+  },
+  delete: ({ id }) => {
+    const d = s.info.documents.find((x) => x.id === id)
+    if (!d) return
+    confirmAction(
+      t('Delete this saved copy?', '删除这份已保存的成果？'),
+      d.title +
+        '\n' +
+        t(
+          'Linked tasks are removed too. The source files are unchanged.',
+          '关联的执行记录也会删除。原始文件不受影响。',
+        ),
+      async () => {
+        if (s.report?.id === id) {
+          await save()
+          d.revision = s.report.revision
+        }
+        await storage.remove(id, d.revision)
+        if (s.report?.id === id) await navigate('library')
+        await refresh()
+      },
+      t('Delete', '删除'),
+      true,
+    )
+  },
+  'copy-report': async () => {
+    const d = readSnapshot(serialize(s.report))
+    d.title = cut(d.title + t(' · copy', ' · 副本'), 180)
+    clearTimeout(timer)
+    s.dirty = false
+    await openReport(d, true)
+  },
+  'read-src': ({ src }) =>
+    s.report.sources.find((x) => x.id === src).kind === 'table'
+      ? evidence(s, { src })
+      : searchMaterials(s, src),
+  source: ({ src, line }) => sourceDialog(s, { source: src, line: +line }),
+  'search-sources': () => searchMaterials(s),
+  'cite-task': () => {
+    const a = actionFrom(cut(original(s.report.sources, s.ref), 30000), s.ref)
+    change((d) => d.actions.push(a))
+    close()
+  },
+  'cite-note': () => {
+    const x = noteFrom({ ref: s.ref, text: cut(original(s.report.sources, s.ref), 30000) })
+    change((d) => d.notes.push(x))
+    close()
+  },
+  header: ({ src }) => {
+    const table = s.report.sources.find((x) => x.id === src)
+    s.rehead = table
+    dialog(
+      t('Choose the header', '选择表头'),
+      label(
+        t('Earlier rows will be excluded from this copy.', '此副本将排除表头之前的行。'),
+        select(
+          'header',
+          Object.fromEntries(
+            [{ line: table.headerLine, cells: table.headers }, ...table.rows.slice(0, -1).slice(0, 40)].map(
+              (r) => [r.line, r.line + ' · ' + cut(r.cells.join(' / '), 90)],
+            ),
+          ),
+          table.headerLine,
+        ),
+      ) +
+        '<p class="warning">' +
+        t(
+          'This resets analysis for this sheet and clears undo history. Export a copy first to preserve your work.',
+          '修改会重新生成该表的分析并清除撤销历史。需要保留旧内容时请先导出副本。',
+        ) +
+        '</p>',
+      cancel() + submit(t('Apply', '应用')),
+      { form: 'header' },
+    )
+  },
+  evidence: (info) => evidence(s, info),
+  groups: ({ id }) => evidence(s, { id, groups: true }),
+  'page-left': () => evidence(s, { ...s.evidence, page: s.evidence.page - 1 }),
+  'page-right': () => evidence(s, { ...s.evidence, page: s.evidence.page + 1 }),
+  'add-view': () => viewEditor(s, suggest(s.report.sources.find((x) => x.kind === 'table'))),
+  view: ({ id }) => viewEditor(s, structuredClone(s.report.views.find((x) => x.id === id))),
+  'view-copy': ({ id: source }) =>
+    viewEditor(s, { ...structuredClone(s.report.views.find((x) => x.id === source)), id: id() }),
+  'remove-view': ({ id }) => change((d) => (d.views = d.views.filter((v) => v.id !== id)), true),
+  'reset-groups': () => {
+    fillGroups(dlg.querySelector('form'), true)
+    preview(s)
+  },
+  'paste-groups': () => {
+    $('group-paste').hidden = false
+    dlg.querySelector('[name=group-text]').focus()
+  },
+  'apply-group-paste': () => {
+    fillGroups(dlg.querySelector('form'))
+    preview(s)
+  },
+  'add-filter': () => {
+    const v = readEditor(s, dlg.querySelector('form'))
+    v.filters.push({ col: v.key < 0 ? 0 : v.key, test: 'ne', value: '' })
+    viewEditor(s, v)
+  },
+  'del-filter': ({ i }) => {
+    const v = readEditor(s, dlg.querySelector('form'))
+    v.filters.splice(i, 1)
+    viewEditor(s, v)
+  },
+  'add-task': () => editItem(s, '', 'task'),
+  'add-note': () => editItem(s, '', 'note'),
+  'edit-item': ({ id }) => editItem(s, id),
+  'drop-item': ({ id }) => {
+    change((d) => {
+      d.actions = d.actions.filter((x) => x.id !== id)
+      d.notes = d.notes.filter((x) => x.id !== id)
+    })
+    close()
+  },
+  'show-more': () => {
+    s.showCount += 40
+    draw(true)
+  },
+  comments: () => commentPanel(s),
+  comment: ({ id }) => commentPanel(s, id),
+  resolve: ({ id }) => {
+    change((d) => {
+      const c = d.comments.find((x) => x.id === id)
+      c.done = !c.done
+    })
+    commentPanel(s, s.target)
+  },
+  'drop-comment': ({ id }) => {
+    change((d) => (d.comments = d.comments.filter((c) => c.id !== id)))
+    commentPanel(s, s.target)
+  },
+  'inspect-claim': (data) => claim(s, data),
+  'remove-draft': ({ id }) => change((d) => (d.drafts = d.drafts.filter((x) => x.id !== id))),
+  'edit-draft': ({ id }) => editDraft(s, id),
+  promote: ({ id }) => {
+    const d = s.report.drafts.find((x) => x.id === id)
+    const text = d.sections.map((p) => p.text).join('\n\n')
+    const body = [s.report.body, text].filter(Boolean).join('\n\n')
+    requireThat(body.length <= 50000, t('Summary length exceeds 50,000 characters.', '正文超出 5 万字。'))
+    change((doc) => (doc.body = body))
+    stage.querySelector('.summary textarea').focus()
+    toast(t('Added to your summary. You can undo this.', '已加入正文，可随时撤销。'))
+  },
+  revise: ({ id }) => {
+    const previous = s.report.drafts.find((x) => x.id === id)
+    return assignment(s, {
+      purpose: previous.ungrounded ? 'write' : 'brief',
+      previous: previous.sections.map((n) => n.text).join('\n\n'),
+      goal: t('Revise this draft for clarity and brevity.', '请去掉重复、模糊的表达，保留事实与关键细节。'),
+    })
+  },
+  'save-method': () =>
+    dialog(
+      t('Save template', '保存模板'),
+      label(
+        t('Template name', '模板名称'),
+        field('name', s.report.title, 'autofocus required maxlength="120"'),
+      ) +
+        '<p>' +
+        t(
+          'Includes headers, titles, group labels, mappings and filters. Check for sensitive names. Excludes source rows and drafts.',
+          '包含列名、标题、分类对照、筛选与计算规则。请检查是否含敏感名称。不会保存原始行、AI 回答或笔记。',
+        ) +
+        '</p>',
+      cancel() + submit(t('Save', '保存')),
+      { form: 'save-method' },
+    ),
+  'remove-recipe': async ({ id }) => {
+    await removeMethod(s, id)
+    draw(true)
+  },
+  'download-recipe': ({ id }) =>
+    download(
+      'template.arcbolt.json',
+      new Blob([JSON.stringify(s.recipes.find((x) => x.id === id))], { type: 'application/json' }),
+    ),
+  'apply-recipe': async ({ id }) => {
+    s.template = s.recipes.find((x) => x.id === id)
+    await showHome()
+  },
+  detach: () => {
+    s.template = null
+    s.reviewMapping = false
+    draw(true)
+  },
+  'remove-prompt': async ({ id }) => {
+    await removeMethod(s, id)
+    draw(true)
+  },
+}
+const forms = {
+  ...agents.forms,
+  'map-columns': async (form) => {
+    const template = mappedTemplate(s, form)
+    const d = applyRecipe(template, s.mapping.materials, s.mapping.goal)
+    return finishNew(d)
+  },
+  close: () => close(),
+  view: (form) => {
+    const v = readEditor(s, form)
+    analyze(
+      s.report.sources.find((x) => x.id === v.source),
+      v,
+    )
+    const index = s.report.views.findIndex((x) => x.id === v.id)
+    requireThat(
+      index >= 0 || s.report.views.length < 12,
+      t('Up to 12 analyses per document.', '每份成果最多 12 张分析表。'),
+    )
+    change((d) => {
+      if (index < 0) d.views.push(v)
+      else d.views[index] = v
+    }, true)
+    close()
+    $('v-' + v.id)?.scrollIntoView({ block: 'nearest' })
+  },
+  item: (form) => {
+    const v = formValues(form)
+    const task = s.edit.owner !== undefined
+    const a = { ...s.edit, text: tidy(v.text) }
+    requireThat(a.text, t('Enter text first.', '请填写内容。'))
+    if (task) Object.assign(a, { owner: v.owner, due: v.due, done: !!v.done })
+    else if (a.ref && a.text !== s.edit.text) a.tag = 'edited'
+    change((d) => {
+      const list = task ? d.actions : d.notes,
+        index = list.findIndex((x) => x.id === a.id)
+      if (index === -1) list.push(a)
+      else list[index] = a
+      d.drafts.forEach((x) => (x.stale = true))
+    })
+    close()
+  },
+  comment: (form) => {
+    const v = formValues(form)
+    requireThat(v['comment-body'].trim(), t('Enter a comment.', '请填写批注。'))
+    change((d) =>
+      d.comments.push({
+        id: id(),
+        target: s.target,
+        body: v['comment-body'].trim(),
+        author: v.author.trim(),
+        done: false,
+        when: Date.now(),
+      }),
+    )
+    commentPanel(s, s.target)
+  },
+  draft: (form) => {
+    const v = formValues(form)
+    change(() => {
+      s.edit.sections.forEach((sec, i) => (sec.text = v['sec' + i]))
+      s.edit.stale = true
+    })
+    close()
+  },
+  header: (form) => {
+    const src = s.rehead,
+      table = reheader(src, Number(formValues(form).header))
+    if (src !== table) {
+      const d = s.report
+      d.sources.splice(d.sources.indexOf(src), 1, table)
+      d.views = d.views.filter((x) => x.source !== src.id)
+      d.views.push(suggest(table))
+      for (const item of [
+        ...d.notes,
+        ...d.actions,
+        ...d.drafts.flatMap((x) => x.sections.flatMap((sec) => sec.evidence)),
+      ]) {
+        if (item.ref?.source === table.id && item.ref.line <= table.headerLine) item.ref = null
+      }
+      d.drafts.forEach((x) => (x.stale = true))
+      s.stats = calculate(d)
+      s.history = new History()
+      changed()
+      draw()
+    }
+    close()
+  },
+  'save-method': async (form) => {
+    await addMethod(s, recipe(s.report, formValues(form).name))
+    close()
+    toast(t('Saved to Templates', '已保存到我的模板'))
+  },
+}
+
+function busy(node, on) {
+  if (on) node.setAttribute('aria-busy', 'true')
+  else node.removeAttribute('aria-busy')
+}
+document.addEventListener('click', async (event) => {
+  const b = event.target.closest('button[data-do]')
+  if (!b || b.disabled || b.hasAttribute('aria-busy')) return
+  const key = b.dataset.do
+  if (!actions[key]) return
+  if ($('palette') && b.closest('#palette')) close()
+  if (key !== 'rail') shell.classList.remove('open')
+  if ($('dlg-error')) $('dlg-error').hidden = true
+  busy(b, true)
+  try {
+    await actions[key](b.dataset, b)
+  } catch (e) {
+    problem(e)
+  } finally {
+    busy(b, false)
+  }
+})
+document.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const form = event.target
+  if (form.hasAttribute('aria-busy')) return
+  busy(form, true)
+  if ($('dlg-error')) $('dlg-error').hidden = true
+  try {
+    await forms[form.dataset.submit]?.(form)
+  } catch (e) {
+    problem(e)
+  } finally {
+    busy(form, false)
+  }
+})
+let previewTimer
+document.addEventListener('input', (event) => {
+  const n = event.target
+  if (n.type === 'file') return
+  if (n.id === 'prompt') {
+    s.prompt = n.value
+    composeHint()
+  } else if ((n.name === 'report-title' || n.name === 'body') && stage.contains(n) && s.report) {
+    if (editing !== n) {
+      s.history.capture(s.report)
+      editing = n
+    }
+    s.report[n.name === 'report-title' ? 'title' : 'body'] = n.value
+    changed()
+  } else if (n.name === 'filter-work') {
+    const template = document.createElement('template')
+    template.innerHTML = library(s, n.value)
+    $('list-content').innerHTML = template.content.querySelector('#list-content').innerHTML
+  } else if (n.name === 'palette') $('palette').innerHTML = palette(s, n.value)
+  else if (n.name === 'evidence-search') $('hits').innerHTML = searchHits(s, n.value, s.searchIn)
+  else if (n.name?.startsWith('filter-val-') || n.hasAttribute('data-valuekey') || n.name === 'group-name') {
+    clearTimeout(previewTimer)
+    previewTimer = setTimeout(() => preview(s), 180)
+  } else agents.onInput(n)
+})
+document.addEventListener('focusout', (e) => {
+  if (editing === e.target) editing = null
+})
+document.addEventListener('change', async (event) => {
+  const n = event.target
+  try {
+    if (n.name === 'finished') {
+      dlg.querySelector('[name=evidence]').disabled = n.checked
+      dlg.querySelector('[data-do=print]').disabled = n.checked
+      if (n.checked) dlg.querySelector('[name=evidence]').checked = false
+    } else if (n.id === 'files') await addFiles([...n.files], s.fileTarget)
+    else if (n.id === 'portable') await portable(n.files[0])
+    else if (n.name === 'match-columns') s.reviewMapping = n.checked
+    else if (n.name?.startsWith('map-sheet-')) updateMapping(s, n)
+    else if (n.name === 'kind') {
+      s.kind = n.value
+      composeHint()
+    } else if (n.form?.dataset.submit === 'view') fixEditor(s, n)
+    else if (n.name === 'task-filter') {
+      s.taskFilter = n.value
+      s.showCount = 30
+      draw(true)
+    } else if (n.name === 'task-done')
+      change((d) => {
+        d.actions.find((x) => x.id === n.dataset.id).done = n.checked
+      })
+  } catch (e) {
+    problem(e)
+  } finally {
+    if (n.type === 'file') n.value = ''
+  }
+})
+document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return
+  const mod = e.metaKey || e.ctrlKey
+  if (e.key === 'Escape' && !dlg.open) shell.classList.remove('open')
+  if (!dlg.open && mod && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    paletteOpen()
+    return
+  }
+  if (!dlg.open && s.page === 'report' && mod && e.key.toLowerCase() === 's') {
+    e.preventDefault()
+    save().catch(problem)
+    return
+  }
+  if (!dlg.open && mod && e.key === 'Enter' && s.page === 'new') {
+    e.preventDefault()
+    $('drop').querySelector('[data-do=start]')?.click()
+    return
+  }
+  if (dlg.open && e.key === 'Enter' && mod && dlg.querySelector('button[type=submit]')) {
+    e.preventDefault()
+    dlg.querySelector('form').requestSubmit()
+    return
+  }
+  if ($('palette') && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
+    const b = [...$('palette').querySelectorAll('button')]
+    if (!b.length) return
+    const i = b.indexOf(document.activeElement)
+    if (e.key === 'Enter') {
+      if (i === -1) {
+        e.preventDefault()
+        b[0].click()
+      }
+      return
+    }
+    e.preventDefault()
+    b[(e.key === 'ArrowDown' ? i + 1 : i > 0 ? i - 1 : b.length - 1) % b.length].focus()
+  }
+})
+dlg.addEventListener('cancel', (e) => {
+  e.preventDefault()
+  close()
+})
+dlg.addEventListener('click', (e) => {
+  if (e.target !== dlg) return
+  const r = dlg.getBoundingClientRect()
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close()
+})
+let dragLevel = 0
+document.addEventListener('dragover', (e) => {
+  if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+})
+document.addEventListener('dragenter', (e) => {
+  if (!e.dataTransfer?.types.includes('Files') || dlg.open) return
+  e.preventDefault()
+  dragLevel++
+  $('drop')?.classList.add('dragging')
+})
+document.addEventListener('dragleave', () => {
+  if (--dragLevel <= 0) {
+    dragLevel = 0
+    $('drop')?.classList.remove('dragging')
+  }
+})
+document.addEventListener('drop', (e) => {
+  if (!e.dataTransfer?.files.length) return
+  e.preventDefault()
+  dragLevel = 0
+  $('drop')?.classList.remove('dragging')
+  if (dlg.open) return
+  if (s.page === 'new') addFiles([...e.dataTransfer.files]).catch(problem)
+  else toast(t('Choose New task before dropping files.', '请先点「新任务」，再拖入文件。'))
+})
+window.addEventListener('beforeunload', (e) => {
+  if (s.dirty) {
+    e.preventDefault()
+    e.returnValue = ''
+  }
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && s.dirty) save().catch(problem)
+})
+async function init() {
+  $('files').accept = formats
+  try {
+    s.info = await storage.overview()
+    loadMethods(s)
+    draw()
+    if (s.info.damaged)
+      toast(t('Some saved items could not be read.', '部分记录无法读取，已保留原文件。'), true)
+    if (storage.volatile)
+      toast(
+        t('Browser storage unavailable. Export before closing.', '浏览器存储不可用，关闭前请先导出。'),
+        true,
+      )
+    if (local) subscribe(() => refresh())
+    if (['nature', 'revenue', 'interview', 'launch'].includes(query.get('example')))
+      await openReport(example(query.get('example')), true)
+  } catch (e) {
+    draw()
+    problem(e)
+  }
+}
+init()

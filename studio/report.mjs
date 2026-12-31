@@ -1,0 +1,388 @@
+import { categorySettings } from './categories.mjs'
+import {
+  id,
+  t,
+  tidy,
+  size,
+  cut,
+  integer,
+  titleFor,
+  limits,
+  requireThat,
+  displayName,
+  original,
+} from './common.mjs'
+import { checkView, analyze, suggest } from './analysis.mjs'
+import { inferKind, extractActions, clips } from './organize.mjs'
+import { allowSources } from './inputs.mjs'
+
+const schema = 'arcbolt.work/1'
+const kinds = ['actions', 'brief', 'table']
+const invalid = () => t('This file is incomplete or incompatible.', '文件内容不完整或版本不兼容。')
+function ok(test) {
+  requireThat(test, invalid())
+}
+function str(v, n = 2000) {
+  ok(typeof v === 'string' && v.length <= n)
+  return v
+}
+function uid(v) {
+  ok(typeof v === 'string' && /^[a-zA-Z0-9_-]{1,70}$/.test(v))
+  return v
+}
+function list(v, max) {
+  ok(Array.isArray(v) && v.length <= max)
+  return v
+}
+function cleanSources(values) {
+  const ids = new Set()
+  return allowSources(
+    list(values, limits.sources).map((src) => {
+      ok(src && typeof src === 'object' && !ids.has(src.id))
+      ids.add(src.id)
+      const out = {
+        id: uid(src.id),
+        kind: src.kind,
+        name: str(src.name, 300),
+        warnings: list(src.warnings || [], 40).map((s) => str(s, 400)),
+      }
+      const unit = src.unit
+      ok(['line', 'row', 'page', 'paragraph', 'slide'].includes(unit))
+      out.unit = unit
+      let last = 0
+      const lineNo = (line) => {
+        ok(integer(line, last + 1, 10000000))
+        last = line
+        return line
+      }
+      if (src.kind === 'table') {
+        out.tab = str(src.tab || '', 300)
+        ok(integer(src.headerLine, 0, 10000000))
+        out.headerLine = last = src.headerLine
+        out.headers = list(src.headers, limits.cols).map((s) => str(s, limits.field))
+        const n = out.headers.length
+        ok(
+          n &&
+            new Set(out.headers).size === n &&
+            Array.isArray(src.rows) &&
+            src.rows.length &&
+            src.rows.length * n <= limits.cells,
+        )
+        out.rows = list(src.rows, limits.rows).map((r) => {
+          ok(Array.isArray(r.cells) && r.cells.length === n)
+          return {
+            line: lineNo(r.line),
+            cells: r.cells.map((v) => (Number.isFinite(v) ? v : str(v, limits.field))),
+          }
+        })
+      } else {
+        ok(src.kind === 'text' && src.units?.length)
+        out.units = list(src.units, limits.records).map((r) => ({
+          line: lineNo(r.line),
+          text: str(r.text, 120000),
+        }))
+      }
+      return out
+    }),
+  )
+}
+export function cleanView(v, sources) {
+  const table = sources.find((s) => s.id === v.source)
+  ok(table)
+  const data = {
+    ...categorySettings(v),
+    id: uid(v.id),
+    source: table.id,
+    op: str(v.op, 20),
+    key: v.key,
+    metric: v.metric,
+    secondary: v.secondary,
+    period: str(v.period, 15),
+    filters: list(v.filters, 6).map((f) => ({ col: f.col, test: str(f.test, 20), value: str(f.value, 300) })),
+    sort: str(v.sort, 10),
+  }
+  checkView(table, data)
+  return data
+}
+function sanitizeData(v, sources) {
+  ok(kinds.includes(v.kind))
+  const title = str(v.title, 250),
+    goal = str(v.goal, 4000),
+    body = str(v.body, 50000)
+  const ids = new Set()
+  const rid = (n) => {
+    ok(!ids.has(n))
+    ids.add(n)
+    return uid(n)
+  }
+  const valid = new Map(sources.map((s) => [s.id, new Set((s.rows || s.units).map((r) => r.line))]))
+  const ref = (link) => {
+    if (!link) return null
+    ok(valid.get(link.source)?.has(link.line))
+    return { source: link.source, line: link.line }
+  }
+  const views = list(v.views, 12).map((w) => {
+    rid(w.id)
+    return cleanView(w, sources)
+  })
+  const notes = list(v.notes, 500).map((n) => ({
+    id: rid(n.id),
+    ref: ref(n.ref),
+    tag: ['note', 'quote', 'edited'].includes(n.tag) ? n.tag : 'note',
+    text: str(n.text, 30000),
+  }))
+  const actions = list(v.actions, 2000).map((a) => ({
+    id: rid(a.id),
+    ref: ref(a.ref),
+    text: str(a.text, 30000),
+    owner: str(a.owner, 300),
+    due: str(a.due, 300),
+    done: !!a.done,
+    ...(a.origin === 'ai' ? { origin: 'ai' } : {}),
+  }))
+  const comments = list(v.comments, 1000).map((c) => ({
+    id: rid(c.id),
+    target: uid(c.target),
+    body: str(c.body, 5000),
+    when: integer(c.when, 0, 1e14) ? c.when : 0,
+    done: !!c.done,
+    author: str(c.author || '', 100),
+  }))
+  const drafts = list(v.drafts || [], 50).map((d) => ({
+    id: rid(d.id),
+    by: str(d.by, 300),
+    stale: !!d.stale,
+    ungrounded: !!d.ungrounded,
+    sections: list(d.sections, 50).map((s) => ({
+      text: str(s.text, 6000),
+      formulas: list(s.formulas || [], 12).map((v) => str(v, 600)),
+      evidence: list(s.evidence, 60).map((e) => ({
+        key: uid(e.key),
+        where: str(e.where, 3000),
+        text: str(e.text, 2000),
+        ref: ref(e.ref),
+        view: e.view ? uid(e.view) : null,
+        group: e.group == null ? null : str(e.group, 1000),
+      })),
+    })),
+  }))
+  return {
+    kind: v.kind,
+    title,
+    goal,
+    body,
+    views,
+    notes,
+    actions,
+    comments,
+    drafts,
+    accepted: list(v.accepted || [], 2000).map(uid),
+  }
+}
+export function readSnapshot(data, copy = true) {
+  if (typeof data === 'string') {
+    requireThat(size(data) <= limits.export, t('This project is too large to open.', '工作文件过大。'))
+    try {
+      data = JSON.parse(data)
+    } catch {
+      throw Error(invalid())
+    }
+  }
+  ok(data?.schema === schema)
+  const sources = cleanSources(data.sources)
+  const report = {
+    ...sanitizeData(data, sources),
+    sources,
+    schema,
+    id: copy ? id() : uid(data.id),
+    updated: copy ? Date.now() : data.updated,
+    revision: copy ? 0 : data.revision,
+  }
+  ok(integer(report.revision, 0, 1e9) && integer(report.updated, 0, 1e14))
+  return report
+}
+export function serialize(doc) {
+  const raw = JSON.stringify(doc)
+  requireThat(
+    size(raw) <= limits.export,
+    t('Project exceeds 24 MiB. Save smaller projects.', '工作文件超过 24 MiB，请拆分。'),
+  )
+  return raw
+}
+const tables = (srcs) => srcs.filter((x) => x.kind === 'table')
+export function writeRequest(goal) {
+  requireThat(
+    tidy(goal) && goal.length <= 4000,
+    t('Describe the task in up to 4,000 characters.', '请在 4,000 字内描述需求。'),
+  )
+  return {
+    schema,
+    id: id(),
+    revision: 0,
+    updated: Date.now(),
+    kind: 'brief',
+    title: cut(tidy(goal).split('\n')[0], 65),
+    goal: tidy(goal),
+    sources: [],
+    body: '',
+    notes: [],
+    actions: [],
+    comments: [],
+    views: [],
+    drafts: [],
+    accepted: [],
+  }
+}
+export function draft(sources, goal = '', kind = 'auto', title = '') {
+  requireThat(sources.length, t('Add materials or paste text first.', '请先添加文件或粘贴原文。'))
+  allowSources(sources)
+  if (!kinds.includes(kind)) kind = inferKind(sources, goal)
+  const table = tables(sources)[0]
+  if (kind === 'table')
+    requireThat(
+      table,
+      t('Choose a CSV, workbook or pasted table for a report.', '数据报告需要 CSV、工作簿或粘贴的表格。'),
+    )
+  const name = sources[0].name.replace(/\.[^. ]+$/, '')
+  const label = sources[0].kind === 'text' ? sources[0].units[0].text.replace(/^[#>*\s]+/, '') : name
+  const headline =
+    title || (!label || label.length > 36 || /^\[.|^待办|^action:/i.test(label) ? titleFor(kind) : label)
+  const views = kind === 'table' ? [suggest(table, goal)] : []
+  return {
+    schema,
+    id: id(),
+    revision: 0,
+    updated: Date.now(),
+    kind,
+    title: cut(headline, 130),
+    goal: tidy(goal).slice(0, 4000),
+    sources,
+    body: '',
+    notes: kind === 'table' ? [] : clips(sources, goal, kind),
+    actions: kind === 'actions' ? extractActions(sources) : [],
+    comments: [],
+    views,
+    drafts: [],
+    accepted: [],
+  }
+}
+export function summarize(report) {
+  return {
+    id: report.id,
+    title: report.title,
+    kind: report.kind,
+    revision: report.revision,
+    updated: report.updated,
+    files: report.sources.map((s) => displayName(s)).slice(0, 3),
+  }
+}
+export function calculate(report) {
+  const groups = new Map()
+  for (const view of report.views)
+    groups.set(
+      view.id,
+      analyze(
+        report.sources.find((x) => x.id === view.source),
+        view,
+      ),
+    )
+  return groups
+}
+export function snapshotContent(report) {
+  const { sources, id, updated, revision, schema, ...contents } = report
+  return JSON.stringify(contents)
+}
+export class History {
+  before = []
+  after = []
+  capture(report) {
+    const data = snapshotContent(report)
+    if (this.before.at(-1) === data) return
+    this.before.push(data)
+    this.after = []
+    while (
+      this.before.length > 30 ||
+      (this.before.length > 1 && this.before.reduce((n, s) => n + s.length, 0) > 6000000)
+    )
+      this.before.shift()
+  }
+  step(report, back = true) {
+    const from = back ? this.before : this.after,
+      to = back ? this.after : this.before
+    if (!from.length) return false
+    to.push(snapshotContent(report))
+    Object.assign(report, JSON.parse(from.pop()))
+    return true
+  }
+}
+export function recipe(report, name) {
+  const tt = tables(report.sources)
+  return {
+    schema: 'arcbolt.recipe/1',
+    name: tidy(name).slice(0, 120) || titleFor(report.kind),
+    kind: report.kind,
+    views: report.views.map((v) => {
+      const table = tt.find((s) => s.id === v.source)
+      const column = (i) => (i === -1 ? null : table.headers[i])
+      return {
+        ...categorySettings(v),
+        sheet: tt.indexOf(table),
+        key: column(v.key),
+        secondary: column(v.secondary),
+        metric: v.op === 'count' ? null : column(v.metric),
+        op: v.op,
+        period: v.period,
+        sort: v.sort,
+        filters: v.filters.map((f) => ({ ...f, col: column(f.col) })),
+      }
+    }),
+  }
+}
+export function applyRecipe(template, sources, goal = '') {
+  ok(template?.schema === 'arcbolt.recipe/1' && kinds.includes(template.kind))
+  const doc = draft(sources, goal, template.kind)
+  const tt = tables(sources)
+  doc.views = list(template.views, 12).map((v) => {
+    const sheet = integer(v.sheet, 0, limits.sources - 1) && tt[v.sheet]
+    requireThat(
+      sheet,
+      t('Add the expected worksheets in their original order.', '请按原顺序添加所需的数据表。'),
+    )
+    const column = (name) => {
+      if (name === null) return -1
+      const i = sheet.headers.findIndex((h) => h.toLowerCase() === str(name, limits.field).toLowerCase())
+      requireThat(i >= 0, t('Missing field', '缺少字段') + ' “' + cut(name, 80) + '” · ' + displayName(sheet))
+      return i
+    }
+    return cleanView(
+      {
+        ...categorySettings(v),
+        id: id(),
+        source: sheet.id,
+        key: column(v.key),
+        metric: v.op === 'count' ? 0 : column(v.metric),
+        secondary: column(v.secondary),
+        sort: v.sort,
+        period: v.period,
+        op: v.op,
+        filters: list(v.filters, 6).map((f) => ({ col: column(f.col), value: f.value, test: f.test })),
+      },
+      sources,
+    )
+  })
+  calculate(doc)
+  return doc
+}
+export function citeParts(report) {
+  const ret = new Map()
+  for (const a of [
+    ...report.notes,
+    ...report.actions,
+    ...report.drafts.flatMap((d) => d.sections.flatMap((s) => s.evidence)),
+  ]) {
+    if (!a.ref) continue
+    const key = a.ref.source + '@' + a.ref.line
+    if (!ret.has(key)) ret.set(key, { ref: a.ref, text: original(report.sources, a.ref) })
+  }
+  return [...ret.values()]
+}

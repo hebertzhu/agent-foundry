@@ -1,3 +1,6 @@
+import { Jobs } from './jobs.mjs'
+import { Library, Methods } from './library.mjs'
+import { sameEndpoint, hasTemporary, forgetSecret, updateSecret } from './connections.mjs'
 import { randomUUID, createHash } from 'node:crypto'
 import { join, isAbsolute, matchesGlob, dirname, basename } from 'node:path'
 import { realpath, readFile, writeFile, rm, mkdir, stat, readdir } from 'node:fs/promises'
@@ -42,13 +45,22 @@ export class Workbench extends Harness {
   accepting = new Set()
   purging = new Set()
 
+  docs = new Library(this.home)
+  methods = new Methods(this.home)
+  workflows = new Jobs(this)
+
+  async close() {
+    await this.workflows.close()
+    await super.close()
+    for (const p of this.config.profiles) forgetSecret(p.id)
+  }
   state() {
     return {
       home: this.home,
       parallel: this.config.parallel,
       projects: this.config.projects,
       git: !!program('git'),
-      profiles: this.profiles().map((p) => ({ ...p, available: available(p) })),
+      profiles: this.profiles().map((p) => ({ ...p, available: available(p), temporary: hasTemporary(p) })),
       runs: [...this.runs.values()].sort((a, b) => b.createdAt - a.createdAt).map((r) => this.brief(r)),
     }
   }
@@ -149,6 +161,7 @@ export class Workbench extends Harness {
   }
 
   profile(data) {
+    ensure(!this.workflows.uses(data.id), 'In use by a workflow')
     const current = this.config.profiles.find((p) => p.id === data.id)
     ensure(!data.id || current, 'Built-in profiles are read-only. Create a copy.')
     ensure(
@@ -158,7 +171,10 @@ export class Workbench extends Harness {
         ),
       'Profile in use',
     )
-    const item = profileData(data, current?.id || randomUUID())
+    ensure(!data.secret || !data.key, 'Use either a session key or an environment variable')
+    const item = profileData(data.secret ? { ...data, sessionOnly: true } : data, current?.id || randomUUID())
+    if (data.secret) updateSecret(item, data.secret)
+    else if (data.clearSecret || item.key || !sameEndpoint(current, item)) forgetSecret(item.id)
     if (current) this.config.profiles.splice(this.config.profiles.indexOf(current), 1, item)
     else this.config.profiles.push(item)
     this.persist()
@@ -166,12 +182,14 @@ export class Workbench extends Harness {
   }
 
   removeProfile(id) {
+    ensure(!this.workflows.uses(id), 'In use by a workflow')
     ensure(
       ![...this.runs.values()].some(
         (r) => active.has(r.status) && [r.profile, r.fallback, r.next?.profile].includes(id),
       ),
       'Profile in use',
     )
+    forgetSecret(id)
     this.config.profiles = this.config.profiles.filter((p) => p.id !== id)
     this.persist()
   }
