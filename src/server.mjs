@@ -1,3 +1,4 @@
+import { findLines, lineNotes, changeNote } from './review.mjs'
 import { toolSetup, useTool } from './tools.mjs'
 import { publicPlan } from './plan.mjs'
 import { maxDocument } from './library.mjs'
@@ -206,6 +207,12 @@ async function route(w, name, data) {
       return w.patch(run, data.hash)
     case 'files':
       return w.browse(run, data.search)
+    case 'find-lines':
+      return findLines(w, run, data)
+    case 'line-notes':
+      return lineNotes(w, run)
+    case 'change-note':
+      return changeNote(w, run, data)
     case 'read':
       return w.read(run, data.name)
     case 'edit':

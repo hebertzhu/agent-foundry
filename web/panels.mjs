@@ -103,6 +103,7 @@ export function welcome(s) {
     <img class="big-mark" src="mark.svg" width="49" height="49" alt="">
     <h1>${t('What would you like to build?', '想让 AI 帮你做什么？')}</h1>
     <p>${t('Pick a Git project. Give agents a goal, compare their changes and apply the one that passes your checks.', '选一个 Git 项目，让多个代理试做。验收后再采用。')}</p>
+    ${sessionStorage.getItem('pending-goal') ? `<p class="task-transfer">${t('Your request is ready. Choose a project to use it.', '已收到任务草稿，添加项目后可继续编辑。')}</p>` : ''}
     ${!s.git ? `<p class="bad">${t('Git is required. Install Git and restart Arcbolt.', '需要 Git，请安装后重启。')}</p>` : ''}
     <div class="welcome-actions">${action('project', 'folder-plus', t('Add Git project', '添加 Git 项目'), '', 'accent')}
     ${action('demo', 'play', t('Run a guided example', '运行免密钥示例'))}</div>
@@ -254,7 +255,7 @@ export function toolbar(r) {
   </div>`
 }
 
-export function diffLines(patch) {
+export function diffLines(patch, path) {
   if (!patch) return ''
   const lines = patch.split('\n')
   let before = 0,
@@ -274,8 +275,12 @@ export function diffLines(patch) {
     const add = line.startsWith('+'),
       del = line.startsWith('-')
     const no = header ? '' : del ? before : after
+    const number =
+      !header && !del && path && after > 0 && line[0] !== '\\'
+        ? `<button type="button" data-act="read" ${attrs('name', path)} data-line="${after}" aria-label="${t('Review line ', '审阅第 ') + after + t('', ' 行')}">${after}</button>`
+        : no
     markup.push(
-      `<div class="code-line ${header ? 'hunk' : add ? 'add' : del ? 'del' : ''}"><span>${no}</span>${esc(line.slice(0, 1500))}</div>`,
+      `<div class="code-line ${header ? 'hunk' : add ? 'add' : del ? 'del' : ''}"><span>${number}</span>${esc(line.slice(0, 1500))}</div>`,
     )
     if (!header) {
       if (!add) before++
@@ -301,8 +306,8 @@ export function patchPreview(r, patch, path) {
   const parts = patch?.split(/^diff --git /m).slice(1)
   const focus = f[index]
   return `<div class="list-files">${f.map((x, i) => `<button type="button" class="file-row ${i === index ? 'current' : ''}" data-act="file-diff" ${attrs('name', x.path)}>${icon('file-code', 15)}<span class="cut" title="${esc(x.path)}">${esc(x.path)}</span>${changes(x)}</button>`).join('')}</div>
-    <div class="diff-top"><b class="cut">${esc(focus.path)}</b>${small('zoom', 'maximize-2', t('Expand', '放大'))}</div>
-    ${focus.binary ? t('Binary file', '二进制文件') : parts ? diffLines('diff --git ' + (parts[index] || '')) : t('Loading…', '加载中…')}`
+    <div class="diff-top"><b class="cut">${esc(focus.path)}</b>${focus.binary ? '' : small('read', 'message-square-plus', t('Open file and comment', '打开文件并批注'), attrs('name', focus.path))}${small('zoom', 'maximize-2', t('Expand', '放大'))}</div>
+    ${focus.binary ? t('Binary file', '二进制文件') : parts ? diffLines('diff --git ' + (parts[index] || ''), focus.path) : t('Loading…', '加载中…')}`
 }
 
 const eventLabels = {
@@ -356,6 +361,7 @@ function checks(r) {
             .join('')
         : `<p class="note">${r.verify.length ? esc(r.verify.join('\n')) : t('No verification configured.', '尚未配置验收命令。')}</p>`
     }
+    ${!active(r.status) && entries.length ? action('report-checks', 'file-text', t('Add checks to report', '将验收记录加入成果'), '', 'subtle') : ''}
     ${
       checkpoint.length
         ? `<div class="review-title">${t('Checkpoints', '历史补丁')}</div>
@@ -398,7 +404,8 @@ export function review(s, r) {
         action('tab', '', label, attrs('tab', key), 'tab ' + (s.tab === key ? 'current' : '')),
       )
       .join('')}
-    ${small('files', 'files', t('Browse candidate files', '浏览副本文件'), '', 'file-browser')}
+    ${small('files', 'file-search', t('Find in files', '查找文件或内容'), '', 'file-browser')}
+    ${small('line-notes', 'message-square', t('Review notes', '审阅批注') + (r.lineNotes?.length ? ' · ' + r.lineNotes.length : ''), '', r.lineNotes?.some((n) => !n.resolved) ? 'hot' : '')}
     ${small('review', 'x', t('Close panel', '关闭面板'), '', 'close-panel')}
   </div><div class="review-body" data-scroll="review-${s.tab}-${r.id}">${body}</div>`
 }

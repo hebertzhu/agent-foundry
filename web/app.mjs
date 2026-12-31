@@ -1,3 +1,5 @@
+import { pendingGoal, appendGoal, dropGoal, reportChecks } from './bridge.mjs'
+import { reviewFiles } from './review.mjs'
 import {
   options,
   t,
@@ -69,8 +71,6 @@ const shell = el('shell'),
   sheet = el('sheet')
 let hubData = [],
   practice = [],
-  editor = null,
-  code = null,
   refreshing = null,
   again = false,
   needsBuild = false
@@ -207,6 +207,7 @@ function draw(rebuild = false) {
     if (rebuild || s.viewed !== key) {
       el('main').innerHTML = s.projects.length ? compose(s) : welcome(s)
       restoreDraft(s.project)
+      pendingGoal(s)
       if (!narrow()) el('main').querySelector('[autofocus]')?.focus()
       s.viewed = key
       updateSkills()
@@ -401,6 +402,7 @@ function more(r) {
     <div class="menu">
       ${action('files', 'files', t('Browse candidate files', '浏览副本文件'))}
       ${action('path', 'copy', t('Copy candidate path', '复制副本路径'))}
+      ${!active(r.status) ? action('report-checks', 'file-text', t('Add checks to a report', '将验收记录加入成果')) : ''}
       ${action('report', 'receipt-text', t('Export evidence (JSON)', '导出验收记录（JSON）'))}
       ${action('copy-goal', 'clipboard-list', t('Copy goal', '复制需求'))}
       ${r.appliedHash ? action('archive', 'archive', t('Archive after committing', '提交后归档')) : !active(r.status) ? action('remove', 'trash-2', t('Delete candidate', '删除候选副本'), '', 'danger') : ''}
@@ -465,41 +467,7 @@ async function practiceList() {
   )
 }
 
-let fileRequest = 0
-async function fileList() {
-  const query = el('file-query')?.value || ''
-  const req = ++fileRequest
-  const data = await api('files', { id: s.current, search: query })
-  if (req !== fileRequest || !el('file-results')) return
-  el('file-results').innerHTML =
-    data.paths
-      .map(
-        (p) =>
-          `<button data-act="read" ${attrs('name', p)}>${icon('file-text', 14)}<span>${esc(p)}</span></button>`,
-      )
-      .join('') + `<p class="note">${data.paths.length} / ${data.total}</p>`
-}
-function destroyEditor() {
-  code?.destroy()
-  code = null
-}
-sheet.addEventListener('close', destroyEditor)
-
-async function files() {
-  destroyEditor()
-  modal(
-    t('Candidate files', '候选副本文件'),
-    `<input id="file-query" autofocus placeholder="${t('Filter by path', '按文件路径筛选')}"><div id="file-results" class="results"></div>`,
-    '',
-    true,
-  )
-  let timer
-  el('file-query').oninput = () => {
-    clearTimeout(timer)
-    timer = setTimeout(() => fileList().catch(showError), 180)
-  }
-  await fileList()
-}
+const files = reviewFiles(s, api, showError)
 
 async function selectTab(tab) {
   s.tab = tab
@@ -528,11 +496,19 @@ async function handle(button) {
   const { act, id, name, hash, tab, model } = button.dataset
   const r = s.run
   switch (act) {
+    case 'append-goal':
+      return appendGoal()
+    case 'drop-goal':
+      return dropGoal()
+    case 'report-checks':
+      return reportChecks(r)
     case 'documents':
+      if (sessionStorage.getItem('report-back'))
+        sessionStorage.setItem('return-report', sessionStorage.getItem('report-back'))
       location.href = '/'
       return
     case 'close':
-      sheet.close()
+      if (files.leave()) sheet.close()
       return
     case 'toggle-nav':
       if (shell.classList.contains('open-review')) {
@@ -719,39 +695,19 @@ async function handle(button) {
     case 'zoom':
       return modal(t('Patch review', '审阅补丁'), patchPreview(r, s.patch, s.file), '', true)
     case 'files':
-      return files()
-    case 'read': {
-      editor = await api('read', { id: r.id, name })
-      const readonly = active(r.status) || r.appliedHash || r.mode === 'plan' || r.sample
-      const save = action('save-edit', 'save', t('Save to copy', '保存至副本'), '', 'accent')
-      modal(
-        name,
-        `<div id="code-editor"></div>`,
-        action('files', 'arrow-left', t('Files', '文件')) + (readonly ? '' : save),
-        true,
-      )
-      try {
-        const { openEditor } = await import('./editor.mjs')
-        if (!el('code-editor')) return
-        code = openEditor({
-          parent: el('code-editor'),
-          name,
-          text: editor.text,
-          readOnly: !!readonly,
-          nonce: document.querySelector('script[nonce]').nonce,
-          save: () => sheet.querySelector('[data-act="save-edit"]')?.click(),
-        })
-      } catch {
-        if (!el('code-editor')) return
-        el('code-editor').innerHTML =
-          `<textarea id="editor" aria-label="${esc(name)}" rows="22" wrap="off" spellcheck="false" ${readonly ? 'readonly' : ''}></textarea>`
-        el('editor').value = editor.text
-      }
-      return
-    }
+      return files.browse(r)
+    case 'read':
+      return files.open(r, button.dataset)
+    case 'line-notes':
+      return files.all(r)
+    case 'add-note':
+    case 'resolve-note':
+    case 'remove-note':
+      return files.change(r, button.dataset)
+    case 'include-note':
+      return files.include(r, button)
     case 'save-edit':
-      await api('edit', { ...editor, id: r.id, text: code ? code.value() : el('editor').value })
-      sheet.close()
+      await files.save(r)
       break
     case 'queue':
       return queueForm(s, r)
@@ -760,7 +716,7 @@ async function handle(button) {
       break
     case 'continue':
     case 'check':
-      return followForm(s, r, act === 'check')
+      return followForm(s, r, act === 'check', act === 'continue' ? await files.list(r) : [])
     case 'approve':
     case 'decline':
       await api('decision', { request: r.approval.id, allow: act === 'approve' })
@@ -1003,6 +959,7 @@ document.addEventListener('input', (e) => {
   if (e.target.name !== 'project') stashDraft(e.target.form)
 })
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return
   if (e.key === 'Escape' && !sheet.open) shell.classList.remove('open-nav', 'open-review')
   if (!e.ctrlKey && !e.metaKey) return
   if (e.key.toLowerCase() === 'k' && !sheet.open) {

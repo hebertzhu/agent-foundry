@@ -152,6 +152,7 @@ export class Store {
       feedback,
       next,
       undelivered,
+      lineNotes,
       ...rest
     } = run
     const last = checks.findLast((c) => c.kind === 'check')

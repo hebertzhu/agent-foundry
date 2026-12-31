@@ -1,3 +1,4 @@
+import { notePicker } from './review.mjs'
 import { zh, t, icon, esc, attrs, action, small, options, modal, repo, el, active, stateIcon } from './ui.mjs'
 import { projectName } from './panels.mjs'
 
@@ -131,7 +132,7 @@ export function compose(s) {
     </form></div></div>`
 }
 
-export function followForm(s, r, checkOnly = false) {
+export function followForm(s, r, checkOnly = false, notes = []) {
   const plan = r.mode === 'plan'
   modal(
     checkOnly ? t('Verify the current patch', '验收当前补丁') : t('Continue in this copy', '在当前副本继续'),
@@ -141,7 +142,8 @@ export function followForm(s, r, checkOnly = false) {
         checkOnly
           ? ''
           : `<p class="note">${t('The next agent receives this copy, the goal, recent replies and any failed checks.', '下一位代理将接手当前副本、原目标、最近的回复与失败摘要。')}</p>
-      ${label(t('Next instruction', '补充要求'), area('note', r.undelivered || '', plan ? t('Implement the plan.', '按计划实施。') : t('Refine the solution or fix the failed check…', '补充要求，或直接重试…'), 'autofocus'))}
+      ${label(t('Next instruction', '补充要求'), area('note', r.undelivered || '', plan ? t('Implement the plan.', '按计划实施。') : t('Refine the solution or fix the failed check…', '补充要求，或直接重试…'), 'autofocus maxlength="8000"'))}
+      ${notePicker(notes)}
       <div class="row">${label(t('Agent', '执行代理'), select('profile', agents(s), preferred(s, r.profile)))}${label(t('Max rounds', '最多轮次'), rounds(r.rounds))}</div>
       ${label(t('After failure', '失败后接力'), select('fallback', fallback(s), nextAgent(s, r.fallback)))}`
       }

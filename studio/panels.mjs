@@ -280,6 +280,7 @@ export function claim(s, { id, index, k }) {
 }
 export function morePanel(s) {
   const list = [
+    ...(local ? [['to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务')]] : []),
     ['copy-report', 'Copy', t('Save as a new copy', '另存副本')],
     ['save-method', 'Bookmark', t('Save as template', '存为模板')],
     ['sources', 'Paperclip', t('Source material', '原始材料')],

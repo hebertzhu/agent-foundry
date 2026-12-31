@@ -1,3 +1,4 @@
+import { goalPanel, sendGoal, receiveChecks, addChecks } from './bridge.mjs'
 import { needMapping, updateMapping, mappedTemplate } from './remap.mjs'
 import { loadMethods, addMethod, removeMethod } from './methods.mjs'
 import { fillGroups } from './group-editor.mjs'
@@ -403,7 +404,11 @@ async function portable(file) {
 }
 async function leaveForCode(run = '', settings = false) {
   await save()
-  if (run) sessionStorage.setItem('run', run)
+  if (run) {
+    sessionStorage.setItem('run', run)
+    sessionStorage.removeItem('compose')
+  }
+  if (s.report) sessionStorage.setItem('report-back', s.report.id)
   if (settings) sessionStorage.setItem('open-settings', '1')
   location.href = '/code'
 }
@@ -448,6 +453,7 @@ const actions = {
   methods: () => navigate('methods'),
   providers: () => navigate('providers'),
   flows: () => navigate('flows'),
+  'to-code': (data) => goalPanel(s, data),
   code: () => leaveForCode(),
   'code-run': ({ id }) => leaveForCode(id),
   'code-settings': () => leaveForCode('', true),
@@ -701,6 +707,8 @@ const actions = {
 }
 const forms = {
   ...agents.forms,
+  'to-code': (form) => sendGoal(form, s, save),
+  'from-code': (form) => addChecks(form, s, openReport, changed, draw),
   'map-columns': async (form) => {
     const template = mappedTemplate(s, form)
     const d = applyRecipe(template, s.mapping.materials, s.mapping.goal)
@@ -981,7 +989,15 @@ async function init() {
         t('Browser storage unavailable. Export before closing.', '浏览器存储不可用，关闭前请先导出。'),
         true,
       )
-    if (local) subscribe(() => refresh())
+    if (local) {
+      subscribe(() => refresh())
+      if (sessionStorage.getItem('check-draft')) receiveChecks(s)
+      else if (sessionStorage.getItem('return-report')) {
+        const id = sessionStorage.getItem('return-report')
+        sessionStorage.removeItem('return-report')
+        if (s.info.documents.some((d) => d.id === id)) await openReport(id)
+      }
+    }
     if (['nature', 'revenue', 'interview', 'launch'].includes(query.get('example')))
       await openReport(example(query.get('example')), true)
   } catch (e) {

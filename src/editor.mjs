@@ -34,24 +34,29 @@ function language(name) {
   return typeof parser === 'function' ? parser() : []
 }
 
-export function openEditor({ parent, name, text, readOnly, nonce, save }) {
+export function openEditor({ parent, name, text, readOnly, nonce, save, onChange }) {
   const view = new EditorView({
     parent,
     doc: text,
     extensions: [
       EditorView.cspNonce.of(nonce),
       basicSetup,
-      oneDark,
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged || update.selectionSet)
+          onChange?.(update.state.doc.lineAt(update.state.selection.main.head).number, update.docChanged)
+      }),
       language(name),
       EditorState.readOnly.of(readOnly),
       EditorView.editable.of(!readOnly),
       EditorView.contentAttributes.of({ 'aria-label': name }),
       EditorView.theme({
-        '&': { height: 'min(58dvh, 650px)', backgroundColor: '#111214', fontSize: '13px' },
+        '&': { height: 'min(50dvh, 610px)', backgroundColor: '#0d1524', fontSize: '13px' },
         '.cm-scroller': { fontFamily: 'Plex, Consolas, monospace', overflow: 'auto', lineHeight: '1.7' },
-        '.cm-gutters': { backgroundColor: '#161719', color: '#94979e', borderRight: '1px solid #2a2b2f' },
-        '.cm-activeLine': { backgroundColor: '#ffffff07' },
+        '.cm-gutters': { backgroundColor: '#101b2d', color: '#9bacc6', borderRight: '1px solid #253249' },
+        '.cm-activeLine': { backgroundColor: '#131e31' },
+        '.cm-activeLineGutter': {backgroundColor:'#1c304c',color:'#fff'},
       }),
+      oneDark,
       keymap.of([
         {
           key: 'Mod-s',
@@ -65,5 +70,19 @@ export function openEditor({ parent, name, text, readOnly, nonce, save }) {
     ],
   })
   view.focus()
-  return { value: () => view.state.doc.toString(), destroy: () => view.destroy() }
+  return {
+    value: () => view.state.doc.toString(),
+    jump: (line, column = 0, length = 0) => {
+      const doc = view.state.doc
+      const row = doc.line(Math.min(Math.max(1, line), doc.lines))
+      const from = Math.min(row.to, row.from + Math.max(0, column))
+      view.dispatch({
+        selection: { anchor: from, head: Math.min(from + length, row.to) },
+        effects: EditorView.scrollIntoView(from, { y: 'center', x: 'nearest' }),
+      })
+      view.focus()
+      onChange?.(row.number, false)
+    },
+    destroy: () => view.destroy(),
+  }
 }

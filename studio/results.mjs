@@ -121,7 +121,7 @@ function tasks(s) {
       ${btn('edit-item', 'Users', a.owner || t('Add owner', '补负责人'), { c: 'meta' + (!a.owner ? ' missing' : ''), size: 14, data: { id: a.id } })}
       ${btn('edit-item', 'Clock', a.due || t('Add date', '补截止时间'), { c: 'meta' + (!a.due ? ' missing' : ''), size: 14, data: { id: a.id } })}
       ${a.origin === 'ai' ? '<small>' + t('AI suggestion', 'AI 建议') + '</small>' : ''}${reference(d, a.ref)}</div></div>
-    <div class="toolbar">${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: a.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: a.id })}</div></div>`,
+    <div class="toolbar">${local ? mini('to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务'), { id: a.id }) : ''}${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: a.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: a.id })}</div></div>`,
       )
       .join('') ||
     '<p class="empty">' +
@@ -139,7 +139,7 @@ function drafts(s) {
       (
         d,
       ) => `<section class="draft-section"><div class="row between wrap"><h2>${t('AI draft', 'AI 草案')}</h2>
-    <div class="toolbar wrap">${shortBtn('promote', 'Check', t('Add to summary', '加入正文'), { id: d.id })}${local ? shortBtn('revise', 'Sparkles', t('Revise', '继续改写'), { id: d.id }) : ''}${shortBtn('edit-draft', 'Pencil', t('Edit', '编辑'), { id: d.id })}${mini('remove-draft', 'Trash2', t('Remove', '删除'), { id: d.id })}</div></div>
+    <div class="toolbar wrap">${shortBtn('promote', 'Check', t('Add to summary', '加入正文'), { id: d.id })}${local ? shortBtn('revise', 'Sparkles', t('Revise', '继续改写'), { id: d.id }) : ''}${local ? mini('to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务'), { id: d.id }) : ''}${shortBtn('edit-draft', 'Pencil', t('Edit', '编辑'), { id: d.id })}${mini('remove-draft', 'Trash2', t('Remove', '删除'), { id: d.id })}</div></div>
     <p class="muted">${esc(d.by)} · ${d.ungrounded ? t('Written without sources. ', '未使用材料。 ') : ''}${d.stale ? t('Evidence changed. Check these earlier references.', '依据已变动，请重新核对这些旧引用。') : t('Verify claims before sharing.', '请复核后再分享。')}</p>
     ${d.sections.map((sec, index) => `<div class="claim"><p>${esc(sec.text)}</p>${(sec.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('')}<div class="row wrap">${sec.evidence.map((e, k) => btn('inspect-claim', 'Quote', e.key, { data: { id: d.id, index, k }, tip: e.where, c: 'meta', size: 13 })).join('')}</div></div>`).join('')}</section>`,
     )
@@ -149,7 +149,7 @@ function notes(s) {
   const d = s.report
   return `<section class="quote-block"><div class="row between wrap"><h2>${d.kind === 'actions' ? t('Decisions & context', '决定与背景') : t('Notes & excerpts', '摘录与笔记')}</h2>
   <div class="toolbar">${shortBtn('search-sources', 'Search', t('Find evidence', '查找原文'))}${shortBtn('add-note', 'Plus', t('New note', '写笔记'))}</div></div>
-  ${d.notes.map((n) => `<div class="note"><div class="note-inner"><p>${esc(n.text)}</p><div class="row wrap">${reference(d, n.ref)}${n.tag === 'edited' ? '<small>' + t('Edited', '已改写') + '</small>' : ''}</div></div><div class="toolbar">${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: n.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: n.id })}</div></div>`).join('') || '<p class="empty">' + t('Pin a passage from a source, or add a note.', '可从原文选择摘录，或自己写一条笔记。') + '</p>'}</section>`
+  ${d.notes.map((n) => `<div class="note"><div class="note-inner"><p>${esc(n.text)}</p><div class="row wrap">${reference(d, n.ref)}${n.tag === 'edited' ? '<small>' + t('Edited', '已改写') + '</small>' : ''}</div></div><div class="toolbar">${local ? mini('to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务'), { id: n.id }) : ''}${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: n.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: n.id })}</div></div>`).join('') || '<p class="empty">' + t('Pin a passage from a source, or add a note.', '可从原文选择摘录，或自己写一条笔记。') + '</p>'}</section>`
 }
 export function result(s) {
   const d = s.report
