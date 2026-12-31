@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://hebertzhu.github.io/arcbolt/app/?lang=en"><strong>Open the app</strong></a> &nbsp;·&nbsp;
   <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try an example</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><strong>Get Windows x64</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip"><strong>Get Windows x64</strong></a> &nbsp;·&nbsp;
   <a href="https://hebertzhu.github.io/arcbolt/watch/">Watch in 28 seconds</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">Handbook</a>
 </p>
@@ -54,9 +54,9 @@ The penguins come from [Palmer Station field observations](docs/product/datasets
 
 | Edition | How to start |
 | --- | --- |
-| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Export a handoff before switching devices. |
-| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
-| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip) | Bring Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
+| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Export a handoff before switching devices. |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
+| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip) | Bring Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
 
 Reporting works without Git. Install [Git](https://git-scm.com/downloads) for code projects. To run from source, use Git and Node.js 22.19+ (24 recommended).
 
@@ -73,11 +73,12 @@ npm start
 | --- | --- |
 | [GDPval time study](docs/evidence.md#hours) | 15,918 entries, 44,258.685 hours, five slides with four editable pie charts |
 | [Microsoft financial sample](docs/evidence.md#finance) | After excluding 93 discontinued-product rows, Canada ranked second by profit and Germany third |
+| [Multi-sheet workbook](docs/evidence.md#worksheets) | Selected the earthquake data from three sheets. Magnitude 4.5 was the most frequent, with 107 of 1,000 observations |
 | [Field and survey data](docs/evidence.md#penguins) | Recomputed valid weights, a blank group and the denominator of a coffee vote |
 | [Eight upstream coding tasks](docs/evidence.md#code) | 15 failures on original revisions. One independent Codex fix per task produced 530 passes and 20 skips |
 
-[Download example files and results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-evidence.zip) · [Recalculate](docs/product/datasets.md) · [Replay a patch](docs/evidence.md#recheck-the-patches) · [Failed attempts and recovery](docs/evidence.md#live-model-handoff)
+[Download example files and results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-evidence.zip) · [Recalculate](docs/product/datasets.md) · [Replay a patch](docs/evidence.md#recheck-the-patches) · [Failed attempts and recovery](docs/evidence.md#live-model-handoff)
 
 We tested selected problems on Windows x64 and Chrome. No official benchmark score or cross-product ranking is implied. Scanned documents need OCR first. Remote models may receive selected data and charge for requests. External agents and commands run with local permissions. Only use trusted projects. [Trust and data](docs/guide.md#trust-and-data)
 
-[Design](docs/design.md) · [Releases and checksums](https://github.com/hebertzhu/arcbolt/releases) · [Press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)
+[Design](docs/design.md) · [Releases and checksums](https://github.com/hebertzhu/arcbolt/releases) · [Press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)

@@ -1,0 +1,167 @@
+{
+  "version": "3.0.1",
+  "scope": "Local extraction, suggested worksheet and grouping from the browser, Excel export and independent comparison. No model call or official scoring.",
+  "source": "https://raw.githubusercontent.com/tidyverse/readxl/dec72cdb2b8f0dfb7a2c12e01039fdecaa5561da/inst/extdata/datasets.xlsx",
+  "sha256": "da638855596fc026e3e208e48a51525c41a3d941e8d9e1d8254eeda58b7d2651",
+  "bytes": 44265,
+  "readxl": {
+    "mtcars": {
+      "goal": {
+        "en": "mtcars: average mpg by cyl"
+      },
+      "groupBy": "cyl",
+      "op": "average",
+      "metric": "mpg",
+      "rows": 32,
+      "groups": {
+        "4": {
+          "count": 11,
+          "value": 26.6636363636364
+        },
+        "6": {
+          "count": 7,
+          "value": 19.7428571428571
+        },
+        "8": {
+          "count": 14,
+          "value": 15.1
+        }
+      }
+    },
+    "chickwts": {
+      "goal": {
+        "en": "Show the average weight by feed"
+      },
+      "groupBy": "feed",
+      "op": "average",
+      "metric": "weight",
+      "rows": 71,
+      "groups": {
+        "sunflower": {
+          "count": 12,
+          "value": 328.916666666667
+        },
+        "casein": {
+          "count": 12,
+          "value": 323.583333333333
+        },
+        "meatmeal": {
+          "count": 11,
+          "value": 276.909090909091
+        },
+        "soybean": {
+          "count": 14,
+          "value": 246.428571428571
+        },
+        "linseed": {
+          "count": 12,
+          "value": 218.75
+        },
+        "horsebean": {
+          "count": 10,
+          "value": 160.2
+        }
+      }
+    },
+    "quakes": {
+      "goal": {
+        "zh": "在 quakes 工作表，按 mag 计数",
+        "en": "Count by mag in quakes"
+      },
+      "groupBy": "mag",
+      "op": "count",
+      "metric": null,
+      "rows": 1000,
+      "groups": {
+        "4": {
+          "count": 46,
+          "value": 46
+        },
+        "5": {
+          "count": 47,
+          "value": 47
+        },
+        "6": {
+          "count": 3,
+          "value": 3
+        },
+        "4.5": {
+          "count": 107,
+          "value": 107
+        },
+        "4.4": {
+          "count": 101,
+          "value": 101
+        },
+        "4.6": {
+          "count": 101,
+          "value": 101
+        },
+        "4.7": {
+          "count": 98,
+          "value": 98
+        },
+        "4.2": {
+          "count": 90,
+          "value": 90
+        },
+        "4.3": {
+          "count": 85,
+          "value": 85
+        },
+        "4.8": {
+          "count": 65,
+          "value": 65
+        },
+        "4.1": {
+          "count": 55,
+          "value": 55
+        },
+        "4.9": {
+          "count": 54,
+          "value": 54
+        },
+        "5.1": {
+          "count": 43,
+          "value": 43
+        },
+        "5.2": {
+          "count": 29,
+          "value": 29
+        },
+        "5.3": {
+          "count": 21,
+          "value": 21
+        },
+        "5.4": {
+          "count": 20,
+          "value": 20
+        },
+        "5.5": {
+          "count": 14,
+          "value": 14
+        },
+        "5.6": {
+          "count": 9,
+          "value": 9
+        },
+        "5.7": {
+          "count": 8,
+          "value": 8
+        },
+        "5.9": {
+          "count": 2,
+          "value": 2
+        },
+        "6.1": {
+          "count": 1,
+          "value": 1
+        },
+        "6.4": {
+          "count": 1,
+          "value": 1
+        }
+      }
+    }
+  }
+}

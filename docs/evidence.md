@@ -1,8 +1,8 @@
 # Arcbolt 3.0 · What we ran
 
-[中文首页](../README.zh-CN.md) · [Overview](../README.md) · [Inputs and recalculation](product/datasets.md) · [Download the results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-evidence.zip)
+[中文首页](../README.zh-CN.md) · [Overview](../README.md) · [Inputs and recalculation](product/datasets.md) · [Download the results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-evidence.zip)
 
-**可以复算五份公开数据，查看两份办公交付样例，复放八道代码题。** 下面分开记录本地计算、真实模型调用和故障模拟。GDPval 与 SWE-bench 取了部分题目，未运行官方评分器。所有结果只描述所列任务和环境，不能据此推断工具排名。
+**可以复算六份公开数据，查看两份办公交付样例，复放八道代码题。** 下面分开记录本地计算、真实模型调用和故障模拟。GDPval 与 SWE-bench 取了部分题目，未运行官方评分器。所有结果只描述所列任务和环境，不能据此推断工具排名。
 
 | Check it yourself | What to open |
 | --- | --- |
@@ -10,6 +10,20 @@
 | Inspect a model run | [Office, research and writing results](../records/studio-3.json) · [Four code problems across two services](../records/agents-3.json) |
 | Run a saved patch | [Eight pinned tasks](../records/summary.json) · [24 checked states](../records/replay-3.json) · [Instructions](#recheck-the-patches) |
 | See which failures were simulated | [Controlled scenarios](../records/simulations-3.json) · [Release criteria](product/05-evaluation.md) |
+
+## Worksheets
+
+**3.0.1 · 一千条地震记录中，哪个震级出现最多？** 将 [readxl 教程](https://readxl.tidyverse.org/reference/excel_sheets.html)的 [datasets.xlsx](https://raw.githubusercontent.com/tidyverse/readxl/dec72cdb2b8f0dfb7a2c12e01039fdecaa5561da/inst/extdata/datasets.xlsx) 拖到[工作台](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。输入「在 quakes 工作表，按 mag 计数」，点「预览」确认选到 quakes 表。4.5 级出现最多，共 107 次。这里比较的是频次。
+
+We imported the unmodified workbook in the browser, entered each request below, exported the resulting Excel file and checked all group sizes and values against independent calculations. The earthquake case ran in both languages. [Recorded cells](../records/worksheets-3.json) · [Recalculate from the original workbook](product/datasets.md#recalculate)
+
+| Request | Selected sheet | Rows | Groups | Example result |
+| --- | --- | ---: | ---: | --- |
+| `mtcars: average mpg by cyl` | mtcars | 32 | 3 | 4 cylinders, 26.6636 mpg across 11 cars |
+| `Show the average weight by feed` | chickwts | 71 | 6 | sunflower, 328.9167 across 12 observations |
+| `Count by mag in quakes` | quakes | 1,000 | 22 | 107 observations at magnitude 4.5 |
+
+**What broke in 3.0.0.** Reopening an exported sales workbook could count eight rows on its cover. A numeric grouping field could be mistaken for the metric. The new defaults select the sales analysis and preserve `mag` as a grouping field. We reopened both sales workbooks, the time study, the finance report and a task list. The corrected sales total was 140,800 and the time study total was 44,258.685 hours. A loopback test double also checked that only the active analysis sheet was selected for the model by default. No paid service was used in these checks.
 
 ## Hours
 

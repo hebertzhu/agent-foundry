@@ -4,9 +4,9 @@
 
 ## Launch
 
-**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
+**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
 
-**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
+**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
 
 The launcher opens a private loopback URL. If your browser does not open, use the entire printed link. Keep the terminal open. Press Ctrl+C to stop. Find language, theme and help in the sidebar. Use Ctrl / ⌘ + K to search.
 
@@ -17,6 +17,14 @@ The launcher opens a private loopback URL. If your browser does not open, use th
 3. Verify filters and groupings. Check that months use the intended year and missing values use the intended denominator. Use the mouse or keyboard to explore the chart. Check category mappings before combining labels.
 4. Save your method as a template and apply it to a new file. It can carry titles, column names, filters and grouping rules. Map renamed columns before applying. Corrections belong to the original report.
 5. Edit the summary, tasks and notes. Use undo and redo to compare. Decide how much background your reader needs before exporting.
+
+### Pick the right worksheet
+
+Drop in a workbook. Check the sheet, row count and columns under **Start with**. **Preview** shows the first six data rows. A request like “Count by mag in quakes” helps Arcbolt match tab names, column names and structure. You can override the suggestion in the menu. Use **Settings** to review the grouping, metric and filters before you rely on the result.
+
+In a workbook exported by Arcbolt, **Analysis** sheets contain one row per group. Non-additive results like averages are compared across groups by default. **Evidence** can include excluded rows and values as originally recorded. To resume your exact work with filters and corrections, open the `.arcbolt.json` handoff.
+
+[Try the public workbook](product/datasets.md#recalculate) · [Check all 31 groups](../records/worksheets-3.json)
 
 ### Choose what leaves the workspace
 
@@ -129,4 +137,4 @@ If the original project, index or candidate changed, preserve the work first. A 
 
 From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. `npm run site:offline` emits the offline folder at `dist/Arcbolt-demo`. Keep the full output tree. For web hosting include `.nojekyll`. Package and site builds require development dependencies.
 
-The online [video walkthrough](https://hebertzhu.github.io/arcbolt/watch/) uses release media on GitHub Pages. For self-hosting, put `Arcbolt-cn.mp4`, `Arcbolt-en.mp4` and `Arcbolt-code-cn.mp4` from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip) in one folder and set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits these pages.
+The online [video walkthrough](https://hebertzhu.github.io/arcbolt/watch/) uses release media on GitHub Pages. For self-hosting, put `Arcbolt-cn.mp4`, `Arcbolt-en.mp4` and `Arcbolt-code-cn.mp4` from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip) in one folder and set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits these pages.

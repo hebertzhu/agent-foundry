@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://hebertzhu.github.io/arcbolt/app/?lang=zh"><strong>打开网页版</strong></a> &nbsp;·&nbsp;
   <a href="https://hebertzhu.github.io/arcbolt/zh/#try"><strong>试做周报</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a> &nbsp;·&nbsp;
   <a href="https://hebertzhu.github.io/arcbolt/zh/watch/">看 28 秒短片</a> &nbsp;·&nbsp;
   <a href="docs/guide.zh-CN.md">使用指南</a>
 </p>
@@ -54,9 +54,9 @@
 
 | 版本 | 打开方式 |
 | --- | --- |
-| [浏览器](https://hebertzhu.github.io/arcbolt/app/?lang=zh) · [离线包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip) | 直接打开，或完整解压后打开 `Arcbolt.html`。换设备前导出交接文件 |
-| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip) | 完整解压后双击 `Start.cmd`，保持终端开启。已含 Node.js |
-| [通用包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip) | 自备 Node.js 24，在解压目录运行 `node bin/arcbolt.mjs`，无需 npm 安装 |
+| [浏览器](https://hebertzhu.github.io/arcbolt/app/?lang=zh) · [离线包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip) | 直接打开，或完整解压后打开 `Arcbolt.html`。换设备前导出交接文件 |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip) | 完整解压后双击 `Start.cmd`，保持终端开启。已含 Node.js |
+| [通用包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip) | 自备 Node.js 24，在解压目录运行 `node bin/arcbolt.mjs`，无需 npm 安装 |
 
 日常做报告无需 Git。使用代码项目时安装 [Git](https://git-scm.com/downloads)。从源码启动需要 Git 和 Node.js 22.19 以上，推荐 24。
 
@@ -73,11 +73,12 @@ npm start
 | --- | --- |
 | [GDPval 工时分析](docs/evidence.md#hours) | 从 15,918 行汇总 44,258.685 小时，导出五页演示文稿，含四张可编辑饼图 |
 | [微软财务样表](docs/evidence.md#finance) | 排除 93 行停售产品后，加拿大利润排第二，德国第三 |
+| [多表工作簿](docs/evidence.md#worksheets) | 从三张表中找到地震记录，按震级统计 1,000 条观测，4.5 级出现最多，共 107 次 |
 | [生态与问卷](docs/evidence.md#penguins) | 核对企鹅有效体重、野外调查空白组和咖啡投票分母 |
 | [8 道开源代码题](docs/evidence.md#code) | 原版共 15 项失败。每题取一份独立 Codex 修复，共 530 项通过，20 项跳过 |
 
-[下载交付样例与复核材料](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-evidence.zip) · [复算表格](docs/product/datasets.md) · [本机复验补丁](docs/guide.zh-CN.md#复验开源问题) · [失败与恢复](docs/evidence.md#live-model-handoff)
+[下载交付样例与复核材料](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-evidence.zip) · [复算表格](docs/product/datasets.md) · [本机复验补丁](docs/guide.zh-CN.md#复验开源问题) · [失败与恢复](docs/evidence.md#live-model-handoff)
 
 实测环境为 Windows x64 和 Chrome。这里选取了部分公开任务，未进行官方基准评分或同条件竞品排名。浏览器端读取文字 PDF，扫描件需先识别。远程模型可能收到选中的内容并产生费用，外部代理和命令能使用本机权限。请只运行可信项目，分享前查看[数据与权限](docs/guide.zh-CN.md#数据与权限)。
 
-[设计与取舍](docs/product/07-delivery.md) · [版本与校验和](https://github.com/hebertzhu/arcbolt/releases) · [推广素材](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip) · [反馈](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方许可](licenses/)
+[设计与取舍](docs/product/07-delivery.md) · [版本与校验和](https://github.com/hebertzhu/arcbolt/releases) · [推广素材](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip) · [反馈](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方许可](licenses/)

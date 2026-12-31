@@ -13,6 +13,7 @@ from hashlib import sha256
 from pathlib import Path
 
 BOOK = json.loads(Path(__file__).with_name("studio-3.json").read_text(encoding="utf-8"))
+SHEETS = json.loads(Path(__file__).with_name("worksheets-3.json").read_text(encoding="utf-8"))
 CENT = D(".01")
 # Manually mapped from the public brief in order of margin, urgency and strategy.
 ACTIVITIES = {
@@ -130,7 +131,7 @@ def coffee(rows, case):
     check("third minus fourth", top[2] - top[3], case["thirdMinusFourth"])
 
 
-def read_rows(path, original):
+def read_rows(path, original, sheet=None):
     if original.endswith(".csv"):
         with path.open(newline="", encoding="utf-8-sig") as stream:
             return list(csv.DictReader(stream))
@@ -141,21 +142,51 @@ def read_rows(path, original):
     with path.open("rb") as stream:
         workbook = load_workbook(stream, read_only=True, data_only=True)
         try:
-            rows = iter(workbook.active.values)
+            tab = workbook[sheet] if sheet else workbook.active
+            rows = iter(tab.values)
             headers = [str(v).strip() for v in next(rows)]
             return [dict(zip(headers, row)) for row in rows]
         finally:
             workbook.close()
 
 
+def worksheets(path, original):
+    """Compare each exported group with values read directly from the source tab."""
+    for tab, case in SHEETS["readxl"].items():
+        rows = read_rows(path, original, tab)
+        check(tab + " rows", len(rows), case["rows"])
+        groups = defaultdict(list)
+        for row in rows:
+            groups[str(row[case["groupBy"]])].append(row)
+        expected = case["groups"]
+        check(tab + " counts", {k: len(v) for k, v in groups.items()},
+              {k: v["count"] for k, v in expected.items()})
+        for key, items in groups.items():
+            if case["op"] == "count":
+                value = D(len(items))
+            elif case["op"] == "average":
+                value = sum(D(str(r[case["metric"]])) for r in items) / len(items)
+            else:
+                raise ValueError(f"Unknown worksheet operation for {tab}")
+            recorded = D(str(expected[key]["value"]))
+            if abs(value - recorded) > D("1e-9"):
+                raise ValueError(f"{tab} {key}: got {value}, recorded {recorded}")
+        print(f"  {tab}: verified {len(groups)} {case['op']} values")
+
+
 def compare(path):
     size = path.stat().st_size
     candidates = {v["sha256"]: k for k, v in BOOK["sources"].items() if v["bytes"] == size}
+    if size == SHEETS["bytes"]:
+        candidates[SHEETS["sha256"]] = "datasets.xlsx"
     digest = sha256(path.read_bytes()).hexdigest() if candidates else None
     if digest not in candidates:
         raise SystemExit(f"Unrecognized input or changed revision: {path.name}. See docs/product/datasets.md.")
     original = candidates[digest]
     print(original, digest)
+    if original == "datasets.xlsx":
+        worksheets(path, original)
+        return
     for fn in (finance, hours, penguins, portal, coffee):
         case = BOOK["checks"][fn.__name__]
         if case["input"] == original:

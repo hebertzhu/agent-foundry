@@ -1,6 +1,6 @@
 {
   "name": "arcbolt",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Local-first workspace for source-backed reports, editable files and verified coding agents.",
   "license": "MIT",
   "private": true,

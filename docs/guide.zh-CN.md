@@ -4,9 +4,9 @@
 
 ## 第一次打开
 
-**想先做一份周报**　直接打开[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。也可解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip)，打开 `Arcbolt.html`。两种方式都能导入自己的材料，整理、修正和导出。网页不提供本机代理、远程模型调用和 Git 操作。
+**想先做一份周报**　直接打开[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。也可解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip)，打开 `Arcbolt.html`。两种方式都能导入自己的材料，整理、修正和导出。网页不提供本机代理、远程模型调用和 Git 操作。
 
-**想让 AI 分工或修改代码**　Windows x64 用户解压[本机版](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip)，双击 `Start.cmd`。不要在压缩包里直接运行。已包含 Node.js。其他系统请自备 Node.js 24，在[通用包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip)解压目录运行 `node bin/arcbolt.mjs`，或按[源码启动步骤](../README.zh-CN.md#快速开始)安装依赖。只有代码项目需要另装 [Git](https://git-scm.com/downloads)。当前实测平台为 Windows。
+**想让 AI 分工或修改代码**　Windows x64 用户解压[本机版](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip)，双击 `Start.cmd`。不要在压缩包里直接运行。已包含 Node.js。其他系统请自备 Node.js 24，在[通用包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip)解压目录运行 `node bin/arcbolt.mjs`，或按[源码启动步骤](../README.zh-CN.md#快速开始)安装依赖。只有代码项目需要另装 [Git](https://git-scm.com/downloads)。当前实测平台为 Windows。
 
 保持启动终端打开，按 Ctrl+C 退出。如果浏览器没有自动打开，请复制终端里的完整网址。它含本机访问令牌，不要公开或截图分享。切换语言、主题和帮助在侧栏下方。Ctrl / ⌘ + K 可查找任务和操作。
 
@@ -17,6 +17,14 @@
 3. 保留有用的分析。核对按月统计是否使用了年月，百分比和平均值是否用了正确分母。图表可用鼠标和键盘选择。需要合并类别时，先核对每一类原值的映射，再看合并结果。
 4. 把做法保存为模板，下周换一份新表。模板保留列名、标题、筛选和分组等配置。列名变更时先匹配新列。不要把上周的补报照抄到本周。
 5. 编辑正文或清单，撤销或重做后再次核对，点「导出」。需要给同事继续处理时，分别考虑对方是否需要原始材料、修正说明和内部批注。
+
+### 一个文件里有多张表
+
+拖入工作簿，在「先看工作表」检查表名、行数和列名。点「预览」可看前六行。输入「在 quakes 工作表，按 mag 计数」这样的要求时，自动选择会参考表名、列名和数据结构。也可以手动指定工作表，手动选择优先。开始后可用「调整分析」改分组和算法。请先核对筛选条件和分母。
+
+重新导入 Arcbolt 导出的 Excel 时，优先看「分析」或「行动清单」。「分析」里每一行是一个分组。平均值等不能直接相加，默认比较各组结果。「依据」保留原始行，可能含已排除的行和修正前的值。要完整保留原始材料、筛选规则和修正历史，请打开 `.arcbolt.json` 交接文件。
+
+[下载公开工作簿并自己复算](product/datasets.md#recalculate) · [查看 31 个分组](../records/worksheets-3.json)
 
 ### 如何选导出格式
 
@@ -148,4 +156,4 @@ node bin/arcbolt.mjs patch --id RUN_ID
 
 源码目录运行 `npm ci --ignore-scripts`，再执行 `npm run build:portable`、`npm run site` 或 `npm run site:offline`。对应输出为 `dist/Arcbolt`、`dist/site`、`dist/Arcbolt-demo`。便携包构建使用新的输出目录。静态站发布需保留 `.nojekyll` 和完整的 `app`、`assets` 与 `licenses` 目录。
 
-在线版有[周报短片](https://hebertzhu.github.io/arcbolt/zh/watch/)和[代码实测](https://hebertzhu.github.io/arcbolt/zh/watch/code/)，默认从官方 Pages 读取视频。自托管时可先将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip)的三支 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页。
+在线版有[周报短片](https://hebertzhu.github.io/arcbolt/zh/watch/)和[代码实测](https://hebertzhu.github.io/arcbolt/zh/watch/code/)，默认从官方 Pages 读取视频。自托管时可先将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip)的三支 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页。

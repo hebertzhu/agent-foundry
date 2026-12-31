@@ -8,7 +8,7 @@
 
 | 需求 | 交付路径 | 已观察到的结果和边界 |
 | --- | --- | --- |
-| F01–F02 文件与统计 | [导入](../../studio/inputs.mjs) · [计算](../../studio/analysis.mjs) · [修正](../../studio/adjustments.mjs) | 断网能导入、分组、筛选、查看依据和导出。五份公开数据可用[另一套程序](../../records/recalculate.py)复核。每表 5 万行、256 列且最多 40 万格 |
+| F01–F02 文件与统计 | [导入](../../studio/inputs.mjs) · [计算](../../studio/analysis.mjs) · [修正](../../studio/adjustments.mjs) | 断网能导入、分组、筛选、查看依据和导出。六份公开数据可用[另一套程序](../../records/recalculate.py)复核。每表 5 万行、256 列且最多 40 万格 |
 | F03–F04 纪要与引用 | [摘录和行动](../../studio/organize.mjs) · [证据选择](../../studio/planning.mjs) | 用虚构纪要验证三项待办。真实 Codex 读取 Node.js 发行说明的 13 行，点引用回到原文。需要自己核对行动、负责人和日期 |
 | F05–F06 文件与恢复 | [交付](../../studio/delivery.mjs) · [存储](../../studio/storage.mjs) | 英中周报分别用独立程序读回。两个窗口同时编辑时保留副本。无法持久保存时提示导出。浏览器清理数据后不能依靠历史恢复 |
 | F07–F08 多材料与复用 | [Office](../../studio/office.mjs) · [PDF](../../studio/pdf.mjs) · [列对应](../../studio/remap.mjs) | 模板换文件、列改名、批注和交接已走通。文字层提取不保留原始排版。未提供图像 OCR |
