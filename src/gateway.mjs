@@ -65,7 +65,7 @@ export function workspaceTools(cwd, readOnly, focus = []) {
   const tools = [
     tool(
       'list_files',
-      'List project paths containing a substring. For more results use the next start value.',
+      'List project paths containing a substring. Starts at 1. For more results use the returned next start value.',
       { filter: schema, start: number },
       [],
       (args) => listPage(cwd, args),
@@ -79,7 +79,7 @@ export function workspaceTools(cwd, readOnly, focus = []) {
     ),
     tool(
       'search',
-      'Find a case-sensitive literal in the whole project. Optional path substring filter, 0-3 surrounding lines of context, or cursor from a previous page. Results show path:line.',
+      'Find a case-sensitive literal in the whole project. Optional path substring filter, context capped at 3 lines on each side, or cursor from a previous page. Results show path:line.',
       { text: schema, filter: schema, context: number, cursor: schema },
       ['text'],
       (args, signal) => searchPage(cwd, args, textFile, signal),

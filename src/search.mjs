@@ -75,7 +75,9 @@ export async function projectMap(cwd, prompt) {
 
 export async function listPage(cwd, { filter = '', start }) {
   const match = field(filter, 1200).replaceAll('\\', '/')
-  const offset = integer(start, 1, 10000000, 1) - 1
+  // Some agents count from zero. Accept that as the first page for reads
+  // only. Continuations and the numbers returned to the agent are one-based.
+  const offset = Math.max(0, integer(start, 0, 10000000, 1) - 1)
   const choices = (await filesIn(cwd)).filter((p) => p.includes(match))
   const rows = []
   let used = 0
@@ -92,9 +94,9 @@ export async function listPage(cwd, { filter = '', start }) {
 }
 
 export async function sourcePage(cwd, { path, start, count }, read) {
-  const first = integer(start, 1, 2000000, 1) - 1
+  const first = Math.max(0, integer(start, 0, 2000000, 1) - 1)
   const lines = (await read(cwd, path)).split('\n')
-  const end = Math.min(first + Math.min(160, integer(count, 1, 2000, 120)), lines.length)
+  const end = Math.min(first + Math.min(160, integer(count, 1, Number.MAX_SAFE_INTEGER, 120)), lines.length)
   const rows = []
   let size = 0
   for (let n = first; n < end; n++) {
@@ -123,7 +125,8 @@ export async function searchPage(cwd, args, read, signal) {
     'Use the continuation cursor returned by search.',
   )
   const [first, start] = cursor.split(':').map(Number)
-  const padding = integer(args.context, 0, 3, 0)
+  const requested = integer(args.context, 0, Number.MAX_SAFE_INTEGER, 0)
+  const padding = Math.min(requested, 3)
   const raw = await git(
     cwd,
     [
@@ -153,6 +156,7 @@ export async function searchPage(cwd, args, read, signal) {
     skipped = 0
   const finish = (cursor) =>
     [
+      requested > padding ? '[Showing up to 3 lines of context per side.]' : '',
       rows.join('\n') || 'No readable literal matches on this page.',
       skipped ? '[' + skipped + ' unreadable or unsupported files skipped.]' : '',
       cursor ? '[More results: cursor="' + cursor + '". Keep text and filter unchanged.]' : '',
