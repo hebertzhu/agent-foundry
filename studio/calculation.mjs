@@ -61,31 +61,104 @@ export function calculationScope(report, raw, q) {
   }
 }
 
+export function chosenStep(job) {
+  return job.purpose === 'calculate' && job.chosenFormula
+    ? job.nodes.find((n) => n.id === job.chosenFormula && n.result?.calculation) || job.nodes.at(-1)
+    : job.nodes.at(-1)
+}
+function comparisonLabel(node) {
+  if (node.role === 'formula') return t('Initial formula', '首次列式')
+  if (node.role === 'second') return t('Independent formula', '独立列式')
+  if (node.role === 'estimate') return t('Estimate only', '独立试算，仅供参考')
+  return t('After review', '复核后')
+}
+function comparison(job, last) {
+  if (last.role !== 'resolve' || !['dual', 'cross'].includes(job.mode)) return ''
+  const selected = chosenStep(job)
+  const double = job.mode === 'dual'
+  const local = last.result.local
+  const heading = local
+    ? double
+      ? t('Matching sources and formulas', '两份取数和算式一致')
+      : t('Agreement at the selected precision', '按所选精度核对一致')
+    : t('Review the alternatives', '复核前后对照')
+  const note = local
+    ? t(
+        'Agreement can still hide a shared mistake. Check the source figures and units.',
+        '双方可能选错同一组数字，请核对依据和单位。',
+      )
+    : job.state === 'review'
+      ? t(
+          'Switch without sending another request. Only the selected calculation goes into the report. Check it again after switching.',
+          '可以切换算式，无需再请求模型。只有所选版本会加入成果。切换后请重新核对。',
+        )
+      : t('The full comparison is preserved here.', '此处保留完整对照记录。')
+  const rows = job.nodes
+    .filter((n) => !local || n !== last)
+    .map((n) => {
+      const picked = n === selected || (local && n === job.nodes[0])
+      const detail = n.result.sections[0]
+      const select = n.result.calculation && !local && !picked && job.state === 'review'
+      const content =
+        detail.formulas?.map((line) => '<p class="arithmetic">' + esc(line) + '</p>').join('') || ''
+      const inputs = n.result.calculation?.inputs.map((x) => x.id + ' [' + x.ref + ']').join(' · ')
+      const flag = picked && !local ? t('Selected', '已选') : ''
+      return (
+        '<div class="formula-alternative' +
+        (picked ? ' chosen' : '') +
+        '"><div class="row between wrap"><span>' +
+        comparisonLabel(n) +
+        '</span><strong>' +
+        esc(detail.text) +
+        '</strong></div>' +
+        (content && !local
+          ? '<details><summary>' +
+            t('Formula and inputs', '查看算式和取数') +
+            '</summary>' +
+            content +
+            '<small>' +
+            esc(inputs) +
+            '</small></details>'
+          : '') +
+        (select
+          ? btn(
+              'choose-formula',
+              'ArrowLeftRight',
+              t(
+                n.role === 'formula'
+                  ? 'Use initial formula'
+                  : n.role === 'second'
+                    ? 'Use independent formula'
+                    : 'Use reviewed formula',
+                '选择' + comparisonLabel(n),
+              ),
+              {
+                data: { step: n.id },
+                c: 'textual',
+                size: 14,
+              },
+            )
+          : flag
+            ? '<small>' + flag + '</small>'
+            : '') +
+        '</div>'
+      )
+    })
+    .join('')
+  return (
+    '<div class="callout" id="formula-compare"><strong>' +
+    heading +
+    '</strong>' +
+    rows +
+    '<small>' +
+    note +
+    '</small></div>'
+  )
+}
 export function calculationView(job, node) {
-  const { calculation: c, sections } = node.result
-  const pair =
-    job.mode === 'cross' && node.role === 'resolve'
-      ? '<div class="' +
-        (node.result.local ? 'callout' : 'warning') +
-        '"><strong>' +
-        (node.result.local
-          ? t('Agreement at the selected precision', '按所选精度核对一致')
-          : t('Formula checked again', '已重新核对算式')) +
-        '</strong><p>' +
-        t('Initial calculation', '首次列式') +
-        ' · ' +
-        esc(job.nodes[0].result.sections[0].text) +
-        '</p><p>' +
-        t('Independent estimate', '独立试算') +
-        ' · ' +
-        esc(job.nodes[1].result.sections[0].text) +
-        '</p><small>' +
-        t(
-          'Even matching results may use the wrong figures. Review the sources.',
-          '双方可能选错同一组数字，请检查下方依据。',
-        ) +
-        '</small></div>'
-      : ''
+  const final = node === job.nodes.at(-1)
+  const { calculation: c, sections } = (final ? chosenStep(job) : node).result
+  const pair = comparison(job, node)
   if (c.value === null) return pair + '<p class="warning">' + esc(sections[0].text) + '</p>'
   const allow =
     node === job.nodes.at(-1) &&
@@ -158,7 +231,7 @@ export function checkCalculation(last) {
 }
 
 export async function saveCalculation(job, reviewed) {
-  const c = job?.nodes.at(-1)?.result?.calculation
+  const c = job && chosenStep(job)?.result?.calculation
   requireThat(
     c?.value != null && (job.state === 'review' || (job.state === 'closed' && job.resolution === 'accepted')),
     t('Open a completed calculation.', '请先打开已完成的计算。'),
@@ -221,6 +294,36 @@ export async function saveCalculation(job, reviewed) {
         widths: [12, 24, 24, 12, 54, 26],
       },
     ],
+  }
+  if (['cross', 'dual'].includes(job.mode)) {
+    const selected = chosenStep(job)
+    file.sheets.push({
+      name: t('Comparison', '版本对照'),
+      header: [
+        t('Stage', '环节'),
+        t('Result', '结果'),
+        t('Unit', '单位'),
+        t('Selected', '是否选用'),
+        t('Calculation', '算式'),
+        t('Source IDs', '取数位置'),
+      ],
+      rows: job.nodes
+        .filter((n) => !n.result.local)
+        .map((n) => {
+          const c = n.result.calculation,
+            a = c || n.result.estimate
+          const picked = selected === n || (selected.result.local && n === job.nodes[0])
+          return [
+            comparisonLabel(n),
+            a.value ?? '',
+            a.unit,
+            picked ? t('Yes', '是') : t('No', '否'),
+            n.result.sections[0].formulas?.join('\n') || '',
+            c?.inputs.map((v) => v.id + ' [' + v.ref + ']').join(', ') || '',
+          ]
+        }),
+      widths: [24, 24, 16, 16, 60, 44],
+    })
   }
   await loadFeature('publish')
   download(

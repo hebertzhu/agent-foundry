@@ -1,4 +1,4 @@
-import { compareCalculation } from './calculate.mjs'
+import { compareCalculation, selectCalculation } from './calculate.mjs'
 import { localComparison } from './extract.mjs'
 import { correctionFor } from './criteria.mjs'
 import { randomUUID } from 'node:crypto'
@@ -393,6 +393,14 @@ export class Jobs extends Shelf {
       job.state = 'stopped'
     }
     this.touch(job)
+  }
+  chooseFormula({ id, ticket, step }) {
+    const job = structuredClone(this.get(id))
+    currentVersion(job, ticket)
+    selectCalculation(job, step)
+    job.ticket = randomUUID()
+    this.touch(job)
+    return publicPlan(job, true)
   }
   reviewable(id, result, ticket, figuresReviewed) {
     const job = this.get(id)

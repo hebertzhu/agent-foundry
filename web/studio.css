@@ -3431,6 +3431,45 @@ details.obs summary,
   }
 }
 
-.extracted-field strong { display: block; margin-block: 5px; }
-.extract-proof { margin: 8px 0; border-inline-start: 2px solid var(--line); padding-inline-start: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.extract-proof mark { color: #342600; background: #ffe58c; border-radius: 2px; }
+.extracted-field strong {
+  display: block;
+  margin-block: 5px;
+}
+.extract-proof {
+  margin: 8px 0;
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.extract-proof mark {
+  color: #342600;
+  background: #ffe58c;
+  border-radius: 2px;
+}
+
+#formula-compare {
+  scroll-margin: 14px;
+}
+.formula-alternative {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin: 10px 0;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.formula-alternative.chosen {
+  border-color: var(--blue);
+  box-shadow: inset 3px 0 var(--blue);
+}
+.formula-alternative > details {
+  font-size: 13px;
+  margin-block: 6px;
+}
+.formula-alternative > details summary {
+  cursor: pointer;
+}
+.formula-alternative > small {
+  font-weight: 600;
+}

@@ -35,6 +35,7 @@ function invalidate(n) {
 export function revisePlan(w, saved, data) {
   currentVersion(saved, data.ticket)
   const job = structuredClone(saved)
+  delete job.chosenFormula
   const id = field(data.step, 60)
   const selected = job.nodes.find((n) => n.id === id)
   const canResume = ['waiting', 'failed', 'interrupted', 'stopped'].includes(job.state)
@@ -49,7 +50,7 @@ export function revisePlan(w, saved, data) {
     )
     affected = closure(job.nodes, id)
     selected.feedback = field(data.feedback, 1500)
-    if (job.mode === 'cross') {
+    if (['cross', 'dual'].includes(job.mode)) {
       const final = job.nodes.at(-1)
       final.forced = selected.role === 'resolve'
       if (!final.forced) delete final.feedback

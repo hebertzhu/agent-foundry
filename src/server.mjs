@@ -131,6 +131,8 @@ async function route(w, name, data) {
       return w.workflows.revise(data, true)
     case 'flow-resume':
       return w.workflows.revise(data)
+    case 'flow-formula':
+      return w.workflows.chooseFormula(data)
     case 'flow-review':
       return w.workflows.resolve(data.id, data.result, data.ticket, data.figuresReviewed)
     case 'flow-apply': {

@@ -100,7 +100,8 @@ export function createPlan(w, data) {
   const mode = data.mode || 'solo'
   ensure(
     ['solo', 'review', 'team', 'custom'].includes(mode) ||
-      (mode === 'cross' && ['calculate', 'extract'].includes(data.purpose)),
+      (mode === 'cross' && ['calculate', 'extract'].includes(data.purpose)) ||
+      (mode === 'dual' && data.purpose === 'calculate'),
     'Unsupported plan',
   )
   const purpose = data.purpose || 'brief'
@@ -123,7 +124,11 @@ export function createPlan(w, data) {
   const fallback = data.fallback ? register(profileFor(w, data.fallback)) : ''
   const node = (id, role, profile, deps = [], task = '') =>
     nodes.push({ id, role, task, profile, deps, state: 'pending', attempts: [], result: null })
-  if (mode === 'cross' && purpose === 'calculate') {
+  if (mode === 'dual') {
+    node('formula', 'formula', lead)
+    node('second', 'second', other)
+    node('resolve', 'resolve', lead, ['formula', 'second'])
+  } else if (mode === 'cross' && purpose === 'calculate') {
     node('formula', 'formula', lead)
     node('estimate', 'estimate', other)
     node('resolve', 'resolve', lead, ['formula', 'estimate'])
@@ -349,6 +354,7 @@ export function publicPlan(job, detail = false) {
           recheck: job.recheck === true,
           fields: job.fields,
           digits: job.digits,
+          chosenFormula: job.chosenFormula,
           criteria: job.criteria || null,
           figuresReviewed: job.figuresReviewed === true,
           timeout: job.timeout,

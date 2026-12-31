@@ -110,13 +110,87 @@ const unitKey = (label) =>
     .trim()
     .toLowerCase()
     .replace(/^(percent|百分比)$/, '%')
+// Two independently executable plans. Treat a changed period or a different
+// operand as a disagreement even when rounding hides the difference.
+const symmetric = new Set(['add', 'mul', 'min', 'max', 'mean'])
+function normalizedSteps(steps) {
+  return steps.map(([op, ...ids]) => [op, ...(symmetric.has(op) ? ids.sort() : ids)])
+}
+export function sameFormula(a, b) {
+  return (
+    a.value === b.value &&
+    unitKey(a.unit) === unitKey(b.unit) &&
+    JSON.stringify(normalizedSteps(a.steps)) === JSON.stringify(normalizedSteps(b.steps))
+  )
+}
+
+function columnView(rows) {
+  return rows.map((row) => {
+    // Keep annotations attached to their original cells. Arbitrary prose or
+    // JSON numbers can be kept verbatim without introducing a second index.
+    if (!row.text.startsWith('[')) return row
+    try {
+      const cells = JSON.parse(row.text)
+      if (!Array.isArray(cells) || cells.length > 160 || !cells.every((cell) => typeof cell === 'string'))
+        return row
+      return {
+        id: row.id,
+        source: row.source,
+        cells: Object.fromEntries(cells.map((cell, i) => ['C' + (i + 1), cell])),
+      }
+    } catch {
+      return row
+    }
+  })
+}
+const secondReading = [
+  'Independently derive a formula from the original cells. Establish the requested measure, scale and period before choosing operands. Where present, C labels are column positions within a row. Match them to the correct headings, even across empty cells. Use only N identifiers as operands.',
+  'Follow any explicit output unit vocabulary. A ratio without a request for percent is a fraction. For a signed change use later minus earlier, even when the table lists the latest period first. Check whether losses are asked for as amounts or signed accounting values. Avoid double-counting totals or changing the reporting scale.',
+].join('\n')
+const twoFormulas = [
+  'The two proposals were produced separately. A local evaluator computed their displayed values. Re-read the question and original cells before inspecting the proposals. Reconcile periods, denominator, sign, reporting scale and allowed units. Either or both formulas can be wrong.',
+  'Where only the unit differs, check what the unit describes in the actual source. A number of shares may have a different scale from currency amounts in the same table. A percentage and percentage-point difference are distinct. Return a complete supported formula or leave blank as specified.',
+].join('\n')
 export function compareCalculation(job, node) {
-  if (job.mode !== 'cross' || node.role !== 'resolve' || node.forced || node.feedback) return null
+  if (!['cross', 'dual'].includes(job.mode) || node.role !== 'resolve' || node.forced || node.feedback)
+    return null
   const [plan, check] = job.nodes
-  const a = plan.result.calculation,
-    b = check.result.estimate
-  if (a.value !== b.value || (a.value !== null && unitKey(a.unit) !== unitKey(b.unit))) return null
+  const a = plan.result.calculation
+  if (job.mode === 'dual') {
+    if (!sameFormula(a, check.result.calculation)) return null
+  } else {
+    const b = check.result.estimate
+    if (a.value !== b.value || (a.value !== null && unitKey(a.unit) !== unitKey(b.unit))) return null
+  }
   return { ...structuredClone(plan.result), local: true }
+}
+
+// Selection never imports a value, expression or excerpt from the browser.
+// Re-evaluate the stored plan using the original approved inputs.
+export function selectCalculation(job, id) {
+  const last = job.nodes.at(-1)
+  const node = job.nodes.find((n) => n.id === id)
+  ensure(
+    job.purpose === 'calculate' &&
+      ['dual', 'cross'].includes(job.mode) &&
+      job.state === 'review' &&
+      last.role === 'resolve' &&
+      !last.result?.local &&
+      node?.state === 'done' &&
+      ['formula', 'second', 'resolve'].includes(node.role) &&
+      node.result?.calculation,
+    'Select a completed formula before accepting. / 请在采用前选择已完成的算式。',
+  )
+  const saved = node.result.calculation
+  const rebuilt = readCalculation(saved, job)
+  ensure(
+    JSON.stringify(rebuilt.calculation) === JSON.stringify(saved) &&
+      JSON.stringify(rebuilt.sections) === JSON.stringify(node.result.sections),
+    'This formula no longer matches its evidence. / 原式与材料已不一致，请重新核对。',
+  )
+  if (node === last) delete job.chosenFormula
+  else job.chosenFormula = node.id
+  delete job.figuresReviewed
 }
 export function calculationPrompt(job, node, problem, role) {
   if (node.role === 'estimate') {
@@ -139,18 +213,30 @@ export function calculationPrompt(job, node, problem, role) {
       n.result.estimate
         ? { estimate: n.result.estimate }
         : {
-            ...(job.mode === 'cross' ? { value: n.result.calculation.value } : {}),
+            ...(['cross', 'dual'].includes(job.mode) ? { value: n.result.calculation.value } : {}),
             steps: n.result.calculation.steps,
             unit: n.result.calculation.unit,
           },
     )
   return [
     contract,
-    node.role === 'resolve' ? reconcile : job.mode === 'solo' || job.mode === 'cross' ? '' : role,
+    node.role === 'resolve'
+      ? job.mode === 'dual'
+        ? twoFormulas
+        : reconcile
+      : node.role === 'second'
+        ? secondReading
+        : ['solo', 'cross', 'dual'].includes(job.mode)
+          ? ''
+          : role,
     job.feedback,
     node.feedback,
     problem,
-    JSON.stringify({ question: job.goal, sources: tagged, ...(proposals.length ? { proposals } : {}) }),
+    JSON.stringify({
+      question: job.goal,
+      sources: node.role === 'second' ? columnView(tagged) : tagged,
+      ...(proposals.length ? { proposals } : {}),
+    }),
   ]
     .filter(Boolean)
     .join('\n')
