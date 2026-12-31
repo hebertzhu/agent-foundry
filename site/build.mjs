@@ -4,6 +4,9 @@ import { resolve, join, relative, isAbsolute } from 'node:path'
 import { build } from 'esbuild'
 import { buildStudio, notices } from '../scripts/studio.mjs'
 import { render } from './page.mjs'
+import { press } from './press.mjs'
+import { socialArchive } from './art/archive.mjs'
+import { stories } from './stories.mjs'
 import { watch, videos } from './watch.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -102,6 +105,18 @@ if (offline) {
   )
 } else {
   await mkdir(join(out, 'media'), { recursive: true })
+  await copy('site/press.js', 'press.js')
+  await copy('site/press.css', 'press.css')
+  for (const zh of [false, true]) {
+    const dir = join(out, zh ? 'zh' : '', 'press')
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'index.html'), press(zh, Boolean(process.env.ARCBOLT_MEDIA_DIR)))
+    for (const key of ['cover', 'portrait', 'story', ...stories(zh).map((s) => s.id)]) {
+      const name = key + (zh ? '-zh' : '') + '.jpg'
+      await copy((key === 'cover' ? '.github/' : 'site/assets/') + name, 'assets/' + name)
+    }
+  }
+  await writeFile(join(out, 'media', 'Arcbolt-social.zip'), await socialArchive(out))
   await copy('site/viewer.js', 'viewer.js')
   await copy('site/watch.css', 'watch.css')
   for (const video of videos) {

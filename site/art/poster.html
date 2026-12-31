@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arcbolt · scan to try</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(../../web/Inter.woff2);
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Noto;
+        src: url(../../web/NotoSC.woff2);
+        font-weight: 100 900;
+        unicode-range: U+2E80-9FFF, U+FF00-FFEF;
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(../../web/PlexMono.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f6f9ff;
+        background: #000;
+        font:
+          500 3vw/1.45 Inter,
+          Noto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      header,
+      footer,
+      .brand {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        justify-content: space-between;
+        position: absolute;
+        inset: 4.8vw 6.5vw auto;
+        z-index: 2;
+      }
+      .brand {
+        font: 690 4vw Inter;
+        letter-spacing: -0.045em;
+        gap: 1vw;
+      }
+      .brand img {
+        width: 4.9vw;
+      }
+      span {
+        font: 2.3vw Plex;
+        color: #afcaff;
+        letter-spacing: 0.035em;
+      }
+      h1 {
+        position: absolute;
+        inset: 15vw 5vw auto;
+        font-size: 7vw;
+        line-height: 1.13;
+        letter-spacing: -0.05em;
+        text-align: center;
+        margin: 0;
+        font-weight: 670;
+      }
+      h1 em {
+        color: #9ec6ff;
+        font-style: normal;
+      }
+      .scene {
+        position: absolute;
+        inset: 33vw 0 33vw;
+        background: url(../assets/mobile.webp) no-repeat center 49%/88% auto;
+        mask-image: linear-gradient(transparent, black 16%, black 86%, transparent);
+      }
+      footer {
+        position: absolute;
+        inset: auto 6.5vw 5.7vw;
+        border-top: 1px solid #34507e;
+        padding-top: 4vw;
+        gap: 4vw;
+        justify-content: space-between;
+      }
+      footer img {
+        width: 24.5vw;
+        height: 22.78vw;
+        flex-shrink: 0;
+      }
+      b {
+        font-size: 4.4vw;
+        line-height: 1.3;
+        letter-spacing: -0.037em;
+        display: block;
+        font-weight: 660;
+      }
+      p {
+        font-size: 2.85vw;
+        color: #c4d3ed;
+        margin: 1vw 0 2.6vw;
+      }
+      small {
+        font: 2.45vw Plex;
+        color: #8bbaff;
+      }
+      html[lang='zh-CN'] h1 {
+        letter-spacing: -0.03em;
+        font-size: 7.45vw;
+        line-height: 1.24;
+      }
+      html[lang='zh-CN'] b {
+        font-size: 4.55vw;
+      }
+
+      .graphic {
+        display: none;
+      }
+      .code .scene,
+      .nature .scene {
+        opacity: 0.48;
+        background-size: 125%;
+        background-position: center 18%;
+      }
+      .code .graphic,
+      .nature .graphic {
+        display: flex;
+        position: absolute;
+        inset: 41vw 7vw 37vw;
+        padding: 4.8vw 5.25vw;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid #33548a;
+        border-radius: 3.2vw;
+        background: linear-gradient(125deg, #0a1e39ea, #061328ef 55%, #0c1f3af2);
+        box-shadow:
+          0 2vw 12vw #2f72de29,
+          inset 0 0.15vw 0 #668dde38;
+      }
+      .legend,
+      .pair,
+      .checks,
+      .reading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .legend {
+        color: #9fc9ff;
+        font: 2.65vw Plex;
+        letter-spacing: 0.035em;
+      }
+      .legend strong {
+        font:
+          600 2.9vw Inter,
+          Noto;
+      }
+      .code .legend {
+        padding-bottom: 3.6vw;
+        border-bottom: 1px solid #37557d;
+      }
+      .pair {
+        font-size: 3.65vw;
+        font-weight: 580;
+      }
+      .pair output {
+        font: 3vw Plex;
+        color: #c1d2ef;
+      }
+      .pair b {
+        display: inline;
+        font: 5vw Inter;
+        font-weight: 680;
+        letter-spacing: -0.03em;
+        color: #f6fbff;
+      }
+      .checks {
+        gap: 0.75vw;
+        margin-top: 1.4vw;
+      }
+      .checks i {
+        height: 3vw;
+        flex: 1;
+        border-radius: 0.62vw;
+        background: #79afff;
+      }
+      .checks.before i:last-child {
+        background: #ff9f9f;
+      }
+      .checks.after i {
+        background: #7ee7c5;
+      }
+      .code .caption,
+      .nature .caption {
+        font:
+          2.45vw/1.45 Inter,
+          Noto;
+        color: #c3d6ee;
+      }
+      .nature .legend {
+        margin-bottom: 1vw;
+      }
+      .reading {
+        margin-bottom: 1.3vw;
+        font-size: 3.4vw;
+        font-weight: 580;
+      }
+      .reading output {
+        font: 3.1vw Plex;
+      }
+      .rail {
+        height: 1.9vw;
+        background: #1c365d;
+        border-radius: 3vw;
+        overflow: hidden;
+      }
+      .rail i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: #8db9ff;
+      }
+      .legend + .plot .rail i {
+        background: #85e6df;
+      }
+      .nature h1 {
+        font-size: 6.85vw;
+      }
+      html[lang='zh-CN'] .nature h1 {
+        font-size: 7.1vw;
+      }
+      html[lang='zh-CN'] .code h1 {
+        font-size: 7.45vw;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene"></div>
+    <header>
+      <div class="brand"><img src="../../web/mark.svg" alt="" /> Arcbolt</div>
+      <span>OPEN SOURCE &nbsp; / &nbsp; MIT</span>
+    </header>
+    <h1></h1>
+    <section class="graphic"></section>
+    <footer>
+      <div>
+        <b></b>
+        <p></p>
+        <small>github.com/hebertzhu/arcbolt</small>
+      </div>
+      <img id="qr" alt="Try Arcbolt" />
+    </footer>
+    <script>
+      function artwork({ zh, story, qr, weights, before, after }) {
+        const t = (en, cn) => (zh ? cn : en)
+        document.documentElement.lang = t('en', 'zh-CN')
+        document.body.className = story.id
+        const title = document.querySelector('h1')
+        const em = document.createElement('em')
+        em.textContent = story.poster[1]
+        title.append(story.poster[0], document.createElement('br'), em)
+        document.querySelector('footer b').textContent = story.scan
+        document.querySelector('footer p').textContent = story.hint
+        document.querySelector('#qr').src = qr
+        const graphic = document.querySelector('.graphic')
+        if (story.id === 'code') {
+          const score = (name, val, cls) => {
+            const count = val.passed + val.failed
+            return `<div><div class="pair">${name}<output><b>${val.passed}</b> / ${count}</output></div>
+              <div class="checks ${cls}">${'<i></i>'.repeat(count)}</div></div>`
+          }
+          graphic.innerHTML = `<div class="legend"><strong>indent-string</strong>WINDOWS · CRLF</div>
+            ${score(t('Original', '原版通过数'), before, 'before')}
+            ${score(t('Codex patch', '修复后通过数'), after, 'after')}
+            <div class="caption">${t('Same 15 tests · one upstream regression', '同一组上游测试 · 一次真实的开源项目修复')}</div>`
+        }
+        if (story.id === 'nature') {
+          const bars = Object.entries(weights)
+            .sort((a, b) => b[1].mean - a[1].mean)
+            .map(
+              ([key, stat]) =>
+                `<div class="plot"><div class="reading">${key}<output>${stat.mean.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })} g</output></div>
+              <div class="rail"><i style="width:${stat.mean / 55}%"></i></div></div>`,
+            )
+          graphic.innerHTML = `<div class="legend"><strong>${t('Sample means', '样本平均体重')}</strong>PALMER PENGUINS</div>
+            ${bars.join('')}
+            <div class="caption">${t('342 valid masses · Palmer Station LTER · CC0', '342 个有效值 · Palmer Station LTER · CC0')}</div>`
+        }
+      }
+    </script>
+  </body>
+</html>

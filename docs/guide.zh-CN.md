@@ -152,6 +152,10 @@ node bin/arcbolt.mjs patch --id RUN_ID
 
 工作台不会自动提交。遇到原项目版本变化、未提交修改、候选改动或暂存冲突时，先确认并保留自己的工作。历史菜单可删除未采用的候选。普通项目「移除项目」只移除记录，需先删除候选。「清理这次练习」仅供 Arcbolt 创建的练习使用，会同时删除相关副本和历史，重要改动请先导出。
 
+## 分享演示
+
+打开[推广素材](https://hebertzhu.github.io/arcbolt/zh/press/)，可按门店周报、修复代码和企鹅观测选择海报、短片与配文。编辑文案，勾选是否附上体验链接，再复制到发布工具。页面不会代发。编辑内容只在本页保留，刷新或切换语言会还原。也可以[修改海报源文件](../site/art/README.md)。
+
 ## 自行构建
 
 源码目录运行 `npm ci --ignore-scripts`，再执行 `npm run build:portable`、`npm run site` 或 `npm run site:offline`。对应输出为 `dist/Arcbolt`、`dist/site`、`dist/Arcbolt-demo`。便携包构建使用新的输出目录。静态站发布需保留 `.nojekyll` 和完整的 `app`、`assets` 与 `licenses` 目录。

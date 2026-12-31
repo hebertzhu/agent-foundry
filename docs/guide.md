@@ -133,6 +133,10 @@ Use profile IDs from `list`. Non-interactive ACP prompts are declined. Passing a
 
 If the original project, index or candidate changed, preserve the work first. A new task on the current commit is often the simplest recovery. You can delete unused candidates from the task menu. Forgetting a regular project removes its registration only after its runs are removed. **Clear this exercise** is limited to workbench-created examples and practice copies. It deletes related runs and patches, so export anything worth keeping.
 
+## Share an example
+
+The [media kit](https://hebertzhu.github.io/arcbolt/press/) has English and Chinese captions, three QR posters in each language, brand artwork and the walkthroughs. Edit the caption, decide whether to include the demo link, then copy it. Changes are kept only on the open page. Reloading or changing languages resets them. You choose where to publish. [Rebuild the posters](../site/art/README.md).
+
 ## Build
 
 From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. `npm run site:offline` emits the offline folder at `dist/Arcbolt-demo`. Keep the full output tree. For web hosting include `.nojekyll`. Package and site builds require development dependencies.

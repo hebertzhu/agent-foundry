@@ -237,6 +237,6 @@ ${offline ? '' : `<link rel="preload" href="${base}assets/Inter.woff2" as="font"
  </div><div><div class="files">${actions.map(([name, desc, href]) => `<a href="${href}"><span><b>${name}</b><small>${desc}</small></span>${i('arrow-down-to-line', 21)}</a>`).join('')}</div>
  <div class="flex resources"><a href="${guide}">${t('User guide', '使用指南')}</a><a href="${release}">${t('All files & checksums', '全部文件与校验值')}</a></div></div></div></section>
 </main>
-<footer><div class="inner flex"><a href="#top" class="brand"><img src="${base}assets/mark.svg" width="26" height="24" alt="">Arcbolt</a><a href="${readme}">GitHub</a><a href="${base}LICENSE">MIT</a><a href="${base}licenses/Bundled.txt">${t('Credits', '第三方声明')}</a><a href="${asset('press-kit.zip')}">${t('Press kit', '推广素材')}</a></div></footer>
+<footer><div class="inner flex"><a href="#top" class="brand"><img src="${base}assets/mark.svg" width="26" height="24" alt="">Arcbolt</a><a href="${readme}">GitHub</a><a href="${base}LICENSE">MIT</a><a href="${base}licenses/Bundled.txt">${t('Credits', '第三方声明')}</a><a href="${offline ? asset('press-kit.zip') : 'press/'}">${t('Press kit', '推广素材')}</a></div></footer>
 </body></html>`
 }

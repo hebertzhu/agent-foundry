@@ -81,4 +81,4 @@ npm start
 
 实测环境为 Windows x64 和 Chrome。这里选取了部分公开任务，未进行官方基准评分或同条件竞品排名。浏览器端读取文字 PDF，扫描件需先识别。远程模型可能收到选中的内容并产生费用，外部代理和命令能使用本机权限。请只运行可信项目，分享前查看[数据与权限](docs/guide.zh-CN.md#数据与权限)。
 
-[设计与取舍](docs/product/07-delivery.md) · [版本与校验和](https://github.com/hebertzhu/arcbolt/releases) · [推广素材](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip) · [反馈](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方许可](licenses/)
+[设计与取舍](docs/product/07-delivery.md) · [版本与校验和](https://github.com/hebertzhu/arcbolt/releases) · [推广素材](https://hebertzhu.github.io/arcbolt/zh/press/) · [反馈](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方许可](licenses/)

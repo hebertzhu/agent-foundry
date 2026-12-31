@@ -81,4 +81,4 @@ npm start
 
 We tested selected problems on Windows x64 and Chrome. No official benchmark score or cross-product ranking is implied. Scanned documents need OCR first. Remote models may receive selected data and charge for requests. External agents and commands run with local permissions. Only use trusted projects. [Trust and data](docs/guide.md#trust-and-data)
 
-[Design](docs/design.md) · [Releases and checksums](https://github.com/hebertzhu/arcbolt/releases) · [Press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)
+[Design](docs/design.md) · [Releases and checksums](https://github.com/hebertzhu/arcbolt/releases) · [Press kit](https://hebertzhu.github.io/arcbolt/press/) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)
