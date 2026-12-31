@@ -9,6 +9,7 @@ Use Python 3.10+ from the repository root. Standard library only. No credentials
 ```sh
 python records/4/recount.py
 python records/4/reproduction.py
+python records/4/sphinx.py
 python records/4/recount.py path/to/dev-v2.0.json
 python records/4/arithmetic.py path/to/tatqa_dataset_dev.json
 python records/4/dual.py path/to/tatqa_dataset_dev.json
@@ -23,6 +24,7 @@ python records/4/dual.py path/to/tatqa_dataset_dev.json
 | [Two formulas](numbers-dual.json) · [61 other tables](numbers-dual-set.json) | Check the remaining selection, both formulas, agreement, 505 nonempty computations and paired differences on the same questions | [Protocol and exceptions](../../docs/product/4/23-two-formulas.md). Each route used a different number of calls |
 | [Repairs](repairs.json) · [imports](worktrees.json) | Match bases and final check digests, count reported checks, verify the manual continuation and recorded import outcomes | The scripts read the saved checks. Running a fresh repair requires separate tools and a trusted repository |
 | [Repair feedback](reproduction.json) | [Recount](reproduction.py) 40 runs, their order, baseline failures, first and final checks, verified patch IDs, reported usage and retry effort | [Five previously used projects](../../docs/product/4/25-reproduce.md). The second batch followed a change prompted by the first. No equal-budget comparison |
+| [Sphinx](sphinx.json) · [fixed manifest](sphinx-set.json) | [Audit](sphinx.py) 35 runs on seven new issues, saved bases, verification digests, earliest and final passes, stop reasons and usage | [One upstream repository](../../docs/product/4/26-sphinx.md). Each acceptance check runs the affected test file. No leaderboard submission |
 | [Five apps](examples.json) · [Unreal](driftglass.json) | Compare the shipped module hashes with the record, distinguish attempts, transfers, manual diagnosis and engine outcomes | Uses Git’s LF checkout. These are module checks and scripted playthroughs |
 
 [Real files](files.json), [retail planning](retail.json), [45 short jobs](short-tasks.json), [tool chains](code.json) and [replays](replay.json) are supplementary observations. See [files](../../docs/product/4/13-deliverables.md), [allocation](../../examples/retail/README.md) and [peer trials](../../docs/product/4/11-peer-results.md) for their methods. Do not count replayed patches as new generations.

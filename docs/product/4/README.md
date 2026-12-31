@@ -32,3 +32,4 @@
 | 从材料找到正确的数 | [21 单人列式](21-numbers.md) | [22 独立试算](22-independent.md) · [23 两份算式](23-two-formulas.md) |
 | 在本机重复一笔订单 | [24 用自己的连接试跑](24-try.md) | [订单 02 的实际界面](../../../.github/trial-zh.webp) |
 | 如何把失败交回同一款模型 | [25 先复现再修复](25-reproduce.md) | [五个仓库 40 次任务](../../../records/4/reproduction.json) · [复算](../../../records/4/reproduction.py) |
+| 未练过的代码题还能提升多少 | [26 七道 Sphinx 任务](26-sphinx.md) | [同题五条路线](../../../records/4/sphinx.json) · [复算](../../../records/4/sphinx.py) |
