@@ -1,0 +1,79 @@
+{
+  "scope": "Controlled local fixtures only. No production service claims.",
+  "workflow": [
+    {
+      "name": "Chat, Responses, Messages and catalogs",
+      "ok": true
+    },
+    {
+      "name": "429 handoff plus unknown cost",
+      "ok": true
+    },
+    {
+      "name": "empty output then successful retry",
+      "ok": true
+    },
+    {
+      "name": "reject unknown ID and truncated output",
+      "ok": true
+    },
+    {
+      "name": "flag unsupported numbers",
+      "ok": true
+    },
+    {
+      "name": "estimated ceiling prevents first request",
+      "ok": true
+    },
+    {
+      "name": "503, cap and partial resume",
+      "ok": true
+    },
+    {
+      "name": "4 parallel roles, manual gate, clean restart, no duplicate request",
+      "ok": true,
+      "peak": 2,
+      "calls": 6
+    },
+    {
+      "name": "401 avoids unneeded retries",
+      "ok": true
+    },
+    {
+      "name": "cancel running and queued",
+      "ok": true
+    },
+    {
+      "name": "shutdown while running, resume on restart",
+      "ok": true
+    },
+    {
+      "name": "reject fabricated assignee",
+      "ok": true
+    },
+    {
+      "name": "reject invented column",
+      "ok": true
+    },
+    {
+      "name": "destination change forgets session key",
+      "ok": true
+    },
+    {
+      "name": "HTTP timeout",
+      "ok": true,
+      "ms": 10012
+    },
+    {
+      "name": "no placeholder in saved histories",
+      "ok": true
+    }
+  ],
+  "integration": [
+    "MCP stdio and Streamable HTTP explicit tool calls",
+    "Stale catalog and stale probe ignored",
+    "Approval predating a connection edit rejected before sending data",
+    "Two tabs preserve conflicting changes as separate copies",
+    "Damaged local histories skipped. Damaged settings retained and isolated."
+  ]
+}

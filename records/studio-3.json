@@ -1,0 +1,768 @@
+{
+  "version": "3.0.0",
+  "scope": "Selected exercises on Windows x64. No official GDPval or SWE-bench score. See docs/evidence.md for input selection, assumptions and known gaps.",
+  "models": {
+    "deepseek-flash": "DeepSeek service",
+    "gpt-6.2-sol": "Third-party OpenAI-compatible gateway. The identifier is provider-reported. The underlying checkpoint was not verified.",
+    "Codex CLI": "Local authenticated CLI with the user-selected defaults. No independent checkpoint identification."
+  },
+  "units": "Times are observed milliseconds. Usage is reported by the service. CLI steps may include many requests. Costs are unknown.",
+  "sources": {
+    "financial.xlsx": {
+      "bytes": 83418,
+      "sha256": "c3f17156ab7c192571ecfc742e88c16a4b7243a4d4b4a420fcb68dec44e10196"
+    },
+    "penguins.csv": {
+      "bytes": 15241,
+      "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93"
+    },
+    "coffee.csv": {
+      "bytes": 2192211,
+      "sha256": "a8eaca22921481ceb2151667851c684d8de79754aa6a1f0b19dc8d419dee2272"
+    },
+    "surveys.csv": {
+      "bytes": 1021662,
+      "sha256": "5944c1dadadc8ed8c9a0ce7a000f312757e18cee331c0edb63fdd270f6b03bb0"
+    },
+    "time-study.xlsx": {
+      "bytes": 329418,
+      "sha256": "bb09ca2a9999b404d7fced9202b42949cd9f142f39554e254bac77b3686dae9e"
+    }
+  },
+  "checks": {
+    "finance": {
+      "input": "financial.xlsx",
+      "case": "Microsoft Power BI tutorial. Exclude Montana. Compare with the unfiltered control.",
+      "unfiltered": {
+        "rows": 700,
+        "profit": 16893702.26
+      },
+      "filtered": {
+        "rows": 607,
+        "profit": 14778947.38,
+        "peakMonth": {
+          "2014-12": 2012581.15
+        },
+        "countryProfit": {
+          "France": 3319782.41,
+          "Canada": 3207361.86,
+          "Germany": 3120950.45,
+          "Mexico": 2569833.8,
+          "United States of America": 2561018.86
+        },
+        "largestProductSegmentSales": {
+          "Paseo · Government": 14882230.7
+        }
+      },
+      "columnPlanning": {
+        "purpose": "analysis",
+        "mode": "review",
+        "state": "review",
+        "sourceCount": 1,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 719,
+                "input": 688,
+                "output": 204
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 6166,
+                "input": 941,
+                "output": 330
+              }
+            ]
+          }
+        ]
+      },
+      "settings": [
+        {
+          "sheet": "S1",
+          "key": "Date",
+          "secondary": null,
+          "period": "month",
+          "op": "sum",
+          "metric": "Profit",
+          "chart": "trend",
+          "sort": "name",
+          "filters": [
+            {
+              "column": "Product",
+              "test": "ne",
+              "value": "Montana"
+            }
+          ]
+        },
+        {
+          "sheet": "S1",
+          "key": "Country",
+          "secondary": null,
+          "period": "raw",
+          "op": "sum",
+          "metric": "Profit",
+          "chart": "bar",
+          "sort": "desc",
+          "filters": [
+            {
+              "column": "Product",
+              "test": "ne",
+              "value": "Montana"
+            }
+          ]
+        },
+        {
+          "sheet": "S1",
+          "key": "Product",
+          "secondary": "Segment",
+          "period": "raw",
+          "op": "sum",
+          "metric": "Sales",
+          "chart": "bar",
+          "sort": "desc",
+          "filters": [
+            {
+              "column": "Product",
+              "test": "ne",
+              "value": "Montana"
+            }
+          ]
+        }
+      ],
+      "aggregateReview": {
+        "mode": "review",
+        "state": "review",
+        "inputSummaries": 49,
+        "inputTokens": 7090,
+        "outputTokens": 699,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 1482
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 5017
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "penguins": {
+      "input": "penguins.csv",
+      "case": "Body mass by species, excluding missing mass. Descriptive statistics only.",
+      "observations": 344,
+      "validBodyMass": 342,
+      "bodyMassGrams": {
+        "Adelie": {
+          "n": 152,
+          "valid": 151,
+          "mean": 3700.662251655629
+        },
+        "Chinstrap": {
+          "n": 68,
+          "valid": 68,
+          "mean": 3733.0882352941176
+        },
+        "Gentoo": {
+          "n": 124,
+          "valid": 123,
+          "mean": 5076.016260162602
+        }
+      },
+      "gentooRelativeToAdeliePercent": 37.17,
+      "teamRun": {
+        "mode": "team",
+        "state": "review",
+        "inputSummaries": 8,
+        "inputTokens": 4148,
+        "outputTokens": 1402,
+        "steps": [
+          {
+            "step": "analysis",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 1939
+              }
+            ]
+          },
+          {
+            "step": "counter",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 6671
+              }
+            ]
+          },
+          {
+            "step": "combine",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 1272
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 4979
+              }
+            ]
+          }
+        ]
+      },
+      "browserRun": {
+        "purpose": "brief",
+        "mode": "review",
+        "state": "review",
+        "sourceCount": 4,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 1117,
+                "input": 721,
+                "output": 176
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 4239,
+                "input": 938,
+                "output": 151
+              }
+            ]
+          }
+        ]
+      },
+      "finalParagraphs": [
+        {
+          "text": "本次共观测 344 条记录，其中 342 条体重记录有效，2 条因体重缺失而被排除。",
+          "refs": [
+            "S1"
+          ]
+        },
+        {
+          "text": "三种企鹅中，Gentoo 的平均体重最高，为 5,076.016 克；Chinstrap 次之，为 3,733.088 克；Adelie 最低，为 3,700.662 克。Gentoo 的平均体重比 Adelie 高 37.17%。",
+          "refs": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "formulas": [
+            "(S2 (5076.0162601626) − S4 (3700.66225165563)) ÷ S4 (3700.66225165563) × 100% = 37.17%"
+          ]
+        }
+      ],
+      "unmatchedNumberHints": []
+    },
+    "portal": {
+      "input": "surveys.csv",
+      "case": "Mean weight by recorded sex, retaining valid weights with a blank sex.",
+      "rows": 35549,
+      "validWeight": 32283,
+      "missingWeight": 3266,
+      "grams": {
+        "M": {
+          "count": 16879,
+          "mean": 42.99537887315599
+        },
+        "F": {
+          "count": 15303,
+          "mean": 42.17055479317781
+        },
+        "(blank)": {
+          "count": 101,
+          "mean": 64.74257425742574
+        }
+      },
+      "aggregateReview": {
+        "mode": "review",
+        "state": "review",
+        "inputSummaries": 4,
+        "inputTokens": 1249,
+        "outputTokens": 468,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 1155
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 4957
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "coffee": {
+      "input": "coffee.csv",
+      "case": "Count prefer_overall. Exclude NA and report its size. Sample only.",
+      "rows": 4042,
+      "NA": 272,
+      "valid": 3770,
+      "counts": {
+        "Coffee B": 783,
+        "Coffee D": 1385,
+        "Coffee A": 818,
+        "Coffee C": 784
+      },
+      "topPercent": 36.74,
+      "thirdMinusFourth": 1,
+      "aggregateReview": {
+        "mode": "review",
+        "state": "review",
+        "inputSummaries": 6,
+        "inputTokens": 1344,
+        "outputTokens": 390,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 1150
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 3986
+              }
+            ]
+          }
+        ]
+      },
+      "formulaReview": {
+        "mode": "review",
+        "state": "review",
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 634,
+                "input": 685,
+                "output": 90
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 3028,
+                "input": 794,
+                "output": 92
+              }
+            ]
+          }
+        ]
+      },
+      "formulas": [
+        "S2 (1385) ÷ S1 (3770) × 100% = 36.74%",
+        "S4 (784) − S5 (783) = 1"
+      ]
+    },
+    "hours": {
+      "input": "time-study.xlsx",
+      "case": "GDPval public task, selected manually. Human-defined category map. Local calculations and exports, no model scoring.",
+      "task": "2ea2e5b5-257f-42e6-a7dc-93763f28b19d",
+      "rows": 15918,
+      "hours": "44258.685",
+      "slides": 5,
+      "nativeCharts": 4,
+      "groups": {
+        "activity": {
+          "Automation": {
+            "hours": "3717.25",
+            "rows": 1251
+          },
+          "Problem Management": {
+            "hours": "4910.25",
+            "rows": 1776
+          },
+          "Process Improvement": {
+            "hours": "2670.95",
+            "rows": 1403
+          },
+          "Deployment of Upgrades": {
+            "hours": "2995.95",
+            "rows": 875
+          },
+          "Patching": {
+            "hours": "3477.00",
+            "rows": 950
+          },
+          "Break/ Fix": {
+            "hours": "5155.00",
+            "rows": 1738
+          },
+          "Training": {
+            "hours": "1697.90",
+            "rows": 931
+          },
+          "Develop/Integrate Tooling": {
+            "hours": "3979.2",
+            "rows": 1029
+          },
+          "Service Request": {
+            "hours": "12274.60",
+            "rows": 3264
+          },
+          "Change Management Meeting": {
+            "hours": "1623.75",
+            "rows": 1092
+          },
+          "Audit / Compliance": {
+            "hours": "847.00",
+            "rows": 546
+          },
+          "Shift Handover Meeting": {
+            "hours": "909.835",
+            "rows": 1063
+          }
+        },
+        "margin": {
+          "Investment": {
+            "hours": "18599.30",
+            "rows": 7482
+          },
+          "Cost": {
+            "hours": "25659.385",
+            "rows": 8436
+          }
+        },
+        "timeSensitivity": {
+          "Medium": {
+            "hours": "33500.00",
+            "rows": 11311
+          },
+          "Low": {
+            "hours": "5603.685",
+            "rows": 2869
+          },
+          "High": {
+            "hours": "5155.00",
+            "rows": 1738
+          }
+        },
+        "strategicLevel": {
+          "High": {
+            "hours": "11298.45",
+            "rows": 4430
+          },
+          "Low": {
+            "hours": "11627.95",
+            "rows": 3563
+          },
+          "Medium": {
+            "hours": "21332.285",
+            "rows": 7925
+          }
+        }
+      }
+    },
+    "attendance": {
+      "case": "GDPval public task. Draft procedure, human review required. No policy or legal validation.",
+      "task": "a328feea-47db-4856-b4be-2bdc63dd88fb",
+      "documentReview": {
+        "purpose": "write",
+        "mode": "review",
+        "state": "review",
+        "sourceCount": 0,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 2358,
+                "input": 610,
+                "output": 385
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 8801,
+                "input": 993,
+                "output": 445
+              }
+            ]
+          }
+        ]
+      },
+      "shortFollowup": {
+        "purpose": "write",
+        "mode": "solo",
+        "state": "review",
+        "sourceCount": 0,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 8244,
+                "input": 541,
+                "output": 482
+              }
+            ]
+          }
+        ]
+      },
+      "delivery": {
+        "format": "DOCX",
+        "wordCount": 268,
+        "browserPreviewPages": 1,
+        "layoutCheck": "docx-preview in Chromium. Desktop Office pagination not tested."
+      }
+    },
+    "releaseNotes": {
+      "case": "Read selected Node.js v24.15.0 changelog lines. Distinguish stable features from RC, recommend an upgrade check.",
+      "sourceBlob": "1808a6c0a728aeefa0acfb967462cad78d3eedc8",
+      "model": "Codex CLI",
+      "ms": 11106,
+      "lineNumbers": {
+        "S1": 68,
+        "S2": 72,
+        "S3": 73,
+        "S4": 75,
+        "S5": 80,
+        "S6": 81,
+        "S7": 70,
+        "S8": 77,
+        "S9": 78,
+        "S10": 83,
+        "S11": 84,
+        "S12": 85,
+        "S13": 86
+      },
+      "paragraphs": [
+        {
+          "text": "Node.js 24.15.0（代号 Krypton，LTS）于 2026 年 4 月 15 日发布。该版本将 require(esm) 和模块编译缓存标记为稳定，SQLite 模块则处于发布候选（RC）阶段。",
+          "refs": [
+            "S1",
+            "S8",
+            "S9",
+            "S6"
+          ]
+        },
+        {
+          "text": "Duplex.toWeb() 的 type 选项已更名为 readableType。建议升级前检索项目中的直接调用和封装函数，核对传入的选项对象。若使用了旧名称，更新对应键名，并在 Node.js 24.15.0 上回归测试转换后可读流的行为。",
+          "refs": [
+            "S10",
+            "S1"
+          ]
+        }
+      ],
+      "openedFirstCitationAt": 68
+    },
+    "codingBrowser": {
+      "task": "indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "agent": "Codex CLI",
+      "rounds": 1,
+      "state": "passed",
+      "checks": [
+        {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "elapsedMs": 40539,
+      "usage": {
+        "input": 72236,
+        "output": 955,
+        "cached": 56126
+      },
+      "changedFiles": 1,
+      "restoredOriginal": true,
+      "entry": "Local browser"
+    },
+    "syntheticRefund": {
+      "case": "Author-created four-assertion regression. Excluded from the eight upstream tasks.",
+      "model": "Codex CLI",
+      "initialExit": 1,
+      "verifiedExit": 0,
+      "ms": 32476,
+      "restoredOriginal": true
+    },
+    "syntheticMinutes": {
+      "case": "Fictional meeting, not an external benchmark.",
+      "actionItems": 3,
+      "extraction": {
+        "purpose": "actions",
+        "mode": "review",
+        "state": "review",
+        "sourceCount": 5,
+        "steps": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "model": "deepseek-flash",
+                "state": "done",
+                "ms": 539,
+                "input": 397,
+                "output": 81
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "model": "gpt-6.2-sol",
+                "state": "done",
+                "ms": 6400,
+                "input": 529,
+                "output": 96
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "syntheticSales": {
+      "case": "Fictional browser example, independently read from the exported workbooks. No model used.",
+      "before": 121000,
+      "after": {
+        "zh": {
+          "groups": [
+            [
+              "华北",
+              46600,
+              4
+            ],
+            [
+              "华东",
+              44800,
+              3
+            ],
+            [
+              "华南",
+              32800,
+              3
+            ],
+            [
+              "西南",
+              16600,
+              3
+            ]
+          ],
+          "total": 140800,
+          "records": 13,
+          "correction": [
+            "门店周报.csv",
+            14,
+            "销售额",
+            null,
+            "19800",
+            "车站店补报"
+          ]
+        },
+        "en": {
+          "groups": [
+            [
+              "North",
+              46600,
+              4
+            ],
+            [
+              "East",
+              44800,
+              3
+            ],
+            [
+              "South",
+              32800,
+              3
+            ],
+            [
+              "West",
+              16600,
+              3
+            ]
+          ],
+          "total": 140800,
+          "records": 13,
+          "correction": [
+            "Weekly stores.csv",
+            14,
+            "Revenue",
+            null,
+            "19800",
+            "Late report from Station"
+          ]
+        }
+      }
+    }
+  }
+}
