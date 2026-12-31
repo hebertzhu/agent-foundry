@@ -66,11 +66,11 @@
       }
       h1 {
         font: 735 11.85vw/0.98 Inter;
-        letter-spacing: -0.052em;
+        letter-spacing: -0.068em;
         margin: 2.3vw 0 2.15vw -0.7vw;
       }
       strong {
-        font-size: 2.95vw;
+        font-size: 3.05vw;
         line-height: 1.23;
         letter-spacing: -0.045em;
         font-weight: 625;
@@ -112,8 +112,8 @@
           font-size: 1.32vw;
         }
         h1 {
-          margin: 1.8vw 0 1.56vw -0.63vw;
-          font-size: 11vw;
+          margin: 1.3vw 0 1.56vw -0.63vw;
+          font-size: 10.9vw;
         }
         footer {
           display: none;
@@ -194,10 +194,10 @@
   <body>
     <div class="scene"></div>
     <main class="copy">
-      <div class="edition"><i></i>OPEN SOURCE &nbsp; / &nbsp; MIT</div>
+      <div class="edition"><i></i>OPEN SOURCE &nbsp; / &nbsp; V4.0</div>
       <h1>Arcbolt</h1>
-      <strong>AI work you can check.</strong>
-      <p>Trace the numbers. Test the code.</p>
+      <strong>AI did the work. Is it right?</strong>
+      <p>Trace the numbers. Run the tests.</p>
       <footer>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
           <circle cx="6" cy="5" r="3" />
@@ -210,8 +210,8 @@
     <script>
       if (new URLSearchParams(location.search).get('lang') === 'zh') {
         document.documentElement.lang = 'zh-CN'
-        document.querySelector('strong').textContent = '数据有出处，代码有验收。'
-        document.querySelector('p').textContent = '多模型协作，结果可追溯。'
+        document.querySelector('strong').textContent = 'AI 做完了。做对了吗？'
+        document.querySelector('p').textContent = '核对原文，复算数字，验收代码。'
       }
     </script>
   </body>

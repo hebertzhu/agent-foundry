@@ -33,7 +33,7 @@
 }
 .press .brand {
   margin-right: auto;
-  color: var(--text);
+  color: var(--ink);
 }
 .press nav a:not(.brand),
 .press footer a,
@@ -551,5 +551,49 @@ html[lang='zh-CN'] .press h2 {
   }
   .topics a {
     font-size: 14px;
+  }
+}
+
+.press .source a {
+  color: var(--blue);
+  white-space: nowrap;
+}
+.press .topics {
+  height: auto;
+}
+.press .writer .text-count {
+  margin-left: auto;
+}
+.press footer {
+  padding: 26px 0;
+}
+.press .copy-actions :is(.primary, .secondary) {
+  font-size: 15px;
+}
+html:lang(zh) .press h1 {
+  font-size: clamp(34px, 4.1vw, 58px);
+}
+html:lang(zh) .press h2 {
+  font-size: clamp(26px, 2.6vw, 37px);
+}
+@media (max-width: 550px) {
+  .press nav.topics {
+    gap: 20px;
+    justify-content: flex-start;
+  }
+  .press nav.topics a {
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .press .copy-actions :is(.primary, .secondary) {
+    font-size: 14px;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .press .copy-actions {
+    gap: 8px;
+  }
+  .press .press-resources {
+    gap: 10px 20px;
   }
 }

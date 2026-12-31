@@ -43,8 +43,9 @@ export function samples() {
     },
   ]
 }
-export function example(key, station = '') {
+export function example(key, station = '', unitPrice = '') {
   if (key === 'budget') {
+    const price = /^(?:[3-5][0-9]|60)$/.test(unitPrice) ? Number(unitPrice) : 45
     const names = t(
       'Pier,Orchard,West Gate,East Market,River,Central,Union,Lake,Harbor,Station,Park,Meadow',
       '码头店,果园店,西门店,东市店,滨江店,中心店,广场店,湖畔店,海港店,车站店,公园店,草地店',
@@ -69,8 +70,8 @@ export function example(key, station = '') {
     const note = makeText(
       t('Procurement.txt', '采购通知.txt'),
       t(
-        'Each location gets 10 sets. Order 5% extra and round to the nearest set. The cost per set rose from $40 to $45. Store IDs are the same with or without zeros on the left.',
-        '每家门店配 10 套，额外预留 5%，按套四舍五入。每套从 40 元涨到 45 元。店号左侧补零不影响识别。',
+        `Each location gets 10 sets. Order 5% extra and round to the nearest set. The previous price was $40 per set. The new quote is $${price}. Store IDs are the same with or without zeros on the left.`,
+        `每家门店配 10 套，额外预留 5%，按套四舍五入。原单价 40 元，最新报价 ${price} 元。店号左侧补零不影响识别。`,
       ),
     )
     return compareReport(
@@ -91,7 +92,7 @@ export function example(key, station = '') {
         '虚构练习 · 核对门店变化，更新预算，起草一封通知。',
       ),
       t('Spring displays', '春季门店陈列预算'),
-      { old: 40, now: 45, reserve: 5, quantity: 10, currency: t('USD', 'CNY'), round: 'round' },
+      { old: 40, now: price, reserve: 5, quantity: 10, currency: t('USD', 'CNY'), round: 'round' },
     )
   }
   if (key === 'agreement') {

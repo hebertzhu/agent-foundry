@@ -1,125 +1,84 @@
 import { icon as i } from '../web/icons.mjs'
 import manifest from '../package.json' with { type: 'json' }
+import { home, repo, stories } from './stories.mjs'
 
-const site = 'https://hebertzhu.github.io/arcbolt/'
-const repo = 'https://github.com/hebertzhu/arcbolt'
-export const videos = [
-  { id: 'en', page: 'watch/' },
-  { id: 'cn', page: 'zh/watch/' },
-  { id: 'code-cn', page: 'zh/watch/code/' },
-]
-export function watch({ id, page }, bundled) {
-  const cn = id !== 'en'
-  const code = id === 'code-cn'
-  const t = (en, zh) => (cn ? zh : en)
+export const videos = [false, true].flatMap((zh) =>
+  stories(zh).map((story) => ({
+    id: story.video,
+    page: story.watch.slice(home.length),
+    zh,
+    story,
+  })),
+)
+
+export function watch({ id, page, zh, story }, bundled) {
+  const t = (en, cn) => (zh ? cn : en)
+  const landscape = story.id === 'code'
   const base = '../'.repeat(page.split('/').length - 1)
-  const back = base + (cn ? 'zh/' : '')
-  const src = 'media/Arcbolt-' + id + '.mp4'
+  const localized = base + t('', 'zh/')
+  const others = videos.filter((v) => v.zh === zh && v.id !== id)
+  const peer = videos.find((v) => v.zh !== zh && v.story.id === story.id)
   const download = repo + '/releases/download/v' + manifest.version + '/Arcbolt-' + id + '.mp4'
-  const href = bundled ? base + src : site + src
-  const headline = code
-    ? 'AI 改的代码，<br>能放心用吗？'
-    : t('One missing sale.<br>Who leads?', '漏报一家，<br>谁排第一？')
-  const title = 'Arcbolt · ' + headline.replace('<br>', cn ? '' : ' ')
-  const desc = code
-    ? '同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。'
-    : t(
-        'Find a blank, enter the late sale and check the exported workbook. Try the same report in your browser.',
-        '从一格空白查到一家门店，补报后核对新的排名和 Excel 里的数字。你也能在浏览器里试。',
-      )
-  const steps = code
-    ? [
-        [0, '重现问题', 'Windows 换行被拆开，原版 15 项检查中有 1 项失败。'],
-        [4, '在独立副本上验收', 'Codex 修复后，同一组检查全部通过。本次实际用时 40.5 秒。'],
-        [8.5, '审阅差异', '核对 index.js 里对换行的判断，只有这一个文件发生变化。'],
-        [12.5, '采用后撤回', '确认后写入工作区。撤回后原文件逐字节一致，Git 工作区干净。'],
-      ]
-    : [
-        [
-          0,
-          t('Find the missing sale', '找出漏报的门店'),
-          t(
-            'East leads at 44,800. Station has a blank in row 14.',
-            '华东以 44,800 元暂居第一。第 14 行，车站店销售额为空。',
-          ),
-        ],
-        [
-          6.25,
-          t('Preview a correction', '预览补报结果'),
-          t('Enter 19,800. North now leads with 46,600.', '补报 19,800 元，华北以 46,600 元反超。'),
-        ],
-        [
-          13.5,
-          t('Inspect the original', '核对原值与说明'),
-          t('The correction keeps the original blank and reason.', '原始空值和补报原因都留在修正记录中。'),
-        ],
-        [
-          16.25,
-          t('Check the workbook', '导出并读回 Excel'),
-          t(
-            'Thirteen stores total 140,800. An independent reader verifies all four regions.',
-            '13 家门店合计 140,800 元。用独立程序读回工作簿，四个区域的数字都能对上。',
-          ),
-        ],
-      ]
-  const note = code
-    ? '实测上游项目 indent-string · 界面画面经剪辑，时长已压缩。'
-    : t('Fictional stores · Edited from the working app.', '虚构门店 · 以实际工作台画面剪辑。')
-  const next = code ? back + 'watch/' : base + 'zh/watch/code/'
-  const cta = code ? back + '#download' : back + '#try'
+  const src = (bundled ? base : home) + 'media/Arcbolt-' + id + '.mp4'
+  const title = 'Arcbolt · ' + story.title
+  const image = home + 'assets/' + story.id + t('', '-zh') + '.jpg'
+  const destination = landscape
+    ? repo + '/tree/main/examples/ue'
+    : localized + story.target.slice(story.target.indexOf('#'))
+  const mainText = landscape ? t('Get the UE project', '打开 UE 工程') : story.open
+  const alt = (cn) => home + (cn === zh ? page : peer.page)
+  const play = t('Play the film', '播放影片')
   return `<!doctype html>
-<html lang="${t('en', 'zh-CN')}">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
-<meta name="description" content="${desc}">
-<link rel="canonical" href="${site + page}">
-<meta property="og:type" content="video.other">
-<meta property="og:site_name" content="Arcbolt">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${desc}">
-<meta property="og:url" content="${site + page}">
-<meta property="og:image" content="${site}assets/share${cn ? '-zh' : ''}.jpg">
-<meta property="og:video" content="${site + src}">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="${code ? 1920 : 1080}">
-<meta property="og:video:height" content="${code ? 1080 : 1920}">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${base}site.css">
-<link rel="stylesheet" href="${base}watch.css">
-<link rel="icon" href="${base}assets/mark.svg">
+<html lang="${t('en', 'zh-CN')}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://hebertzhu.github.io; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>${title}</title><meta name="description" content="${story.subtitle}">
+<link rel="canonical" href="${story.watch}"><link rel="alternate" hreflang="zh-CN" href="${alt(true)}"><link rel="alternate" hreflang="en" href="${alt(false)}">
+<meta property="og:title" content="${title}"><meta property="og:type" content="video.other">
+<meta property="og:description" content="${story.subtitle}"><meta property="og:url" content="${story.watch}">
+<meta property="og:image" content="${image}"><meta property="og:video" content="${home}media/Arcbolt-${id}.mp4">
+<meta property="og:video:type" content="video/mp4"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="${base}site.css"><link rel="stylesheet" href="${base}watch.css"><link rel="icon" href="${base}assets/mark.svg">
 <script src="${base}viewer.js" defer></script>
 </head>
-<body class="film ${code ? 'landscape' : 'portrait'}">
-<header><nav aria-label="${t('Main menu', '主导航')}">
- <a href="${back}" class="brand"><img src="${base}assets/mark.svg" width="29" height="28" alt="">Arcbolt</a>
- <a href="${back}" class="back">${i('arrow-left', 16)} ${t('Home', '回到首页')}</a>
- <a href="${base + (cn ? 'watch/' : 'zh/watch/')}" lang="${t('zh-CN', 'en')}">${code ? 'English · Demo' : t('中文', 'English')}</a>
- <a href="${repo}">GitHub ${i('arrow-up-right', 15)}</a>
+<body class="screen ${landscape ? 'landscape' : 'portrait'}">
+<a href="#film" class="skip">${t('Skip to the film', '跳到影片')}</a>
+<header><nav class="theater" aria-label="${t('Main', '主导航')}">
+<a class="brand" href="${localized}"><img src="${base}assets/mark.svg" width="32" height="30" alt="">Arcbolt</a>
+<a class="kit" href="${localized}press/#${story.id}">${t('Share kit', '推广素材')}</a>
+<a href="${base}${peer.page}" id="locale" hreflang="${t('zh-CN', 'en')}">${i('languages', 16)}${t('简体中文', 'English')}</a>
+<a href="${repo}" class="git">GitHub ${i('arrow-up-right', 15)}</a>
 </nav></header>
-<main>
-  <section class="headline">
-   <p class="film-tag">${i('play', 15)} ${code ? '代码实测' : t('Sales walkthrough', '门店周报')} <span>${code ? '24' : '28'} ${t('sec · Silent', '秒 · 无声')}</span></p>
-   <h1>${headline}</h1>
-   <p class="summary">${desc}</p>
-  </section>
-  <div class="cinema">
-   <video playsinline preload="none" controls muted aria-label="${title}" aria-describedby="transcript" poster="${base}assets/poster-${id}.jpg" width="${code ? 1920 : 1080}" height="${code ? 1080 : 1920}" src="${href}"></video>
-   <button class="play-movie" hidden type="button" aria-label="${t('Play video', '播放短片')}">${i('play', 32)}</button>
-   <p role="status" id="movie-error" hidden>${t('Playback failed.', '当前无法播放。')} <a href="${download}">${t('Download the MP4', '下载 MP4')}</a></p>
+<main class="theater">
+ <section id="film">
+  <div class="synopsis">
+   <div class="label">${i('circle-play', 17)} ${story.runtime} <span>·</span> ${t('Silent film', '无声字幕')}</div>
+   <h1>${zh ? story.title.replace('，', '，<br>') : story.title}</h1>
+   <p>${story.subtitle}</p>
+   <div class="actions"><a class="primary" href="${destination}">${mainText} ${i('arrow-up-right', 17)}</a>
+   <a class="secondary" href="${bundled ? src : download}" download="Arcbolt-${id}.mp4">${i('download', 17)} MP4</a></div>
   </div>
-  <section class="movie-content">
-   <div class="film-actions">
-    <a class="primary" href="${cta}">${code ? '下载本机版' : t('Try this report', '亲手试一遍')} ${i('arrow-right', 18)}</a>
-    <a href="${code ? repo + '/blob/main/docs/evidence.md#code' : base + 'app/?lang=' + t('en', 'zh') + '&amp;example=revenue'}">${code ? '核对实测记录' : t('Open workspace', '打开工作台')} ${i('arrow-up-right', 16)}</a>
+  <div class="player">
+   <div class="film-stage">
+    <video controls playsinline muted preload="none" aria-label="${story.title}" aria-describedby="chapters" width="${landscape ? 1920 : 1080}" height="${landscape ? 1080 : 1920}" src="${src}" poster="${base}assets/poster-${id}.jpg"></video>
+    <button class="play-movie" type="button" hidden aria-label="${play}">${i('play', 31)}</button>
    </div>
-   <h2>${t('Jump to a step', '跳到这一步')}</h2>
-   <ol id="transcript">${steps.map(([at, name, caption]) => `<li><button type="button" data-seek="${at}" aria-label="${name}"><span>0:${String(Math.floor(at)).padStart(2, '0')}</span><b>${name}</b>${i('play', 13)}</button><p>${caption}</p></li>`).join('')}</ol>
-   <p class="film-note">${note}</p>
-  </section>
+   <p id="movie-error" role="alert" hidden>${t('Playback failed.', '无法播放。')} <a href="${download}">${t('Download this film', '下载这条短片')}</a></p>
+  </div>
+  <div class="transcript">
+   <h2>${t('Jump to a scene', '选一段看')}</h2>
+   <ol id="chapters">
+    ${story.chapters.map(([at, name, description]) => `<li><button type="button" data-seek="${at}"><time datetime="PT${at}S">0:${String(at).padStart(2, '0')}</time><span><strong>${name}</strong><small>${description}</small></span></button></li>`).join('')}
+   </ol>
+   <p>${story.credit} <a href="${story.more}">${story.id === 'budget' ? t('Guide', '操作指南') : t('Run log', '实测记录')} ${i('arrow-up-right', 13)}</a></p>
+  </div>
+ </section>
+ <section class="next">
+ <h2>${t('More from Arcbolt', '接着看')}</h2>
+ <div>${others.map(({ story: s, page: p }) => `<a href="${base}${p}"><img src="${base}assets/${s.id}${t('', '-zh')}.jpg" alt="" width="1080" height="1440"><div><small>${s.runtime}</small><h3>${s.title}</h3></div>${i('circle-play', 27)}</a>`).join('')}</div>
+ </section>
 </main>
-<footer><a href="${next}">${code ? '下一支 · 一笔漏报改变周报排名' : t('Watch a real code fix · 中文', '下一支 · 验收 Codex 的改动')} ${i('arrow-right', 15)}</a>
-   <a href="${download}">${i('download', 16)} ${t('Download MP4', '下载 MP4')}</a></footer>
-</body>
-</html>`
+<footer><div class="theater"><a href="${localized}">${t('Home', '官网首页')}</a><a href="${localized}press/#${story.id}">${t('Get the poster and caption', '获取海报和配文')}</a><a href="${repo}">GitHub</a></div></footer>
+</body></html>`
 }

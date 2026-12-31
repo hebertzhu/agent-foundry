@@ -1315,11 +1315,13 @@ async function init() {
       }
     }
     if (['nature', 'revenue', 'interview', 'launch', 'budget', 'agreement'].includes(query.get('example'))) {
-      const demo = example(
-        query.get('example'),
-        local ? '' : new URLSearchParams(location.hash.slice(1)).get('station'),
-      )
+      const options = new URLSearchParams(local ? '' : location.hash.slice(1))
+      const demo = example(query.get('example'), options.get('station'), options.get('price'))
       await openReport(demo, true)
+      // A public link can open a preview of this fictional order only. The
+      // user still chooses Download, and it never touches an earlier file.
+      if (query.get('example') === 'budget' && options.get('preview') === 'xlsx')
+        reviews.actions['out-budget']()
       query.delete('example')
       try {
         history.replaceState(null, '', location.pathname + (query.size ? '?' + query.toString() : ''))

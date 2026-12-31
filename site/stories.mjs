@@ -1,89 +1,206 @@
-// The poster QR, editable captions and live links share the same destinations.
-const site = 'https://hebertzhu.github.io/arcbolt/'
-const repo = 'https://github.com/hebertzhu/arcbolt'
+// Same destinations on posters, in captions and in the final shots of the films.
+export const home = 'https://hebertzhu.github.io/arcbolt/'
+export const repo = 'https://github.com/hebertzhu/arcbolt'
 export function stories(zh) {
   const t = (en, cn) => (zh ? cn : en)
-  const home = site + t('', 'zh/')
-  const sales = home + '#try'
-  const code = site + 'zh/watch/code/'
-  const nature = site + 'app/?lang=' + t('en', 'zh') + '&example=nature'
-  const evidence = repo + '/blob/main/docs/evidence.md'
+  const site = home + t('', 'zh/')
+  const lang = t('en', 'cn')
+  const methods = repo + '/blob/main/docs/product/4/'
   return [
     {
-      id: 'sales',
-      label: t('Sales', '门店周报'),
-      title: t('Can one store change the winner?', '一家门店漏报，谁排第一？'),
-      poster: t(["One store hasn't reported.", 'Who’s in the lead?'], ['一家门店漏报了，', '第一名会变吗？']),
-      scan: t('Scan to try the report', '扫码试做这份周报'),
-      hint: t('Enter a sale. Check the ranking.', '补上一笔销售额，看看排名怎么变。'),
-      target: sales,
-      open: t('Try the report', '试做周报'),
-      watch: home + 'watch/',
-      video: t('en', 'cn'),
-      runtime: t('28 s · Vertical · English', '28 秒 · 竖屏 · 中文'),
+      id: 'order',
+      label: t('AI orders', '采购对照'),
+      video: lang,
+      seconds: 30,
+      runtime: t('30s · Portrait', '30 秒 · 竖屏'),
+      watch: site + 'watch/',
+      more: methods + '15-results.md',
+      target: site + '#runs',
+      title: t('The order was 6,210 units short.', 'AI 这笔订单，少订了 6,210 件。'),
+      poster: t(['An AI order,', '6,210 units short.'], ['AI 这笔订单，', '少订了 6,210 件。']),
+      open: t('Recheck order 02', '复算订单 02'),
+      subtitle: t(
+        'See the same model answer the same order with and without a local calculation.',
+        '同一笔测试订单，同一个 Flash。看看把计算交给本机后，答案发生了什么变化。',
+      ),
       credit: t(
-        'Fictional stores. The report runs in your browser.',
-        '虚构门店练习。计算和导出都在浏览器里完成。',
+        'Saved DeepSeek Flash responses, reasoning off. These were test orders. High reasoning alone and the local template each solved all 24.',
+        '真实 DeepSeek Flash 回答，关闭推理。使用测试订单。高推理直答和本机模板也都通过了 24 笔。',
       ),
       short: t(
-        'One store left a sale blank. Add 18,000 and two regions tie. Enter 19,800 instead and the lead changes. Try it in Arcbolt and inspect the source row. No login needed.',
-        '做周报时，有家店没报销售额。填 18,000，两地打平。改成 19,800，第一名就换了。用 Arcbolt 打开这份虚构周报，点图就能查到漏报的那一行。不用注册。',
+        '1,276 stores, 5 units each. Flash first said 1,375. With Arcbolt’s local totals and output rules it returned 7,585, including reserve. Same test order, reasoning off both times. Check the seven figures.',
+        '1,276 家店，每店 5 件。关推理的 Flash 报了 1,375 件。把本机算好的数字和输出要求交给它，再答是含预留的 7,585 件。Arcbolt 公开了两份回答，可以逐项复算。',
       ),
       long: t(
-        'East leads with 44,800. Before you send the weekly report, check the blank in North.\n\nEnter 18,000 and the regions tie. Change it to 19,800 and North leads with 46,600. Click through to the original row and export the result as an editable Excel workbook.\n\nThe stores are fictional. The calculations run in your browser with no account or API key.',
-        '华东以 44,800 元暂居第一。这份周报发出去之前，先看看华北的车站店，那一格还是空的。\n\n填 18,000 元，两地打平。改成 19,800 元，华北就以 46,600 元反超。点开图表能查到第 14 行，还能导出一份能继续编辑的 Excel。\n\n这是 Arcbolt 的虚构门店练习，浏览器里就能试，无需注册或填写密钥。',
+        'Would you place this order? For 1,276 stores at five units each, we needed 6,380 before reserve. Add 18.893% and round down to get 7,585. On order 02, DeepSeek Flash with reasoning off first returned 1,375.\n\nArcbolt supplied the calculated totals and the output rules. All seven fields then passed. Across the 24 test orders, both Flash with high reasoning alone and a plain local template also passed all 24. Try the same check in your browser.',
+        '你会照着 AI 给的数字下单吗？1,276 家店每店 5 件，先要 6,380 件。再预留 18.893%，整单向下取整，应该是 7,585 件。关推理的 DeepSeek Flash 第一次只报了 1,375 件。\n\nArcbolt 在本机算好数字，连同格式要求一起交给同一个模型。这一次，7 个字段都通过了。再把范围拉到全部 24 笔测试订单，高推理 Flash 直接做、本机模板自己算，也都全对。打开第 02 笔，看看两次提交究竟差在哪。',
       ),
+      chapters: [
+        [
+          0,
+          t('Read the first answer', '看第一份回答'),
+          t('With reasoning off, Flash returned 1,375 units.', '关闭推理，Flash 给出的新数量是 1,375 件。'),
+        ],
+        [
+          4,
+          t('Add the reserve', '算上预留量'),
+          t(
+            '1,276 × 5, plus 18.893%, rounded down to 7,585.',
+            '1,276 × 5，再预留 18.893%，整单向下取整为 7,585 件。',
+          ),
+        ],
+        [
+          11,
+          t('Compare the replies', '对照两次提交'),
+          t(
+            'Arcbolt provided totals and rules. All seven fields passed.',
+            '给出复算摘要和输出要求后，七个字段全部通过。',
+          ),
+        ],
+        [
+          18,
+          t('Check the alternatives', '看另外两组对照'),
+          t(
+            'High reasoning alone and the local template each passed all 24 orders.',
+            '高推理直答和纯本机模板也都通过了全部 24 笔。',
+          ),
+        ],
+        [
+          25,
+          t('Try another order', '换一笔试试'),
+          t('Open the recorded runs. Pick any order and connection.', '打开历史记录，切换订单和模型连接。'),
+        ],
+      ],
     },
     {
       id: 'code',
-      label: t('Code', '修复代码'),
-      title: t('Did the patch fix the newline?', '一个换行问题，修好了吗？'),
-      poster: t(['Can this AI patch', 'pass the same tests?'], ['AI 改完代码，', '能通过原来的测试吗？']),
-      scan: t('Scan to watch the fix', '扫码看实测过程'),
-      hint: t('Check the diff. Undo the change.', '看差异、跑测试，再撤回这次改动。'),
-      target: code,
-      open: t('Watch the repair', '观看实测'),
-      video: 'code-cn',
-      runtime: t('24 s · Landscape · Chinese', '24 秒 · 横屏 · 中文'),
-      more: evidence + '#code',
+      label: t('UE game', '游戏实录'),
+      video: 'code-' + lang,
+      seconds: 32,
+      runtime: t('32s · Landscape', '32 秒 · 横屏'),
+      watch: site + 'watch/code/',
+      more: methods + '16-driftglass.md',
+      target: site + 'watch/code/',
+      title: t('Two failed checks. One more flight.', '飞机加速那一帧，AI 漏了什么？'),
+      poster: t(['Two failed checks.', 'One more flight.'], ['让 AI 写飞行规则。', '先别急着起飞。']),
+      open: t('Watch Driftglass', '看游戏实录'),
+      subtitle: t(
+        'See a pair of failed C++ checks, the retry and the packaged Unreal Engine 5.9 game.',
+        '看 DeepSeek Flash 修完两项失败，再进虚幻引擎 5.9 的打包版，看飞行和守塔两种玩法。',
+      ),
       credit: t(
-        'Actual Codex run on Windows. Edited footage with Chinese captions.',
-        'Windows 上的 Codex 实测。短片经过剪辑，原始任务与测试均可复查。',
+        'In-engine autoplay. Flash wrote two gameplay modules. The maintainers created the scenes, tests and build.',
+        '打包版自动驾驶实录。Flash 编写两个玩法模块。场景、验收、集成与打包由项目维护者完成。',
       ),
       short: t(
-        'A newline bug in indent-string left one of 15 tests failing on Windows. In Arcbolt, Codex fixed it. All 15 passed. Check the diff and the undo in this 24-second clip with Chinese captions.',
-        'Windows 换行符被拆开，indent-string 的 15 项测试里有 1 项失败。用 Arcbolt 让 Codex 修复后，同一套测试 15 项全过。24 秒看差异、验收和撤回。',
+        'What if the player boosts and collects a pickup on the same frame? Flash missed that case. Arcbolt sent it the failed checks, then reran all 26. Watch both modes in the UE 5.9 build.',
+        '加速和拾取发生在同一帧，会怎样？Flash 写的飞行逻辑漏了这个情况。Arcbolt 把失败记录交还给它，第二轮通过了 26 项检查。看看 UE 5.9 打包版里两种模式的实机画面。',
       ),
       long: t(
-        'A tiny Windows newline bug, a real open-source project and a test that failed before the fix.\n\nIn Arcbolt, Codex worked on a separate Git copy of indent-string. The same upstream tests went from 14 of 15 passing to 15 of 15. We reviewed the diff, applied the patch and undid it.\n\nWatch the edited 24-second run with Chinese captions. The results cover this task only.',
-        '给空行加缩进时，Windows 的换行符被拆开了。indent-string 原版跑 15 项上游测试，有 1 项没过。\n\n用 Arcbolt 让 Codex 在独立副本里处理。再跑同一套测试，15 项全过。接着看差异、采用补丁，再撤回，检查文件是否恢复。\n\n这是一次具体的开源任务实测，原过程剪成了 24 秒。',
+        'We asked DeepSeek Flash to implement two C++ gameplay modules for Driftglass. Its first flight rules passed 24 of 26 checks. Boosting on a pickup or the exact frame an earlier boost expired tripped it up.\n\nArcbolt returned both failures to the same candidate. The retry passed all 26. Tower defense passed all 28 on the first try. Other routes also passed both modules, several on the first try. The team made the scenes, integration and tests. This is recorded autoplay from the packaged UE 5.9 game.',
+        '我们把 Driftglass 的两份 C++ 玩法模块交给了 DeepSeek Flash。飞行首轮通过 26 项中的 24 项。加速与拾取发生在同一帧，或者加速刚到期就再次启动，都会出错。\n\nArcbolt 把这两条失败记录交回原来的候选。第二轮飞行全部通过，守塔首轮就通过了 28 项。另几路候选也能过，部分首轮就全对。场景、整合和验收由项目维护者完成。视频是 UE 5.9 打包版自动驾驶实录，源码可下载。',
       ),
+      chapters: [
+        [
+          0,
+          t('Fly through Sunrail', '飞过光环'),
+          t(
+            'The UE 5.9 build runs the flight rules written by Flash.',
+            '打包版使用 Flash 编写的飞行规则，自动驾驶穿过光环。',
+          ),
+        ],
+        [
+          5,
+          t('Find the two missed cases', '同一帧里的两个动作'),
+          t(
+            'Collecting while boosting and boosting on expiry both failed. The retry passed all 26.',
+            '同帧拾取和到期再加速两项失败。反馈给同一候选后，26 项全部通过。',
+          ),
+        ],
+        [
+          14,
+          t('Switch to Nightwatch', '换成守塔模式'),
+          t('The tower rules passed all 28 checks on the first run.', '守塔玩法首轮通过 28 项检查。'),
+        ],
+        [
+          20,
+          t('Run the final wave', '守到最后一波'),
+          t('The editor and packaged replays each passed 11 checks.', '编辑器与打包版回放各通过 11 项检查。'),
+        ],
+        [
+          27,
+          t('Inspect the project', '打开原创工程'),
+          t(
+            'Get the code, tests and build instructions. Requires UE 5.9.',
+            '下载代码、验收和构建说明。运行完整工程需要 UE 5.9。',
+          ),
+        ],
+      ],
     },
     {
-      id: 'nature',
-      label: t('Field data', '企鹅观测'),
-      title: t('344 observations. Why only 342 weights?', '344 条观测，为何只算了 342 条？'),
-      poster: t(
-        ['344 penguin records.', 'Why only 342 weights?'],
-        ['344 条企鹅观测，', '为何只算了 342 条？'],
+      id: 'budget',
+      label: t('Excel budget', '预算表'),
+      video: 'budget-' + lang,
+      seconds: 26,
+      runtime: t('26s · Portrait', '26 秒 · 竖屏'),
+      watch: site + 'watch/budget/',
+      more: repo + '/blob/main/docs/guide' + t('', '.zh-CN') + '.md',
+      target: site + '#try',
+      title: t('Two more stores. How much extra?', '多开两家店，预算要多留多少？'),
+      poster: t(['Two more stores.', 'How much extra?'], ['多开两家店，', '预算多留多少？']),
+      open: t('Change the quote', '自己调报价'),
+      subtitle: t(
+        'Move the price, see each part of the increase and download a workbook with formulas.',
+        '调一下供应商报价，分开看数量和单价的影响，再把带公式的 Excel 带走。',
       ),
-      scan: t('Scan to check the data', '扫码核对原始记录'),
-      hint: t('Inspect the two missing weights.', '点开物种分组，看看缺失值去哪了。'),
-      target: nature,
-      open: t('Explore the data', '打开观测表'),
-      more: evidence + '#penguins',
       credit: t(
-        'Palmer Station LTER via palmerpenguins · CC0. Sample averages only.',
-        '数据来自 Palmer Station LTER 与 palmerpenguins，CC0。图中为样本均值。',
+        'Fictional store list. The calculation runs in the browser without any model or account.',
+        '虚构门店练习。浏览器在本机计算，无需注册或调用模型。',
       ),
       short: t(
-        '344 penguin observations, 342 body masses. Two missing weights change the denominator. Open the Palmer Penguins example in Arcbolt to check the species averages and inspect the rows.',
-        '344 条企鹅观测，只有 342 条记录了体重。两处缺失会影响分母。打开 Arcbolt 的 Palmer Penguins 示例，按物种查均值，再点回原始行。',
+        '9 stores become 11. Each set goes from $40 to $45. Why does the budget rise by $1,420? Change the quote and download the formulas in Excel. No sign-in.',
+        '9 家门店变成 11 家，每套从 40 元涨到 45 元。为什么预算要多留 1,420 元？试着换个报价，连同计算公式一起导出 Excel。无需登录。',
       ),
       long: t(
-        'What happens to an average when two weights are missing?\n\nThe public Palmer Penguins dataset contains 344 observations and 342 recorded body masses. Compare sample means by species in Arcbolt. Gentoo averaged 5,076.02 g across 123 valid measurements.\n\nOpen the report, inspect the contributing rows and check the denominator. Data from Palmer Station LTER via palmerpenguins, CC0.',
-        '同一份企鹅观测表，为什么一共 344 行，算平均体重时却只用了 342 行？\n\n有两条记录缺少体重。把它们当成零会拉低均值。以 Gentoo 为例，124 条观测里只有 123 个有效体重，样本均值为 5,076.02 克。\n\n在 Arcbolt 里点开物种分组，就能核对原始行。数据来自 Palmer Station LTER 与 palmerpenguins，采用 CC0。',
+        'The order goes from 95 to 116 sets. At the old $40 price, that adds $840. Now apply the $5 price increase to all 116 sets and add another $580. That is $1,420 in total.\n\nWhat happens at $48? Move the slider in Arcbolt, check which stores changed and export an Excel workbook with the formulas. This fictional example runs locally in your browser.',
+        '门店从 9 家变成 11 家，每店 10 套，额外预留 5%，整单四舍五入。要订的数量从 95 套变成 116 套。按原价每套 40 元，新增的 21 套多花 840 元。每套再涨 5 元，116 套又多花 580 元。合计要追加 1,420 元。\n\n如果报价涨到 48 元呢？打开 Arcbolt 调一下，看看哪家店变了，还能把带公式的 Excel 下载下来。整个虚构练习在浏览器里完成。',
       ),
+      chapters: [
+        [
+          0,
+          t('Compare the lists', '核对两份名单'),
+          t(
+            '9 to 11 stores, with a 5% reserve. Round the whole order.',
+            '门店从 9 家变成 11 家，整单预留 5% 后四舍五入。',
+          ),
+        ],
+        [
+          5,
+          t('Split the increase', '拆开算差额'),
+          t(
+            '21 more sets add $840. A $5 price rise adds $580.',
+            '多买 21 套增加 840 元，每套涨 5 元增加 580 元。',
+          ),
+        ],
+        [
+          11,
+          t('Raise the quote again', '再调一次报价'),
+          t('At $48 the increase becomes $1,768.', '每套改成 48 元，预算就要多留 1,768 元。'),
+        ],
+        [
+          15,
+          t('Download Excel', '下载 Excel'),
+          t(
+            'The order now costs $5,568. Check the formulas and the store list.',
+            '新总额是 5,568 元。打开表格可以核对公式和门店明细。',
+          ),
+        ],
+        [
+          21,
+          t('Try a different price', '换个报价'),
+          t('The browser example starts at $45 per set.', '网页初始报价为每套 45 元，可以自己拖动。'),
+        ],
+      ],
     },
   ]
 }

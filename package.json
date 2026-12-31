@@ -1,7 +1,7 @@
 {
   "name": "arcbolt",
-  "version": "3.0.1",
-  "description": "Local-first workspace for source-backed reports, editable files and verified coding agents.",
+  "version": "4.0.0",
+  "description": "A local workspace to check budgets, trace answers to source text and verify coding agents in independent Git copies.",
   "license": "MIT",
   "private": true,
   "type": "module",

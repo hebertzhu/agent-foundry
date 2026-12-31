@@ -28,20 +28,21 @@ export function press(zh, bundled) {
       const filename = 'Arcbolt-' + video + '.mp4'
       const clip = bundled ? root + 'media/' + filename : release + video + '.mp4'
       const text = (variant) => escape(story[variant])
-      const details = watch
-        ? `<a href="${watch}">${icon('play', 14)}${t('Watch the film', '看短片')}</a>`
-        : `<a href="${more}">${t('View evidence', '实测记录')} ${icon('arrow-up-right', 16)}</a>`
+      const details =
+        id === 'code'
+          ? `<a href="${repo}/tree/main/examples/ue">${t('Game source', '游戏源码')} ${icon('arrow-up-right', 16)}</a>`
+          : `<a href="${watch}">${icon('play', 14)}${t('Watch the film', '看短片')}</a>`
       const caption = t('Edit the caption', '编辑配文')
       const download = (to, name, label, detail) =>
         `<a href="${to}" download="${name}">${icon('arrow-down-to-line', 18)}<span>${label}<small>${detail}</small></span></a>`
       return `<article id="${id}" aria-labelledby="${id}-title">
        <div class="visuals" role="group" aria-label="${mediaTitle}">
          <a class="poster" href="${file(id)}" aria-label="${t('View full poster', '查看完整海报')} · ${story.label}" target="_blank" rel="noopener">
-            <img src="${file(id)}" alt="${escape(story.poster.join(zh ? '' : ' '))}" width="1080" height="1440" ${id === 'sales' ? 'fetchpriority="high"' : 'loading="lazy"'}>
+            <img src="${file(id)}" alt="${escape(story.poster.join(zh ? '' : ' '))}" width="1080" height="1440" ${id === 'order' ? 'fetchpriority="high"' : 'loading="lazy"'}>
          </a>
          <div class="media-files">
            ${download(file(id), 'Arcbolt-' + id + suffix + '.jpg', t('Save poster', '保存海报'), 'JPG · 1080 × 1440')}
-           ${video ? download(clip, filename, t('Save video', '保存视频'), story.runtime) : `<a href="${repo}/blob/main/docs/evidence.md#penguins">${icon('arrow-up-right', 18)}<span>${t('Check the figures', '核对数字')}<small>Palmer Penguins</small></span></a>`}
+           ${download(clip, filename, t('Save video', '保存视频'), story.runtime)}
          </div>
        </div>
        <div class="words">
@@ -63,14 +64,14 @@ export function press(zh, bundled) {
            <textarea id="${id}-copy" rows="3" spellcheck="false" data-long="${text('long')}">${text('short')}</textarea>
            <div class="writing-meta">
              <label><input class="attach" type="checkbox" checked>${t('Include demo link', '附上体验链接')}</label>
-             <span class="count"></span>
+             <span class="text-count"></span>
            </div>
          </div>
          <div class="copy-actions">
            <button type="button" class="primary" data-copy="caption">${icon('copy', 17)}${t('Copy caption', '复制文案')}</button>
            <button type="button" class="secondary" data-copy="link" data-target="${escape(story.target)}">${icon('link', 17)}${t('Copy demo link', '复制体验链接')}</button>
          </div>
-         <p class="source">${story.credit}</p>
+         <p class="source">${story.credit} <a href="${more}">${id === 'budget' ? t('Guide', '操作指南') : t('Evidence', '实测依据')} ${icon('arrow-up-right', 14)}</a></p>
        </div>
     </article>`
     })
@@ -122,7 +123,7 @@ ${posts}
   </div>
   <div class="press-resources">
     <a href="${root}media/Arcbolt-social.zip" download="Arcbolt-social.zip">${icon('download', 17)} ${t('14 images + 12 captions', '14 张图片和 12 份文案')} · ZIP</a>
-    <a href="${release}press-kit.zip">${icon('download', 17)} ${t('3.0 launch kit', '3.0 首发推广包')}</a>
+    <a href="${release}press-kit.zip">${icon('download', 17)} ${t('All six films + assets', '六条短片及全部图文')}</a>
     <a href="${release}creative-source.zip">${icon('download', 17)} Blender · Remotion</a>
     <a href="${repo}/tree/main/site/art">${t('Poster source', '海报源文件')} ${icon('arrow-up-right', 16)}</a>
   </div>

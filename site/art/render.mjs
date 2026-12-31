@@ -5,8 +5,6 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { stories } from '../stories.mjs'
-import runs from '../../records/replay-3.json' with { type: 'json' }
-import results from '../../records/studio-3.json' with { type: 'json' }
 
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright-core')
@@ -16,11 +14,6 @@ const { PNG } = require('pngjs')
 const out = resolve(process.argv[2] || 'dist/art')
 await mkdir(out, { recursive: true })
 assert.equal((await readdir(out)).length, 0, 'Use an empty output directory')
-const tests = runs.tasks.find((task) => task.id === 'indent-string').cases
-const before = tests.find((c) => c.variant === 'original')
-const after = tests.find((c) => c.variant === 'codex')
-const weights = results.checks.penguins.bodyMassGrams
-
 const browser = await chromium.launch({ executablePath: process.env.ARCBOLT_CHROMIUM })
 const page = await browser.newPage({ deviceScaleFactor: 1, locale: 'en-US' })
 const url = (file) => new URL(file, import.meta.url).href
@@ -38,7 +31,7 @@ async function render(name, width, height) {
       throw Error('QR must be square and rendered at its native size')
     const title = document.querySelector('h1')
     const limit = document.querySelector('.graphic')
-    if (limit && title.getBoundingClientRect().bottom > innerWidth * 0.406)
+    if (limit && title.getBoundingClientRect().bottom > innerWidth * 0.443)
       throw Error('Poster headline is too long')
     if (document.body.scrollWidth > innerWidth + 1 || document.body.scrollHeight > innerHeight + 1)
       throw Error('Artwork overflow')
@@ -88,9 +81,9 @@ try {
     await page.goto('about:blank')
     await page.setViewportSize({ width: 1080, height: 1440 })
     for (const story of stories(zh)) {
-      const qr = await QR.toDataURL(story.target, { margin: 4, scale: 6, errorCorrectionLevel: 'M' })
+      const qr = await QR.toDataURL(story.target, { margin: 4, scale: 7, errorCorrectionLevel: 'M' })
       await page.goto(url('poster.html'))
-      await page.evaluate((opts) => window.artwork(opts), { zh, story, qr, weights, before, after })
+      await page.evaluate((opts) => window.artwork(opts), { zh, story, qr })
       const file = await render(story.id + suffix, 1080, 1440)
       await verify(file, story.target)
     }

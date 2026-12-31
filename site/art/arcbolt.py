@@ -1,4 +1,4 @@
-"""Arcbolt 3 · studio mark. Run inside Blender or bpy 5.3.
+"""Arcbolt 4 · studio mark. Run inside Blender or bpy 5.3.
 
 Set ARC_OUTPUT to a new directory, ARC_DRAFT=1 for a preview, ARC_FORMAT to
 wide, square, front, side, share or turn. All coordinates are metres. Z is up.
@@ -45,7 +45,7 @@ scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = -.55
 scene.render.resolution_percentage = 45 if draft else 100
-dims = {"wide": (2400, 1320), "share": (2400, 1260), "turn": (1100, 950)}
+dims = {"wide": (2400, 1320), "share": (2400, 1260), "turn": (1440, 1440)}
 scene.render.resolution_x, scene.render.resolution_y = dims.get(style, (1500, 1500))
 scene.render.image_settings.file_format = "WEBP" if not draft and style != "turn" else "PNG"
 scene.render.image_settings.color_mode = "RGB"
@@ -78,7 +78,7 @@ def material(name, base, metal, roughness, glow=0, grain=0):
         g.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
     return m
 
-silver = material("01 · Brushed silver", (.39, .47, .66), .91, .285, grain=224)
+silver = material("01 · Brushed silver", (.35, .405, .51), .91, .285, grain=224)
 rim = material("02 · Polished edges", (.72, .82, 1), .96, .135)
 titanium = material("03 · Titanium", (.04, .066, .145), .86, .25, grain=145)
 blue = material("04 · Cobalt inlay", (.001, .022, .90), .85, .244, .35)
@@ -144,64 +144,105 @@ def softbox(name, pos, energy, width, height, color, focus=(0, 0, 1.65)):
 softbox("North window", (-3.5, -6, 6.1), 740, 5.4, 1.48, (.83, .94, 1))
 softbox("Pearl", (-2, -4, 1.65), 128, 3, 1.24, (.98, .99, 1))
 softbox("Overhead strip", (-.5, 1.1, 7.7), 1180, 5, 1.05, (.54, .77, 1))
-softbox("Cobalt return", (4.6, 1.4, 2.5), 540, 2, 4, (.045, .20, 1))
+softbox("Cobalt return", (4.6, .94, 2.45), 540, 2, 4, (.045, .20, 1))
 softbox("Edge light", (3, -2.5, 5.8), 530, 1.2, 3, (.41, .61, 1))
 softbox("Bounced blue", (-2.9, .9, .9), 84, .64, 2, (.018, .12, 1))
 softbox("Grazing light", (.7, -1.7, .42), 20, .95, .18, (.05, .23, 1), (0, 0, .03))
 
-# A bank of real 3D splines catches the glint in the bevels and on the floor.
-def flow_lines():
-    col = bpy.data.collections.new("Luminous paths")
+# A tilted cable loop with segmented timing lights and a corresponding footprint.
+def orbit():
+    col = bpy.data.collections.new("Orbit · paths and timing lights")
     scene.collection.children.link(col)
-    tint = material("08 · Orbit", (.008, .046, .70), .18, .41, 1.25)
-    flash = material("09 · Arc", (.03, .27, 1), .18, .29, 9.5)
-    def curve(name, coords, radius, surface, power=1):
+    dim = material("08 · Indigo", (.006, .038, .48), .52, .35, 1.24)
+    cold = material("09 · Sky", (.002, .14, 1), .12, .24, 4.4)
+    hot = material("10 · Flame", (1, .161, .021), .14, .22, 5.2)
+    tracer = material("11 · Tracer", (.04, .52, 1), .16, .3, 12)
+    guide = material("12 · Anodized", (.016, .045, .125), .88, .22, .16)
+    def line(name, points, radius, surface, ends=.04):
         data = bpy.data.curves.new(name, "CURVE")
         data.dimensions = "3D"
         data.bevel_depth = radius
-        data.bevel_resolution = 2
-        data.resolution_u = 8
-        stroke = data.splines.new("NURBS")
-        stroke.points.add(len(coords) - 1)
-        for i, coord in enumerate(coords):
-            stroke.points[i].co = (*coord, 1)
-            stroke.points[i].radius = min(1, i / 13) ** 2 * power
-        stroke.order_u = 4
-        stroke.use_endpoint_u = True
-        ob = bpy.data.objects.new(name, data)
-        col.objects.link(ob)
-        ob.data.materials.append(surface)
-    def point(u, v):
-        return (u - 1.8, 2.8 + v * .52 + .38 * math.cos(.89 * u),
-                1.32 + math.sin(u * .76 - .9 + v * .29) * (.62 + v * .21) +
-                v * .46 + .17 * u)
-    for j in range(17):
-        v = (j / 16) * 2 - 1
-        points = [point(i * .175 - 4.6, v) for i in range(64)]
-        curve("Orbit %02d" % j, points, .0048 if j % 6 == 0 else .0026,
-              flash if j in (0, 13, 16) else tint, .7 + rng.random() * .4)
-    for j in range(84):
-        x, y, z = point(rng.uniform(-3.6, 4.6), rng.uniform(-1, 1))
-        z += .08 + rng.expovariate(1.25)
-        d = rng.uniform(.002, .011)
-        verts = [(x - d, y, z), (x, y, z + 1.5*d), (x + d, y, z), (x, y, z - 1.5*d)]
-        mesh = bpy.data.meshes.new("Dust")
-        mesh.from_pydata(verts, [], [(0, 1, 2, 3)])
-        ob = bpy.data.objects.new("Dust %02d" % j, mesh)
-        col.objects.link(ob)
-        ob.data.materials.append(flash if j % 8 else ice)
-if os.environ.get("ARC_PLAIN") != "1":
-    flow_lines()
+        data.bevel_resolution = 1 if draft else 2
+        spline = data.splines.new("POLY")
+        spline.points.add(len(points)-1)
+        for i, p in enumerate(points):
+            spline.points[i].co = (*p, 1)
+            at = min(i, len(points) - 1 - i)/(len(points)-1)
+            spline.points[i].radius = min(1., at / ends) if ends else 1
+        obj = bpy.data.objects.new(name, data)
+        col.objects.link(obj)
+        obj.data.materials.append(surface)
+        return obj
+    def arc(name, fn, start, end, num, radius, mat, fade=.04):
+        return line(name, [fn(start+(end-start)*i/num) for i in range(num+1)], radius, mat, fade)
 
+    # The crest rises behind the chassis. The low part passes before the bolt.
+    def point(t, v=0):
+        r = 3.20 + .12*v
+        x, y = r*math.cos(t), .82*r*math.sin(t)
+        z = 1.94 + .85*math.cos(t) + 1.28*math.sin(t) + .12*v*math.sin(2*t+.5)
+        return (x, y+.12, z)
+    for j in range(25):
+        v = (j-12)/6
+        path = lambda x: point(x,v)
+        power = .005 if j in (0,12,24) else .0025
+        arc("Far path %02d"%j,path,-.12,math.pi+1.08,300,power,
+            cold if j in (0,11,23) else dim,.105)
+        if j%2 == 0:
+            arc("Sweep %02d"%j,path,math.pi+.8,math.tau-.23,200,power*.68,
+                cold if j in (4,18) else dim,.17)
+    for n in range(75):
+        t=rng.uniform(-2.65,2.98)
+        v=rng.uniform(-2.25,2.25)
+        length=rng.uniform(.014,.16)
+        if -1.7<t<-.85: continue
+        arc("Pulse %02d"%n,lambda x:point(x,v),t,t+length,10,
+            rng.uniform(.0028,.0075), (hot if n%7==0 else tracer if n%4==0 else cold),.25)
+    # Animate short physical curves, including their reflections. The last
+    # keyed frame matches the first and is excluded from the exported cycle.
+    if style == "turn":
+        for number, (v, offset, length, glow) in enumerate([
+                (-1.45, -.42, .26, tracer), (.16, 1.51, .11, hot), (1.6, 3.55, .20, ice)]):
+            path = lambda t: point(t, v)
+            orb = arc("Runner %02d"%number, path, offset-length, offset, 14,
+                      .010 if number != 1 else .007, glow, .31)
+            for k, p in enumerate(orb.data.splines[0].points):
+                p.radius *= .12+.95*(k / 14)
+                for frame in range(1,122,2):
+                    a = offset+math.tau*(frame-1)/120+length*(k/14-1)
+                    p.co = (*path(a),1)
+                    p.keyframe_insert(data_path="co",frame=frame)
+    for j in range(14):
+        r = 2.12 + j**1.3*.06
+        path = lambda x: (r*math.cos(x),r*math.sin(x),.008)
+        arc("Lathe %02d"%j,path,0,math.tau,400,
+            .005 if j==3 else .003,dim if j in (3,4,7) else guide,0)
+    for j in range(120):
+        angle = math.tau*j/120
+        length = .105 if j%5==0 else .045
+        line("Tick %03d"%j,[(x*math.cos(angle),x*math.sin(angle),.01)
+            for x in (2.49,2.49+length)],.004,cold if j%10==0 else dim,0)
+    for j in range(120):
+        t=rng.uniform(-2.85,3.1)
+        x, y, z=point(t,rng.uniform(-3,3))
+        z+=rng.uniform(-.12,.17) + (.2 if y<0 else 1.)*rng.expovariate(1.95)
+        d=rng.uniform(.002,.013)
+        line("Mote %03d"%j,[(x-d,y,z),(x+d,y,z+d)],d*.65,
+            hot if j%17==0 else cold if j%3 else ice,0)
+
+if os.environ.get("ARC_PLAIN") != "1":
+    orbit()
+
+softbox("Amber rim", (-3.7, 1.1, 2.85), 392, .37, 3.52, (1, .18, .028))
 bpy.ops.object.camera_add()
 camera = bpy.context.object
 camera.name = "Arcbolt · " + style
 scene.camera = camera
 camera.data.lens = 54
-camera.location = {"side": (11, 0, 1.6), "front": (0, -10, 1.63)}.get(style, (5.2, -12.8, 4.1))
+camera.location = {"side": (11, 0, 1.6), "front": (0, -10, 1.63)}.get(style, (5.85, -13.9, 4.75))
 if style not in ("wide", "share", "side", "front"):
-    camera.location = (3.2, -7.7, 3.2)
-camera.data.shift_x = -.222 if style in ("wide", "share") else 0
+    camera.location = (4.38, -8.9, 3.62)
+camera.data.shift_x = -.205 if style in ("wide", "share") else 0
 aim(camera, (0, 0, 1.67))
 scene.render.filepath = "//export/" + style
 # The glint sits only on the emitters and bright polished edges.
@@ -228,9 +269,9 @@ if style == "turn":
     scene.render.filepath = "//frames/"
     for frame in range(1, 122):
         phase = math.tau * (frame - 1) / 120
-        assembly.rotation_euler.z = .39 * math.sin(phase)
+        assembly.rotation_euler.z = .33 * math.sin(phase)
         assembly.keyframe_insert(data_path="rotation_euler", index=2, frame=frame)
-        camera.data.lens = 54 - 1.25 * (1 - math.cos(phase))
+        camera.data.lens = 54 + 1.05 * (1 - math.cos(phase))
         camera.data.keyframe_insert(data_path="lens", frame=frame)
     scene.frame_set(1)
 if not draft:

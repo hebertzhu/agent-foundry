@@ -1,3 +1,4 @@
+import { tasks } from '../src/practice.mjs'
 import { buildStudio, notices } from './studio.mjs'
 // node scripts/pack.mjs [new directory] [optional official node.exe and its LICENSE]
 import { build } from 'esbuild'
@@ -30,8 +31,16 @@ await mkdir(out)
 const read = (path) => readFile(join(root, path), 'utf8')
 const copy = (path) => copyFile(join(root, path), join(out, path))
 const manifest = JSON.parse(await read('package.json'))
-for (const dir of ['bin', 'web', 'records', 'licenses'])
-  await cp(join(root, dir), join(out, dir), { recursive: true })
+for (const dir of ['bin', 'web', 'licenses']) await cp(join(root, dir), join(out, dir), { recursive: true })
+// Include replay inputs and upstream notices, not the development measurements.
+for (const task of tasks) {
+  const dir = join('records', task.id)
+  await mkdir(join(out, dir), { recursive: true })
+  for (const file of await readdir(join(root, dir))) {
+    if (file === 'result.json' || file.endsWith('.patch') || file.endsWith('.txt'))
+      await copy(join(dir, file))
+  }
+}
 await mkdir(join(out, 'src'))
 for (const file of await readdir(join(root, 'src')))
   if (file.endsWith('.mjs') && !['editor.mjs', 'runtime.mjs'].includes(file)) await copy(join('src', file))
@@ -105,7 +114,7 @@ const intro = `Arcbolt ${manifest.version}
 
 ${how}
 Keep the terminal open and the printed link private. Press Ctrl+C to stop.
-Try “Compare store sales”. Select a region to inspect its rows. Export an editable workbook or report.
+Try the store list example. Change the unit price to see the new budget. Export an editable workbook.
 You can use your own files offline. Git is only needed for code projects. No npm install is required.
 AI is optional. Review what will be sent to the chosen provider before running.
 Use only trusted code, tools and commands. A Git copy does not isolate programs from your computer.
@@ -114,7 +123,7 @@ Guide https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md
 
 ${howZh}
 保持终端打开，勿分享本机地址，按 Ctrl+C 退出。
-先点「做一份门店周报」。点击区域看明细，再导出可编辑的工作簿或报告。
+先点「门店名单变了，预算要多留多少？」。试着调整单价，再导出可编辑的工作簿。
 离线也能整理自己的材料。只有代码项目需要 Git。无需安装 npm 依赖。
 AI 按需使用。执行前检查所选服务和发送范围。
 只运行可信的项目、工具和命令。Git 副本不提供系统级隔离。

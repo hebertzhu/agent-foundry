@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, copyFile, cp } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, copyFile, cp, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve, join, relative, isAbsolute } from 'node:path'
 import { build } from 'esbuild'
@@ -19,6 +19,8 @@ const copy = (from, to = from) => copyFile(join(root, from), join(out, to))
 const text = (name) => readFile(join(root, name), 'utf8')
 const app = join(out, 'app')
 const records = JSON.parse(await text('records/summary.json'))
+const lab = join(root, 'examples', 'dist')
+const hasLab = !offline && (await stat(join(lab, 'index.html')).catch(() => null))?.isFile()
 const deps = await buildStudio(app, false, offline)
 const entry = await build({
   absWorkingDir: root,
@@ -26,7 +28,7 @@ const entry = await build({
   bundle: true,
   platform: 'browser',
   legalComments: 'inline',
-  keepNames: true,
+  minify: true,
   format: 'iife',
   target: 'es2022',
   metafile: true,
@@ -91,19 +93,22 @@ await writeFile(join(app, 'index.html'), offline ? html.replace(/<link rel="prel
 for (const name of [
   'arcbolt.webp',
   'mobile.webp',
-  ...['desk', 'agent-review', 'report'].flatMap((key) => [key + '.webp', key + '-zh.webp']),
+  ...['desk', 'calculation', 'budget'].flatMap((key) => [key + '.webp', key + '-zh.webp']),
   ...(offline ? [] : ['share.jpg', 'share-zh.jpg']),
 ]) {
   await copy('site/assets/' + name, 'assets/' + name)
 }
+await copy('examples/ue/sunrail.webp', 'assets/sunrail.webp')
 if (offline) {
-  await writeFile(join(out, 'Arcbolt.html'), render(true, true, records))
-  await writeFile(join(out, 'Arcbolt-en.html'), render(false, true, records))
+  await writeFile(join(out, 'Arcbolt.html'), render(true, true))
+  await writeFile(join(out, 'Arcbolt-en.html'), render(false, true))
   await writeFile(
     join(out, 'START-HERE.txt'),
     '\uFEFF先解压，打开 Arcbolt.html，或直接打开 app/index.html。文件在浏览器内处理。建议导出交接文件，再关闭窗口。\r\nExtract the folder. Open Arcbolt-en.html or go straight to app/index.html. Export a handoff file before closing your browser. AI agents and Git need the local version.\r\n',
   )
 } else {
+  if (hasLab) await cp(lab, join(out, 'lab'), { recursive: true })
+  else console.log('Showcase not built. Run npm --prefix examples run build to include it.')
   await mkdir(join(out, 'media'), { recursive: true })
   await copy('site/press.js', 'press.js')
   await copy('site/press.css', 'press.css')
@@ -131,7 +136,7 @@ if (offline) {
   }
   await mkdir(join(out, 'zh'), { recursive: true })
   for (const zh of [false, true])
-    await writeFile(join(out, zh ? 'zh' : '', 'index.html'), render(zh, false, records))
+    await writeFile(join(out, zh ? 'zh' : '', 'index.html'), render(zh, false, hasLab))
   await writeFile(join(out, '.nojekyll'), '')
   await writeFile(join(out, 'results.json'), JSON.stringify(records))
 }
