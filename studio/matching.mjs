@@ -93,6 +93,16 @@ function rankKeys(a, b, pairs) {
     ),
   )
   if (declared.length === 1) return declared
+  if (l.length + r.length > 100000) {
+    // Avoid a full cartesian search on a large file. Offer structurally named
+    // identifiers only, then measure all rows with the selected combination.
+    const identifiers = pairs.filter(
+      ([i]) =>
+        !mutable.test(a.headers[i]) &&
+        (marker.test(a.headers[i].toLowerCase()) || generic.test(label(a.headers[i]))),
+    )
+    return identifiers.length ? identifiers.slice(0, 2) : pairs.slice(0, 1)
+  }
   function score(combination) {
     const x = distinctKeys(
       l,

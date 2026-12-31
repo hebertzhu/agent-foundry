@@ -306,7 +306,7 @@ export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
             editor = null
             throw e
           }))
-        else if (/^(studio|office|publish|pdf)\.js$/.test(name)) file = await studioPart(name)
+        else if (/^(studio|office|publish|pdf|big)\.js$/.test(name)) file = await studioPart(name)
         else file = await readFile(new URL('../web/' + name, import.meta.url))
         if (name === 'index.html' || name === 'code.html')
           file = file.toString('utf8').replace('STYLE_NONCE', nonce)

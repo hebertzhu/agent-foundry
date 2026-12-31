@@ -220,7 +220,9 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
 }
 function safeCell(v) {
   const text = String(v ?? '')
-  const quote = typeof v !== 'number' && /^(?:\s*[=+\-@＝＋－＠]|[\t\r\n])/.test(text) ? "'" : ''
+  // A literal negative decimal has no operators, links or function calls.
+  const negative = /^-\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(text)
+  const quote = !negative && typeof v !== 'number' && /^(?:\s*[=+\-@＝＋－＠]|[\t\r\n])/.test(text) ? "'" : ''
   return '"' + quote + text.replaceAll('"', '""') + '"'
 }
 export const csv = (sheet) =>

@@ -142,8 +142,8 @@ export function emailCopy(d) {
   ]
   return { subject: t('Update · ', '更新说明 · ') + d.title, lines }
 }
-export function differenceSheet(d, entries = comparison(d).entries) {
-  const r = comparison(d),
+export function differenceSheet(d, entries = comparison(d).entries, result = comparison(d)) {
+  const r = result,
     flags = new Set(d.reviewed || []),
     labels = operations(),
     table = !!r.rule.keys
@@ -184,7 +184,23 @@ export function differenceSheet(d, entries = comparison(d).entries) {
           : e.reason
             ? t('Missing ID', '编号不完整')
             : ''
-      rows.push([...prefix, reason, from?.text ?? '', to?.text ?? '', mark])
+      const values = (row, i) => {
+        if (!row) return ''
+        if (!table) return row.text
+        if (!r.rule.values.length) return ''
+        if (r.rule.values.length === 1) return row.cells[r.rule.values[0][i]]
+        const source = i ? r.after : r.before
+        return JSON.stringify(
+          Object.fromEntries(r.rule.values.map((pair) => [source.headers[pair[i]], row.cells[pair[i]]])),
+        )
+      }
+      const name =
+        table && r.rule.values.length === 1
+          ? from
+            ? r.before.headers[r.rule.values[0][0]]
+            : r.after.headers[r.rule.values[0][1]]
+          : ''
+      rows.push([...prefix, reason || name, values(from, 0), values(to, 1), mark])
     }
   }
   return { name: t('Changes', '变化明细'), header, rows, widths: [18, 13, 13, 23, 23, 28, 42, 42, 14] }

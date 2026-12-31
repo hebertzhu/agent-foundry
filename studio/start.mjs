@@ -181,7 +181,8 @@ export function home(s) {
     </div>
     <div class="under-composer">
       <div class="input-guide"><span id="input-hint">${t('Excel, CSV, PDF, Word, PowerPoint and text', '支持 Excel、CSV、PDF、Word、PPT 和文本')}</span><div id="pin-paste" hidden>${btn('pin-paste', 'Paperclip', t('Keep as a source', '将文字添加为材料'), { c: 'textual compact', size: 14 })}</div></div>
-      ${btn('portable', 'FolderOpen', t('Open project', '打开成果'), { c: 'textual', size: 15 })}
+      <div class="row wrap">${btn('big-start', 'Table2', t('Large CSV', '大表比较'), { c: 'textual', size: 15 })}
+      ${btn('portable', 'FolderOpen', t('Open project', '打开成果'), { c: 'textual', size: 15 })}</div>
     </div>
     ${recipe?.views.length ? check('match-columns', t('Match the columns before calculating', '计算前手动匹配列名'), s.reviewMapping) : ''}
     <div id="pending" class="faint" role="status"></div>

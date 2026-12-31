@@ -19,7 +19,7 @@ const copy = (from, to = from) => copyFile(join(root, from), join(out, to))
 const text = (name) => readFile(join(root, name), 'utf8')
 const app = join(out, 'app')
 const records = JSON.parse(await text('records/summary.json'))
-const deps = await buildStudio(app, false)
+const deps = await buildStudio(app, false, offline)
 const entry = await build({
   absWorkingDir: root,
   entryPoints: ['site/landing.mjs'],
@@ -81,7 +81,7 @@ for (const file of ['Inter.woff2', 'NotoSC.woff2', 'PlexMono.woff2', 'mark.svg']
 }
 await style('web/studio.css', 'app/studio.css')
 const guard = offline
-  ? "default-src 'self' file:; img-src 'self' file: blob: data:; style-src 'self' file:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  ? "default-src 'self' file:; worker-src 'self' blob:; img-src 'self' file: blob: data:; style-src 'self' file:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
   : "default-src 'self'; img-src 'self' blob: data:; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 const html = (await text('web/index.html')).replace(
   '<title>Arcbolt</title>',

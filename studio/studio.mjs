@@ -1,3 +1,4 @@
+import { largeEvents } from './large-panel.mjs'
 import { workbookEvents } from './workbook-panel.mjs'
 import { comparison } from './compare.mjs'
 import { matchEvents, setupMatch } from './match-panel.mjs'
@@ -380,6 +381,14 @@ async function parseFiles(files, toReport = false) {
     }
   }
   if (pending) pending.textContent = ''
+  if (
+    !toReport &&
+    !startSources.length &&
+    errors.some((message) => /上限|超出|limit|超过|smaller table|23 MiB|50,000 rows/i.test(message)) &&
+    files.length === 2 &&
+    files.every((f) => /\.(csv|tsv)$/i.test(f.name))
+  )
+    return large.offer([...files])
   if (toReport) {
     requireThat(host === s.report, t('The report has changed.', '成果已切换，请重新添加。'))
     if (next.length) {
@@ -575,12 +584,14 @@ function paletteOpen() {
     { c: 'medium' },
   )
 }
+const large = largeEvents(s)
 const workbook = workbookEvents(s)
 const matches = matchEvents(s, { finishNew, change, openReport, current: () => comparison(s.report) })
 const reviews = reviewEvents(s, { draw, change, editCell, editItem })
 const corrections = correctionEvents(s, change)
 const agents = agentEvents(s, { change, refresh, navigate, save, showHome, openReport })
 const actions = {
+  ...large.actions,
   ...workbook.actions,
   ...matches.actions,
   ...reviews.actions,
@@ -900,6 +911,7 @@ const actions = {
 }
 const forms = {
   ...reviews.forms,
+  ...large.forms,
   ...workbook.forms,
   ...matches.forms,
   ...agents.forms,
@@ -1070,6 +1082,8 @@ document.addEventListener('focusout', (e) => {
 document.addEventListener('change', async (event) => {
   const n = event.target
   try {
+    if (n.id === 'big-files' && n.files.length) return await large.begin([...n.files])
+    if (n.name === 'large-tab') return n.form.requestSubmit()
     if (n.id === 'template-file') return await workbook.choose(n.files[0])
     if (n.name === 'target-sheet') return workbook.target(n)
     if (n.id === 'fresh') return await updateFromFiles([...n.files])

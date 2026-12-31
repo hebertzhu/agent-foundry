@@ -36,7 +36,7 @@ function previewSide(x, i) {
   let html = `<div class="side-head"><span>${title}</span>${field}</div>`
   if (a.kind === 'text')
     return `<section>${html}<small>${fmt(a.units.length)} ${t('text units', '段正文')}</small><p>${esc(cut(a.units[0].text, 120))}</p></section>`
-  if (!x.edit && base.headerLine) {
+  if (!x.edit && !x.large && base.headerLine) {
     const lines = [
       { cells: base.headers, line: base.headerLine },
       ...base.rows.slice(0, Math.min(base.rows.length - 1, 80)),
@@ -58,7 +58,7 @@ function previewSide(x, i) {
       .map((_, i) => i)
       .filter((k) => rows.some((r) => r.cells[k] !== '') || !/^(Column|列)\s*\d+$/i.test(a.headers[k]))
   return `<section>${html}<div class="few-lines" role="region" aria-label="${title}" tabindex="0"><table><thead><tr><th>#</th>${seen.map((k) => '<th>' + esc(cut(a.headers[k], 24)) + '</th>').join('')}</tr></thead><tbody>${rows.map((r) => '<tr><th>' + r.line + '</th>' + seen.map((k) => '<td>' + esc(cut(String(r.cells[k] ?? ''), 32)) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>
-    <small>${fmt(a.rows.length)} ${t('rows', '行')} · ${fmt(a.headers.length)} ${t('columns', '列')}</small></section>`
+    <small>${fmt(a.n ?? a.rows.length)} ${t('rows', '行')} · ${fmt(a.headers.length)} ${t('columns', '列')}</small></section>`
 }
 function columnRow(x, group, index) {
   const { keys, values } = x.rule
@@ -89,11 +89,11 @@ function firstAvailable(x, group) {
 function optionsPanel(x) {
   const [a, b] = x.pair
   const rule = x.rule
-  const { counts: c } = tableChanges(a, b, rule, true)
-  const better = betterMatch(a, b, rule, c)
+  const c = x.large ? null : tableChanges(a, b, rule, true).counts
+  const better = !x.large && betterMatch(a, b, rule, c)
   const add = (group, txt) =>
     firstAvailable(x, group) ? btn('add-column', 'Plus', txt, { data: { group }, c: 'textual compact' }) : ''
-  const countLabel = t(fmt(c.matched) + ' pairs found', '已匹配 ' + fmt(c.matched) + ' 对')
+  const countLabel = c && t(fmt(c.matched) + ' pairs found', '已匹配 ' + fmt(c.matched) + ' 对')
   const note = rule.values.length
     ? t('Compare values in ' + rule.values.length + ' fields', '另比对 ' + rule.values.length + ' 个字段的值')
     : t('Compare membership only', '只看新增和移除')
@@ -102,14 +102,14 @@ function optionsPanel(x) {
     ${rule.keys.map((_, i) => columnRow(x, 'keys', i)).join('')}
     <div class="row wrap rule-options">${check('match-digits', t('Ignore leading zeros on numeric IDs', '纯数字编号忽略前导零'), rule.digits)}${check('match-fold', t('Ignore letter case in IDs', '编号不区分大小写'), rule.fold)}${check('match-trim', t('Ignore outer spaces in IDs', '忽略编号首尾空格'), rule.trim)}</div>
     ${better ? `<div class="pair-suggest">${icon('Lightbulb')}<span>${t('If 2 and 0002 mean the same ID, ignoring leading zeros finds ' + fmt(better.matched) + ' pairs.', '如果 2 与 0002 是同一编号，忽略前导零可匹配 ' + fmt(better.matched) + ' 对。')}</span>${btn('try-digits', '', t('Apply', '应用'), { c: 'textual' })}</div>` : ''}
-    <div class="pair-score" role="status"><strong>${countLabel}</strong><span>${t('Added ', '新增 ') + fmt(c.added)}</span><span>${t('Removed ', '移除 ') + fmt(c.removed)}</span>${c.changed ? '<span>' + t('Changed ', '有变化 ') + fmt(c.changed) + '</span>' : ''}${c.uncertain ? '<em>' + t('Check ' + fmt(c.uncertain) + ' ambiguous rows', fmt(c.uncertain) + ' 行重号或空号，需核对') + '</em>' : ''}</div>
+    ${c ? `<div class="pair-score" role="status"><strong>${countLabel}</strong><span>${t('Added ', '新增 ') + fmt(c.added)}</span><span>${t('Removed ', '移除 ') + fmt(c.removed)}</span>${c.changed ? '<span>' + t('Changed ', '有变化 ') + fmt(c.changed) + '</span>' : ''}${c.uncertain ? '<em>' + t('Check ' + fmt(c.uncertain) + ' ambiguous rows', fmt(c.uncertain) + ' 行重号或空号，需核对') + '</em>' : ''}</div>` : '<p class="pair-score">' + t('Large file mode · Select identifiers, then compare all rows. This window is temporary. Save your results before closing.', '大表模式 · 确认识别列后将核对全部行。仅在当前窗口处理，请在关闭前下载结果。') + '</p>'}
     <details class="fields-fold" ${x.expanded ? 'open' : ''}><summary>${note} · ${t('Choose fields', '选择字段')}</summary>
     <p class="faint">${t('Only the paired columns below are compared. Identifier formatting is handled above.', '只对照下方配对字段的值，编号格式按上方规则处理。')}</p>
     ${rule.values.map((_, i) => columnRow(x, 'values', i)).join('')}
     <div class="row wrap">${add('values', t('Add field', '再比一列'))}${btn('reset-fields', 'RefreshCcw', t('Match by name', '按同名列匹配'), { c: 'textual compact' })}${rule.values.length ? btn('clear-fields', '', t('Membership only', '只看增减'), { c: 'textual compact' }) : ''}</div></details>
   </div>`
 }
-function renderSetup(x, focus = '') {
+export function renderSetup(x, focus = '') {
   const [a] = x.pair
   const y = $('dialog').querySelector('.dlg-body')?.scrollTop || 0
   const hasTabs =
@@ -297,6 +297,7 @@ export function matchEvents(s, { finishNew, change, openReport, current }) {
       match: async () => {
         const x = s.pairing
         const r = checkComparison(x.rule, x.pair)
+        if (x.large) return x.run(r)
         if (x.edit) {
           if (JSON.stringify(r) !== JSON.stringify(s.report.comparison)) {
             s.difference = null

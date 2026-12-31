@@ -5,7 +5,13 @@ import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const names = { studio: 'ArcStudio', office: 'ArcOffice', pdf: 'ArcPdf', publish: 'ArcPublish' }
+const names = {
+  big: 'ArcBig',
+  studio: 'ArcStudio',
+  office: 'ArcOffice',
+  pdf: 'ArcPdf',
+  publish: 'ArcPublish',
+}
 export async function buildPart(key, local = true) {
   if (!Object.hasOwn(names, key)) throw Error('Unknown entry')
   const result = await build({
@@ -72,13 +78,18 @@ export async function notices(packages) {
   }
   return all
 }
-export async function buildStudio(out, local = false) {
+export async function buildStudio(out, local = false, offline = false) {
   await mkdir(out, { recursive: true })
   const deps = new Set()
   for (const key of Object.keys(names)) {
     const r = await buildPart(key, local)
     for (const dep of r.deps) deps.add(dep)
-    await writeFile(join(out, key + '.js'), r.bytes)
+    if (offline && key === 'big')
+      await writeFile(
+        join(out, 'big-inline.js'),
+        'globalThis.ArcBigSource=' + JSON.stringify(new TextDecoder().decode(r.bytes)) + ';',
+      )
+    else await writeFile(join(out, key + '.js'), r.bytes)
   }
   return deps
 }

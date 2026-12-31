@@ -30,10 +30,10 @@ export function uniqueHeaders(input) {
     return key
   })
 }
-export function makeTable(name, records, tab = '', warnings = [], headerLine = 0) {
+export function makeTable(name, records, tab = '', warnings = [], headerLine = 0, capacity = limits) {
   requireThat(
-    records.length <= limits.rows + 100,
-    t('Keep at most 50,000 rows in one table.', '每张表最多支持 5 万行。'),
+    records.length <= capacity.rows + 100,
+    capacity.message || t('Keep at most 50,000 rows in one table.', '每张表最多支持 5 万行。'),
   )
   const available = records.filter((r) => r.cells.some((x) => tidy(x) !== ''))
   const h = headerLine ? available.findIndex((r) => r.line === headerLine) : 0
@@ -45,11 +45,15 @@ export function makeTable(name, records, tab = '', warnings = [], headerLine = 0
     rows = available.slice(h + 1)
   const width = available.slice(h).reduce((n, r) => Math.max(n, r.cells.length), 0)
   requireThat(
-    width > 0 && width <= limits.cols && width * rows.length <= limits.cells && rows.length <= limits.rows,
-    t(
-      'Use a smaller table (up to 256 columns and 400,000 cells).',
-      '请缩小表格范围，最多 256 列、40 万个单元格。',
-    ),
+    width > 0 &&
+      width <= limits.cols &&
+      width * rows.length <= capacity.cells &&
+      rows.length <= capacity.rows,
+    capacity.message ||
+      t(
+        'Use a smaller table (up to 256 columns and 400,000 cells).',
+        '请缩小表格范围，最多 256 列、40 万个单元格。',
+      ),
   )
   const headers = uniqueHeaders(Array.from({ length: width }, (_, i) => field(header.cells[i])))
   if (available.length !== records.length)
@@ -111,7 +115,7 @@ export function makeText(name, input, unit = 'line', warnings = []) {
   requireThat(units.length > 0, unable())
   return { id: id(), name, kind: 'text', unit, units, warnings }
 }
-function decode(bytes, encoding) {
+export function decode(bytes, encoding) {
   if (encoding) return new TextDecoder(encoding, { fatal: true }).decode(bytes)
   if (bytes[0] === 255 && bytes[1] === 254) return new TextDecoder('utf-16le').decode(bytes)
   if (bytes[0] === 254 && bytes[1] === 255) return new TextDecoder('utf-16be').decode(bytes)
@@ -123,7 +127,7 @@ function decode(bytes, encoding) {
     return new TextDecoder(detector.encoding(), { fatal: true }).decode(bytes)
   }
 }
-export function parseCSV(name, text, delimiter = '') {
+export function parseCSV(name, text, delimiter = '', capacity = limits) {
   const records = []
   let previous = 0,
     line = 1,
@@ -146,11 +150,11 @@ export function parseCSV(name, text, delimiter = '') {
       }
       count += cells.length
       if (
-        count > limits.cells + limits.cols ||
+        count > capacity.cells + limits.cols ||
         cells.length > limits.cols ||
-        records.length > limits.rows + 100
+        records.length > capacity.rows + 100
       ) {
-        issue = t('Table exceeds the row or cell limit.', '表格超出行数或单元格限制。')
+        issue = capacity.message || t('Table exceeds the row or cell limit.', '表格超出行数或单元格限制。')
         parser.abort()
         return
       }
@@ -160,7 +164,7 @@ export function parseCSV(name, text, delimiter = '') {
     },
   })
   requireThat(!issue, issue)
-  return makeTable(name, records)
+  return makeTable(name, records, '', [], 0, capacity)
 }
 export function pasted(text, name = t('Pasted notes', '粘贴的材料'), type = 'auto') {
   const lines = tidy(text).split(/\r?\n/).slice(0, 15).filter(Boolean)
@@ -223,7 +227,7 @@ function fromJSON(name, text, lines) {
 }
 export const cachedScripts = new Map()
 export function loadFeature(file) {
-  requireThat(['office', 'pdf', 'publish'].includes(file), 'Unknown module')
+  requireThat(['office', 'pdf', 'publish', 'big-inline'].includes(file), 'Unknown module')
   if (!cachedScripts.has(file))
     cachedScripts.set(
       file,
