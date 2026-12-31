@@ -123,7 +123,7 @@ function restoreDraft(id) {
   s.contexts[id] ??= saved.skills
   s.revisions[id] ??= saved.skillRevision
   s.drafts[id] ??= saved.goal
-  for (const name of ['mode', 'verify', 'minutes', 'rounds', 'focus', 'fallback']) {
+  for (const name of ['mode', 'verify', 'minutes', 'rounds', 'focus', 'editOnly', 'fallback']) {
     const node = form.elements[name]
     if (saved[name] === undefined || !node) continue
     if (node.options && ![...node.options].some((o) => o.value === saved[name] && !o.disabled)) continue
@@ -140,6 +140,7 @@ function restoreDraft(id) {
 function showBuildMode(form) {
   const mode = form.elements.mode.value
   el('build-options').hidden = mode === 'plan'
+  form.elements.editOnly.disabled = mode === 'plan'
   el('repair-notice').hidden = mode !== 'repair'
   form.elements.verify.required = mode === 'repair'
   form.elements.verify.closest('label').querySelector('small').textContent =
@@ -814,7 +815,7 @@ async function handle(button) {
       return
     case 'fork': {
       await openDraft(r.projectId)
-      s.seed = { id: r.id, hash }
+      s.seed = { id: r.id, hash, editOnly: r.editOnly }
       s.drafts[r.projectId] = r.goal
       draw(true)
       return

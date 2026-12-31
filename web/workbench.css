@@ -665,6 +665,7 @@ textarea:focus {
 }
 textarea[name='verify'],
 textarea[name='protect'],
+textarea[name='editOnly'],
 textarea[name='setup'],
 #editor {
   font: 12.5px/1.6 var(--mono);
@@ -2433,3 +2434,5 @@ dialog .toast {
   font-size: 11px;
   color: var(--muted);
 }
+
+.session .note code, .brief-form .note code { overflow-wrap: anywhere; }

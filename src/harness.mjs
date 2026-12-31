@@ -1,11 +1,11 @@
-import { join, matchesGlob } from 'node:path'
+import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { compareChecks, failureExcerpt } from './checks.mjs'
 import { confirmCopy, diagnostic } from './brief.mjs'
 import { runAgent, canRetryHigh } from './agents.mjs'
-import { checkout, git, snapshot, summary } from './git.mjs'
+import { checkout, git, snapshot, summary, writeRestriction } from './git.mjs'
 import { clean, ensure, commandParts, execute } from './process.mjs'
 import { atomic, now, Store } from './store.mjs'
 
@@ -282,9 +282,17 @@ export class Harness extends Store {
         error: 'Changes outside the selected files. Limit this patch to ' + scope.join(', '),
       }
     }
-    const blocked = change.files.filter((f) => run.protect.some((pattern) => matchesGlob(f.path, pattern)))
+    const blocked = change.files
+      .map((f) => ({ path: f.path, reason: writeRestriction(f.path, run) }))
+      .filter((f) => f.reason)
     if (blocked.length)
-      return { status: 'failed', error: 'Protected files changed: ' + blocked.map((f) => f.path).join(', ') }
+      return {
+        status: 'failed',
+        error: blocked
+          .slice(0, 12)
+          .map((f) => f.reason + ': ' + f.path)
+          .join('\n'),
+      }
     if (!run.verify.length) return { status: change.files.length ? 'unverified' : 'unchanged' }
     for (const line of run.verify) {
       const result = await this.command(run, 'check', line, signal)
@@ -341,6 +349,9 @@ export class Harness extends Store {
       run.verify.length &&
         'The workbench runs independent verification after your turn. Never weaken the acceptance criteria.',
       run.focus?.length && 'Edit only these files: ' + run.focus.join(', '),
+      run.editOnly?.length &&
+        'Write only to paths matching these patterns. Do not create scratch files: ' +
+          run.editOnly.join(', '),
       run.protect.length && 'Keep these paths unchanged: ' + run.protect.join(', '),
       run.instructions && 'Project conventions:\n' + run.instructions,
       run.lessons?.length && 'User-selected project notes:\n' + run.lessons.map((x) => x.text).join('\n'),
@@ -380,6 +391,7 @@ export class Harness extends Store {
       await runAgent({
         runId: run.id,
         focus: run.focus || [],
+        rules: { protect: run.protect, editOnly: run.editOnly },
         cwd: this.workspace(run),
         profile,
         signal: deadline,

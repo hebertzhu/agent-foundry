@@ -119,6 +119,16 @@ Open **Code projects** in the local sidebar or turn a report requirement into a 
 
 Use one executable per line in setup and verification. Commands do not expand shell operators, redirects or environment variables. Quote paths with spaces, use a JSON argv array such as `["node","scripts/check app.mjs"]` or call a reviewed script. Tests that change the patch invalidate the result. Keep generated outputs in ignored directories.
 
+### Search the repository and limit edits
+
+In **New task → Retry policy & limits → Allowed edits for this task**, enter up to 20 relative path patterns, one per line. A match with any pattern is enough. Protected paths still take priority. If you also specify individual files they must satisfy both rules. With just patterns, the agent can search and read across the project. The initial request does not automatically include the files' full contents.
+
+Built-in gateway tools check paths before writing. The editor opens other files read-only. Changes by external agents are checked on the Git-visible patch before verification. These rules persist on handoff or recheck. They do not isolate external commands, ignored files or other side effects. Unrelated new tasks start with no pattern limit.
+
+```sh
+node bin/arcbolt.mjs run --project ../my-app --agent codex --goal "Keep the original dtype" --edit-only "src/**/*.py" --edit-only "lib/**/*.py" --reproduce --check "python -m pytest"
+```
+
 ## Reproduce before fixing
 
 In a new coding task, choose **Mode → Reproduce before fixing**. Arcbolt runs your checks on the original commit after setup in each copy. If they all pass, it skips the model. A nonzero exit sends the agent a short failure excerpt before the first edit. Arcbolt then runs the checks again. Use trusted commands whose output contains no secrets. A failing exit may also indicate an environment problem. If a command fails to start or setup or the original check changes the Git patch, the initial attempt stops.

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
-import { join, resolve, relative, dirname, basename, sep, isAbsolute } from 'node:path'
+import { join, resolve, relative, dirname, basename, sep, isAbsolute, matchesGlob } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { clean, ensure, execute, field } from './process.mjs'
 
@@ -23,6 +23,15 @@ export function allowedPath(name) {
     !name.split('/').some((x) => !x || x === '.' || x === '..' || /^\.git$/i.test(x)) &&
     (!secret.test(name) || /(^|\/)\.env\.example$/i.test(name))
   )
+}
+
+// Reading remains independent of the write scope. External processes are
+// checked against the same rules on the Git-visible patch before verification.
+export function writeRestriction(path, { protect = [], editOnly = [] } = {}) {
+  if (protect.some((rule) => matchesGlob(path, rule))) return 'Protected file / 受保护文件'
+  if (editOnly.length && !editOnly.some((rule) => matchesGlob(path, rule)))
+    return 'Outside allowed edits / 超出允许修改范围'
+  return ''
 }
 
 export async function fileIn(root, name, create = false) {

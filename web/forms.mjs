@@ -139,6 +139,14 @@ export function compose(s) {
           ${label(t('Max rounds', '最多轮次'), rounds(d.rounds))}
           ${label(t('Minutes per step', '单步分钟上限'), `<input type="number" name="minutes" min="1" max="120" value="${d.minutes || 15}">`)}
         </div>
+        ${label(
+          t('Allowed edits for this task', '本次允许修改的范围'),
+          area('editOnly', seed?.editOnly?.join('\n') || '', 'src/**\nlib/**/*.py', 'maxlength="1500"'),
+          t(
+            'Optional. One pattern per line. Agents can search the project. Built-in tools block other writes. External changes outside these paths fail review.',
+            '可选，每行一条规则。仍可查阅项目。内置文件工具拦截范围外的写入，外部代理越界则不通过验收。',
+          ),
+        )}
         ${focus()}
         ${label(t('After failure, continue with', '失败后接力代理'), select('fallback', fallback(s), nextAgent(s, d.fallback)), t('The next agent receives the existing changes and a bounded excerpt of the failed check.', '下一位代理会接收当前改动和失败摘要。'))}
       </details></div>
@@ -170,6 +178,7 @@ export function followForm(s, r, checkOnly = false, opts) {
     <div data-draft>
     ${label(t('Next instruction', '补充要求'), area('note', r.undelivered || '', r.mode === 'plan' ? t('Implement the plan.', '按计划实施。') : t('What should change?', '接下来需要解决什么？'), 'autofocus maxlength="8000"'))}
     ${label(t('Who takes over', '交给谁'), select('profile', agents(s), preferred(s, r.profile)))}
+    ${r.editOnly?.length ? `<p class="note">${t('Edits remain limited to', '本副本仅可修改')} <code>${esc(r.editOnly.join(', '))}</code></p>` : ''}
     ${inclusions(project, r, opts)}
     <details class="config"><summary>${t('Scope, checks and retry policy', '修改范围、验收与重试')}${icon('chevron-down', 14)}</summary>
       ${focus(r)}${check(r.verify.join('\n'))}

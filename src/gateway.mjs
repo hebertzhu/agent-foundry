@@ -3,7 +3,7 @@ import { hubModel, hubURL, deepModel, deepURL } from './hub.mjs'
 import { stat, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { ensure } from './process.mjs'
-import { fileIn } from './git.mjs'
+import { fileIn, writeRestriction } from './git.mjs'
 import { projectMap, listPage, sourcePage, searchPage } from './search.mjs'
 
 export const catalog = catalogData
@@ -61,7 +61,11 @@ function spliceText(text, before, after) {
   return next
 }
 
-export function workspaceTools(cwd, readOnly, focus = []) {
+export function workspaceTools(cwd, readOnly, focus = [], rules = {}) {
+  function checkWrite(path) {
+    const reason = writeRestriction(path, rules)
+    ensure(!reason, reason + ': ' + path + '. Read for context only. Do not write scratch files.')
+  }
   const tools = [
     tool(
       'list_files',
@@ -93,6 +97,7 @@ export function workspaceTools(cwd, readOnly, focus = []) {
         { path: schema, before: schema, after: schema },
         ['path', 'before', 'after'],
         async ({ path, before, after }) => {
+          checkWrite(path)
           const text = await textFile(cwd, path)
           const result = spliceText(text, before, after)
           await writeFile(await fileIn(cwd, path), result)
@@ -109,6 +114,7 @@ export function workspaceTools(cwd, readOnly, focus = []) {
         { path: schema, text: schema },
         ['path', 'text'],
         async ({ path, text }) => {
+          checkWrite(path)
           const full = await fileIn(cwd, path, true)
           await mkdir(dirname(full), { recursive: true })
           await writeFile(full, text, { flag: 'wx' })
@@ -171,6 +177,7 @@ export async function runGateway({
   signal,
   readOnly,
   runId,
+  rules,
   focus = [],
 }) {
   const { Agent, streamSimple, streamResponses, streamMessages } = await import('./runtime.mjs')
@@ -211,7 +218,7 @@ export async function runGateway({
     initialState: {
       model,
       thinkingLevel: p.url === deepURL ? p.thinking || 'high' : 'off',
-      tools: workspaceTools(cwd, readOnly, focus),
+      tools: workspaceTools(cwd, readOnly, focus, rules),
       systemPrompt: request.system,
     },
     streamFn: (model, context, options) =>

@@ -166,7 +166,7 @@ export function reviewFiles(state, api, showError) {
     if (activeEditor() && editing.name === data.name && editing.id === r.id) return jumpTo(data)
     if (!leave()) return
     const key = ++seq
-    const [{ name, text, hash }, notes] = await Promise.all([
+    const [{ name, text, hash, restriction }, notes] = await Promise.all([
       api('read', { id: r.id, name: data.name }),
       list(r),
     ])
@@ -174,10 +174,10 @@ export function reviewFiles(state, api, showError) {
     destroy()
     editing = { id: r.id, name, text, hash }
     const locked = active(r.status)
-    const readonly = !!(locked || r.appliedHash || r.mode === 'plan' || r.sample)
+    const readonly = !!(restriction || locked || r.appliedHash || r.mode === 'plan' || r.sample)
     modal(
       name,
-      `<div id="code-editor"></div>
+      `${restriction ? `<p class="note">${esc(restriction)} · ${t('Read only', '仅可查看')}</p>` : ''}<div id="code-editor"></div>
     ${locked ? '' : `<div class="note-post"><b id="note-position"></b><input id="note-text" maxlength="1200" aria-label="${t('Review note', '审阅批注')}" placeholder="${t('Leave a private note on this line', '在当前行留下本机批注')}">${action('add-note', 'message-square-plus', t('Add note', '批注'))}</div>`}
     <div id="line-notes"></div>`,
       action('files', 'arrow-left', t('Files', '文件')) +

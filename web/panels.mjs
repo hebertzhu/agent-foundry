@@ -255,7 +255,7 @@ function verdict(s, r) {
         'A check rewrote the files. Inspect those changes and run it again.',
         '验收命令修改了文件。请核对生成的改动并重新验收。',
       )
-    if (/Protected files changed|Changes outside/.test(failed))
+    if (/Protected file|Outside allowed edits|Changes outside/.test(failed))
       message = t(
         'The patch went beyond the allowed files. Fix the scope before retrying.',
         '改动超出了允许的文件范围。请先处理这些改动。',
@@ -421,6 +421,7 @@ export function task(s, r) {
     </div>
     <h1>${esc(r.title)}</h1>
     ${taskRequest(r)}
+    ${r.editOnly?.length ? `<p class="note">${t('Allowed edits', '允许修改范围')} · <code>${esc(r.editOnly.join(', '))}</code></p>` : ''}
     ${r.replay ? `<p class="notice">${t('Rechecking saved patches in local copies. Each result comes from the tests running now. No model calls.', '在本地副本中重新运行检查。下方显示这次复验的实际结果，全程不会调用模型。')}</p>` : ''}
     ${r.intake ? `<p class="note intake-origin">${icon('git-branch', 14)} ${t('Picked up from ', '接手自 ')}<b>${esc(r.intake.branch || r.intake.name)}</b> · ${r.intake.count}${t(' files', ' 个文件')} · <code>${esc(r.intake.hash.slice(0, 10))}</code></p>` : ''}
     ${ticket(r)}${lanes(s, r)}${verdict(s, r)}

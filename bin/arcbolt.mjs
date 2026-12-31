@@ -24,7 +24,7 @@ const help = `Arcbolt ${manifest.version}
   arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx|indent-string|decamelize> [--json]
   arcbolt run --project <folder> --goal "..." --check "node --test"
               [--agent codex,pi] [--fallback <profile> | --retry-high] [--plan | --reproduce]
-              [--rounds 2] [--minutes 15] [--json]
+              [--edit-only "src/**"] [--rounds 2] [--minutes 15] [--json]
   arcbolt list
   arcbolt patch --id <run>
   arcbolt report --id <run>
@@ -33,6 +33,8 @@ Run on trusted Git projects. Only committed files are checked out.
 The optional --check argument runs a local process inside the candidate.
 --reproduce checks the original first. Success skips the agent. On failure
 the agent receives a bounded excerpt from the failing command's output.
+Repeat --edit-only to allow more paths. Built-in tools reject other writes.
+Out-of-scope changes from external agents fail verification. Reading is unaffected.
 --retry-high keeps one official DeepSeek Chat profile (off or low) and raises
 reasoning after a failed check or exhausted tool budget. Requires checks
 and at least two rounds. Higher reasoning may cost more.
@@ -168,6 +170,7 @@ async function main() {
       plan: { type: 'boolean' },
       reproduce: { type: 'boolean' },
       'retry-high': { type: 'boolean' },
+      'edit-only': { type: 'string', multiple: true },
       ...Object.fromEntries(
         [
           'project',
@@ -213,6 +216,10 @@ async function main() {
     ensure(
       !v['retry-high'] || (command === 'run' && !v.plan && !v.fallback),
       'Use --retry-high only with run, without --plan or --fallback.',
+    )
+    ensure(
+      !v['edit-only'] || (command === 'run' && !v.plan && v['edit-only'].every((p) => p.trim())),
+      'Use --edit-only with run, a non-empty relative path pattern and no --plan.',
     )
     const p = v.project ? await w.project({ root: resolve(v.project) }) : null
     switch (command) {
@@ -272,6 +279,7 @@ async function main() {
           verify: v.check,
           fallback: v.fallback,
           retryHigh: v['retry-high'],
+          editOnly: v['edit-only']?.join('\n'),
           mode: v.plan ? 'plan' : v.reproduce ? 'repair' : 'build',
         })
         await waitForRuns(w, runs, v.json)

@@ -13,7 +13,16 @@ import { mkdirSync } from 'node:fs'
 import { selectedSkills } from './context.mjs'
 import { Harness } from './harness.mjs'
 import { active, atomic, now } from './store.mjs'
-import { allowedPath, applyPatch, fileIn, filesIn, git, inside, projectInfo } from './git.mjs'
+import {
+  allowedPath,
+  applyPatch,
+  fileIn,
+  filesIn,
+  git,
+  inside,
+  projectInfo,
+  writeRestriction,
+} from './git.mjs'
 import { available, canRetryHigh, profileData } from './agents.mjs'
 import { clean, commands, ensure, field, integer, program } from './process.mjs'
 
@@ -26,17 +35,29 @@ function shortTitle(goal) {
   return (start.lastIndexOf(' ') >= 55 ? start.slice(0, start.lastIndexOf(' ')) : start) + '…'
 }
 
-function patterns(value) {
+function patterns(value, allow = false) {
   const list = field(value, 1500)
     .split(/\r?\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-  ensure(list.length <= 20, 'Use at most 20 protection rules')
+  ensure(list.length <= 20, 'Use at most 20 path rules / 路径规则最多 20 条')
   for (const p of list) {
     ensure(p.length < 180 && !isAbsolute(p) && !p.includes('..'), 'Expected relative globs')
+    if (allow)
+      ensure(
+        !/^[!#]|[\\:\x00-\x1f]|^\.\/|\/$|\/\//.test(p),
+        'Use a relative pattern like src/** or src/**/*.py / 请用相对路径规则，例如 src/** 或 src/**/*.py',
+      )
     matchesGlob('example', p)
   }
   return list
+}
+
+function checkScope(focus, rules) {
+  for (const path of focus) {
+    const reason = writeRestriction(path, rules)
+    ensure(!reason, reason + ': ' + path)
+  }
 }
 
 function focusFiles(value) {
@@ -324,6 +345,14 @@ export class Workbench extends Harness {
     const mode = data.mode === 'plan' ? 'plan' : 'build'
     const group = randomUUID()
     const focus = focusFiles(data.focus)
+    const editOnly = patterns(data.editOnly, true)
+    if (editOnly.length) {
+      ensure(
+        !record && !sample && !imported && mode === 'build',
+        'Set edit patterns on new implementation tasks only',
+      )
+      checkScope(focus, { editOnly, protect: project.protect })
+    }
     const list = data.profiles
     ensure(Array.isArray(list) && list.length >= 1 && list.length <= 4, 'Select one to four profiles')
     if (record) ensure(project.practice && record.base === info.head, 'Practice project revision changed')
@@ -399,6 +428,7 @@ export class Workbench extends Harness {
         base: info.head,
         branch: info.branch,
         practice: project.practice,
+        ...(editOnly.length ? { editOnly: [...editOnly] } : {}),
         focus,
         title: field(data.title, 100) || shortTitle(goal),
         goal,
@@ -506,6 +536,7 @@ export class Workbench extends Harness {
     return this.locked(run, async () => {
       ensure(!run.appliedHash, 'Undo the applied patch or start a new candidate')
       const focus = data.focus == null ? run.focus || [] : focusFiles(data.focus)
+      if (run.editOnly?.length) checkScope(focus, run)
       const verify = data.verify == null ? run.verify : commands(data.verify)
       ensure(!this.closing && !this.jobs.has(run.id), 'This candidate is busy')
       const checksChanged = run.baseline && JSON.stringify(verify) !== JSON.stringify(run.verify)
@@ -656,7 +687,12 @@ export class Workbench extends Harness {
     ensure((await stat(full)).size <= 600000, 'File exceeds the editor limit')
     const text = await readFile(full, 'utf8')
     ensure(!text.includes('\0') && !text.includes('\ufffd'), 'The editor supports UTF-8 text')
-    return { name, text, hash: createHash('sha256').update(text).digest('hex') }
+    return {
+      name,
+      text,
+      hash: createHash('sha256').update(text).digest('hex'),
+      restriction: writeRestriction(name, run),
+    }
   }
 
   async edit(run, data) {
@@ -666,6 +702,8 @@ export class Workbench extends Harness {
         typeof data.text === 'string' && data.text.length < 600000 && !data.text.includes('\0'),
         'Invalid file content',
       )
+      const reason = writeRestriction(data.name, run)
+      ensure(!reason, reason + ': ' + data.name)
       const original = await this.read(run, data.name)
       ensure(original.hash === data.hash, 'File changed on disk. Reopen it.')
       let text = data.text
@@ -709,6 +747,7 @@ export class Workbench extends Harness {
       replay: run.replay,
       baseline: run.baseline,
       ...(run.retryHigh ? { retryHigh: true } : {}),
+      ...(run.editOnly?.length ? { editOnly: run.editOnly } : {}),
       title: run.title,
       base: run.base,
       status: run.status,
