@@ -1677,32 +1677,84 @@
     });
   }
   __name(describe, "describe");
+  function exportedSeries(table, goal = "") {
+    if (!/^(analysis|分析)\s*\d+$/i.test(table.tab || "") || table.headers.length !== 3) return "";
+    const [, name, count] = table.headers;
+    if (!/^(Rows|记录数)(?: \(\d+\))?$/i.test(count)) return "";
+    let op;
+    if (/^(Count rows|记录数)$/i.test(name) || / · (Sum|求和)$/i.test(name)) op = "sum";
+    else if (/ · (Minimum|最小值)$/i.test(name)) op = "min";
+    else if (/ · (Maximum|Average|Distinct values|最大值|平均值|去重计数)$/i.test(name)) op = "max";
+    else return "";
+    const lowest = /最低|最小|最少|\b(?:min|minimum|smallest|lowest|fewest)\b/i.test(goal);
+    const highest = /最高|最大|最多|\b(?:max|maximum|largest|highest|most)\b/i.test(goal);
+    return lowest === highest ? op : lowest ? "min" : "max";
+  }
+  __name(exportedSeries, "exportedSeries");
   function suggest(table, goal = "") {
     const cols = describe(table), words = goal.toLowerCase();
-    const mentioned = /* @__PURE__ */ __name((c) => words.includes(c.name.toLowerCase()), "mentioned");
+    const series = exportedSeries(table, goal);
+    if (series) {
+      return filterSuggestion(table, cols, goal, {
+        id: id(),
+        source: table.id,
+        key: 0,
+        secondary: -1,
+        metric: 1,
+        op: series,
+        period: "raw",
+        filters: [],
+        sort: series === "min" ? "asc" : "desc"
+      });
+    }
+    const countRows = /计数|多少条|记录数|行数|\bcount\b|number of (?:rows|records)/i.test(goal);
+    const distinct = /去重|不重复|\b(?:distinct|unique)\b/i.test(goal);
+    const average = /平均|均值|\b(?:average|mean|avg)\b/i.test(goal);
+    const frequency = countRows && !distinct && !average;
+    const normalized = " " + words.replace(/[^a-z\d_]+/g, " ") + " ";
+    const mentioned2 = /* @__PURE__ */ __name((c) => {
+      const name = c.name.toLowerCase();
+      return /^[a-z\d_ ]+$/.test(name) ? normalized.includes(" " + name + " ") : words.includes(name);
+    }, "mentioned");
+    const groupNames = [
+      ...words.matchAll(
+        /(?:\b(?:by|per|for each)\b|按照?|每个|每种|各个)\s*["“‘'「【]?([^,，。；;?!？！\n]+)/gi
+      )
+    ].map((x) => x[1].trim());
+    const explicit = cols.filter(
+      (c) => !c.empty && mentioned2(c) && groupNames.some((v) => {
+        const name = c.name.toLowerCase();
+        return v.startsWith(name) && !(/[a-z\d_]$/.test(name) && /^[a-z\d_]/.test(v.slice(name.length)));
+      })
+    ).sort((a, b) => b.name.length - a.name.length)[0];
     const choose = /* @__PURE__ */ __name((a, score) => a.map((c) => ({ c, score: score(c) })).sort((a2, b) => b.score - a2.score)[0]?.c, "choose");
-    const metric = choose(
-      cols.filter((c) => c.number),
-      (c) => (mentioned(c) ? 50 + c.name.length : 0) + (amounts.test(c.name) ? 20 : 0) - (identifier.test(c.name) ? 60 : 0) + Math.min(5, c.unique / 5)
+    const metric = frequency ? void 0 : choose(
+      cols.filter((c) => c !== explicit && (distinct ? !c.empty : c.number)),
+      (c) => (mentioned2(c) ? 50 + c.name.length : 0) + (amounts.test(c.name) ? 20 : 0) - (identifier.test(c.name) && !distinct ? 60 : 0) + Math.min(5, c.unique / 5)
     );
-    const key = choose(
+    const key = explicit || choose(
       cols.filter((c) => c !== metric && !c.empty),
-      (c) => (mentioned(c) ? 60 : 0) + (categ.test(c.name) ? 18 : 0) + (c.date && /月|month|quarter|year|季度/i.test(goal) ? 100 : 0) + (c.unique > 1 && c.unique < 40 ? 7 : 0) - (c.number ? 16 : 0) - (identifier.test(c.name) ? 10 : 0)
+      (c) => (mentioned2(c) ? 60 : 0) + (categ.test(c.name) ? 18 : 0) + (c.date && /月|month|quarter|year|季度/i.test(goal) ? 100 : 0) + (c.unique > 1 && c.unique < 40 ? 7 : 0) - (c.number ? 16 : 0) - (identifier.test(c.name) ? 10 : 0)
     );
     const question = ops();
-    const op = /平均|均值|average|mean/i.test(goal) ? "avg" : /去重|distinct/i.test(goal) ? "distinct" : /计数|多少条|count\b/i.test(goal) || !metric || identifier.test(metric.name) ? "count" : /最大值|maximum/i.test(goal) ? "max" : /最小值|minimum/i.test(goal) ? "min" : "sum";
+    const op = average && metric ? "avg" : distinct && metric ? "distinct" : frequency || !metric || identifier.test(metric.name) ? "count" : /最大值|maximum/i.test(goal) ? "max" : /最小值|minimum/i.test(goal) ? "min" : "sum";
     const period = key?.date ? /季度|quarter/i.test(goal) ? "quarter" : /按年|by year/i.test(goal) ? "year" : /按日|按天|daily/i.test(goal) ? "day" : "month" : "raw";
+    const onePerRow = op === "count" && key && !key.date && !mentioned2(key) && key.unique === table.rows.length && !goal.trim();
     const view = {
       id: id(),
       source: table.id,
-      key: key?.col ?? -1,
+      key: onePerRow ? -1 : key?.col ?? -1,
       secondary: -1,
       metric: metric?.col ?? 0,
       op: Object.hasOwn(question, op) ? op : "count",
       period,
       filters: [],
-      sort: "desc"
+      sort: op === "min" ? "asc" : "desc"
     };
+    return filterSuggestion(table, cols, goal, view);
+  }
+  __name(suggest, "suggest");
+  function filterSuggestion(table, cols, goal, view) {
     for (const match of goal.matchAll(
       /(?:排除|剔除|不含|exclude|excluding|without)\s*["“']?([\p{L}\d._-]+)/giu
     )) {
@@ -1715,7 +1767,7 @@
     }
     return view;
   }
-  __name(suggest, "suggest");
+  __name(filterSuggestion, "filterSuggestion");
   function matchFilter(f, cell) {
     const v = tidy(cell), s = tidy(f.value);
     const a = v.toLowerCase(), b = s.toLowerCase();
@@ -1849,7 +1901,8 @@
     const lowest = groups.reduce((a, b) => !a || b.value < a.value ? b : a, null);
     const labels = groups.filter((x) => x.value === highest?.value);
     const total = finish(all, op);
-    const label2 = op === "count" ? ops().count : table.headers[metric] + " · " + ops()[op];
+    const imported = metric === 1 && exportedSeries(table);
+    const label2 = op === "count" ? ops().count : imported === op && (op === "sum" || table.headers[metric].endsWith(" · " + ops()[op])) ? table.headers[metric] : table.headers[metric] + " · " + ops()[op];
     const axis = [key, secondary].filter((k) => k >= 0).map((k) => k === key && mapping ? mapping.name : table.headers[k]).join(" / ") || t("All rows", "全部记录");
     const filters = view.filters.map(
       (f) => [table.headers[f.col], tests()[f.test], ["empty", "present"].includes(f.test) ? "" : f.value].join(" ").trim()
@@ -1863,7 +1916,31 @@
       filters
     ].filter(Boolean).join("  /  ");
     const show2 = /* @__PURE__ */ __name((value) => renderValue(value, perc), "show");
-    const headline = highest === null ? t("No matching records", "没有可统计的记录") : groups.length === 1 ? (key < 0 ? "" : highest.label + " · ") + label2 + " " + show2(total) : zh ? labels.length > 1 ? labels.length + " 组并列最高，均为 " + show2(highest.value) : highest.label + " 最高，为 " + show2(highest.value) : labels.length > 1 ? labels.length + " groups tie at " + show2(highest.value) : highest.label + " leads at " + show2(highest.value);
+    function describeCount() {
+      const amount2 = show2(highest.value);
+      if (labels.length === groups.length && highest.value === 1)
+        return t(
+          "Each group appears once · " + fmt(groups.length) + " groups",
+          fmt(groups.length) + " 个分组各有 1 条记录"
+        );
+      if (labels.length > 1)
+        return t(
+          fmt(labels.length) + " groups tie at " + amount2 + " rows",
+          fmt(labels.length) + " 组并列最多，每组 " + amount2 + " 条"
+        );
+      return t(
+        highest.label + " appears most often · " + amount2 + " rows",
+        highest.label + " 出现最多，共 " + amount2 + " 条"
+      );
+    }
+    __name(describeCount, "describeCount");
+    function describeMinimum() {
+      const value = show2(lowest.value);
+      const n = groups.filter((g) => g.value === lowest.value).length;
+      return n === 1 ? t(lowest.label + " is lowest at " + value, lowest.label + " 最低，为 " + value) : t(fmt(n) + " groups tie for lowest at " + value, fmt(n) + " 组并列最低，均为 " + value);
+    }
+    __name(describeMinimum, "describeMinimum");
+    const headline = highest === null ? t("No matching records", "没有可统计的记录") : groups.length === 1 ? (key < 0 ? "" : highest.label + " · ") + label2 + " " + show2(total) : op === "min" ? describeMinimum() : op === "count" ? describeCount() : zh ? labels.length > 1 ? labels.length + " 组并列最高，均为 " + show2(highest.value) : highest.label + " 最高，为 " + show2(highest.value) : labels.length > 1 ? labels.length + " groups tie at " + show2(highest.value) : highest.label + " leads at " + show2(highest.value);
     const issue = chartIssue(chart, op, groups, total);
     requireThat(!issue, issue);
     return {
@@ -1893,6 +1970,94 @@
     return v !== 0 && Math.abs(v) < 1e-4 ? v.toPrecision(5) : fmt(v, Math.abs(v) < 1 ? 5 : Math.abs(v) < 1e3 ? 4 : Math.abs(v) < 1e5 ? 3 : 2);
   }
   __name(renderValue, "renderValue");
+
+  // studio/sheets.mjs
+  function sheetRole(table) {
+    const tab = table.tab || "";
+    const headers = table.headers.join("|");
+    if (exportedSeries(table)) return "series";
+    if (/^(Report|报告)$/i.test(tab) && ["Field|Details", "项目|内容"].includes(headers)) return "cover";
+    if (/^(Evidence|依据)\s*\d+$/i.test(tab) && /^(?:Row\|Status|行号\|(?:修正后)?计入情况)/i.test(headers))
+      return "evidence";
+    if (/^(?:Sources|来源|Corrections|修正记录|Notes & excerpts|摘录与笔记|Category key \d+|分类对照 \d+|引用原文|Quoted passages)$/i.test(
+      tab
+    ) && /^(?:Material\|Units\|Count|材料\|类型\|数量|Source\|Row\|Column|来源\|行号\|列名|Text\|Source|内容\|来源|来源\|原文|Source\|Quote)/i.test(
+      headers
+    ))
+      return "register";
+    if (/^(?:分类对照|Category key)\s*\d+$/i.test(tab) && table.headers.length === 2) return "register";
+    if (table.headers.some((h) => /^(task|todo|action item|待办|任务|行动项)$/i.test(h)) || table.headers.some((h) => /^(action|item|事项|任务名称|工作项)$/i.test(h)) && table.headers.some((h) => /owner|assignee|due|deadline|负责人|截止|进度/i.test(h)))
+      return "tasks";
+    return "data";
+  }
+  __name(sheetRole, "sheetRole");
+  var profiles = /* @__PURE__ */ new WeakMap();
+  function characteristics(table) {
+    if (profiles.has(table)) return profiles.get(table);
+    const cols = describe(table);
+    const role = sheetRole(table);
+    const metric = cols.some(
+      (c) => c.number && !/^(编号|行号|序号|年份|手机|邮编|电话|row|id|year|phone|zip)$/i.test(c.name)
+    );
+    const repeated = cols.some(
+      (c) => !c.number && !c.date && c.unique > 1 && c.unique < Math.min(500, table.rows.length)
+    );
+    const notes = /^(?:说明|封面|使用说明|目录|read ?me|instructions?|legend|contents|cover|index|notes?)$/i.test(
+      table.tab || ""
+    );
+    const rank = role === "series" ? 9 : role === "tasks" ? 8 : role === "cover" || role === "register" ? -4 : role === "evidence" ? -2 : (metric ? 4 : 0) + (repeated ? 2 : 0) + (table.rows.length > 1 ? 1 : 0) - (notes ? 4 : 0);
+    const fields = cols.map((c) => (role === "series" ? c.name.split(" · ")[0] : c.name).trim().toLowerCase()).filter((x) => x.length >= 2);
+    const v = { rank, role, fields };
+    profiles.set(table, v);
+    return v;
+  }
+  __name(characteristics, "characteristics");
+  function mentioned(words, name) {
+    if (!name || name.length < 2) return false;
+    const token = name.toLowerCase();
+    if (!words.includes(token)) return false;
+    if (!/^[a-z\d_ ]+$/.test(token)) return true;
+    return (" " + words.replace(/[^a-z\d_]+/g, " ") + " ").includes(" " + token + " ");
+  }
+  __name(mentioned, "mentioned");
+  function chooseTable(sources, goal = "", preferred = "") {
+    const tables2 = sources.filter((s) => s.kind === "table");
+    if (tables2.length < 2) return tables2[0];
+    const fixed2 = tables2.find((x) => x.id === preferred);
+    if (fixed2) return fixed2;
+    const text = tidy(goal).toLowerCase().slice(0, 4e3);
+    let best, points = -Infinity;
+    const firstFile = tables2[0].name;
+    for (const table of tables2) {
+      const { rank, role, fields } = characteristics(table);
+      let score = rank;
+      if (table.name === firstFile && rank >= 3) score += 7;
+      if (text) {
+        const file = table.name.replace(/\.[^.]+$/, "");
+        const supporting = ["cover", "register", "evidence"].includes(role);
+        if (!supporting && mentioned(text, table.tab) || mentioned(text, displayName(table))) score += 150;
+        if (mentioned(text, file)) score += 55;
+        if (!supporting) score += Math.min(4, fields.filter((h) => mentioned(text, h)).length) * 18;
+      }
+      if (score > points) {
+        best = table;
+        points = score;
+      }
+    }
+    return best;
+  }
+  __name(chooseTable, "chooseTable");
+  function importedTitle(table, sources) {
+    if (!table || !["series", "tasks"].includes(sheetRole(table))) return "";
+    const covers = sources.filter(
+      (x) => x.kind === "table" && x.name === table.name && sheetRole(x) === "cover"
+    );
+    if (covers.length !== 1) return "";
+    const [cover] = covers;
+    const [first, second] = cover.rows;
+    return first && second && /^(标题|title)$/i.test(first.cells[0]) && /^(类型|type)$/i.test(second.cells[0]) ? tidy(first.cells[1]) : "";
+  }
+  __name(importedTitle, "importedTitle");
 
   // studio/organize.mjs
   var flag = /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]|todo\b|action(?: item)?s?\b|follow[- ]up\b|待办|行动项|任务|跟进|下一步|需执行|负责人|安排|请(?=\S))/i;
@@ -1938,6 +2103,7 @@
   function extractActions(sources) {
     const list2 = [];
     for (const src of sources.filter((x) => x.kind === "table")) {
+      if (["cover", "register", "evidence", "series"].includes(sheetRole(src))) continue;
       const find = /* @__PURE__ */ __name((re) => src.headers.findIndex((h) => re.test(h)), "find");
       const task = find(
         /^(task|action|item|title|todo|action item|事项|任务|工作项|待办|行动项|内容|标题|任务名称)$/i
@@ -1945,7 +2111,7 @@
       if (task < 0) continue;
       const person = find(/负责人|责任人|owner|assignee|跟进人/i);
       const due = find(/截止|日期|due|deadline/i);
-      const status = find(/完成|状态|status|done/i);
+      const status = find(/完成|状态|进度|status|done/i);
       for (const row of src.rows) {
         if (!tidy(row.cells[task])) continue;
         list2.push({
@@ -1993,11 +2159,9 @@
     return output;
   }
   __name(clips, "clips");
-  function inferKind(sources, goal = "") {
+  function inferKind(sources, goal = "", sheet = chooseTable(sources, goal)) {
     if (/待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工/i.test(goal)) return "actions";
-    const sheet = sources.find((s) => s.kind === "table");
-    if (sheet && sheet.headers.some((h) => /^(task|todo|action item|待办|任务|行动项)$/i.test(h)))
-      return "actions";
+    if (sheet && sheetRole(sheet) === "tasks") return "actions";
     if (sheet) return "table";
     if (/简报|摘要|研究|调研|报告|brief|research|summary/i.test(goal)) return "brief";
     return candidates(sources).some((v) => flag.test(v.text) || ownerOf(v.text)) ? "actions" : "brief";
@@ -2056,7 +2220,7 @@
       warnings.push(t("Fully blank rows omitted.", "已忽略整行空白的记录。"));
     if (headers.some((v, i2) => v !== tidy(header.cells[i2])))
       warnings.push(t("Blank or repeated headers were disambiguated.", "已为缺失或重名的列添加区分标识。"));
-    if (rows.some((r) => r.cells.length !== header.cells.length))
+    if (rows.some((r) => r.cells.length > header.cells.length || !tab && r.cells.length < header.cells.length))
       warnings.push(
         t(
           "Some rows have different widths. Check the column mapping.",
@@ -2154,19 +2318,20 @@
   var schema = "arcbolt.work/1";
   var kinds = ["actions", "brief", "table"];
   var tables = /* @__PURE__ */ __name((srcs) => srcs.filter((x) => x.kind === "table"), "tables");
-  function draft(sources, goal = "", kind = "auto", title = "") {
+  function draft(sources, goal = "", kind = "auto", title = "", preferred = "") {
     requireThat(sources.length, t("Add materials or paste text first.", "请先添加文件或粘贴原文。"));
     allowSources(sources);
-    if (!kinds.includes(kind)) kind = inferKind(sources, goal);
-    const table = tables(sources)[0];
+    const table = chooseTable(sources, goal, preferred);
+    if (!kinds.includes(kind)) kind = inferKind(sources, goal, table);
     if (kind === "table")
       requireThat(
         table,
         t("Choose a CSV, workbook or pasted table for a report.", "数据报告需要 CSV、工作簿或粘贴的表格。")
       );
-    const name = sources[0].name.replace(/\.[^. ]+$/, "");
-    const label2 = sources[0].kind === "text" ? sources[0].units[0].text.replace(/^[#>*\s]+/, "") : name;
-    const headline = title || (!label2 || label2.length > 36 || /^\[.|^待办|^action:/i.test(label2) ? titleFor(kind) : label2);
+    const focus = kind === "table" && table || sources[0];
+    const name = focus.name.replace(/\.[^. ]+$/, "");
+    const label2 = focus.kind === "text" ? focus.units[0].text.replace(/^[#>*\s]+/, "") : focus.tab && tables(sources).length > 1 ? name + " · " + focus.tab : name;
+    const headline = title || kind !== "brief" && importedTitle(table, sources) || (!label2 || label2.length > 36 || /^\[.|^待办|^action:/i.test(label2) ? titleFor(kind) : label2);
     const views = kind === "table" ? [suggest(table, goal)] : [];
     return {
       schema,
