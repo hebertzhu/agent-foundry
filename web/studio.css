@@ -3473,3 +3473,191 @@ details.obs summary,
 .formula-alternative > small {
   font-weight: 600;
 }
+
+/* Local public-order trial */
+.trial {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.trial p,
+.trial .field {
+  margin: 0;
+}
+.trial small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.trial-pick, .trial-paths, .trial-order {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.trial-pick {
+  grid-template-columns: minmax(0, 1fr) 122px;
+}
+.trial-order {
+  grid-template-columns: 1fr 1.35fr 1fr;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--low);
+  margin-bottom: 9px;
+}
+.trial-order strong, .trial-order small {
+  display: block;
+}
+.trial-order p {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.trial-order p, .trial-route, .trial-paths p, .trial-trace {
+  font-size: 13px;
+}
+.trial-route {
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+.trial-paths > div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.trial-paths > div + div {
+  background: var(--accentbg);
+  border-color: transparent;
+}
+.trial-grade {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 3px 8px;
+}
+.trial-grade span {
+  justify-self: end;
+  font-size: 13px;
+}
+.trial-grade p, .trial-grade small {
+  grid-column: 1 / -1;
+}
+.trial-grade p {
+  font-weight: 650;
+  font-size: 17px;
+}
+.trial-outcome {
+  font-size: 16px;
+  font-weight: 600;
+}
+.trial-pass {
+  color: var(--green);
+}
+.trial-warn {
+  color: var(--red);
+}
+.trial-note {
+  color: var(--warn);
+}
+.trial-result {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.trial-result caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.trial-result th, .trial-result td {
+  padding: 6px 8px;
+  text-align: right;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-bottom: 1px solid var(--line);
+}
+.trial-result th:first-child { text-align: left; }
+.trial-result td:nth-child(2), .trial-result thead {
+  background: var(--low);
+}
+.trial-result .trial-warn {
+  background: var(--pink);
+  font-weight: 550;
+}
+.trial summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 550;
+  padding-block: 2px;
+}
+.trial details[open] summary {
+  margin-bottom: 8px;
+}
+.trial details pre, .trial details .btn {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+.trial details pre {
+  margin-block: 8px;
+  background: var(--low);
+  padding: 10px;
+}
+.trial-trace {
+  margin-block: 8px;
+}
+@media (max-width: 600px) {
+  .trial-pick { grid-template-columns: minmax(0, 1fr) 110px; }
+  .trial-order { grid-template-columns: 1fr; gap: 6px; }
+  .trial-order > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .trial-grade { grid-template-columns: 1fr; }
+  .trial-grade span { justify-self: start; }
+  .trial-grade p { font-size: 14px; }
+  .trial-paths { gap: 6px; }
+  .trial-paths > div { padding: 10px; }
+  .trial-result { font-size: 12px; letter-spacing: -0.2px; }
+  .trial-result td, .trial-result th { padding: 6px 2px; }
+  .trial-result th:first-child { width: 19%; }
+}
+
+@media (max-width: 380px) {
+  .trial-pick { grid-template-columns: minmax(0, 1fr); }
+  .trial-result tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .trial-result th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    background: var(--bg);
+    border: none;
+    padding: 4px 0 0;
+  }
+  .trial-result thead th:first-child {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .trial-result td { padding-block: 4px; }
+}
+
+.trial-prose {
+  border-left: 3px solid var(--warn);
+  padding: 8px 12px;
+  font-size: 13px;
+  background: var(--low);
+}
+.trial-prose p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}

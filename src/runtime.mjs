@@ -12,3 +12,4 @@ export { streamSimple as streamResponses } from '@earendil-works/pi-ai/api/opena
 export { streamSimple as streamMessages } from '@earendil-works/pi-ai/api/anthropic-messages'
 export { McpClient, StdioTransport, StreamableHttpTransport } from '@earendil-works/pi-mcp'
 export { default as Decimal } from 'decimal.js-light'
+export { orderCount, orderCase } from '../studio/order-task.mjs'

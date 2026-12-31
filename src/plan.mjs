@@ -1,3 +1,4 @@
+import { trialReceipt } from './trial.mjs'
 import { numberIndex, calculationPrompt, readCalculation, readEstimate } from './calculate.mjs'
 import { requestedFields, extractionPrompt, readExtraction } from './extract.mjs'
 import { readCriteria, instructions, validateDelivery } from './criteria.mjs'
@@ -333,7 +334,8 @@ export function publicPlan(job, detail = false) {
     revision: job.revision,
     mode: job.mode,
     purpose: job.purpose || 'brief',
-    title: job.goal.slice(0, 128),
+    title: job.trial ? job.profiles[job.nodes[0].profile].label : job.goal.slice(0, 128),
+    ...(job.trial ? { order: job.trial.number, ...(detail ? { trial: trialReceipt(job) } : {}) } : {}),
     state: job.state,
     updated: job.updated,
     created: job.created,

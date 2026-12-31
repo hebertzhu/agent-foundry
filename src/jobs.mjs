@@ -1,3 +1,4 @@
+import { createTrial, armContext } from './trial.mjs'
 import { compareCalculation, selectCalculation } from './calculate.mjs'
 import { localComparison } from './extract.mjs'
 import { correctionFor } from './criteria.mjs'
@@ -200,6 +201,9 @@ export class Jobs extends Shelf {
   launch(data) {
     return this.schedule(createPlan(this.work, data))
   }
+  trial(data) {
+    return this.schedule(createTrial(this.work, data, createPlan))
+  }
   async execute(job, signal, affected) {
     while (true) {
       signal.throwIfAborted()
@@ -210,8 +214,12 @@ export class Jobs extends Shelf {
           n.deps.every((id) => job.nodes.some((x) => x.id === id && x.state === 'done')),
       )
       if (!ready.length) {
-        if (job.nodes.every((n) => n.state === 'done')) job.state = 'review'
-        else {
+        if (job.nodes.every((n) => n.state === 'done')) {
+          if (job.trial) {
+            job.state = 'closed'
+            job.resolution = 'measured'
+          } else job.state = 'review'
+        } else {
           job.state = job.nodes.some((n) => n.state === 'failed') ? 'failed' : 'stopped'
           job.error = 'Other steps still need attention. / 已保留其他分支的状态，请处理未完成的步骤。'
         }
@@ -231,6 +239,8 @@ export class Jobs extends Shelf {
   }
   async runNode(job, node, signal) {
     signal.throwIfAborted()
+    const context = armContext(job, node)
+    const finalStep = node === context.nodes.at(-1)
     const local = job.purpose === 'calculate' ? compareCalculation(job, node) : localComparison(job, node)
     if (local) {
       node.result = local
@@ -240,7 +250,7 @@ export class Jobs extends Shelf {
     }
     let correction = '',
       checkedDraft = null
-    for (let index = 0; index < job.attempts; index++) {
+    for (let index = 0; index < context.attempts; index++) {
       const who = (index && !checkedDraft && job.fallback) || node.profile
       const release = await this.pool.acquire(
         () => (job.nodes.some((n) => n.state === 'running') ? 1 : 0),
@@ -251,7 +261,7 @@ export class Jobs extends Shelf {
       try {
         signal.throwIfAborted()
         p = requireRoute(this.work, job, who)
-        const prompt = promptFor(job, node, correction, checkedDraft)
+        const prompt = promptFor(context, node, correction, checkedDraft)
         const tries = job.nodes.flatMap((n) => n.attempts)
         ensure(tries.length < job.cap, 'Request limit reached. / 已达到请求次数上限。')
         const hold = estimate(p, {
@@ -296,18 +306,18 @@ export class Jobs extends Shelf {
         deadline.throwIfAborted()
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
-        const checked = checkedResult(result.text, job, node === job.nodes.at(-1), checkedDraft, node)
+        const checked = checkedResult(result.text, context, finalStep, checkedDraft, node)
         const issues = checked.notes?.filter(
           (n) => !checked.extraction || !['blank', 'disagreement'].includes(n.issue),
         )
         // A content review is never a routing failure. Reuse this same profile
         // once, only when explicitly requested and within the existing limits.
         if (
-          job.recheck &&
+          context.recheck &&
           index === 0 &&
-          node === job.nodes.at(-1) &&
+          finalStep &&
           issues?.length &&
-          index + 1 < job.attempts &&
+          index + 1 < context.attempts &&
           tries.length + 1 < job.cap
         ) {
           correction = checked.extraction
@@ -357,7 +367,7 @@ export class Jobs extends Shelf {
           return
         }
         this.touch(job)
-        if (signal.aborted || !attempt || index + 1 >= job.attempts) throw cause
+        if (signal.aborted || !attempt || index + 1 >= context.attempts) throw cause
         const next = requireRoute(this.work, job, job.fallback || node.profile)
         duration = retryDecision(attempt, p, next, index)
         if (duration == null) throw cause
@@ -379,7 +389,9 @@ export class Jobs extends Shelf {
     }
   }
   revise(data, preview = false) {
-    const { job, affected, plan } = revisePlan(this.work, this.get(data.id), data)
+    const current = this.get(data.id)
+    ensure(!current.trial, 'Start a fresh trial to compare results. / 请另开一次试跑。')
+    const { job, affected, plan } = revisePlan(this.work, current, data)
     if (preview) return plan
     return this.schedule(job, affected)
   }

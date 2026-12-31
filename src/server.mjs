@@ -1,3 +1,4 @@
+import { publicOrders } from './trial.mjs'
 import { sourcesFor, intakeFiles, intakePreview, intake } from './intake.mjs'
 import { pickContext } from './brief.mjs'
 import { findLines, lineNotes, changeNote } from './review.mjs'
@@ -73,7 +74,15 @@ async function route(w, name, data) {
   if (name === 'intake-preview') return intakePreview(w, data)
   if (name === 'intake') return intake(w, data)
   if (
-    ['flow-create', 'flow-resume', 'flow-preview', 'start', 'continue', 'continue-preview'].includes(name) ||
+    [
+      'trial-start',
+      'flow-create',
+      'flow-resume',
+      'flow-preview',
+      'start',
+      'continue',
+      'continue-preview',
+    ].includes(name) ||
     (name === 'enqueue' && !data.cancel) ||
     (['probe', 'models', 'profile'].includes(name) && data.id)
   )
@@ -121,6 +130,10 @@ async function route(w, name, data) {
       w.notify()
       return
     }
+    case 'trial-preview':
+      return publicOrders()
+    case 'trial-start':
+      return w.workflows.trial(data)
     case 'flow-create':
       return w.workflows.launch(data)
     case 'flow':

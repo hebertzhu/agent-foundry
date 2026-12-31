@@ -11,12 +11,16 @@ import { Workbench } from '../src/workbench.mjs'
 import { serve } from '../src/server.mjs'
 import { startSample } from '../src/sample.mjs'
 import { replay, tasks, verifiedReplay } from '../src/practice.mjs'
+import { trialReceipt } from '../src/trial.mjs'
 import { defaults } from '../src/agents.mjs'
 
 const help = `Arcbolt ${manifest.version}
   arcbolt [--project <folder>] [--no-open] [--port <port>]
   arcbolt doctor
   arcbolt sample
+  arcbolt trial --agent <profile> [--order 1..24] [--effort off|low|high|max] [--json]
+    Sends one public order directly and with local calculations (up to 3 calls,
+    may incur charges). Neither run uses your files. --effort is for DeepSeek Chat.
   arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx|indent-string|decamelize> [--json]
   arcbolt run --project <folder> --goal "..." --check "node --test"
               [--agent codex,pi] [--fallback <profile>] [--plan]
@@ -101,6 +105,44 @@ async function waitForRuns(w, runs, json) {
     process.exitCode = 1
 }
 
+async function trial(w, v) {
+  ensure(v.agent && !v.agent.includes(','), 'Choose one profile with --agent. Run arcbolt list to see IDs.')
+  const jobs = w.workflows
+  const { id } = jobs.trial({ order: v.order ?? 2, primary: v.agent, effort: v.effort, confirm: true })
+  await jobs.running.get(id)?.done
+  const report = trialReceipt(jobs.get(id))
+  if (v.json) console.log(JSON.stringify(report, null, 2))
+  else {
+    console.log('Order', report.order, '· local reference', report.expected.join('|'))
+    for (const arm of ['direct', 'guided']) {
+      const { score, state, calls, ms } = report[arm]
+      console.log(
+        arm,
+        '·',
+        score ? (score.pass ? 'pass' : 'mismatch') : state,
+        '·',
+        calls.length,
+        'calls ·',
+        ms == null ? 'time unknown' : ms + ' ms',
+      )
+      if (score && !score.readable)
+        console.log('   No comparable seven-number row. See AI tasks for the answer.')
+      else if (score)
+        console.log(
+          '  ',
+          score.fields.filter(Boolean).length + '/7 values · format',
+          score.format,
+          '· citations',
+          score.cited,
+          '\n  ',
+          score.values.map((x) => x ?? '?').join('|'),
+        )
+      for (const call of calls) if (call.issue) console.log('  ', call.issue)
+    }
+  }
+  if (!process.exitCode && report.state !== 'closed') process.exitCode = 1
+}
+
 async function main() {
   const {
     values: v,
@@ -113,10 +155,19 @@ async function main() {
       json: { type: 'boolean' },
       plan: { type: 'boolean' },
       ...Object.fromEntries(
-        ['project', 'port', 'check', 'goal', 'agent', 'rounds', 'minutes', 'fallback', 'id'].map((k) => [
-          k,
-          { type: 'string' },
-        ]),
+        [
+          'project',
+          'port',
+          'check',
+          'goal',
+          'agent',
+          'rounds',
+          'minutes',
+          'fallback',
+          'id',
+          'order',
+          'effort',
+        ].map((k) => [k, { type: 'string' }]),
       ),
     },
   })
@@ -126,12 +177,24 @@ async function main() {
   let server
   const interrupt = async () => {
     if (server) await server.close()
-    else for (const run of w.runs.values()) if (active.has(run.status)) w.cancel(run)
+    else {
+      for (const run of w.runs.values()) if (active.has(run.status)) w.cancel(run)
+      await w.workflows.close()
+    }
     process.exitCode = 130
   }
   process.once('SIGINT', interrupt)
   process.once('SIGTERM', interrupt)
   try {
+    if (command === 'trial') {
+      ensure(
+        !v.project &&
+          !target &&
+          Object.keys(v).every((key) => ['order', 'agent', 'effort', 'json'].includes(key)),
+        'Use trial with --agent, --order, --effort or --json only.',
+      )
+      return await trial(w, v)
+    }
     const p = v.project ? await w.project({ root: resolve(v.project) }) : null
     switch (command) {
       case 'open':

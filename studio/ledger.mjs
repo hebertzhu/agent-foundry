@@ -3,36 +3,8 @@ import { comparison, costs } from './compare.mjs'
 import { area, btn, cancel, dialog, label, submit, toast } from './ui.mjs'
 import { download } from './delivery.mjs'
 
-// Stable field names are independent of the display locale, column order and
-// currency symbol. A template is always filled from the current comparison.
-export function ledger(c) {
-  return [
-    ['beforeUnits', t('Original units', '原数量'), String(c.before.units)],
-    ['afterUnits', t('New units', '新数量'), String(c.after.units)],
-    ['beforeTotal', t('Original total', '原总额'), c.before.total],
-    ['afterTotal', t('New total', '新总额'), c.after.total],
-    ['delta', t('Total change', '总差额'), c.delta],
-    ['volume', t('Quantity effect', '数量影响'), c.volume],
-    ['rate', t('Price effect', '单价影响'), c.rate],
-    ['beforePrice', t('Original price', '原单价'), c.price.old],
-    ['afterPrice', t('New price', '新单价'), c.price.now],
-    ['unitDelta', t('Unit change', '数量变化'), String(c.unitDelta)],
-    ['currency', t('Currency', '币种'), c.price.currency],
-    ['excluded', t('Excluded rows', '待核对行'), String(c.excluded)],
-  ]
-}
-export function ledgerSource(c) {
-  return (
-    t('Order fields', '订货字段') +
-    ' (' +
-    c.price.currency +
-    ') · ' +
-    ledger(c)
-      .slice(0, 7)
-      .map(([, label, value]) => label + ' = ' + value)
-      .join(' · ')
-  )
-}
+import { ledger } from './order-summary.mjs'
+export { ledger, ledgerSource } from './order-summary.mjs'
 export function fillLedger(c, raw) {
   const values = new Map(ledger(c).map(([id, , v]) => [id, v]))
   let used = 0
