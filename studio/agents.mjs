@@ -49,6 +49,59 @@ import {
   newTasks,
 } from './planning.mjs'
 
+function warnings(notes, section) {
+  const note = notes?.find((n) => n.section === section)
+  if (!note) return ''
+  const amounts = note.numbers?.length
+    ? '<p>' +
+      t(
+        'Not located in the cited material. Check rounding or calculations.',
+        '以下数字在引用内容中未找到，请核对计算和舍入。',
+      ) +
+      ' ' +
+      esc(note.numbers.join(', ')) +
+      '</p>'
+    : ''
+  const impact = note.impact
+    ? '<p><b>' +
+      t('Budget change may be incorrect', '预算差额可能写错了') +
+      '</b></p><p>' +
+      t('Draft · ', '草稿 · ') +
+      esc(note.impact.claim) +
+      '</p><p>' +
+      t('Local calculation · ', '本机复算 · ') +
+      esc(note.impact.expected) +
+      '</p>'
+    : ''
+  const hints = (note.hints || [])
+    .map(
+      (f) => '<p class="arithmetic">' + t('Possible calculation', '可供核对的算式') + ' · ' + esc(f) + '</p>',
+    )
+    .join('')
+  return '<div class="warning">' + impact + amounts + hints + '</div>'
+}
+function figureNotice(job) {
+  const last = job.nodes.at(-1)
+  const notes = last.result?.notes
+  if (job.state === 'closed' && job.figuresReviewed)
+    return (
+      '<p class="callout">' +
+      t('Flagged numbers kept after manual review.', '核对后选择了保留有提示的数字。') +
+      '</p>'
+    )
+  if (job.purpose !== 'brief' || !notes?.length || job.state !== 'review') return ''
+  const sections = notes.map((n) => n.section).join(', ')
+  return `<div class="callout" id="figure-check">
+ <strong>${t('Check these paragraphs before adding', '加入成果前请先核对段落')} · ${esc(sections)}</strong>
+ ${last.revisionIssue ? '<p>' + t('Could not revise. The first result is still here.', '自动修订未完成，已保留第一稿。') + ' · ' + esc(issueName(last.revisionIssue) || last.revisionIssue) + '</p>' : ''}
+ <p>${t('Open the cited sources above, or ask for one revision. An unmatched number can also be a valid estimate.', '可点上方引用查看依据，也可以只修订最后一步。未匹配的数字也可能是合理推算。')}</p>
+ ${btn('fix-figures', 'RefreshCcw', t('Review a correction', '准备修订数字'), { c: 'textual' })}
+ ${check('checkedFigures', t('I checked the flagged numbers and want to keep them', '已核对标出的数字，仍然保留'), false)}
+ </div>`
+}
+const supportsEffort = (p) =>
+  p?.protocol === 'chat' && /^https:\/\/api\.deepseek\.com(?:\/|$)/i.test(p.url || '')
+
 export const badges = () => ({
   queued: t('Queued', '排队中'),
   pending: t('Next', '待执行'),
@@ -248,6 +301,8 @@ export function assignment(s, options = {}) {
   <div id="manual">${check('gate', t('Pause for my approval before combining', '整合前等我确认'), true)}</div>
   <div class="pair">${label(t('If a step fails', '失败后交给'), select('fallback', { '': t('No fallback', '不切换'), ...who }, prefs.fallback || ''))}
   ${label(t('Attempts per step', '每步最多尝试'), select('attempts', { 1: '1', 2: '2', 3: '3' }, prefs.attempts || 1))}</div>
+  <div id="effort-group" hidden>${label(t('DeepSeek reasoning for this task', '本次任务的 DeepSeek 推理'), select('effort', { off: t('Off', '关'), low: t('Low', '低'), high: t('High', '高'), max: t('Max', '最高') }, 'high'), t('Official Chat connection only. Reasoning can use more output tokens.', '仅作用于官方 Chat 连接。推理会占用输出额度。'))}</div>
+  <div id="recheck-group">${check('recheck', t('If numbers look wrong, ask the same connection to revise the final step once', '数字有疑点时，允许原连接自动修订最后一步一次'), false)}<small>${t('Uses an allowed attempt and the same budget.', '计入尝试次数和原预算。')}</small></div>
   <details><summary>${t('Save this workflow', '保存这套分工')}</summary>
   <div class="row wrap">${label(t('Name', '分工名称'), field('team-name', '', 'maxlength="120"'))}${btn('keep-team', 'Bookmark', t('Save team', '保存分工'))}</div>
   <small>${t('Saves roles, connection choices and retry settings on this computer. Review destinations each time.', '保存角色分工、所选连接和重试方式，不保留材料与本次需求。每次执行前请核对去向。')}</small>
@@ -287,6 +342,15 @@ function planValues(s) {
     gate: !!data.gate,
     fallback: data.fallback,
     attempts: +data.attempts,
+    recheck: data.purpose === 'brief' && data.attempts > 1 && !!data.recheck,
+    effort: [
+      data.primary,
+      data.fallback,
+      ...(mode === 'solo' ? [] : [data.reviewer]),
+      ...(mode === 'custom' ? parts.map((n) => n.profile) : []),
+    ].some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
+      ? data.effort
+      : 'off',
     cap: stepCount * Number(data.attempts),
     budget: data.budget,
     timeout: data.timeout,
@@ -303,6 +367,8 @@ function scopeReview(s) {
   const ids = [
     ...new Set([v.primary, v.reviewer, v.fallback, ...v.parts.map((p) => p.profile)].filter(Boolean)),
   ]
+  $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
+  $('recheck-group').hidden = v.purpose !== 'brief'
   const endpoints = ids.map((i) => {
     const p = usable(s).find((p) => p.id === i)
     return p ? p.name + ' · ' + routeName(p.route) : t('Connection no longer available', '原连接已失效')
@@ -321,6 +387,9 @@ function scopeReview(s) {
     v.cap +
     t(' attempts', ' 次尝试') +
     '</strong>' +
+    (v.recheck
+      ? '<p>' + t('Includes one possible revision for flagged figures.', '含一次可选的数字修订。') + '</p>'
+      : '') +
     (previous ? '<p>' + t('Includes an earlier draft.', '含上方的原草稿。') + '</p>' : '') +
     '<p>' +
     endpoints.map(esc).join('<br>') +
@@ -361,26 +430,7 @@ function progressHTML(j, report) {
                   .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
                   .join('') +
                 '</div>' +
-                (n.result.notes.find((item) => item.section === i + 1)
-                  ? '<p class="warning">' +
-                    t(
-                      'Compare numbers to originals, including rounding',
-                      '下列数字未直接匹配原文，需核对舍入或推算',
-                    ) +
-                    ' · ' +
-                    esc(n.result.notes.find((item) => item.section === i + 1).numbers.join(', ')) +
-                    '</p>' +
-                    (n.result.notes.find((item) => item.section === i + 1).hints || [])
-                      .map(
-                        (f) =>
-                          '<p class="arithmetic">' +
-                          t('Possible calculation', '可供核对的算式') +
-                          ' · ' +
-                          esc(f) +
-                          '</p>',
-                      )
-                      .join('')
-                  : ''),
+                warnings(n.result.notes, i + 1),
             )
             .join('') +
           '</details>'
@@ -457,12 +507,21 @@ export async function viewFlow(s, id, update = false) {
     field('routeRevision', s.info.routeRevision, 'type="hidden"') +
       '<div id="flow-state">' +
       progressHTML(job, linked) +
+      figureNotice(job) +
       '</div>' +
       replace +
       fields,
     footer,
     { c: 'medium' },
   )
+  const figureBox = $('dialog').querySelector('[name=checkedFigures]')
+  if (figureBox) {
+    const accept = $('dialog').querySelector('[data-do=accept-flow]')
+    accept.disabled = true
+    figureBox.addEventListener('change', () => {
+      accept.disabled = !figureBox.checked
+    })
+  }
   if (update) {
     if (active)
       $('flow-state')
@@ -654,6 +713,19 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         target.textContent = connectionProblem(e)
       }
     },
+    'fix-figures': () => {
+      const last = s.flow.nodes.at(-1)
+      const ids = last.result.notes.map((n) => n.section).join(', ')
+      const feedback = t(
+        'Recheck amounts in paragraph(s) ' +
+          ids +
+          '. Quote exact source values, units and direction. Distinguish the total from the change and remove unsupported estimates.',
+        '请重新核对第 ' +
+          ids +
+          ' 段的数字。按原始材料保留精确数值、单位和增减方向，区分合计与差额，去掉无依据的估算。',
+      )
+      reviseForm(s, choices(s), last.id, { feedback })
+    },
     'revise-step': ({ step }) => reviseForm(s, choices(s), step),
     'back-flow': () => viewFlow(s, s.flow.id),
     'edit-revision': () => reviseForm(s, choices(s), s.reviseValues.step, s.reviseValues),
@@ -708,6 +780,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       for (const key of ['mode', 'primary', 'reviewer', 'fallback', 'attempts']) fields[key].value = team[key]
       if (!team.reviewer) fields.reviewer.value = team.primary
       fields.gate.checked = team.gate
+      if (fields.attempts.value === '1') fields.recheck.checked = false
       fields.consent.checked = false
       for (let i = 0; i < 4; i++) {
         fields['part' + i].value = team.parts[i]?.task || ''
@@ -764,6 +837,11 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         return viewFlow(s, jobId)
       }
       const result = flow.nodes.at(-1).result
+      flow.figuresReviewed = $('dialog').querySelector('[name=checkedFigures]')?.checked === true
+      requireThat(
+        flow.purpose !== 'brief' || !result.notes?.length || flow.figuresReviewed,
+        t('Check the flagged numbers first.', '请先核对标出的数字。'),
+      )
       const last = flow.nodes.at(-1)
       const d = s.report,
         accepted = d.accepted || []
@@ -831,7 +909,13 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
           })
           target = '.draft-section'
         }
-      } else await api('flow-review', { id: jobId, ticket: flow.ticket, result: 'accepted' })
+      } else
+        await api('flow-review', {
+          id: jobId,
+          ticket: flow.ticket,
+          result: 'accepted',
+          figuresReviewed: flow.figuresReviewed,
+        })
       close()
       await refresh()
       if (target)
@@ -948,6 +1032,9 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         s.purpose = node.value
         $('send-controls').innerHTML = scopeHTML(s, node.value)
       }
+      if (node.name === 'recheck' && node.checked && node.form.elements.attempts.value === '1')
+        node.form.elements.attempts.value = '2'
+      if (node.name === 'attempts' && node.value === '1') node.form.elements.recheck.checked = false
       if (node.name === 'fallback' && node.value && node.form.elements.attempts.value === '1')
         node.form.elements.attempts.value = '2'
       scopeReview(s)

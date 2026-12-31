@@ -29,7 +29,7 @@ const interrupted = (job) => {
 }
 
 async function ask(p, prompt, signal, job, home, attempt) {
-  if (p.kind === 'gateway') return generate(p, prompt, signal, job.output)
+  if (p.kind === 'gateway') return generate(p, prompt, signal, job.output, '', job.effort)
   const cwd = await mkdtemp(join(home, 'reading-'))
   let text = '',
     usage = null
@@ -227,9 +227,10 @@ export class Jobs extends Shelf {
     }
   }
   async runNode(job, node, signal) {
-    let correction = ''
+    let correction = '',
+      checkedDraft = null
     for (let index = 0; index < job.attempts; index++) {
-      const who = (index && job.fallback) || node.profile
+      const who = (index && !checkedDraft && job.fallback) || node.profile
       const release = await this.pool.acquire(
         () => (job.nodes.some((n) => n.state === 'running') ? 1 : 0),
         signal,
@@ -265,6 +266,10 @@ export class Jobs extends Shelf {
           started: Date.now(),
           hold,
           reason: correction,
+          ...(checkedDraft ? { recheck: true } : {}),
+          ...(p.kind === 'gateway' && p.protocol === 'chat' && new URL(p.url).hostname === 'api.deepseek.com'
+            ? { effort: job.effort || 'off' }
+            : {}),
           feedback: node.feedback || '',
         }
         node.attempts.push(attempt)
@@ -280,7 +285,34 @@ export class Jobs extends Shelf {
         deadline.throwIfAborted()
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
-        node.result = checkedResult(result.text, job)
+        const checked = checkedResult(result.text, job)
+        // A figure review is never a routing failure. Reuse this same profile
+        // once, only when explicitly requested and within the existing limits.
+        if (
+          job.recheck &&
+          index === 0 &&
+          node === job.nodes.at(-1) &&
+          checked.notes?.length &&
+          index + 1 < job.attempts &&
+          tries.length + 1 < job.cap
+        ) {
+          const sections = checked.notes.map((n) => n.section).join(', ')
+          correction =
+            'A local check flagged numbers in paragraphs ' +
+            sections +
+            '. Redraft from the source. Quote the exact values and units. Distinguish old and new totals from the amount of change. Remove numbers without evidence or use a supported formula.'
+          attempt.state = 'done'
+          attempt.ms = Date.now() - attempt.started
+          attempt.previous = checked
+          attempt.flagged = true
+          checkedDraft = checked
+          node.next = { profile: node.profile, at: Date.now() }
+          node.state = 'queued'
+          phase = 'save'
+          this.touch(job)
+          continue
+        }
+        node.result = checked
         node.state = attempt.state = 'done'
         attempt.ms = Date.now() - attempt.started
         phase = 'save'
@@ -297,6 +329,18 @@ export class Jobs extends Shelf {
         if (attempt) {
           Object.assign(attempt, { state, error: problem, issue, ms: Date.now() - attempt.started })
           if (e?.retryAfter) attempt.retryAfter = e.retryAfter
+        }
+        if (checkedDraft && !signal.aborted) {
+          // Keep the usable first result when the optional correction didn't run
+          // or failed. Never send the revision to a different destination.
+          delete node.next
+          node.state = 'done'
+          node.result = checkedDraft
+          node.revisionIssue = issue
+          delete node.error
+          delete node.issue
+          this.touch(job)
+          return
         }
         this.touch(job)
         if (signal.aborted || !attempt || index + 1 >= job.attempts) throw cause
@@ -336,10 +380,24 @@ export class Jobs extends Shelf {
     }
     this.touch(job)
   }
-  resolve(id, result, ticket) {
+  reviewable(id, result, ticket, figuresReviewed) {
     const job = this.get(id)
     currentVersion(job, ticket)
     ensure(job.state === 'review' && ['accepted', 'dismissed'].includes(result), 'Review has ended')
+    const flagged =
+      (job.purpose || 'brief') === 'brief' &&
+      result === 'accepted' &&
+      Boolean(job.nodes.at(-1).result?.notes?.length)
+    ensure(
+      !flagged || figuresReviewed === true,
+      'Review the flagged figures before accepting. / 请核对已经标出的数字再采用。',
+    )
+    return flagged
+  }
+  resolve(id, result, ticket, figuresReviewed = false) {
+    const flagged = this.reviewable(id, result, ticket, figuresReviewed)
+    const job = structuredClone(this.get(id))
+    if (flagged) job.figuresReviewed = true
     job.state = 'closed'
     job.resolution = result
     this.touch(job)

@@ -247,7 +247,7 @@ export async function runGateway({
         maxRetries: 0,
         maxTokens: model.maxTokens,
         fetch: (url, init) => fetch(url, { ...init, redirect: 'error' }),
-        headers: { 'User-Agent': 'Arcbolt/3', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
+        headers: { 'User-Agent': 'Arcbolt/4', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
       }),
     toolExecution: 'sequential',
     finishTurn: ({ message, toolResults }) => {

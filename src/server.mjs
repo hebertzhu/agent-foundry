@@ -3,7 +3,6 @@ import { findLines, lineNotes, changeNote } from './review.mjs'
 import { toolSetup, useTool } from './tools.mjs'
 import { publicPlan } from './plan.mjs'
 import { maxDocument } from './library.mjs'
-import { currentVersion } from './revise.mjs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
@@ -128,16 +127,16 @@ async function route(w, name, data) {
     case 'flow-resume':
       return w.workflows.revise(data)
     case 'flow-review':
-      return w.workflows.resolve(data.id, data.result, data.ticket)
+      return w.workflows.resolve(data.id, data.result, data.ticket, data.figuresReviewed)
     case 'flow-apply': {
       const job = w.workflows.get(data.id)
-      currentVersion(job, data.ticket)
+      w.workflows.reviewable(job.id, 'accepted', data.ticket, data.figuresReviewed)
       ensure(
         job.state === 'review' && data.doc?.id === job.scope && data.doc?.accepted?.includes(job.id),
         'Open the latest draft and the linked report. / 请打开当前草稿及对应成果。',
       )
       const entry = w.docs.save(data.doc)
-      w.workflows.resolve(job.id, 'accepted', data.ticket)
+      w.workflows.resolve(job.id, 'accepted', data.ticket, data.figuresReviewed)
       return entry
     }
     case 'flow-remove':

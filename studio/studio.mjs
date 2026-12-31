@@ -247,7 +247,12 @@ async function acceptDraft(flow, update, stats) {
     next.drafts.forEach((d) => (d.stale = true))
   }
   serialize(next)
-  const meta = await api('flow-apply', { id: flow.id, ticket: flow.ticket, doc: next })
+  const meta = await api('flow-apply', {
+    id: flow.id,
+    ticket: flow.ticket,
+    doc: next,
+    figuresReviewed: flow.figuresReviewed === true,
+  })
   if (doc !== s.report) return
   s.history.capture(doc)
   Object.assign(doc, next, { revision: meta.revision, updated: meta.updated })

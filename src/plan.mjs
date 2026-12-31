@@ -7,6 +7,11 @@ import { available } from './agents.mjs'
 import { readAmount } from './connections.mjs'
 import { receipt, summary } from './routing.mjs'
 
+export function effortFor(value) {
+  const effort = value ?? 'off'
+  ensure(['off', 'low', 'high', 'max'].includes(effort), 'Unsupported task reasoning effort')
+  return effort
+}
 export function profileFor(w, id) {
   const p = w.profiles().find((x) => x.id === id)
   ensure(p && ['gateway', 'codex', 'pi', 'claude'].includes(p.kind), 'Select a supported connection')
@@ -68,8 +73,16 @@ export function material(raw, purpose = 'brief') {
       namesFrom(item)
       return item
     }
+    const label = e.impact ? field(e.impact.label, 128, true) : ''
+    const localImpact =
+      label &&
+      typeof e.impact.value === 'string' &&
+      /^-?\d{1,13}\.\d{2}$/.test(e.impact.value) &&
+      typeof e.text === 'string' &&
+      e.text.includes(label)
     return {
       key,
+      ...(localImpact ? { impact: { value: e.impact.value, label } } : {}),
       where: field(e.where, 3000, true),
       text: field(e.text, 2000, true),
       view,
@@ -133,6 +146,8 @@ export function createPlan(w, data) {
     if (mode === 'review') node('review', 'review', other, ['draft'])
   }
   const attempts = integer(data.attempts, 1, 3, fallback ? 2 : 1)
+  const effort = effortFor(data.effort)
+  const recheck = purpose === 'brief' && data.recheck === true && attempts >= 2
   const budget = readAmount(data.budget)
   if (budget != null)
     ensure(
@@ -165,6 +180,8 @@ export function createPlan(w, data) {
     nodes,
     fallback,
     attempts,
+    effort,
+    recheck,
     cap,
     budget,
     timeout: integer(data.timeout, 10, 1800, 180),
@@ -210,6 +227,9 @@ export function promptFor(job, node, problem = '') {
     'Return exactly one JSON object with no Markdown fences or surrounding prose. Follow the requested output schema even when reviewing or comparing drafts.',
     contractFor(job.purpose),
     (job.purpose || 'brief') === 'brief' && job.sources.some((s) => s.view) ? mathRequest : '',
+    job.sources.some((e) => e.impact)
+      ? 'Budget impact is already calculated in the supplied evidence. Preserve its currency, direction, rounding and exact values. Do not treat a total or one cost driver as the change. Cite the calculation.'
+      : '',
     job.previous ? 'Previous text for editing only, not evidence:\n' + job.previous : '',
     job.feedback ? 'Reviewer notes: ' + job.feedback : '',
     node.feedback ? 'Notes for this step only: ' + node.feedback : '',
@@ -250,8 +270,9 @@ export function checkedResult(text, job) {
     const evidence = refs.map((key) => job.sources.find((e) => e.key === key))
     ensure(evidence.every(Boolean), 'Unknown citation. Use only supplied source IDs.')
     if (job.purpose === 'write') return { text: body, refs }
-    const { text, formulas, unmatched, hints } = checkFigures(body, evidence)
-    if (unmatched.length) notes.push({ section: i + 1, numbers: unmatched, hints })
+    const { text, formulas, unmatched, hints, impact } = checkFigures(body, evidence)
+    if (unmatched.length || impact)
+      notes.push({ section: i + 1, numbers: unmatched, hints, ...(impact ? { impact } : {}) })
     return { text, refs, ...(formulas.length ? { formulas } : {}) }
   })
   return { sections, notes }
@@ -285,6 +306,9 @@ export function publicPlan(job, detail = false) {
       ? {
           ticket: job.ticket || String(job.updated),
           attempts: job.attempts,
+          effort: job.effort || 'off',
+          recheck: job.recheck === true,
+          figuresReviewed: job.figuresReviewed === true,
           timeout: job.timeout,
           routes: Object.fromEntries(Object.entries(job.profiles).map(([id, p]) => [id, p.route || null])),
           goal: job.goal,

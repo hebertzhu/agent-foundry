@@ -1,5 +1,5 @@
-import { comparison, operations, rowId } from './compare.mjs'
-import { describeComparison } from './review-export.mjs'
+import { comparison, costs, operations, rowId } from './compare.mjs'
+import { describeComparison, priceTitle } from './review-export.mjs'
 import { t, cut, refLabel } from './common.mjs'
 
 export function scopeForChanges(s, q, other) {
@@ -9,10 +9,17 @@ export function scopeForChanges(s, q, other) {
     needle = q.trim().toLowerCase()
   const add = (item) => entries.push({ ...item, key: 'S' + (entries.length + 1) })
   const facts = describeComparison(doc)
+  const price = costs(r, doc.price)
   const summary = [...facts.slice(0, 2), ...facts.slice(3), facts[2]].join('\n')
   add({
     where: t('Computed here · selected fields and rules', '本机复算 · 选定字段与规则'),
     text: cut(summary, 1950),
+    // Used only for local checks. Never attach an amount from an omitted line.
+    ...(price && cut(summary, 1950).includes(priceTitle(price))
+      ? {
+          impact: { value: price.delta, label: priceTitle(price) },
+        }
+      : {}),
     select: true,
   })
   const type = operations()

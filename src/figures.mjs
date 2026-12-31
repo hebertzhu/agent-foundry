@@ -33,7 +33,13 @@ function operation(name, a, b) {
   return { result, formula: formula + ' = ' + result }
 }
 function numbers(text) {
-  const normalized = text.normalize('NFKC').replace(/−/g, '-')
+  const normalized = text
+    .normalize('NFKC')
+    .replace(/−/g, '-')
+    .replace(
+      /(^|[^A-Za-z0-9-])(-?)\s*((?:(?:USD|EUR|HKD|AUD|CNY|INR|GBP|JPY|CAD|RMB|US|HK|CN)\s*)?[$¥€£₹]|(?:USD|EUR|HKD|AUD|CNY|INR|GBP|JPY|CAD|RMB))\s*(?=-?\d)/gi,
+      '$1 $2',
+    )
   const re = /(?:^|[^\dA-Za-z])(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d{1,3})?)(?:\s*(%))?/g
   const out = []
   for (const match of normalized.matchAll(re)) {
@@ -43,6 +49,30 @@ function numbers(text) {
     out.push({ text: raw + (match[2] || ''), v: match[2] ? value.div(100) : value })
   }
   return out
+}
+// A value can occur in the source and still have the wrong role, for example
+// confusing the new budget with the increase. Flag direct, absolute changes only.
+// This is a review cue, not a general natural-language fact checker.
+function checkImpact(text, evidence) {
+  const change = evidence.find((e) => e.impact)?.impact
+  if (!change) return null
+  const raw = text.normalize('NFKC')
+  const phrase =
+    /(?:预算(?:总额|金额)?\s*(?:将|共|共计|预计|合计|净|较原来|较以前)?\s*(增加|上涨|提高|上升|减少|下降|下调|降低)(?!至|到)|\bbudget\s+(?:(?:has|will|is)\s+)?(increase[ds]?|decrease[ds]?|up|down|rose|fell|drop(?:ped)?|rises?)\b\s*(?:by\b|of\b|was\b|is\b)?)\s*[:为]?\s*(?:(?:USD|CNY|EUR|RMB|GBP|HKD|AUD|CAD|INR|JPY|US|CN|HK)?\s*[$¥€£₹]?\s*)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/gi
+  for (const m of raw.matchAll(phrase)) {
+    const rest = raw.slice(m.index + m[0].length)
+    if (
+      /^\s*(?:%|[\d.,]\d|万|千|亿|倍|个百分点|per\s?cent|million|billion|thousand|points?\b|[kmb]\b)/i.test(
+        rest,
+      )
+    )
+      continue
+    const direction = /减少|下降|下调|降低|decrease|down|fell|drop/i.test(m[1] || m[2]) ? -1 : 1
+    const value = m[3].replaceAll(',', '') + (m[4] || '')
+    if (value.length > 36 || !new Exact(value).times(direction).eq(new Exact(change.value)))
+      return { claim: m[0].slice(0, 130), expected: change.label }
+  }
+  return null
 }
 export function checkFigures(body, evidence) {
   const metrics = evidence.map(readMetric).filter(Boolean)
@@ -94,5 +124,11 @@ export function checkFigures(body, evidence) {
         }
       }
   }
-  return { text, formulas: calculations.map((c) => c.formula), unmatched, hints }
+  return {
+    text,
+    formulas: calculations.map((c) => c.formula),
+    unmatched,
+    hints,
+    impact: checkImpact(text, evidence),
+  }
 }

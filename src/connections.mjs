@@ -106,7 +106,7 @@ export async function catalogData(p, over = '') {
   const response = await fetch(connectionURL(p, 'models'), {
     signal: AbortSignal.timeout(12000),
     redirect: 'error',
-    headers: { ...authHeaders(p, key), 'User-Agent': 'Arcbolt/3' },
+    headers: { ...authHeaders(p, key), 'User-Agent': 'Arcbolt/4' },
   })
   ensure(
     response.ok,
@@ -122,7 +122,7 @@ export async function catalogData(p, over = '') {
     ),
   ).slice(0, 2500)
 }
-export async function generate(p, prompt, signal, output = 1800, override = '') {
+export async function generate(p, prompt, signal, output = 1800, override = '', effort = 'off') {
   const key = accessKey(p, override)
   const max = Math.min(p.output || 8192, output)
   const model = p.model
@@ -139,11 +139,15 @@ export async function generate(p, prompt, signal, output = 1800, override = '') 
           messages,
           stream: false,
           ...(/^gpt-(?:[5-9]|1\d)/i.test(model) ? { max_completion_tokens: max } : { max_tokens: max }),
-          ...(new URL(p.url).hostname === 'api.deepseek.com' ? { thinking: { type: 'disabled' } } : {}),
+          ...(new URL(p.url).hostname === 'api.deepseek.com'
+            ? ['low', 'high', 'max'].includes(effort)
+              ? { thinking: { type: 'enabled' }, reasoning_effort: effort }
+              : { thinking: { type: 'disabled' } }
+            : {}),
         }
   const response = await fetch(connectionURL(p, part), {
     method: 'POST',
-    headers: { ...authHeaders(p, key), 'Content-Type': 'application/json', 'User-Agent': 'Arcbolt/3' },
+    headers: { ...authHeaders(p, key), 'Content-Type': 'application/json', 'User-Agent': 'Arcbolt/4' },
     signal,
     redirect: 'error',
     body: JSON.stringify(data),

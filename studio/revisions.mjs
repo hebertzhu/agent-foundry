@@ -5,6 +5,13 @@ import { amount } from './connections.mjs'
 import { api } from './storage.mjs'
 import { excerpt } from './planning.mjs'
 
+const reasoning = (p) => p?.protocol === 'chat' && /^https:\/\/api\.deepseek\.com(?:\/|$)/i.test(p.url || '')
+const levels = () => ({
+  off: t('Off', '关'),
+  low: t('Low', '低'),
+  high: t('High', '高'),
+  max: t('Max', '最高'),
+})
 const roles = () => ({
   draft: t('Draft', '起草'),
   analysis: t('Analysis', '分析'),
@@ -33,6 +40,11 @@ export function attemptLog(node, job) {
       a.cost != null ? amount(a.cost) : a.hold != null ? t('Reserved ', '预留 ') + amount(a.hold) : '',
       a.reported ? t('Reported model · ', '服务自报模型 · ') + a.reported : '',
       a.feedback ? t('Step note · ', '本步要求 · ') + a.feedback : '',
+      a.effort ? t('DeepSeek reasoning · ', 'DeepSeek 推理 · ') + levels()[a.effort] : '',
+      a.flagged
+        ? t('The local number check requested a revision.', '本机数字检查发现疑点，已要求修订。')
+        : '',
+      a.recheck ? t('Same connection, checking figures again.', '使用同一个连接复核数字。') : '',
       a.error,
       a.retryAfter
         ? t('Service requested a wait of ', '服务要求等待 ') + Math.ceil(a.retryAfter / 1000) + ' s'
@@ -103,6 +115,8 @@ export function reviseForm(s, choices, step = '', values = {}) {
     ${label(node ? t('Note for this step only', '仅给这一步的补充要求') : t('Instructions for remaining steps', '给后续步骤的补充要求'), area('feedback', values.feedback ?? (node ? node.feedback : job.feedback) ?? '', 'maxlength="1500" rows="3" autofocus'))}
     ${label(node ? t('Use for this step', '这一步使用') : t('Use for the unfinished steps', '剩余步骤改用'), select('primary', targets, values.primary || ''), node ? t('Currently · ', '原连接 · ') + job.profiles[node.profile] : '')}
     ${job.attempts > 1 ? label(t('Fallback for the task', '任务备用连接'), select('fallback', backups, values.fallback ?? 'keep')) : ''}
+    ${s.info.profiles.some((p) => p.available && reasoning(p)) ? label(t('DeepSeek reasoning', 'DeepSeek 推理'), select('effort', levels(), values.effort ?? job.effort ?? 'off'), t('Applies to this task’s official DeepSeek Chat connections only.', '仅作用于这个任务的官方 DeepSeek Chat 连接。')) : ''}
+    ${job.purpose === 'brief' && job.attempts >= 2 ? check('recheck', t('If figures are flagged, retry the last step once on the same connection', '数字有疑点时，允许原连接自动修订最后一步一次'), values.recheck ?? job.recheck) : ''}
     <div class="pair">${label(t('Extra attempts allowed', '允许追加尝试'), field('extra', values.extra ?? extra, 'type="number" min="0" max="' + Math.min(12, 48 - job.cap) + '" required'), t('Used ', '已用 ') + job.calls + ' / ' + job.cap + t(' · at least ', ' · 至少追加 ') + extra)}
     ${job.budget != null ? label(t('Estimated ceiling · USD', '预估上限 · 美元'), field('budget', values.budget ?? job.budget, 'type="number" step="any" min="' + job.budget + '" max="100000" required'), t('Past charges are retained', '已发生用量继续计入')) : ''}</div>
     <small>${t('Unfinished calls may still be billed. Check the destinations on the next screen.', '未完成的请求也可能计费。下一步可核对接收方，暂不请求模型。')}</small>
@@ -117,6 +131,7 @@ export function reviseForm(s, choices, step = '', values = {}) {
 }
 export async function checkRevision(s, form) {
   const values = formValues(form)
+  if (form.elements.recheck) values.recheck = form.elements.recheck.checked
   const request = { id: s.flow.id, ...values }
   if (request.fallback === 'keep') delete request.fallback
   const job = await api('flow-preview', request)
@@ -160,6 +175,8 @@ export async function checkRevision(s, form) {
    <div class="callout">
    <strong>${job.sources.length ? t(job.sources.length + ' excerpts and relevant drafts', job.sources.length + ' 份片段与有关草稿') : t('Request and relevant drafts', '要求与有关草稿')}</strong>
    <p>${t('Used ', '已用 ')}${job.calls} / ${job.cap} · ${t('Up to ', '每步最多 ')}${job.attempts}${t(' attempts per step', ' 次尝试')}</p>
+   ${[job.fallback, ...affected.map((n) => n.profile)].some((id) => reasoning(job.routes[id])) ? '<p>' + t('DeepSeek reasoning · ', 'DeepSeek 推理 · ') + esc(levels()[job.effort]) + '</p>' : ''}
+   ${job.recheck && affected.includes(job.nodes.at(-1)) ? '<p>' + (job.cap - job.calls > affected.length ? t('One optional correction within these limits, using the same connection.', '上述上限内，可由同一个连接修订一次数字。') : t('No spare attempt for an automatic correction.', '没有剩余次数用于自动修订，可返回追加。')) + '</p>' : ''}
    ${budget}${shortList(keep, t('Kept · ', '保留 · '))}${shortList(other, t('Still paused · ', '仍暂停 · '))}
    </div>
    ${steps}
