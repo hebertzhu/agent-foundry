@@ -42,6 +42,7 @@ function stateText(row) {
     partial: t('Only part of a number, date or code', '可能截断了数字、日期或编号'),
   }
   if (row.retained && row.state === 'blank') return t('Left blank as in the first pass', '沿用首稿留空')
+  if (row.byLabel && !row.retained) return t('Located by the adjacent field name', '已按相邻字段名定位')
   return row.retained ? t('Kept from the first pass', '沿用首稿原文') : state[row.state]
 }
 function passage(row, sources) {
