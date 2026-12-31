@@ -34,6 +34,7 @@ function stateText(row) {
   const state = {
     found: t('Located in cited text', '已在所引片段定位'),
     blank: t('No explicit value returned', '未提供明确值'),
+    omitted: t('The model skipped this field', '模型漏掉了这个字段'),
     absent: t('Quoted value not found as written', '未找到完全一致的原文'),
     duplicate: t('Several answers for this field', '模型给出了多个值'),
     ambiguous: t('Multiple matches in that passage', '同一片段中出现多次'),

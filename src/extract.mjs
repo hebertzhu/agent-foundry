@@ -52,7 +52,8 @@ function complete(text, start, raw) {
 }
 
 function locate(entry, sources) {
-  if (!entry || (entry.value == null && entry.ref == null)) return { state: 'blank' }
+  if (!entry || !Object.hasOwn(entry, 'value') || !Object.hasOwn(entry, 'ref')) return { state: 'omitted' }
+  if (entry.value === null && entry.ref === null) return { state: 'blank' }
   const source = sources.find((s) => s.key === entry.ref)
   if (!source) return { state: 'source' }
   const value = entry.value
