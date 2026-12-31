@@ -916,6 +916,9 @@ td.diff svg {
   margin: 14px 0 9px;
   font-size: 14px;
 }
+.limits.try-model {
+  margin: 0 0 38px;
+}
 .studies a {
   border-top: 1px solid var(--line);
   display: grid;

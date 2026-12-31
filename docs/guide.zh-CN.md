@@ -4,11 +4,30 @@
 
 ## 第一次打开
 
-**想先做一份周报**　直接打开[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。也可解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip)，打开 `Arcbolt.html`。两种方式都能导入自己的材料，整理、修正和导出。网页不提供本机代理、远程模型调用和 Git 操作。
+**想先处理文件**　直接打开[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。也可解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip)，打开 `Arcbolt.html`。两种方式都能导入自己的材料，整理、修正和导出。网页不提供本机代理、远程模型调用和 Git 操作。
 
-**想让 AI 分工或修改代码**　Windows x64 用户解压[本机版](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip)，双击 `Start.cmd`。不要在压缩包里直接运行。已包含 Node.js。其他系统请自备 Node.js 24，在[通用包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip)解压目录运行 `node bin/arcbolt.mjs`，或按[源码启动步骤](../README.zh-CN.md#快速开始)安装依赖。只有代码项目需要另装 [Git](https://git-scm.com/downloads)。当前实测平台为 Windows。
+**想让 AI 分工或修改代码**　Windows x64 用户解压[本机版](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip)，双击 `Start.cmd`。不要在压缩包里直接运行。已包含 Node.js。其他系统请自备 Node.js 24，在[通用包](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip)解压目录运行 `node bin/arcbolt.mjs`，或按[源码启动步骤](../README.zh-CN.md#快速开始)安装依赖。只有代码项目需要另装 [Git](https://git-scm.com/downloads)。当前实测平台为 Windows。
 
 保持启动终端打开，按 Ctrl+C 退出。如果浏览器没有自动打开，请复制终端里的完整网址。它含本机访问令牌，不要公开或截图分享。切换语言、主题和帮助在侧栏下方。Ctrl / ⌘ + K 可查找任务和操作。
+
+## 从两份名单算到一份预算
+
+[改一次报价](https://hebertzhu.github.io/arcbolt/zh/#try) · [直接打开示例](https://hebertzhu.github.io/arcbolt/app/?lang=zh#price=45) · [真实交付与界限](product/4/13-deliverables.md)
+
+1. 在「新任务」选门店预算示例。原名单 9 家，新增 3 家，移除 1 家，另有 1 家改期。点开变化查看两份表的原位置。日期变化不增加门店总数。
+2. 每店 10 套，整单加 5% 再四舍五入，95 套变成 116 套。按原价 40 元，多订 21 套增加 840 元。再按新数量算单价从 40 涨到 45，增加 580 元。预算总共增加 1,420 元。把新单价改成 48，再核对增量 1,768 元。
+3. 选择下载明细、填写固定模板或起草邮件。固定模板按字段替换，不用调用模型。工作台不会自动发信。导出 Excel 后检查最终名单、采购量、金额与前后口径。示例使用虚构门店，与真实的 GDPval 订单不同。
+
+![门店复算](../site/assets/budget-zh.webp)
+
+### 换成你自己的数据
+
+- **两版对照**　拖入两张表，选择比较，核对前后顺序、两边表头、标识和要比较的列。可以用多列共同识别一条记录。先看空白和重复。默认保留前导零。只有确认 `0012` 和 `12` 是同一家时才切换数字编号规则。对不确定项保留人工判断，避免多算或漏算。
+- **继续审阅**　按新增、移除、变更或待核对过滤，点开原始位置。文字资料按提取的正文对照，不能检查排版差异。新一批材料到达后从原成果更新，先匹配改名的列，再检查需要重看的结论和修正。原成果仍可回查。
+- **合并与补列**　同类记录按列名追加，也可用标识查找另一张表里的值。看清重复、未匹配和空值，再做统计。需要保留其他工作表时，选择写入 Excel 副本，重新选取原始 XLSX 或含目标工作表的模板，核对写入区域再下载。只支持指定场景，复杂公式、宏和版式需用对应办公软件检查。
+- **大表比较**　两份 CSV 或 TSV 的首行都应是表头。每个文件不超过 16 MiB、35 万行、256 列和 150 万格。只在本页内存中对照，关闭前导出变化明细。普通成果的上限见下文。
+
+[原始表格实测](product/4/13-deliverables.md) · [可编辑的门店月度练习](../examples/retail/) · [下载虚构练习表](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-retail-demo.xlsx)
 
 ## 做一份可核对的周报
 
@@ -55,6 +74,27 @@
 
 MCP 支持本机 stdio 和 Streamable HTTP。先核对启动命令或地址，再列出工具。调用前手动核对工具名和参数。结果可以作为一份新材料。只连接信任的服务，外部程序的实际权限由所在环境决定。
 
+## 用我的模型试跑
+
+在「模型与工具」点「用我的模型试跑」。任选一笔公开测试订单。展开核对英文任务、原始参数和辅助材料，再确认接收方。独算一路只给原始参数，辅助一路额外给本机复算的七个数和交付规则。独算一次，辅助最多两次。CLI 每次启动可能产生多次内部调用。工作台不会附带你的项目或文件。
+
+看结果时先区别数值不同、格式不符和引用不全。若模型写了一段文字，页面会显示回答，无法按列解析的数字留空。在「待处理 → 全部 AI 任务」可重开记录或另试一个连接。导出 JSON 保留可识别的数字、引用编号、用量、状态和耗时，省略连接名、地址和自由文本。[截图与命令行](product/4/24-try.md)
+
+## 从原文找证据和计算
+
+在成果里点「请 AI 协助」。先核对材料范围、接收方、尝试次数和输出上限。官方 DeepSeek Chat 的文档任务可选择推理强度。多一次复核就可能多一次计费，优先选择能验证答案的最简单方式。
+
+| 想完成什么 | 选择和检查 |
+|---|---|
+| 从原文提取字段填表 | 每行给一个字段或问题。查看每个值对应的原文位置。空白可能表示原文缺失或无法定位。独立读两遍时只把分歧交给主笔再判断，复核时仍会发出选中的原文。 |
+| 用材料里的数字列式计算 | 检查选中的行、列名、单位和小数精度。最多 500 个数字。模型选出操作数并列式，本机重新取数与计算。独立试算只用于比对。独立列两份算式时，还会检查数字的来源和运算顺序。 |
+| 选择其他算式 | 展开不一致的版本，查看分母、期间和单位。切换到另一份算式会在本机重算并清除确认。逐项核对再加入成果或导出计算明细，Excel 保留版本对照。重做会重置选择。 |
+| 交付一行有固定格式的内容 | 在引用材料的写作任务中设置段数、长度、必含词、列数、分隔符和纯数字条件。按需允许同连接修订。检查通过只能说明所设条件成立。 |
+
+[独立阅读](product/4/19-cross-read.md) · [算式与出处](product/4/23-two-formulas.md) · [数据复算](../records/4/)
+
+![查看取数位置与算式](../site/assets/calculation-zh.webp)
+
 ## 进入代码项目
 
 从侧栏点「代码项目」。也可将成果里的需求转为代码任务，先核对草稿和目标仓库再开始。完成后可把验收摘要加入已有成果或新建报告，默认不带代码、命令输出和私人批注。
@@ -93,6 +133,20 @@ MCP 支持本机 stdio 和 Streamable HTTP。先核对启动命令或地址，�
 
 准备与验收命令不通过交互式 shell 解析，不能直接使用管道、重定向、`&&` 或变量展开。复杂流程可写成仓库中已审阅的脚本。带空格的路径可加双引号，也可填 JSON 参数数组，例如 `["node","scripts/check app.mjs"]`。请把编译产物和缓存加入项目自己的忽略规则。验收时补丁内容发生变化会被拦截。
 
+## 先复现再修复
+
+新建代码任务，选择「模式 → 先复现再修复」。在各自副本完成准备后，先执行你给的验收。原版全部通过就跳过模型。非零退出时，把失败项和一段诊断交给代理，修复后重新验收。命令必须可信，输出不能含敏感信息。命令本身的执行失败也可能源于缺少依赖。若启动失败、准备或检查变更了 Git 可见内容，工作台会停下。
+
+验收记录把原版和每轮分开列出。日志能识别出同一名称时，还会标明以前通过、现在失败的用例，避免总数没变却漏掉回归。命令退出码仍决定这条验收是否通过。原版检查不占代理轮次。只适用于从提交新建的候选。开始前可以单独设置失败后接力的连接。两边的目的地、权限和用量都要核对。
+
+**同一款 DeepSeek，失败再提高推理强度。** 单选官方 Chat 连接，编程推理设为「关」或「低」，填好验收命令，勾选「失败后开启高推理」。保留原代理和至少两轮。验收失败或达到工具、输出限制后，高推理会增加耗时与用量。仅对这次任务有效。命令行可在 `run` 中增加 `--retry-high`，不能和 `--fallback` 或 `--plan` 同用。[40 次实测与边界](product/4/25-reproduce.md)
+
+## 接手已有改动
+
+「新建任务 → 接手已有改动」可以选择当前目录的未提交改动、相同 HEAD 的工作树或另一个克隆。选取 1 至 50 个已跟踪文本文件，总补丁上限 2 MiB。部分暂存的文件取当前工作内容。未跟踪、二进制、子模块、链接、保护路径和常见私密文件不导入。
+
+核对目标、差异和可信命令。导入本身不请求模型。工作台把所选改动应用到独立副本再验收，不会改来源工作树。要采用时请保持接收项目干净。若来源就是当前项目且有本地改动，可以先导出补丁。不要为了满足干净检查而丢掉自己的工作。[T3 Code、Orca、Mira 和其他工具的实测](product/4/11-peer-results.md)
+
 ## 代理与模型
 
 在代码项目里进入「代理与模型」。检测到 CLI 表示能在启动时的 PATH 中找到可执行文件，登录状态由对应 CLI 管理。点击复制图标可创建指定模型的变体。不同代理可能各自计费。
@@ -103,10 +157,10 @@ MCP 支持本机 stdio 和 Streamable HTTP。先核对启动命令或地址，�
 | Claude Code | 安装并登录 `claude`。通过流式 JSON 运行，计划模式用 plan，执行模式用 acceptEdits。 |
 | Pi CLI | 使用已安装的 `pi`，允许文件工具。内置 Pi SDK 的网关配置不要求另装 Pi CLI。 |
 | ACP | 新建配置，选择 Agent Client Protocol，填可信启动命令。代理需要自己具备文件操作能力。只接受单次授权，计划阶段拒绝工具授权。 |
-| DeepSeek | 启动前在当前进程提供 `DEEPSEEK_API_KEY`。新建 DeepSeek 配置，选择受支持的模型，如 `deepseek-flash`。可调推理强度、请求次数和输出上限。 |
-| Hugging Face | 「浏览 Hugging Face」只查询公开目录。按上下文、输入价格或吞吐量选路由。实际调用前设置 `HF_TOKEN`，核对供应商的费用和数据政策。 |
+| DeepSeek | 在「模型与工具」中添加本次启动的临时密钥，或启动前提供 `DEEPSEEK_API_KEY` 再选择这个变量名。选可用的模型，如 `deepseek-flash`。核对编程推理与请求限制。文档任务可单独选择推理强度。 |
+| Hugging Face | 「浏览 Hugging Face」只查询公开目录。按上下文、输入价格或吞吐量选路由。鉴权可用临时密钥或 `HF_TOKEN`，核对供应商的费用和数据政策。 |
 | Magpie | 先启用本机网关。预设为 `http://127.0.0.1:3425/v1`，以本机实际端口为准。可拉取可用的模型或路由组。 |
-| CC Switch | 在客户端开启本地代理，核对 `http://127.0.0.1:15721/v1`、端口和目标路由。必须支持 Chat Completions 流式工具调用。 |
+| CC Switch | 在客户端开启本地代理，核对 `http://127.0.0.1:15721/v1`、端口和目标路由。预设使用 Chat Completions 流式工具调用，其他路由按实际协议配置。 |
 | 其他兼容网关 | 本机可用 HTTP，远程必须用 HTTPS。只填写环境变量名称，如 `ARCBOLT_KEY_TEAM`。免密本机网关可留空。 |
 
 ### 在 PowerShell 7 中仅为本次启动提供密钥
@@ -118,7 +172,7 @@ $env:DEEPSEEK_API_KEY = Read-Host 'DeepSeek API key' -MaskInput
 try { .\Start.cmd } finally { Remove-Item Env:DEEPSEEK_API_KEY }
 ```
 
-编程网关的配置页只填变量名。不要把值发到聊天里、贴进任务或写进仓库。网关配置可以设置每轮 1–100 次请求，每次输出 256–32768 个 token，仍受实际路由和适配器上限约束。默认每轮 32 次请求、最多 8192 输出 token。多轮和多候选会增加用量，这些设置无法保证固定账单。
+代码项目中的配置表单只接受变量名。要用临时密码框，请回到「模型与工具」，两边共用同一连接。不要把值发到聊天里、贴进任务或写进仓库。网关配置可以设置每轮 1–100 次请求，每次输出 256–32768 个 token，仍受实际路由和适配器上限约束。默认每轮 32 次请求、最多 8192 输出 token。多轮和多候选会增加用量，这些设置无法保证固定账单。
 
 ## 接力和恢复
 
@@ -138,6 +192,8 @@ node bin/arcbolt.mjs sample
 node bin/arcbolt.mjs replay camelcase --json
 node bin/arcbolt.mjs run --project ../my-app --goal "Fix the waitlist" --agent codex,pi --fallback codex --rounds 2 --check "npm test"
 node bin/arcbolt.mjs list
+node bin/arcbolt.mjs trial --agent codex --order 2 --json
+node bin/arcbolt.mjs run --project ../my-app --agent codex --goal "Fix refunds" --check "node --test" --reproduce --json
 node bin/arcbolt.mjs report --id RUN_ID
 node bin/arcbolt.mjs patch --id RUN_ID
 ```
@@ -154,10 +210,10 @@ node bin/arcbolt.mjs patch --id RUN_ID
 
 ## 分享演示
 
-打开[推广素材](https://hebertzhu.github.io/arcbolt/zh/press/)，可按门店周报、修复代码和企鹅观测选择海报、短片与配文。编辑文案，勾选是否附上体验链接，再复制到发布工具。页面不会代发。编辑内容只在本页保留，刷新或切换语言会还原。也可以[修改海报源文件](../site/art/README.md)。
+打开[推广素材](https://hebertzhu.github.io/arcbolt/zh/press/)，可按订单试跑、游戏实录和报价变更选择海报、短片与配文。编辑文案，勾选是否附上体验链接，再复制到发布工具。页面不会代发。编辑内容只在本页保留，刷新或切换语言会还原。也可以[修改海报源文件](../site/art/README.md)。
 
 ## 自行构建
 
 源码目录运行 `npm ci --ignore-scripts`，再执行 `npm run build:portable`、`npm run site` 或 `npm run site:offline`。对应输出为 `dist/Arcbolt`、`dist/site`、`dist/Arcbolt-demo`。便携包构建使用新的输出目录。静态站发布需保留 `.nojekyll` 和完整的 `app`、`assets` 与 `licenses` 目录。
 
-在线版有[周报短片](https://hebertzhu.github.io/arcbolt/zh/watch/)和[代码实测](https://hebertzhu.github.io/arcbolt/zh/watch/code/)，默认从官方 Pages 读取视频。自托管时可先将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip)的三支 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页。
+需要同时发布[作品集](../examples/)时，先运行 `npm ci --prefix examples --ignore-scripts` 和 `npm --prefix examples run build`。要在自己的站点同时托管中英[订单](https://hebertzhu.github.io/arcbolt/zh/watch/)、[游戏](https://hebertzhu.github.io/arcbolt/zh/watch/code/)和[预算](https://hebertzhu.github.io/arcbolt/zh/watch/budget/)短片，将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-press-kit.zip)的六支 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页和作品集。

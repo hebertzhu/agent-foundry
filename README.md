@@ -1,64 +1,62 @@
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt · A local AI workspace for reports and code"></a>
+  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt 4 · Check the work behind an AI answer"></a>
 </p>
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
-</p>
-<p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/app/?lang=en"><strong>Open the app</strong></a> &nbsp;·&nbsp;
-  <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try an example</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip"><strong>Get Windows x64</strong></a> &nbsp;·&nbsp;
-  <a href="https://hebertzhu.github.io/arcbolt/watch/">Watch in 28 seconds</a> &nbsp;·&nbsp;
-  <a href="docs/guide.md">Handbook</a>
+  <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try it live</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/watch/code/"><strong>Watch 32 seconds of gameplay</strong></a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Guide</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 # Arcbolt
 
-**A local AI workspace for reports and code.** Turn spreadsheets and notes into editable reports. Click a chart to check the source rows. Give coding agents the same starting revision and compare their changes against the same tests.
+**Give an agent a task and a way to check its work.** Run coding agents in separate Git copies, trace an answer back to a sentence, or recalculate a budget down to the cent. When a step fails, pick up from there with the same model or a different one.
 
-Use your own files in the browser without an account or a key. Run the local app for model collaboration, MCP tools and Git projects.
+[Open the browser workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) without a login or key. Use the [local app](#quick-start) for model connections, tools and Git.
 
-## One store hasn't reported. Who's actually ahead?
+## The game passed 24 checks. What broke the other two?
 
-[Open the weekly sales report.](https://hebertzhu.github.io/arcbolt/#try) East leads with 44,800. Station, a store in the North, has a blank sales figure.
+A player starts a boost and collects a pickup on the same frame. Which happens first? DeepSeek Flash missed two timing cases in the flight module. Arcbolt sent the failures back to the same agent in the same copy. **All 26 checks passed on the second run.** The tower defense module passed 28 on its first run.
 
-1. Enter **18,000** and the regions tie. Change it to **19,800** and North leads with **46,600**.
-2. Click North to see its four stores. Open the report to inspect the original blank and the correction.
-3. Export to Excel, Word or PowerPoint. Keep the calculation as a template for next week.
+[![Three independent agents and the two rounds it took to fix flight timing](site/assets/desk.webp)](https://hebertzhu.github.io/arcbolt/watch/code/)
 
-[![Weekly sales report with regional totals and the missing entry in its source rows](site/assets/report.webp)](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=revenue)
+[![Watch the packaged game fly through 48 rings at sunset](examples/ue/sunrail.webp)](https://hebertzhu.github.io/arcbolt/watch/code/)
 
-| Try another task | What you can check |
-| --- | --- |
-| [Turn notes into tasks](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=launch) | Trace each action, owner and deadline to the meeting notes |
-| [Explore 344 penguins](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=nature) | Find two missing weights and calculate the mean for each species |
-| [Compare two interviews](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=interview) | Choose supporting quotes for a short decision brief |
-| [Review a ticket fix](https://hebertzhu.github.io/arcbolt/#tickets) | See how someone could get a second ticket, apply the fix and undo it |
+The agents wrote gameplay modules. The maintainer built the scenes, integrated the code, tested and packaged the game. [Unreal 5.9 source](examples/ue/) · [Engine runs](docs/product/4/16-driftglass.md) · [Five apps to try in a browser](https://hebertzhu.github.io/arcbolt/lab/?lang=en)
 
-The penguins come from [Palmer Station field observations](docs/product/datasets.md). The other examples are fictional. Ticket edits are scripted. [Start with your files →](https://hebertzhu.github.io/arcbolt/app/?lang=en)
+## How much can tools change the answer?
+
+**Try the quote.** [Move the price from $45 to $48](https://hebertzhu.github.io/arcbolt/#try). The extra budget changes from $1,420 to $1,768. Check which stores joined the order, then download an editable Excel workbook.
+
+[![Two store lists and a supplier quote. See why 95 sets became 116.](site/assets/budget.webp)](https://hebertzhu.github.io/arcbolt/#try)
+
+**Try your model.** In the local app, open **Models & tools → Try my model**. Give it an order to calculate on its own. See how the same model handles the order with the local calculation and formatting rules. Compare seven values, citations, attempts and time. [Replay the recorded runs](https://hebertzhu.github.io/arcbolt/#runs) · [Run your own](docs/guide.md#try-my-model)
+
+| Task | What we observed |
+|---|---|
+| [24 new orders](docs/product/4/15-results.md) | With reasoning off, assisted Flash delivered all 24 rows ready to import. High reasoning alone and a local template also passed all 24. Fixed rules need no model. |
+| [61 financial tables](docs/product/4/23-two-formulas.md) | High-reasoning Flash went from 46 correct direct answers to 52 with two independent formulas. Both formulas agreed and still missed the reference on six questions. |
+| [160 reading questions](docs/product/4/19-cross-read.md) | High-reasoning Flash went from 119 to 129 correct. The Astra route on a third-party gateway got 140 with the same two-read workflow. |
+| [Five repository fixes](docs/product/4/20-repairs.md) | High-reasoning Flash, local Codex and the Astra gateway each completed all five fixes with 428 tests passed and 20 skipped. |
+
+Request budgets differ. A gateway's underlying model cannot be independently verified. These observations apply to the tasks shown. [Recalculate the scores](records/4/) · [Evidence and failures](docs/evidence.md)
 
 ## Bring your agents
 
-**Have a second model review the plan.** Assign a writer and reviewer or split a question across several roles. Inspect the destination and material before sending. Pause before combining drafts. In this run on a public Microsoft workbook, two models received a request and column descriptions. Arcbolt computed the amounts locally.
-
-[![A two-model planning run on a public financial workbook](site/assets/agent-review.webp)](docs/evidence.md#finance)
-
-**Keep the patch that passes.** Up to four candidates start in separate Git copies. Search files, compare changes and leave line notes. When a run stops, another agent can continue with the files and the failed checks. Edits require fresh verification. Apply a reviewed patch to a clean project and undo it while the changed files still match.
-
-[![Two ticket fixes in the local code workspace, with the checks that separated them](site/assets/desk.webp)](docs/evidence.md#code)
-
-- **Connect existing tools.** Use Codex, Claude Code, Pi, ACP or an existing Magpie or CC Switch gateway. The report workspace supports Chat Completions, Responses, Messages and manually confirmed MCP calls. [Connection guide](docs/guide.md#models-and-tools)
-- **Move between reports and code.** Turn a requirement into a coding task draft. Bring a summary of the checks back into the report when the change is ready.
+- **Code** · Start up to four candidates at one commit. [Reproduce the bug](docs/guide.md#reproduce-before-fixing), [retry with higher reasoning](docs/product/4/25-reproduce.md) or [pick up another tool's worktree](docs/product/4/11-peer-results.md). Review the diff, add line notes and hand off a failing check. Apply a verified patch and undo it while the affected files still match.
+- **Documents** · Match rows across sheets, look up missing fields, review changes and extract text with exact source positions. Have the model propose a formula, compute it locally and export editable Excel, Word and PowerPoint files. [Real workbooks](docs/product/4/13-deliverables.md)
+- **Connections** · Use Codex, Claude Code, Pi, ACP or a compatible API. Connect DeepSeek, a Hugging Face route, Magpie or CC Switch. Confirm individual MCP tool calls. [Connection guide](docs/guide.md#models-and-tools)
 
 ## Quick start
 
 | Edition | How to start |
-| --- | --- |
-| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Export a handoff before switching devices. |
-| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
-| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip) | Bring Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
+|---|---|
+| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Export a handoff before switching devices. |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
+| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip) | Use Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
 
-Reporting works without Git. Install [Git](https://git-scm.com/downloads) for code projects. To run from source, use Git and Node.js 22.19+ (24 recommended).
+To run from source, use Git and Node.js 22.19+ (24 recommended).
 
 ```sh
 git clone https://github.com/hebertzhu/arcbolt.git
@@ -67,18 +65,6 @@ npm ci --ignore-scripts
 npm start
 ```
 
-## Check the results
+Tested primarily on Windows x64 and Chrome. Review the destination before sending material. Providers may charge for requests. External commands run with local permissions. A Git copy does not sandbox a process. [Trust and data](docs/guide.md#trust-and-data)
 
-| Public task | Observed result |
-| --- | --- |
-| [GDPval time study](docs/evidence.md#hours) | 15,918 entries, 44,258.685 hours, five slides with four editable pie charts |
-| [Microsoft financial sample](docs/evidence.md#finance) | After excluding 93 discontinued-product rows, Canada ranked second by profit and Germany third |
-| [Multi-sheet workbook](docs/evidence.md#worksheets) | Selected the earthquake data from three sheets. Magnitude 4.5 was the most frequent, with 107 of 1,000 observations |
-| [Field and survey data](docs/evidence.md#penguins) | Recomputed valid weights, a blank group and the denominator of a coffee vote |
-| [Eight upstream coding tasks](docs/evidence.md#code) | 15 failures on original revisions. One independent Codex fix per task produced 530 passes and 20 skips |
-
-[Download example files and results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-evidence.zip) · [Recalculate](docs/product/datasets.md) · [Replay a patch](docs/evidence.md#recheck-the-patches) · [Failed attempts and recovery](docs/evidence.md#live-model-handoff)
-
-We tested selected problems on Windows x64 and Chrome. No official benchmark score or cross-product ranking is implied. Scanned documents need OCR first. Remote models may receive selected data and charge for requests. External agents and commands run with local permissions. Only use trusted projects. [Trust and data](docs/guide.md#trust-and-data)
-
-[Design](docs/design.md) · [Releases and checksums](https://github.com/hebertzhu/arcbolt/releases) · [Press kit](https://hebertzhu.github.io/arcbolt/press/) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)
+[Downloads and checksums](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0) · [Media kit](https://hebertzhu.github.io/arcbolt/press/) · [Design](docs/design.md) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)

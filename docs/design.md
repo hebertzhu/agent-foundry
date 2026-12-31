@@ -14,6 +14,18 @@ In the local app, [workflows](../src/jobs.mjs) store steps and attempts separate
 
 Two answers can sound equally convincing and behave differently. The workbench gives each candidate the same starting files, keeps the check outside the conversation and lets a human choose the patch. In the [recorded camelcase task](../records/camelcase/), an unfinished edit made two additional checks fail. A reassuring message would not have exposed that regression.
 
+## What carries over to the next attempt
+
+A useful handoff starts with a reproducible failure. [Reproduce before fixing](product/4/25-reproduce.md) runs the original checks in the candidate. A passing original ends the task before a model is called. A nonzero exit gives the agent a short diagnostic. After editing, [case comparison](../src/checks.mjs) distinguishes a newly broken behavior from an old failure. A matching total alone can hide both a fix and a regression. A user can opt into higher reasoning on a supported DeepSeek connection only after failure.
+
+[Worktree intake](../src/intake.mjs) keeps a source tree separate from the receiving project. It checks a common commit, lets the user choose tracked text changes and verifies the result in an independent copy. [Manual handoff](../src/brief.mjs) binds the reviewed destination, selection and current patch to the next request. Reopening a project can recover saved work. The operator decides which project notes to send again. No background service continuously reads other clients' sessions.
+
+For [source arithmetic](product/4/23-two-formulas.md), a model identifies operands and operations. [The local calculator](../src/calculate.mjs) reads actual source values, evaluates allowed expressions and compares independent proposals. Same-number results can use different references. A person can inspect contributions and choose a different version. Both proposals can still be wrong. The [public-order trial](product/4/24-try.md) keeps formatting, numerical accuracy and citations separate.
+
+### Which ACP?
+
+The [client adapter](../src/acp.mjs) speaks [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction), the editor-to-agent protocol. The similarly named [Agent Communication Protocol](https://github.com/i-am-bee/acp) project joined A2A. Connecting an ACP coding agent here does not add A2A support. [Tool connections](../src/tools.mjs) are separate and require an explicit choice to run a tool.
+
 ## What we borrowed
 
 These public discussions informed the design. Some requests have since been resolved upstream. They are examples of workflows people care about, not measurements of current product quality.
@@ -49,4 +61,8 @@ Arcbolt does not aim to replicate every feature of [T3 Code](https://github.com/
 
 把项目、需求、验收和最终决定留在同一个地方，模型只负责其中一段。代理没完成时，下一位拿到的是当前文件和失败摘要。候选之间分别保存改动，用户可以看完证据再决定是否采用。项目级配置、排队追加、逐轮补丁、内置编辑器和有条件撤回，都源自上表里的具体使用场景。
 
-Arcbolt 复用了 Pi、ACP SDK、CodeMirror 等成熟组件。T3 Code 的搜索排序与编码处理、Orca 的并发控制、CC Switch 的别名和 Magpie 的快照识别都保留了来源与许可。Magpie 和 CC Switch 通过已有代理接口接入，不会接管账号。[本版交付对照](product/07-delivery.md)列出已验证的范围和未做的比较。
+Arcbolt 复用了 Pi、ACP SDK、CodeMirror 等成熟组件。T3 Code 的搜索排序与编码处理、Orca 的并发控制、CC Switch 的别名和 Magpie 的快照识别都保留了来源与许可。Magpie 和 CC Switch 通过已有代理接口接入，不会接管账号。[六个产品的实测](product/4/11-peer-results.md)逐条说明了哪些工作由哪一层完成。
+
+实际接力保留了任务、代码、批注、检查和用户选中的项目经验。原版已经通过时，没有必要花掉一轮推理。失败后，同一个模型可以开启高推理再试。手动换人可以先预览交接内容。工作台没有常驻的跨产品会话监听，也不会自行把某个项目的经验转发到另一个项目。
+
+这里连接的 ACP 指 [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction)，用于编辑器和编程代理之间的会话。另一个同名的 [Agent Communication Protocol](https://github.com/i-am-bee/acp) 项目已并入 A2A。当前版本没有实现 A2A 对等派工。

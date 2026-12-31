@@ -93,7 +93,25 @@ export function render(cn, offline, hasLab = false) {
       '20-repairs',
     ],
     [
-      'TAT-QA',
+      t('40 repair runs', '40 次修复'),
+      t('The same Flash model recovered seven failed starts.', '同一款 Flash，挽回了 7 次失败。'),
+      t(
+        'On five familiar projects, retrying with high reasoning passed 10 of 10 runs. Staying off passed 7. Median time rose from 16 to 40 seconds.',
+        '五个做过的项目各跑两次。失败后开高推理通过 10 次，始终关闭通过 7 次。中位耗时从 16 秒增加到 40 秒。',
+      ),
+      '25-reproduce',
+    ],
+    [
+      t('61 tables', '61 张财报表'),
+      t('Two formulas caught mistakes. Both could still be wrong.', '两份算式能找错，也会一起错。'),
+      t(
+        'Flash on high reasoning improved from 46 to 52 correct. Six matching answers still missed the reference.',
+        '高推理 Flash 直接回答对 46 题，独立列式复算后对 52 题。两边算得一致的答案里，仍有 6 题错了。',
+      ),
+      '23-two-formulas',
+    ],
+    [
+      t('120 tables', '另 120 张表'),
       t('Showing the math helped one setting and hurt others.', '关推理的 Flash 列式后多答对 7 题。'),
       t(
         'Flash, reasoning off, rose from 94 to 101 of 120. Codex fell from 113 to 108.',
@@ -220,6 +238,7 @@ ${cta(readme, 'GitHub', 'arrow-up-right', 'git')}</div></nav></header>
     <p>${t('Sometimes. With reasoning off, Flash delivered all 24 orders when given the local totals and rules. With reasoning high, it already passed every order. The local template also solved them all.', '要看任务。关推理的 Flash 拿到复算摘要和格式要求后，24 笔订单全部通过。开高推理时，直接交给它也能全对。本机模板同样能独立完成。')}</p>
    </div>
    <details id="runs"><summary>${i('receipt-text', 20)} ${t('Compare the 24 orders, field by field', '逐笔核对 24 笔订单')}<span>${t('Recorded answers · Recalculated here', '历史回答 · 现场验算')}</span>${i('chevron-down', 18)}</summary>${replayPanel(repo + '/tree/main/records/4')}</details>
+   <div class="limits try-model"><p>${t('How would your model do? In the local app, choose Models & tools → Try my model. Compare the two deliveries, time and usage on one order.', '换成你的模型会怎样？在本机版打开「模型与工具 → 用我的模型试跑」，选一笔订单，对照两份交付、耗时与用量。')}</p>${cta(guide + t('#try-my-model', '#用我的模型试跑'), t('See how', '查看操作'), 'arrow-up-right', 'text-link')}</div>
    <div class="studies">${studies.map(([subject, headline, line, result]) => `<a href="${lookup(result)}"><span>${subject}</span><div><h3>${headline}</h3><p>${line}</p></div>${i('arrow-up-right', 20)}</a>`).join('')}</div>
    <div class="limits"><p>${t('Selected tasks, no overall ranking. We cannot independently verify third-party model identities.', '这是指定任务的对照。第三方网关背后的模型身份无法独立核验，不能据此给平台排名。')}</p>${cta(cn ? lookup('15-results') : proof, t('Methods and limits', '评测方法与边界'), 'arrow-up-right', 'text-link')}</div>
   </section></div>

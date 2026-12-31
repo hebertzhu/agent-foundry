@@ -4,11 +4,30 @@
 
 ## Launch
 
-**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
+**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
 
-**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
+**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
 
 The launcher opens a private loopback URL. If your browser does not open, use the entire printed link. Keep the terminal open. Press Ctrl+C to stop. Find language, theme and help in the sidebar. Use Ctrl / ⌘ + K to search.
+
+## From two lists to a budget
+
+[Change the quote](https://hebertzhu.github.io/arcbolt/#try) · [Open the example](https://hebertzhu.github.io/arcbolt/app/?lang=en#price=45) · [Real workbook checks](product/4/13-deliverables.md)
+
+1. Choose the store budget example under **New task**. Three stores joined, one left and one changed dates. Open each change to locate the corresponding rows. A date change does not add a store.
+2. With ten sets per store and 5% spare, round the entire order once. The old order needs 95 sets and the new order needs 116. The extra 21 sets cost $840 at the original price. A $5 increase on all 116 adds $580. The difference is $1,420. Try $48 instead and look for a $1,768 increase.
+3. Export the details, fill a fixed template without a model, or draft an email. Arcbolt does not send it. Open the workbook and check the final list, quantities, rounding policy and amounts. This fictional example is separate from the GDPval retail exercise.
+
+![Store comparison and budget](../site/assets/budget.webp)
+
+### Bring your files
+
+- **Compare versions.** Add both tables, check their order, choose each header row, then match identifiers and value columns. Combine several fields to identify a record. Review blanks and duplicates. Ignore leading zeros only when you know `0012` and `12` identify the same thing. Review unresolved matches before using totals.
+- **Review changes.** Filter by new, removed, changed or uncertain records. Inspect both original locations. Document comparison uses extracted text and cannot assess layout changes. Update an existing report with fresh files, map renamed columns and review stale findings. You can revisit the original.
+- **Combine rows or look up values.** Append tables by field name, or bring a field across using a key. Check unmatched records and duplicates. To preserve unrelated sheets, select the workbook copy option, supply the original XLSX or a template with suitable destination sheets, check the target area and save a new file. Verify complex formulas and formatting in your spreadsheet app.
+- **Compare large CSV files.** Choose two CSV or TSV files with headers on the first line. Each accepts up to 16 MiB, 350,000 rows, 256 columns and 1.5 million cells. Download the changes before closing the tab. This comparison stays in memory and is separate from ordinary reports.
+
+[Retail allocation example](../examples/retail/) · [Download the fictional workbook](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-retail-demo.xlsx)
 
 ## Make a report you can verify
 
@@ -55,6 +74,31 @@ Use **Models & tools** for report workflows. Open **Code projects → Agents & m
 
 MCP tools support stdio and Streamable HTTP. Review the command or address before listing tools. Inspect each tool and its arguments before approving a call. Attach its result as new material if useful. Only connect services you trust.
 
+## Try my model
+
+In **Models & tools**, choose **Try my model**. Pick a public order. Read the assignment, order data and local calculations, then check the destination. Arcbolt submits the order to the same connection in two ways. The first receives the parameters alone, once. The second also receives the seven locally computed figures and delivery rules. It has at most two attempts. A single CLI launch may include several internal calls. Arcbolt attaches no user files.
+
+Distinguish arithmetic from formatting and citation errors. When the model writes prose, read the original answer. Fields that cannot be aligned are left blank. Reopen the record from **Activity → All AI tasks** to repeat on another connection. The JSON receipt omits the endpoint, connection label and free text. It includes numeric fields, citation IDs, status, timing and reported usage.
+
+<img src="../.github/trial.webp" width="510" alt="Order 02, with a prose answer next to a usable seven-column delivery">
+
+The [CLI example](#cli) with `trial` sends a real order and can incur charges. It needs credentials available to the CLI process. The default order is 02. Use `--effort high` for high reasoning on the official DeepSeek Chat route. The default is off. Exit code 0 means that both runs returned reviewable answers. Inspect `score.pass` on each arm to check the delivery.
+
+## Find and check evidence
+
+Open **Ask AI** in a report. Review the selected passages, destinations, attempts and output limits. Each extra request may add cost. Choose the simplest method that makes the answer checkable.
+
+| Goal | What to inspect |
+|---|---|
+| Fill a table from original text | Enter one field or question per line. Inspect each match and each missing value. Two independent readers can send disputed fields back for review. The reviewer receives the selected source text again. |
+| Calculate from source numbers | Check the rows, headers, units and precision. Select up to 500 numbers. The model proposes a formula and Arcbolt reads the original operands and computes it locally. An independent estimate can flag a discrepancy. Two formulas can also reveal different source references. |
+| Choose a different formula | Expand the competing proposals and inspect time periods, denominators and units. A local switch recomputes the result and clears your approval. Review again before exporting or accepting it. The workbook preserves the alternatives. Rerunning resets the selection. |
+| Deliver a fixed row | Set paragraph, length, phrase, delimiter, column and numeric requirements for a cited brief. Allow a same-connection revision if useful. A valid layout alone cannot guarantee a correct answer. |
+
+[Reading runs](product/4/19-cross-read.md) · [Independent formulas](product/4/23-two-formulas.md) · [Recount the scores](../records/4/)
+
+![An original figure, its location and the formula](../site/assets/calculation.webp)
+
 ## Code projects
 
 Open **Code projects** in the local sidebar or turn a report requirement into a task draft. Review the goal and target project first. Bring the check summary back into a new or existing report, without automatically including code, command output or private comments.
@@ -75,6 +119,20 @@ Open **Code projects** in the local sidebar or turn a report requirement into a 
 
 Use one executable per line in setup and verification. Commands do not expand shell operators, redirects or environment variables. Quote paths with spaces, use a JSON argv array such as `["node","scripts/check app.mjs"]` or call a reviewed script. Tests that change the patch invalidate the result. Keep generated outputs in ignored directories.
 
+## Reproduce before fixing
+
+In a new coding task, choose **Mode → Reproduce before fixing**. Arcbolt runs your checks on the original commit after setup in each copy. If they all pass, it skips the model. A nonzero exit sends the agent a short failure excerpt before the first edit. Arcbolt then runs the checks again. Use trusted commands whose output contains no secrets. A failing exit may also indicate an environment problem. If a command fails to start or setup or the original check changes the Git patch, the initial attempt stops.
+
+Original checks are recorded separately and do not consume an agent round. For named cases present in both logs, look for regressions even when the total stays the same. The exit code determines whether the command passed. This mode starts from a commit, without an existing patch. To try a more expensive model only on failure, choose a fallback and allow at least two rounds. Review both destinations and their rates first.
+
+**Retry with the same DeepSeek model.** Select one official DeepSeek Chat connection with coding reasoning off or low. Enter a check and choose **Use high reasoning after failure**. Keep the same agent and allow at least two rounds. Later rounds can use high reasoning after a failed check or a tool or output limit. It can take longer and cost more. This affects only the current task. On the CLI, add `--retry-high` to `run` without `--fallback` or `--plan`. [Conditions and 40 recorded runs](product/4/25-reproduce.md)
+
+## Pick up an existing change
+
+Choose **Pick up local changes** in a new coding task. Use the current working tree, another tree or a separate clone at the same HEAD. Select 1–50 tracked text files and a patch of at most 2 MiB. Partially staged files contribute their current working content. Untracked files, binaries, submodules, symlinks, protected paths and common secret files are excluded.
+
+Review the target, patch and commands. Intake itself makes no model calls. It applies the selected patch to a separate copy for verification. Your source worktree stays unchanged. Applying requires a clean destination. If the source is your current project with local changes, export a patch and preserve that work. [T3 Code, Orca and Mira handoffs](product/4/11-peer-results.md)
+
 ## Agents
 
 Open **Agents & models**. Detection means the executable exists on the launcher's PATH. Log in with the original tool first. Copy a built-in profile to select a different model.
@@ -85,10 +143,10 @@ Open **Agents & models**. Detection means the executable exists on the launcher'
 | Claude Code | Install and authenticate `claude`. Arcbolt requests streaming JSON, using plan or acceptEdits as appropriate. |
 | Pi CLI | Install `pi` to use the CLI with file tools. The built-in Pi SDK for gateways runs independently. |
 | Agent Client Protocol | Provide the exact trusted ACP launch command. The agent must supply its own tools. Only single-use grants are offered. Permission requests are denied during planning. |
-| DeepSeek | Set `DEEPSEEK_API_KEY` before launching. Add a DeepSeek profile with a model supported by Pi, such as `deepseek-flash`. Choose reasoning and limits. |
-| Hugging Face | Browse live tool-enabled routes. Each model shows the best route for the selected price, speed or context sort. Set `HF_TOKEN` to call the selected route. Check provider pricing and terms. |
+| DeepSeek | In **Models & tools** add a session key, or set `DEEPSEEK_API_KEY` before launching and choose that variable. Pick an available ID such as `deepseek-flash`. Check the coding reasoning level and limits. A separate document workflow can request a different level. |
+| Hugging Face | Browse live tool-enabled routes. Each model shows the best route for the selected price, speed or context sort. Use a session key or `HF_TOKEN` for authenticated calls. Check provider pricing and terms. |
 | Magpie | Start the local gateway and verify the port. The preset uses `http://127.0.0.1:3425/v1`. Fetch a model or routing group. |
-| CC Switch | Enable a compatible local proxy and check your selected provider. The preset uses `http://127.0.0.1:15721/v1`. The route must support streaming Chat Completions and tools. |
+| CC Switch | Enable a compatible local proxy and check your selected provider. The preset uses `http://127.0.0.1:15721/v1`. The preset expects streaming Chat Completions with tools. Configure a matching protocol for a different route. |
 | Compatible endpoint | Use HTTPS for remote hosts. For local servers HTTP is supported. Supply an environment variable **name** such as `ARCBOLT_KEY_TEAM`, or leave it blank for a local service without authentication. |
 
 Use your operating system's preferred secret manager. For a temporary PowerShell 7 session where the variable is not already set, run the following in the Windows bundle folder.
@@ -98,7 +156,7 @@ $env:DEEPSEEK_API_KEY = Read-Host 'DeepSeek API key' -MaskInput
 try { .\Start.cmd } finally { Remove-Item Env:DEEPSEEK_API_KEY }
 ```
 
-Never paste key values into the task, a profile or the repository. Gateway defaults are 32 model requests per round and up to 8,192 generated tokens per response. Actual limits can be lower. Multiple profiles or rounds can incur separate charges. Request limits are not monetary caps.
+The code profile form accepts the variable **name** only. To use the temporary password field instead, go back to **Models & tools**. Both views share the connection. Keep credentials out of tasks, links, screenshots and the repository. Gateway defaults are 32 model requests per round and up to 8,192 generated tokens per response. Actual limits can be lower. Multiple profiles or rounds can incur separate charges. Request limits are not monetary caps.
 
 ## Handoff and recovery
 
@@ -117,6 +175,8 @@ node bin/arcbolt.mjs sample
 node bin/arcbolt.mjs replay camelcase --json
 node bin/arcbolt.mjs run --project ../my-app --goal "Fix the waitlist" --agent codex,pi --fallback codex --rounds 2 --check "npm test"
 node bin/arcbolt.mjs list
+node bin/arcbolt.mjs trial --agent codex --order 2 --json
+node bin/arcbolt.mjs run --project ../my-app --agent codex --goal "Fix refunds" --check "node --test" --reproduce --json
 node bin/arcbolt.mjs report --id RUN_ID
 node bin/arcbolt.mjs patch --id RUN_ID
 ```
@@ -141,4 +201,4 @@ The [media kit](https://hebertzhu.github.io/arcbolt/press/) has English and Chin
 
 From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. `npm run site:offline` emits the offline folder at `dist/Arcbolt-demo`. Keep the full output tree. For web hosting include `.nojekyll`. Package and site builds require development dependencies.
 
-The online [video walkthrough](https://hebertzhu.github.io/arcbolt/watch/) uses release media on GitHub Pages. For self-hosting, put `Arcbolt-cn.mp4`, `Arcbolt-en.mp4` and `Arcbolt-code-cn.mp4` from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-press-kit.zip) in one folder and set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits these pages.
+To include the [showcase](../examples/), run `npm ci --prefix examples --ignore-scripts` and `npm --prefix examples run build` first. To host the [order](https://hebertzhu.github.io/arcbolt/watch/), [game](https://hebertzhu.github.io/arcbolt/watch/code/) and [budget](https://hebertzhu.github.io/arcbolt/watch/budget/) clips on your own site, put all six MP4 files from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-press-kit.zip) in one folder. Set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits video pages and the showcase.

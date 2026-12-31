@@ -116,15 +116,21 @@ ${how}
 Keep the terminal open and the printed link private. Press Ctrl+C to stop.
 Try the store list example. Change the unit price to see the new budget. Export an editable workbook.
 You can use your own files offline. Git is only needed for code projects. No npm install is required.
+Models & tools > Try my model compares two deliveries of one public order. Up to 3 calls, possibly billed.
+In Code projects, choose Reproduce before fixing (--reproduce) to check the original before spending a turn.
+Use --retry-high for optional high reasoning on failure with one official DeepSeek Chat profile.
 AI is optional. Review what will be sent to the chosen provider before running.
 Use only trusted code, tools and commands. A Git copy does not isolate programs from your computer.
-Run node bin/arcbolt.mjs doctor to see the data folder. Set ARCBOLT_HOME to choose another location.
+Run ${exe ? '.\\runtime\\node.exe' : 'node'} bin/arcbolt.mjs doctor to see the data folder. Set ARCBOLT_HOME to choose another location.
 Guide https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md
 
 ${howZh}
 保持终端打开，勿分享本机地址，按 Ctrl+C 退出。
 先点「门店名单变了，预算要多留多少？」。试着调整单价，再导出可编辑的工作簿。
 离线也能整理自己的材料。只有代码项目需要 Git。无需安装 npm 依赖。
+「模型与工具 → 用我的模型试跑」可对照同一笔公开订单的两种交付，最多调用三次，可能计费。
+在代码项目中选择「先复现再修复」（--reproduce），原版通过就不调用代理。
+单个 DeepSeek 官方 Chat 连接可勾选「失败后开启高推理」（--retry-high）。
 AI 按需使用。执行前检查所选服务和发送范围。
 只运行可信的项目、工具和命令。Git 副本不提供系统级隔离。
 配置和成果在用户数据目录的 arcbolt 文件夹。运行 doctor 可查看位置，用 ARCBOLT_HOME 可另行指定。

@@ -1,4 +1,45 @@
-# Arcbolt 3.0 · What we ran
+# Arcbolt 4 · What actually ran
+
+[中文首页](../README.zh-CN.md) · [English](../README.md) · [Recount the records](../records/4/) · [下载版本](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0)
+
+**能否帮同一款模型多做对一些？** 有些任务能。先看能否直接算、直接查、直接验。用例恰好覆盖问题时，发现失败后可以有针对性地重试。账目、文字和代码的证据不同。下表也保留了加步骤后反而少答对、或不需要模型的情形。小样本、重复使用的开源题和不同调用预算都不适合排产品名次。
+
+### Read the comparison
+
+| Task | Observed outcome | What could mislead |
+|---|---|---|
+| [24 orders](product/4/15-results.md) | With reasoning off, Flash met all delivery requirements on 24 of 24 when given a local calculation and output rules. Direct answers met the full contract on none. [Inspect each row](https://hebertzhu.github.io/arcbolt/#runs). | The score requires a parseable row, values and citations. Some answers contained the right numbers in prose. Direct high reasoning and a local template each passed all 24. |
+| [120 financial questions](product/4/21-numbers.md) | Grounded formulas improved Flash with reasoning off from 94 to 101. Local Codex fell from 113 to 108. | One point requires both value and unit. Recomputing an incorrect formula cannot fix the choice of operands. |
+| [96 other tables](product/4/22-independent.md) | High-reasoning Flash had 84 correct independent estimates and 82 correct combined results. The Astra gateway scored 83 and 81. | These are separate branches of one workflow. The combined result can lose a correct estimate. |
+| [61 more tables](product/4/23-two-formulas.md) | High-reasoning Flash scored 46 direct and 52 after two formulas. The gateway went from 49 to 50 and local Codex from 50 to 51. | In the paired final answers, Flash alone got two right vs Codex alone one. Six agreements between Flash formulas were still wrong. Flash used 131 API attempts for 61 final answers. |
+| [160 reading questions](product/4/19-cross-read.md) | Two independent readings raised high-reasoning Flash from 119 to 129 and the Astra gateway from 137 to 140. | The gap remained. A blank can be correct on these questions. |
+| [Five repository repairs](product/4/20-repairs.md) | Flash on high, the Astra gateway and local Codex each produced five passing patches. Each route had 428 passes and 20 skips. V4 Pro finished four. | Previously selected problems. The later Pro recovery used improved search and a manual continuation. |
+| [40 attempts on five JS projects](product/4/25-reproduce.md) | A passing baseline avoids a model request. Checking a failing baseline alone left the final score at 4/10. In a second batch, named feedback reached 7/10. With high reasoning on failure, Flash recovered seven starts for 10/10. | Repeated tasks. Median time rose from 15.74 to 40.26 seconds between the last two settings. Nine agent rounds stopped early. A changed patch could still pass an independent check. |
+
+Official DeepSeek connections requested Flash or V4 Pro. Sol and Astra name requests through a third-party compatible gateway. Its underlying checkpoint is unknown. Codex ran with the locally configured CLI. **None of these numbers establishes an advantage over an official OpenAI flagship.** Model budgets, caching, internal calls and the amount of local computation varied. The reading and arithmetic scores use our own documented rules on public development samples. They are independent of the official leaderboards.
+
+[Use your own connection](guide.md#try-my-model) for one public order. [Recount without any model](../records/4/README.md) for the historical measurements. The browser demo uses fictional store lists. Its numbers differ from the real workbook below.
+
+### Files and working software
+
+- [GDPval and SpreadsheetBench](product/4/13-deliverables.md) · The original store lists changed from 1,228 to 1,257 stores. The order rose by $1,868.39. We reopened exported workbooks and checked formulas and cached values. Two spreadsheet tasks matched the expected values and types at 95,992 positions including blanks and existing cells. A separate receiving log lacked the records needed to assign locations. That report remains unfinished.
+- [Retail planning](../examples/retail/) · A separate exercise allocated a month across 69 stores. The first checks failed. We corrected local rounding and kept the [original observations](../records/4/retail.json). The [downloadable practice sheet](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-retail-demo.xlsx) uses fictional data.
+- [Field observations and revisions](product/4/13-deliverables.md#研究和长期修订) · Of 344 penguins, 342 had a recorded mass. Missing measurements stayed missing. The revision checks included 549,712 rows across two exchange-rate releases and 63 new lines in the Node.js changelog.
+- [Six peer products](product/4/11-peer-results.md) · T3 Code, Orca and Mira each produced a passing change in their own worktree with a Pi execution path. Arcbolt imported each, verified 15 tests and reversed the adoption in the receiving repository. Magpie routed calls. CC Switch selected providers in an isolated desktop configuration. Pi also ran independent code tasks. These observations do not cover every feature or native cloud account.
+- [Five working apps](product/4/12-examples.md) · Seven of ten candidates passed within two rounds, nine after handoffs. One needed a human diagnosis. The separately selected and integrated modules passed 108 checks. The [showcase](https://hebertzhu.github.io/arcbolt/lab/) uses local or browser test data, with no real payments or blockchain assets.
+- [Unreal Engine 5.9](product/4/16-driftglass.md) · Flash improved the flight module from 24 to 26 passing checks and completed all 28 tower-defense checks on its first round. The editor and packaged game each passed 11 scripted checks. The maintainer supplied the world, interfaces, integration, checks and packaging. [Source](../examples/ue/) · [Watch](https://hebertzhu.github.io/arcbolt/watch/code/)
+
+### What the controls cover
+
+Windows x64 and Chrome were used. Browser measurements include emulated narrow viewports. Real model runs are separated from saved-patch replays and local simulated providers. We used controlled providers to check malformed answers, retries, permission and cancellation handling, and the change in requested reasoning after a failed check. A local check that passed on the original skipped the model. A missing program or a preparation command that changed the Git-visible patch stopped before the agent ran.
+
+We have no independent authentication of third-party model identities, no paid Hugging Face inference comparison, no general compatibility claim for Claude Code or arbitrary MCP tools, and no cross-platform verification on macOS, Linux or physical phones. Opening the same file with independent readers cannot establish printing compatibility in every Office application. Git copies keep patch histories separate. Only run trusted commands. [Data and permissions](guide.md#trust-and-data)
+
+---
+
+## Arcbolt 3.0 and 3.0.1 archive
+
+The rest of this page describes the earlier release, including its then-current integration coverage. Keep its measurements separate from version 4.
 
 [中文首页](../README.zh-CN.md) · [Overview](../README.md) · [Inputs and recalculation](product/datasets.md) · [Download the results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-evidence.zip)
 
