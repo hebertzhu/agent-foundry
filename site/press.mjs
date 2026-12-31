@@ -28,6 +28,9 @@ export function press(zh, bundled) {
       const filename = 'Arcbolt-' + video + '.mp4'
       const clip = bundled ? root + 'media/' + filename : release + video + '.mp4'
       const text = (variant) => escape(story[variant])
+      const details = watch
+        ? `<a href="${watch}">${icon('play', 14)}${t('Watch the film', '看短片')}</a>`
+        : `<a href="${more}">${t('View evidence', '实测记录')} ${icon('arrow-up-right', 16)}</a>`
       const caption = t('Edit the caption', '编辑配文')
       const download = (to, name, label, detail) =>
         `<a href="${to}" download="${name}">${icon('arrow-down-to-line', 18)}<span>${label}<small>${detail}</small></span></a>`
@@ -45,8 +48,7 @@ export function press(zh, bundled) {
          <h2 id="${id}-title">${story.title}</h2>
          <div class="links-row">
            <a href="${escape(story.target)}">${story.open} ${icon('arrow-up-right', 16)}</a>
-           ${watch ? `<a href="${watch}">${icon('play', 14)}${t('Watch the film', '看短片')}</a>` : ''}
-           ${more ? `<a href="${more}">${t('View evidence', '实测记录')} ${icon('arrow-up-right', 16)}</a>` : ''}
+           ${details}
          </div>
          <div class="writer">
            <div class="tools">
