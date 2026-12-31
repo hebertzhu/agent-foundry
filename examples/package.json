@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
+    "pack:portable": "node build.mjs && node pack.mjs",
     "deploy:anvil": "node stamp/deploy.mjs",
     "start": "node build.mjs && node serve.mjs"
   },

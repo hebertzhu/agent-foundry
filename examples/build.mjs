@@ -81,9 +81,9 @@ for (const key of list) {
   await copyFile(join(folder, 'style.css'), join(dir, 'style.css'))
   const constants = {}
   if (key === 'stamp') {
-    const { compile } = await import('./stamp/compile.mjs')
+    const { compile, source } = await import('./stamp/compile.mjs')
     constants.PROOF_BOOK = JSON.stringify(await compile())
-    await copyFile(join(folder, 'ProofBook.sol'), join(dir, 'ProofBook.sol'))
+    await writeFile(join(dir, 'ProofBook.sol'), await source())
   }
   const result = await build({
     define: constants,

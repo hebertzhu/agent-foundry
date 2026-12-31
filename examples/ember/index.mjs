@@ -78,7 +78,7 @@ root.innerHTML = `<main>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="shade"></div><div class="ash" aria-hidden="true">${Array.from({ length: 19 }, (_, i) => `<i style="--i:${i};left:${(i * 37 + 3) % 99}%;bottom:${(i * 23) % 45}%"></i>`).join('')}</div>
 <header>
-<a href="${relative('../')}">${icon('back', 19)} ${back}</a>
+<a href="${relative('../') + '#ember'}">${icon('back', 19)} ${back}</a>
 <nav>${language()}${play('sound', '', 'sound')}</nav>
 </header>
 <div class="mast">

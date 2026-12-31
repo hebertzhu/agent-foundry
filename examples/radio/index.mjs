@@ -74,7 +74,7 @@ document.title = t('VELA 01 · 便携收音机', 'VELA 01 · Portable receiver')
 const root = $('#app')
 const keys = t('方向键旋转，+ 和 − 缩放，Home 复位', 'Arrows rotate, + and − zoom, Home resets')
 root.innerHTML = `<header>
-<a class="back" href="${relative('../')}">${icon('back', 18)}${t('作品集', 'All works')}</a>
+<a class="back" href="${relative('../') + '#radio'}">${icon('back', 18)}${t('作品集', 'All works')}</a>
 <div class="logo"><svg viewBox="0 0 40 24" width="41" height="25" aria-hidden="true"><path d="M1 3h7l8 13.2L24 3h7L18 23h-4ZM32 3h7L26 23h-7Z" fill="currentColor"/></svg> VELA</div>
 <div class="helpers">${language()}<a class="files" href="https://github.com/hebertzhu/arcbolt/tree/main/examples/radio" target="_blank" rel="noopener">${t('源码', 'Source')} ${icon('diagonal', 15)}</a></div>
 </header>

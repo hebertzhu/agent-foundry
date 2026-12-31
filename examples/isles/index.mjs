@@ -26,7 +26,7 @@ const optionsList = Object.entries(tabs)
   .map(([k, v]) => action('tab', v, k))
   .join('')
 root.innerHTML = `<header><div>
- <a href="${relative('../')}" class="brand" aria-label="${t('回到作品集', 'All works')}"><svg viewBox="0 0 44 34" width="44" height="34" aria-hidden="true"><rect x="1" y="3" rx="5" width="42" height="29" fill="currentColor"/><path d="M4 8 22 21 40 8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="34" cy="7" r="6" fill="#ff7944"/></svg>${t('岛屿来信', 'Isle Post')}</a>
+ <a href="${relative('../') + '#isles'}" class="brand" aria-label="${t('回到作品集', 'All works')}"><svg viewBox="0 0 44 34" width="44" height="34" aria-hidden="true"><rect x="1" y="3" rx="5" width="42" height="29" fill="currentColor"/><path d="M4 8 22 21 40 8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="34" cy="7" r="6" fill="#ff7944"/></svg>${t('岛屿来信', 'Isle Post')}</a>
  <label class="search">${icon('search', 19)}<input type="search" id="query" aria-label="${t('搜索', 'Search')}" placeholder="${t('搜地点、话题或作者', 'Places, tags or people')}" maxlength="90" value="${esc(options.query)}"></label>
  <div class="tools">${language()}${action('compose', icon('plus', 18) + '<span id="write-label"></span>', '', 'primary')}</div>
  </div></header>
@@ -34,7 +34,7 @@ root.innerHTML = `<header><div>
  <div class="filters"><nav aria-label="${t('浏览', 'Browse')}">${optionsList}</nav>
  <div class="controls">${action('reload', icon('reset', 18), '', 'refresh', 'aria-label="' + t('刷新', 'Refresh') + '"')}
  <select id="order" aria-label="${t('排序', 'Sort')}"><option value="latest">${t('最新', 'Newest')}</option><option value="popular">${t('最热', 'Popular')}</option></select></div></div>
- <div class="explain"><span id="mode"></span><a href="${relative('../')}">${t('作品集', 'All works')} ${icon('diagonal', 13)}</a></div>
+ <div class="explain"><span id="mode"></span><a href="${relative('../') + '#isles'}">${t('作品集', 'All works')} ${icon('diagonal', 13)}</a></div>
  <p id="result" class="sr" role="status"></p>
  <div id="posts"></div>
  <button id="more" data-do="more" hidden>${t('再看一些', 'Load more')}</button>

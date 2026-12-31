@@ -13,8 +13,9 @@ export const action = (doIt, label, kind, id = '', attrs = '') =>
   `<button data-do="${doIt}" class="${kind}" data-id="${id}" ${attrs}>${label}</button>`
 export function main(shared) {
   return `<header>
+ <a class="back-link" href="${relative('../') + '#supply'}" aria-label="${t('回到作品集', 'All works')}">${icon('back',19)}</a>
  <a class="wordmark" href="./${en ? '?lang=en' : ''}"><svg viewBox="0 0 56 35" width="54" height="34" aria-hidden="true"><path fill="currentColor" d="M0 23 16 2l7 9-6 8-1-2-5 6h5L33 1l19 24H39L33 16l-7 9H0Zm0 4q8 0 13 1t13-1q9-2 16 0t13 0v6q-6 2-13 0t-16 0q-8 2-13 1T0 33Z"/></svg><span>SHORE<span>LINE</span></span></a>
- <nav><a href="#section">${t('全部装备', 'Shop')}</a><button data-do="orders">${t('我的订单', 'Orders')}</button><a href="${relative('../')}">${t('作品集', 'All works')} ${icon('diagonal', 14)}</a></nav>
+ <nav><a href="#section">${t('全部装备', 'Shop')}</a><button data-do="orders">${t('我的订单', 'Orders')}</button><a href="${relative('../') + '#supply'}">${t('作品集', 'All works')} ${icon('diagonal', 14)}</a></nav>
  <div class="tools">${language()}${action('find', icon('search', 22), 'find', '', 'aria-label="' + t('搜索装备', 'Search gear') + '"')}${action('cart', icon('bag', 22) + '<span id="qty">0</span>', 'cart', '', 'aria-label="' + t('购物袋', 'Shopping bag') + '"')}</div>
  </header>
  <main>
@@ -33,7 +34,7 @@ export function main(shared) {
  <div class="filters-end">${action('saved', icon('heart', 16) + ' ' + t('收藏', 'Saved') + ' <span id="saved-n"></span>', 'saved')}<label><input id="available" type="checkbox">${t('只看现货', 'In stock')}</label></div></div>
  <p id="found" role="status" class="sr"></p><div id="items"></div>
  </section></main>
- <footer><a href="${relative('../')}">${icon('back', 17)} Arcbolt</a><span id="storage">${shared ? t('本机共享库存 · 测试订单', 'Shared local inventory · Test orders') : t('库存和订单仅保存在此浏览器', 'Inventory and orders stay in this browser')}</span><a href="https://github.com/hebertzhu/arcbolt/tree/main/examples/supply">${t('源码', 'Source')} ${icon('diagonal', 15)}</a></footer>
+ <footer><a href="${relative('../') + '#supply'}">${icon('back', 17)} Arcbolt</a><span id="storage">${shared ? t('本机共享库存 · 测试订单', 'Shared local inventory · Test orders') : t('库存和订单仅保存在此浏览器', 'Inventory and orders stay in this browser')}</span><a href="https://github.com/hebertzhu/arcbolt/tree/main/examples/supply">${t('源码', 'Source')} ${icon('diagonal', 15)}</a></footer>
  <aside id="tray" hidden></aside>
  <div id="notice" role="status" hidden></div><dialog aria-labelledby="dialog-title"></dialog>`
 }

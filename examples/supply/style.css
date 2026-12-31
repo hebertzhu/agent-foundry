@@ -1089,3 +1089,25 @@ td button {
     display: none;
   }
 }
+.back-link {
+  display: none;
+}
+@media (max-width: 680px) {
+  header .back-link {
+    display: flex;
+    width: 31px;
+    height: 42px;
+    margin-right: -15px;
+    margin-left: -4px;
+  }
+}
+@media (max-width: 400px) {
+  header .back-link {
+    margin-right: -10px;
+  }
+}
+@media (max-width: 360px) {
+  header .wordmark svg {
+    display: none;
+  }
+}

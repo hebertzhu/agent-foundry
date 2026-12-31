@@ -22,7 +22,7 @@ const asDigest = async (bytes) =>
   ).join('')
 document.title = t('印记 · 检查文件变化', 'Imprint · Check file changes')
 root.innerHTML = `<header>
-<a class="brand" href="${relative('../')}"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M9 21 20 10l11 11M9 28l11-11 11 11M14 31l6-6 6 6" stroke="#f4f3ea" stroke-width="3"/></svg>${t('印记', 'Imprint')}</a>
+<a class="brand" href="${relative('../') + '#stamp'}"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M9 21 20 10l11 11M9 28l11-11 11 11M14 31l6-6 6 6" stroke="#f4f3ea" stroke-width="3"/></svg>${t('印记', 'Imprint')}</a>
 <nav>${language()}${button('wallet', t('准备开发账户…', 'Preparing accounts…'), 'wallet', 'disabled')}</nav>
 </header>
 <main>
@@ -57,7 +57,7 @@ ${button('remove', t('移除回执', 'Remove receipt'), 'again', 'id="remove-ref
 </main>
 <section id="activity"></section>
 <footer>
-<a href="${relative('../')}">${icon('back', 15)} Arcbolt</a>
+<a href="${relative('../') + '#stamp'}">${icon('back', 15)} Arcbolt</a>
 <a href="./ProofBook.sol" download>${t('下载合约', 'Download contract')} ${icon('download', 15)}</a>
 <a href="../LICENSES.txt">${t('依赖与许可', 'Licenses')}</a>
 <a href="${sourceURL}">${t('实现源码', 'Source')} ${icon('diagonal', 14)}</a>
