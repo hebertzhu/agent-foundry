@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>岛屿来信 · 版画工作室</title>
+  <style>
+    body {
+      margin: 4vw;
+      font: normal 15px system-ui;
+      color: #07345c;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(219px, 1fr));
+      gap: 20px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+    }
+    a {
+      text-align: center;
+      background: #f1f8fc;
+      padding: 12px;
+      color: inherit;
+    }
+  </style>
+  <h1>岛屿来信</h1>
+  <p>点击画面保存为 WebP。修改 postcards.mjs 后刷新即可重新绘制。</p>
+  <main></main>
+  <script type="module">
+    import { sheets, paint } from './postcards.mjs'
+    for (const { name } of sheets) {
+      const c = document.createElement('canvas')
+      paint(c, name)
+      const a = document.createElement('a')
+      a.href = c.toDataURL('image/webp', 0.9)
+      a.download = name + '.webp'
+      a.append(c, name)
+      document.querySelector('main').append(a)
+    }
+  </script>
+</html>
