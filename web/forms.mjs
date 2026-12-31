@@ -1,4 +1,4 @@
-import { notePicker } from './review.mjs'
+import { inclusions, projectNotes } from './handoff.mjs'
 import { zh, t, icon, esc, attrs, action, small, options, modal, repo, el, active, stateIcon } from './ui.mjs'
 import { projectName } from './panels.mjs'
 
@@ -56,6 +56,7 @@ export function projectForm(p) {
       <div class="note" id="inspected">${t('Arcbolt creates a separate copy of the latest commit for every candidate. Uncommitted and ignored files stay behind.', '每个候选都从最新提交创建独立副本。未提交的本地改动和忽略文件不会带入。')}</div>
       <div id="suggestions" class="notice" hidden></div>
       ${check(p?.verify.join('\n'))}
+      ${projectNotes(p, true)}
       <details class="config" ${p?.setup.length || p?.protect.length || p?.instructions ? 'open' : ''}><summary>${t('Setup, protected files & instructions', '准备命令、保护文件与项目说明')}${icon('chevron-down', 14)}</summary>
         ${label(t('Set up each new copy', '新副本准备命令'), area('setup', p?.setup.join('\n'), 'npm ci --ignore-scripts'), t('Optional. Runs once per candidate, before the agent.', '可选。每个副本在代理启动前运行一次。'))}
         ${label(t('Protect these paths', '保护以下路径'), area('protect', p?.protect.join('\n'), 'tests/**\n**/*.test.ts'), t('A matching change fails verification. One relative glob per line.', '匹配文件被修改则验收失败。每行一条相对路径匹配规则。'))}
@@ -122,6 +123,7 @@ export function compose(s) {
         )
         .join('')}</div>
       <p class="note">${usable.length ? t('Choose up to four profiles. Each runs in a separate copy.', '最多同时选择四个配置，每个方案独立执行。') : t('Configure a gateway or install an agent CLI, then relaunch.', '请配置网关，或安装代理命令行后重新启动。')}</p>
+      ${projectNotes(p)}
       <div id="build-options">
       ${check(p.verify.join('\n'), true)}
       <details class="config"><summary>${t('Retry policy & limits', '重试与限制')}${icon('chevron-down', 14)}</summary>
@@ -139,25 +141,36 @@ export function compose(s) {
     </form></div></div>`
 }
 
-export function followForm(s, r, checkOnly = false, notes = []) {
-  const plan = r.mode === 'plan'
+export function followForm(s, r, checkOnly = false, opts) {
+  const project = s.projects.find((p) => p.id === r.projectId)
+  const checkpoint =
+    attrs('id', r.id) + ' ' + attrs('hash', r.change?.hash || '') + ' ' + attrs('round', r.round)
+  if (checkOnly)
+    return modal(
+      t('Verify the current patch', '验收当前补丁'),
+      `<form data-form="check" class="form" ${checkpoint}>
+    ${check(r.verify.join('\n'))}
+    <div class="form-end">${cancel()}${go(t('Verify', '开始验收'), 'play')}</div>
+    </form>`,
+    )
+  if (opts.round !== r.round || opts.hash !== (r.change?.hash || ''))
+    throw Error(t('The copy changed. Open it again.', '副本已变化，请重新打开。'))
   modal(
-    checkOnly ? t('Verify the current patch', '验收当前补丁') : t('Continue in this copy', '在当前副本继续'),
-    `
-    <form data-form="${checkOnly ? 'check' : 'continue'}" class="form">
-      ${revision(s)}
-      ${
-        checkOnly
-          ? ''
-          : `<p class="note">${t('The next agent receives this copy, the goal, recent replies and any failed checks.', '下一位代理将接手当前副本、原目标、最近的回复与失败摘要。')}</p>
-      ${label(t('Next instruction', '补充要求'), area('note', r.undelivered || '', plan ? t('Implement the plan.', '按计划实施。') : t('Refine the solution or fix the failed check…', '补充要求，或直接重试…'), 'autofocus maxlength="8000"'))}
-      ${notePicker(notes)}
-      <div class="row">${label(t('Agent', '执行代理'), select('profile', agents(s), preferred(s, r.profile)))}${label(t('Max rounds', '最多轮次'), rounds(r.rounds))}</div>
-      ${label(t('After failure', '失败后接力'), select('fallback', fallback(s), nextAgent(s, r.fallback)))}`
-      }
-      ${checkOnly ? '' : focus(r)}
-      ${check(r.verify.join('\n'))}
-      <div class="form-end">${cancel()}${go(checkOnly ? t('Verify', '开始验收') : t('Continue', '继续执行'), 'play')}</div>
+    t('Continue in this copy', '在当前副本继续'),
+    `<form data-form="continue" class="form brief-form" ${checkpoint}>
+    ${revision(s)}
+    <div data-draft>
+    ${label(t('Next instruction', '补充要求'), area('note', r.undelivered || '', r.mode === 'plan' ? t('Implement the plan.', '按计划实施。') : t('What should change?', '接下来需要解决什么？'), 'autofocus maxlength="8000"'))}
+    ${label(t('Who takes over', '交给谁'), select('profile', agents(s), preferred(s, r.profile)))}
+    ${inclusions(project, r, opts)}
+    <details class="config"><summary>${t('Scope, checks and retry policy', '修改范围、验收与重试')}${icon('chevron-down', 14)}</summary>
+      ${focus(r)}${check(r.verify.join('\n'))}
+      <div class="row">${label(t('Max rounds', '最多轮次'), rounds(r.rounds))}
+      ${label(t('After failure', '失败后接力'), select('fallback', fallback(s), nextAgent(s, r.fallback)))}</div>
+    </details>
+    </div>
+    <div data-preview hidden></div>
+    <div class="form-end">${cancel()}${action('edit-brief', '', t('Edit', '返回修改'), 'hidden')}${go(t('Preview handoff', '预览交接'), 'arrow-right')}</div>
     </form>`,
   )
 }
@@ -419,11 +432,11 @@ export function queueForm(s, r) {
   modal(
     t('After this round', '本轮验收后继续'),
     `
-    <form data-form="enqueue" class="form">
+    <form data-form="enqueue" class="form" data-id="${r.id}">
       ${revision(s)}
       ${label(t('Next instruction', '下一条指令'), area('note', r.next?.note || '', t('What should happen next?', '下一步需要做什么？'), 'required autofocus maxlength="8000"'))}
       ${label(t('Agent', '接力代理'), select('profile', agents(s), preferred(s, r.next?.profile || r.profile)))}
-      <p class="note">${t('This adds a turn on the same copy, even if this round passes. The next agent receives the changes and any failed check.', '即使本轮通过，也会在当前副本继续一轮。下一位代理将收到已有改动和失败摘要。')}</p>
+      <p class="note">${t('Adds a turn on this copy even if checks pass. Switching agents starts with the goal, the copy and your instruction. To choose excerpts, wait for completion.', '即使本轮通过，也会在副本中继续。换人时保留目标、副本和这条指令。若要挑选摘录，可等本轮结束再接力。')}</p>
       <div class="form-end">${cancel()}${go(t('Queue', '加入队列'), 'plus')}</div>
     </form>`,
   )

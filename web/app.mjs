@@ -1,3 +1,4 @@
+import { editBrief, saveNote, submitBrief } from './handoff.mjs'
 import { pendingGoal, appendGoal, dropGoal, reportChecks } from './bridge.mjs'
 import { reviewFiles } from './review.mjs'
 import {
@@ -97,6 +98,7 @@ function stashDraft(form) {
   const saved = {
     ...Object.fromEntries(fields),
     profiles: fields.getAll('profiles'),
+    lessons: fields.getAll('lesson'),
     skills: s.contexts[id] || [],
     skillRevision: s.revisions[id],
     limits: form.querySelector('details.config')?.open,
@@ -127,6 +129,8 @@ function restoreDraft(id) {
     node.value = saved[name]
   }
   form.elements.goal.value = s.drafts[id] || ''
+  for (const note of form.querySelectorAll('[name=lesson]'))
+    note.checked = !!saved.lessons?.includes(note.value)
   const boxes = [...form.querySelectorAll('input[name=profiles]')]
   for (const box of boxes) box.checked = !box.disabled && saved.profiles.includes(box.value)
   form.querySelector('details.config').open = !!saved.limits
@@ -204,7 +208,7 @@ function draw(rebuild = false) {
       ':' +
       s.seed?.hash +
       ':' +
-      s.projects.map((p) => p.id + p.name).join()
+      s.projects.map((p) => p.id + p.name + (p.lessons || []).map((n) => n.id).join()).join()
     if (rebuild || s.viewed !== key) {
       el('main').innerHTML = s.projects.length ? compose(s) : welcome(s)
       restoreDraft(s.project)
@@ -708,8 +712,6 @@ async function handle(button) {
     case 'resolve-note':
     case 'remove-note':
       return files.change(r, button.dataset)
-    case 'include-note':
-      return files.include(r, button)
     case 'save-edit':
       await files.save(r)
       break
@@ -718,9 +720,29 @@ async function handle(button) {
     case 'dequeue':
       await api('enqueue', { id: r.id, cancel: true })
       break
+    case 'edit-brief':
+      return editBrief(button.form)
+    case 'remember':
+      return saveNote(r)
+    case 'forget-lesson': {
+      const p = button.dataset.project
+      await api('forget-lesson', { project: p, note: id })
+      button.closest('.saved-note').remove()
+      if (!sheet.querySelector('.saved-note')) sheet.querySelector('.brief-group')?.remove()
+      toast(t('Project note removed', '已移除项目经验'))
+      return refresh()
+    }
+    case 'prepare-copy':
+      await api('prepare-copy', { id: r.id })
+      break
     case 'continue':
     case 'check':
-      return followForm(s, r, act === 'check', act === 'continue' ? await files.list(r) : [])
+      return followForm(
+        s,
+        r,
+        act === 'check',
+        act === 'continue' ? await api('handoff-options', { id: r.id }) : null,
+      )
     case 'approve':
     case 'decline':
       await api('decision', { request: r.approval.id, allow: act === 'approve' })
@@ -873,6 +895,7 @@ async function submit(form) {
     const [id] = await api('start', {
       ...values,
       profiles,
+      lessons: new FormData(form).getAll('lesson'),
       skills: s.contexts[s.project],
       skillRevision: s.revisions[s.project],
       project: s.project,
@@ -899,8 +922,26 @@ async function submit(form) {
     sheet.close()
     return
   }
-  if (name === 'check' || name === 'continue' || name === 'enqueue') {
-    await api(name, { ...values, mode: 'build', id: s.current })
+  if (name === 'remember') {
+    await api(name, { id: form.dataset.id, hash: form.dataset.hash, text: values.text })
+    sheet.close()
+    toast(t('Saved. Choose it in your next task.', '已保存。新任务中可勾选这条经验。'))
+    return refresh()
+  }
+  if (name === 'continue') {
+    if (await submitBrief(api, form, values)) {
+      sheet.close()
+      return refresh()
+    }
+    return
+  }
+  if (name === 'check' || name === 'enqueue') {
+    await api(name, {
+      ...values,
+      mode: 'build',
+      id: form.dataset.id || s.current,
+      ...(name === 'check' ? { hash: form.dataset.hash, round: Number(form.dataset.round) } : {}),
+    })
     sheet.close()
     return refresh()
   }

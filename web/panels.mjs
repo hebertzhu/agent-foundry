@@ -142,6 +142,105 @@ function ticket(r) {
   </div>`
 }
 
+function verdict(s, r) {
+  if (active(r.status) || r.sample) return ''
+  const siblings = s.runs.filter((x) => x.group === r.group && x.base === r.base && x.id !== r.id)
+  const other = siblings.find((x) => x.status === 'passed' && x.change?.count && x.verified === x.change.hash)
+  const elsewhere = s.runs.find((x) => x.id !== r.id && x.projectId === r.projectId && x.appliedHash)
+  const checks = r.checks.filter((c) => c.kind === 'check' && c.round === r.round)
+  const latest = checks.at(-1)
+  const passed = checks.filter((c) => !c.code).length
+  const failed = (r.error || '') + ' ' + (r.warning || '')
+  const accepted = r.status === 'passed' && r.verified === r.change?.hash
+  let message =
+    {
+      passed: elsewhere
+        ? t(
+            'Another patch is in the project. Commit or undo it before using this one.',
+            '原项目已有一份改动。先提交或撤回，再决定是否采用这份。',
+          )
+        : t(
+            'Checks passed. Review the diff before applying.',
+            '验收通过。先审阅差异，再决定是否写入原项目。',
+          ),
+      unchanged: r.verified
+        ? t(
+            'The existing files passed. There is no patch to apply.',
+            '现有文件通过了验收，没有新补丁可采用。',
+          )
+        : t(
+            'No files changed. Check the goal or add an example before retrying.',
+            '文件没有变化。请核对目标或补充例子后再继续。',
+          ),
+      unverified: t(
+        'Run your checks on this version before applying it.',
+        '这份改动还没有有效的验收结果。先运行验收。',
+      ),
+      stopped: t(
+        'Stopped. Inspect any partial work before continuing.',
+        '已停止。继续前可检查副本里的改动。',
+      ),
+      failed: t(
+        'The checks failed. Review the failing step or hand it off.',
+        '验收未通过。可查看出错步骤，或交给下一位继续修。',
+      ),
+      planned: t(
+        'The plan is ready. Choose what to carry into implementation.',
+        '计划已就绪。选择要带到实施阶段的内容。',
+      ),
+      error: t(
+        'The run ended early. Review the issue and continue from this copy.',
+        '执行提前结束。查看原因后可以从这份副本继续。',
+      ),
+      interrupted: t(
+        'The last run was interrupted. Recheck partial work before resuming.',
+        '上次执行中断。可先检查已保留的改动，再决定是否继续。',
+      ),
+      applied: t(
+        'The change is in your project. You can undo it until the project changes.',
+        '已写入原项目。原项目未发生其他变化时可以撤回。',
+      ),
+      archived: t('Archived after a project commit.', '原项目提交后已归档。'),
+    }[r.status] || ''
+  if (!r.prepared)
+    message = t(
+      'The copy is not ready. Run setup again without sending anything to a model.',
+      '副本还未准备好。先重新准备，这一步不发送模型请求。',
+    )
+  else if (!accepted && !r.appliedHash) {
+    if (/output limit|token limit/i.test(failed))
+      message = t(
+        'The model ran out of output. Narrow the task or switch models.',
+        '模型用完了输出额度。可以缩小任务范围，或换个模型接手。',
+      )
+    if (/Verification changed the patch/.test(failed))
+      message = t(
+        'A check rewrote the files. Inspect those changes and run it again.',
+        '验收命令修改了文件。请核对生成的改动并重新验收。',
+      )
+    if (/Protected files changed|Changes outside/.test(failed))
+      message = t(
+        'The patch went beyond the allowed files. Fix the scope before retrying.',
+        '改动超出了允许的文件范围。请先处理这些改动。',
+      )
+  }
+  const switched = r.history.findLast((h) => h.handoff)?.handoff
+  const summary = latest?.counts
+    ? totals(latest.counts)
+    : latest?.code
+      ? t('Failed command · ', '失败命令 · ') + latest.command
+      : passed
+        ? t(passed + ' checks passed', passed + ' 条验收命令通过')
+        : ''
+  return `<div class="verdict">
+ <div><strong>${esc(message)}</strong>
+ ${summary ? `<small>${esc(summary)} · ${t('Round ', '第 ')}${r.round}${t('', ' 轮')}</small>` : ''}
+ ${switched ? `<small>${t('Handoff', '最近接力')} · ${esc(switched.from)} → ${esc(switched.to)}${switched.excerpts ? ' · ' + switched.excerpts + ' ' + t('excerpts', '段摘录') : ''}${switched.notes ? ' · ' + switched.notes + ' ' + t('notes', '条批注') : ''}</small>` : ''}</div>
+ ${!accepted && !r.appliedHash && other ? action('select', 'arrow-right', t('Review verified ', '查看已通过的方案 ') + String.fromCharCode(64 + other.lane), idOf(other), 'subtle') : ''}
+ ${(accepted || r.status === 'applied') && !r.replay ? action('remember', 'plus', t('Keep a project note', '保存项目经验'), '', 'subtle') : ''}
+ </div>`
+}
+
 export function task(s, r) {
   const total = count(r),
     busy = active(r.status)
@@ -183,7 +282,7 @@ export function task(s, r) {
     ${stateIcon(r.status, 16)}<span class="cut">${esc(r.draft || (progress?.type === 'tool' ? progress.text : names[r.status]))}</span></div>`
       : ''
   const decision = r.approval
-    ? `<div class="approval"><h3>${t('Allow this tool once?', '仅本次允许此工具？')}</h3><pre>${esc(r.approval.title)}</pre>
+    ? `<div class="approval"><h3>${t('Allow this tool once?', '仅本次允许此工具？')}</h3><pre tabindex="0">${esc(r.approval.title)}</pre>
     ${action('decline', 'x', t('Decline', '拒绝'))} ${action('approve', 'check', t('Allow once', '允许一次'), '', 'accent')}</div>`
     : ''
   const pending = r.next
@@ -195,10 +294,10 @@ export function task(s, r) {
     <div class="result-row">${badge(r.status)}${total ? `<button class="link" data-act="tab" data-tab="diff">${total} ${t('files changed', '个文件改动')} ${changes(r.change)}</button>` : ''}
     <span class="meta">${duration(r)}</span></div>
     ${r.warning ? `<p class="notice">${t('Agent stopped early.', '代理提前停止。')} ${esc(r.warning)}</p>` : ''}
-    ${r.error && r.status !== 'error' ? `<pre class="failure">${esc(r.sample ? t('The next fan still has no ticket. Try the verified option.', '第一位观众没有拿到票。请试试已通过验收的方案。') : r.error.slice(-1000))}</pre>` : ''}
-    ${r.status === 'passed' ? `<p>${r.sample ? t('Apply the verified change to the example. The ticket will go to Mia.', '采用通过验证的方案，小米就能补位。改动只影响示例。') : t('All selected checks passed. Review the patch before applying it.', '所选检查全部通过。请先审阅补丁，再决定是否采用。')}</p>` : ''}
-    ${r.status === 'unverified' ? `<p>${t('Set a check before applying. Export is available now.', '采用前请设置检查命令。也可直接导出补丁。')}</p>` : ''}
-    ${r.status === 'applied' ? `<p>${t('Applied to your working tree. The changes are unstaged.', '已写入原项目工作区，尚未暂存和提交。')}</p>` : ''}
+    ${r.error && !events.some((e) => e.type === 'error' && e.text === r.error) ? `<pre tabindex="0" class="failure">${esc(r.sample ? t('The next fan still has no ticket. Try the verified option.', '第一位观众没有拿到票。请试试已通过验收的方案。') : r.error.slice(-1000))}</pre>` : ''}
+    ${r.sample && r.status === 'passed' ? `<p>${r.sample ? t('Apply the verified change to the example. The ticket will go to Mia.', '采用通过验证的方案，小米就能补位。改动只影响示例。') : t('All selected checks passed. Review the patch before applying it.', '所选检查全部通过。请先审阅补丁，再决定是否采用。')}</p>` : ''}
+    ${r.sample && r.status === 'unverified' ? `<p>${t('Set a check before applying. Export is available now.', '采用前请设置检查命令。也可直接导出补丁。')}</p>` : ''}
+    ${r.sample && r.status === 'applied' ? `<p>${t('Applied to your working tree. The changes are unstaged.', '已写入原项目工作区，尚未暂存和提交。')}</p>` : ''}
   </div>`
   return `<div class="session" data-scroll="session-${r.id}"><div class="session-inner">
     <div class="kicker">${icon('git-branch', 14)}${esc(r.branch || 'HEAD')}<span>·</span><code>${esc(r.base.slice(0, 8))}</code>
@@ -207,7 +306,7 @@ export function task(s, r) {
     <h1>${esc(r.title)}</h1>
     ${r.goal !== r.title ? `<p class="goal">${esc(r.goal)}</p>` : ''}
     ${r.replay ? `<p class="notice">${t('Rechecking saved patches in local copies. Each result comes from the tests running now. No model calls.', '在本地副本中重新运行检查。下方显示这次复验的实际结果，全程不会调用模型。')}</p>` : ''}
-    ${ticket(r)}${lanes(s, r)}
+    ${ticket(r)}${lanes(s, r)}${verdict(s, r)}
     <div class="timeline">${sections.join('')}${latest}${decision}${pending}${result}</div>
   </div></div>`
 }
@@ -228,7 +327,7 @@ export function toolbar(r) {
       ${
         busy
           ? action('stop', 'square', t('Stop', '停止'), '', 'danger') +
-            (!r.sample && r.action !== 'verify' && r.status !== 'stopping'
+            (!r.sample && r.action === 'build' && r.status !== 'stopping'
               ? action(
                   'queue',
                   'message-square-plus',
@@ -237,17 +336,19 @@ export function toolbar(r) {
               : '')
           : r.appliedHash
             ? ''
-            : r.sample
-              ? action('compare', 'git-compare', t('Compare', '对比方案'))
-              : action(
-                  'continue',
-                  'message-square-plus',
-                  r.mode === 'plan'
-                    ? t('Implement plan', '开始实施')
-                    : t('Continue or hand off', '继续或接力'),
-                  '',
-                  canApply ? '' : 'accent',
-                )
+            : !r.prepared && !r.sample
+              ? action('prepare-copy', 'refresh-cw', t('Prepare copy', '重新准备副本'), '', 'accent')
+              : r.sample
+                ? action('compare', 'git-compare', t('Compare', '对比方案'))
+                : action(
+                    'continue',
+                    'message-square-plus',
+                    r.mode === 'plan'
+                      ? t('Implement plan', '开始实施')
+                      : t('Continue or hand off', '继续或接力'),
+                    '',
+                    canApply ? '' : 'accent',
+                  )
       }
       ${!busy && !r.sample && !r.appliedHash && canApply ? small('check', 'refresh-cw', t('Recheck', '重新验收')) : ''}
     </div>
@@ -355,7 +456,7 @@ function checks(r) {
               const lines = sample ? v.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL)/.test(l)) : []
               return `<details class="check-record" id="check-${r.id}-${entries.length - i}" ${i === 0 ? 'open' : ''}>
         <summary>${stateIcon(v.code ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
-        ${sample ? lines.map((l, j) => `<div class="case">${stateIcon(l.startsWith('PASS') ? 'passed' : 'failed')}${esc([t('First fan gets the ticket', '队首观众拿到票'), t('No duplicate entries', '每人只能排一次'), t('Empty line releases the seat', '无人候补时释放座位')][j])}</div>`).join('') : `<pre>${esc(v.output || 'exit ' + v.code)}</pre>`}
+        ${sample ? lines.map((l, j) => `<div class="case">${stateIcon(l.startsWith('PASS') ? 'passed' : 'failed')}${esc([t('First fan gets the ticket', '队首观众拿到票'), t('No duplicate entries', '每人只能排一次'), t('Empty line releases the seat', '无人候补时释放座位')][j])}</div>`).join('') : `<pre tabindex="0">${esc(v.output || 'exit ' + v.code)}</pre>`}
       </details>`
             })
             .join('')
@@ -390,7 +491,7 @@ export function review(s, r) {
       .reverse()
       .map(
         (e) =>
-          `<div><span><b>${esc(eventLabels[e.type] || e.type)}</b>${clock(e.at)}</span><pre>${esc(e.text)}</pre></div>`,
+          `<div><span><b>${esc(eventLabels[e.type] || e.type)}</b>${clock(e.at)}</span><pre tabindex="0">${esc(e.text)}</pre></div>`,
       )
       .join('')}</div>`
   else body = checks(r)

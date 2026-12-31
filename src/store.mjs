@@ -214,6 +214,9 @@ export class Store {
       next,
       undelivered,
       lineNotes,
+      lessons,
+      scope,
+      scopeStart,
       ...rest
     } = run
     const last = checks.findLast((c) => c.kind === 'check')

@@ -1,3 +1,4 @@
+import { pickContext } from './brief.mjs'
 import { findLines, lineNotes, changeNote } from './review.mjs'
 import { toolSetup, useTool } from './tools.mjs'
 import { publicPlan } from './plan.mjs'
@@ -68,7 +69,7 @@ const mime = {
 
 async function route(w, name, data) {
   if (
-    ['flow-create', 'flow-resume', 'flow-preview', 'start', 'continue'].includes(name) ||
+    ['flow-create', 'flow-resume', 'flow-preview', 'start', 'continue', 'continue-preview'].includes(name) ||
     (name === 'enqueue' && !data.cancel) ||
     (['probe', 'models', 'profile'].includes(name) && data.id)
   )
@@ -163,6 +164,8 @@ async function route(w, name, data) {
       return w.project(data)
     case 'purge':
       return w.purge(data.id)
+    case 'forget-lesson':
+      return w.updateLessons(data.project, (notes) => notes.filter((n) => n.id !== data.note))
     case 'forget':
       return w.forget(data.id)
     case 'profile':
@@ -210,6 +213,14 @@ async function route(w, name, data) {
       return w.cancel(run)
     case 'enqueue':
       return w.enqueue(run, data)
+    case 'remember':
+      return w.remember(run, data)
+    case 'prepare-copy':
+      return w.prepareCopy(run)
+    case 'handoff-options':
+      return w.locked(run, () => pickContext(w, run))
+    case 'continue-preview':
+      return w.resume(run, data, false, true)
     case 'continue':
       return w.resume(run, data)
     case 'check':

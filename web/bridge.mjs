@@ -54,7 +54,17 @@ export function reportChecks(r) {
   const check = checked
     ? t('Checks passed for this exact patch.', '该版本补丁已通过所选验收。')
     : t('No passing checks for this patch.', '当前补丁没有通过验收的记录。')
-  const body = [r.title, result + ' · ' + label, check, files].join('\n')
+  const attempts = r.history.filter((h) => h.agent !== 'Check')
+  const lastHandoff = attempts.findLast((h) => h.handoff)?.handoff
+  const recovery = lastHandoff
+    ? t('Last handoff', '最近接力') + ' · ' + lastHandoff.from + ' → ' + lastHandoff.to
+    : ''
+  const info = r.checks.filter((c) => c.kind === 'check' && c.round === r.round)
+  const recent = info.at(-1)?.counts
+  const counts = recent
+    ? t('Tests passed', '测试通过') + ' · ' + recent.passed + '/' + (recent.passed + recent.failed)
+    : ''
+  const body = [r.title, result + ' · ' + label, check, counts, files, recovery].filter(Boolean).join('\n')
   const details = r.checks
     .filter((c) => c.kind === 'check')
     .map((c) => {
@@ -69,6 +79,18 @@ export function reportChecks(r) {
     new Date().toISOString(),
     'Base · ' + r.base,
     r.change?.hash ? 'Patch · ' + r.change.hash : '',
+    ...attempts
+      .slice(-24)
+      .map((h) =>
+        [
+          t('Round ', '第 ') + h.round + t('', ' 轮'),
+          h.agent,
+          names[h.status] || h.status,
+          h.interrupted ? t('Early stop', '提前停止') : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      ),
     ...details,
   ]
     .filter(Boolean)

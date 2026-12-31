@@ -2041,14 +2041,6 @@ dialog .toast {
 .line-note.resolved span {
   text-decoration: line-through;
 }
-.note-picker summary {
-  font-size: 13px;
-  color: var(--signal);
-  cursor: pointer;
-}
-.note-picker p {
-  margin-top: 6px;
-}
 .review-tabs {
   padding: 0 8px;
 }
@@ -2090,4 +2082,203 @@ dialog .toast {
 }
 .task-transfer button {
   margin-right: 6px;
+}
+
+/* Code review and handoff */
+.verdict,
+.brief-group,
+.include,
+.brief-route,
+.pick-hunk {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.verdict,
+.brief-route,
+.saved-note {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.verdict {
+  padding: 15px 16px;
+  margin: 18px 0 12px;
+  background: var(--panel);
+  flex-wrap: wrap;
+  border-left: 3px solid var(--accent);
+}
+.verdict > div,
+.saved-note > div,
+.brief-route > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.verdict strong {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.6;
+}
+.verdict small,
+.saved-note small,
+.brief-route small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.55;
+  font-size: 12px;
+}
+.brief-form [data-draft],
+.send-preview,
+.include {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.brief-form [data-draft][hidden] {
+  display: none;
+}
+.send-preview {
+  outline: none;
+}
+.send-preview p,
+.send-preview h3,
+.include p {
+  margin: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.include {
+  padding: 14px;
+  gap: 9px;
+  background: var(--inner);
+}
+.include > .note {
+  margin-top: -5px;
+}
+.form label.carry {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  line-height: 1.5;
+  color: var(--fine);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 6px 0;
+}
+.form label.carry > span {
+  font-weight: 400;
+  font-size: 13px;
+  color: inherit;
+}
+.carry input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  margin: 2px 0;
+}
+.brief-route {
+  padding: 12px 14px;
+  background: var(--panel);
+}
+.brief-route > span {
+  color: var(--accent);
+  font-size: 12px;
+}
+.brief-group,
+.pick-hunk {
+  padding: 0 12px;
+  background: var(--base);
+  overflow-wrap: anywhere;
+}
+.brief-group[open],
+.pick-hunk[open] {
+  padding-bottom: 12px;
+}
+.brief-group summary,
+.pick-hunk summary {
+  padding: 11px 0;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1.55;
+}
+.saved-note {
+  padding: 8px 0;
+}
+.saved-note + .saved-note {
+  border-top: 1px solid var(--line);
+}
+.pick-hunk {
+  margin-top: 10px;
+  background: var(--inner);
+}
+.pick-hunk-list,
+.send-preview pre {
+  font: 12px/1.7 var(--mono);
+  overflow: auto;
+  max-height: 30vh;
+  background: var(--side);
+  padding: 10px;
+  border-radius: 8px;
+}
+.send-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fine);
+  margin: 0;
+}
+.send-preview pre + pre {
+  margin-top: 8px;
+}
+.pick-hunk-list > div {
+  display: flex;
+  white-space: pre;
+  gap: 12px;
+}
+.pick-hunk-list b {
+  min-width: 3ch;
+  text-align: right;
+}
+.hunk-lineno {
+  min-width: 9ch;
+  color: var(--muted);
+  text-align: right;
+}
+.hunk-range {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0 0;
+}
+.hunk-range input[type='number'] {
+  max-width: 78px;
+}
+.hunk-range label.carry {
+  margin-right: auto;
+}
+.brief-form .form-end {
+  position: sticky;
+  bottom: -20px;
+  box-shadow: 0 24px var(--inner);
+  background: var(--inner);
+  padding: 12px 0 2px;
+  flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+  .hunk-range .carry {
+    width: 100%;
+  }
+  .brief-form .form-end .btn {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .verdict > div {
+    flex-basis: 100%;
+  }
 }

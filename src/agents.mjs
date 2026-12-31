@@ -177,12 +177,14 @@ export async function runCli({
         if (e.type === 'message_end' && e.message?.role === 'assistant') {
           content(e.message.content, publish)
           usage(e.message.usage)
-          if (['error', 'aborted'].includes(e.message.stopReason))
-            failure = e.message.errorMessage || e.message.stopReason
-          else {
-            completed = true
-            failure = null
-          }
+          const reason = e.message.stopReason
+          completed = reason === 'stop'
+          failure =
+            reason === 'length'
+              ? 'Pi reached the model output limit. Continue in this copy with a narrower goal.'
+              : completed
+                ? null
+                : e.message.errorMessage || reason || 'Incomplete Pi turn'
         }
       }
     },

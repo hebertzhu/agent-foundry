@@ -4,7 +4,7 @@ const jump = (n) => [attrs('name', n.name), attrs('line', n.line), attrs('hash',
 const lineLabel = (n) => t('Line ' + n, '第 ' + n + ' 行')
 const noteButton = (n) =>
   `<button type="button" class="jump-note" data-act="read" ${jump(n)} ${n.missing ? 'disabled' : ''}><strong>${esc(n.name)} · ${lineLabel(n.line)}</strong><span>${esc(n.text)}</span></button>`
-export function noteList(notes, mode = 'list') {
+function noteList(notes) {
   return notes
     .map((n) => {
       const key = attrs('note', n.id)
@@ -15,18 +15,11 @@ export function noteList(notes, mode = 'list') {
           : n.resolved
             ? t('Resolved', '已解决')
             : ''
-      return `<div class="line-note ${n.resolved ? 'resolved' : ''}"><div>${mode === 'pick' ? `<strong>${esc(n.name)} · ${lineLabel(n.line)}</strong><span>${esc(n.text)}</span>` : noteButton(n)}${status ? `<small class="${n.stale ? 'hot' : ''}">${status}</small>` : ''}</div>
- ${mode === 'pick' ? (n.stale ? '' : action('include-note', 'plus', t('Insert', '加入要求'), key)) : `${small('resolve-note', n.resolved ? 'rotate-ccw' : 'check', n.resolved ? t('Reopen', '重新打开') : t('Resolve', '标为解决'), key + ' ' + attrs('resolved', n.resolved))}${small('remove-note', 'trash-2', t('Delete note', '删除批注'), key)}`}</div>`
+      return `<div class="line-note ${n.resolved ? 'resolved' : ''}"><div>${noteButton(n)}${status ? `<small class="${n.stale ? 'hot' : ''}">${status}</small>` : ''}</div>
+ ${small('resolve-note', n.resolved ? 'rotate-ccw' : 'check', n.resolved ? t('Reopen', '重新打开') : t('Resolve', '标为解决'), key + ' ' + attrs('resolved', n.resolved))}${small('remove-note', 'trash-2', t('Delete note', '删除批注'), key)}</div>`
     })
     .join('')
 }
-export function notePicker(notes) {
-  const open = notes.filter((n) => !n.resolved)
-  return open.length
-    ? `<details class="note-picker"><summary>${t('Insert selected line notes', '按需加入行批注')} · ${open.length}</summary><p class="note">${t('Only text added to the instruction is sent. Recheck changed files first.', '只发送写进补充要求的批注。文件已变更的请先核对。')}</p>${noteList(open, 'pick')}</details>`
-    : ''
-}
-
 export function reviewFiles(state, api, showError) {
   const sheet = el('sheet')
   let scope,
@@ -240,20 +233,6 @@ export function reviewFiles(state, api, showError) {
     renderNotes(notes)
     if (op === 'add') toast(t('Note saved locally', '批注已保存到本机'))
   }
-  async function include(r, button) {
-    const n = (await api('line-notes', { id: r.id })).find((x) => x.id === button.dataset.note)
-    if (!button.isConnected) return
-    if (!n || n.stale || n.resolved)
-      throw new Error(t('This note is out of date. Reopen the review.', '批注状态已变化，请重新查看。'))
-    const field = button.form.elements.note
-    const next = [field.value.trim(), n.name + ':' + n.line + ' — ' + n.text].filter(Boolean).join('\n')
-    if (next.length > 8000) throw new Error(t('Shorten the instruction first.', '请先精简补充要求。'))
-    field.value = next
-    field.focus()
-    field.setSelectionRange(next.length, next.length)
-    button.disabled = true
-    button.textContent = t('Inserted', '已加入')
-  }
   async function save(r) {
     if (!activeEditor() || editing.id !== r.id) return
     const text = value()
@@ -266,5 +245,5 @@ export function reviewFiles(state, api, showError) {
     renderNotes(await api('line-notes', { id: r.id }))
     toast(t('Saved to this copy. Run checks again.', '已保存到当前副本，请重新验收。'))
   }
-  return { browse, open, all, list, change, save, leave, include }
+  return { browse, open, all, change, save, leave }
 }

@@ -1,3 +1,5 @@
+import { planHandoff, selectedLessons } from './brief.mjs'
+import { snapshot } from './git.mjs'
 import { receipt, classify } from './routing.mjs'
 import { generate } from './connections.mjs'
 import { Jobs } from './jobs.mjs'
@@ -344,6 +346,11 @@ export class Workbench extends Harness {
     }
     // Do not yield between the last destination check and registering the active runs.
     if (!sample && !record) this.checkRoutes(revision)
+    const lessons = selectedLessons(project, data.lessons)
+    ensure(
+      this.config.projects.includes(project) && !this.purging.has(project.id),
+      'Project changed. Reopen it.',
+    )
     const runs = []
     for (const [index, agent] of profiles.entries()) {
       const run = {
@@ -369,6 +376,7 @@ export class Workbench extends Harness {
         protect: record ? [] : [...project.protect],
         instructions: [project.instructions, skills].filter(Boolean).join('\n\n'),
         skills: data.skills || [],
+        lessons,
         createdAt: now(),
         elapsed: 0,
         usage: { input: 0, output: 0, cached: 0 },
@@ -425,7 +433,7 @@ export class Workbench extends Harness {
 
   enqueue(run, data) {
     ensure(
-      !run.sample && active.has(run.status) && run.action !== 'verify' && run.status !== 'stopping',
+      !run.sample && active.has(run.status) && run.action === 'build' && run.status !== 'stopping',
       'No active agent',
     )
     if (data.cancel) delete run.next
@@ -436,31 +444,114 @@ export class Workbench extends Harness {
     this.persist(run)
   }
 
-  async resume(run, data, verifyOnly = false) {
+  async prepareCopy(run) {
+    return this.locked(run, async () => {
+      ensure(!run.appliedHash && !run.sample && !run.prepared, 'This copy is already prepared or read-only')
+      this.schedule(run, 'prepare')
+      return run.id
+    })
+  }
+
+  async resume(run, data, verifyOnly = false, preview = false) {
     return this.locked(run, async () => {
       ensure(!run.appliedHash, 'Undo the applied patch or start a new candidate')
-      if (!verifyOnly) {
-        ensure(!run.sample, 'Start a new sample pair')
-        const agent = getProfile(this.profiles(), data.profile ?? run.profile)
-        delete run.replay
-        const note = field(data.note, 8000)
-        if (note) {
-          run.messages.push({ role: 'user', text: note })
-          delete run.undelivered
-        }
-        this.event(run, 'user', note || agent.name)
-        run.feedback = run.error || ''
-        run.profile = agent.id
-        run.agent = agent.name
-        run.fallback = data.fallback ? getProfile(this.profiles(), data.fallback).id : ''
-        run.rounds = integer(data.rounds, 1, 6, run.rounds)
-        if (data.mode === 'build') run.mode = 'build'
+      const focus = data.focus == null ? run.focus || [] : focusFiles(data.focus)
+      const verify = data.verify == null ? run.verify : commands(data.verify)
+      ensure(!this.closing && !this.jobs.has(run.id), 'This candidate is busy')
+      if (verifyOnly) {
+        ensure(verify.length && run.mode !== 'plan', 'Provide a verification command')
+        if (data.hash != null)
+          ensure(
+            data.hash === (run.change?.hash || '') && data.round === run.round,
+            'This copy has changed. Reopen the check. / 副本已变化，请重新打开验收。',
+          )
+        Object.assign(run, { focus, verify })
+        this.schedule(run, 'verify')
+        return run.id
       }
-      if (data.focus != null) run.focus = focusFiles(data.focus)
-      if (data.verify != null) run.verify = commands(data.verify)
-      if (verifyOnly) ensure(run.verify.length && run.mode !== 'plan', 'Provide a verification command')
-      this.schedule(run, verifyOnly ? 'verify' : 'build')
+      ensure(!run.sample, 'Start a new sample pair')
+      const agent = getProfile(this.profiles(), data.profile ?? run.profile)
+      const fallback = data.fallback ? getProfile(this.profiles(), data.fallback) : null
+      const rounds = integer(data.rounds, 1, 6, run.rounds)
+      const project = this.config.projects.find((p) => p.id === run.projectId)
+      const desired = {
+        focus,
+        verify,
+        profile: agent.id,
+        agent: agent.name,
+        fallback: rounds > 1 && fallback && fallback.id !== agent.id ? fallback.id : '',
+        rounds,
+        mode: 'build',
+        lessons: selectedLessons(project, data.lessons),
+      }
+      this.checkRoutes(data.routeRevision)
+      const packet = await planHandoff(this, run, data, desired, agent, fallback)
+      this.checkRoutes(data.routeRevision)
+      ensure(this.config.projects.includes(project), 'Project notes changed / 请重新核对项目经验')
+      if (preview) return packet.public
+      ensure(
+        packet.public.ticket === data.ticket,
+        'Preview this handoff again. / 交接内容已变化，请重新预览。',
+      )
+      ensure(!this.closing && !this.jobs.has(run.id), 'This candidate is busy')
+      // Nothing above this line writes to the run. Keep the initial source and prompt in memory only.
+      const { note, dispatch } = packet
+      const scope = randomUUID()
+      Object.assign(run, desired, { scope, scopeStart: run.round })
+      delete run.replay
+      delete run.feedback
+      if (note) {
+        run.messages.push({ role: 'user', text: note, scope })
+        delete run.undelivered
+      }
+      this.event(run, 'user', note || agent.name)
+      this.schedule(run, 'build', dispatch)
       return run.id
+    })
+  }
+
+  async remember(run, data) {
+    return this.locked(run, async () => {
+      const hash = run.change?.hash
+      ensure(
+        !run.replay &&
+          !run.sample &&
+          hash &&
+          data.hash === hash &&
+          run.verified === hash &&
+          ['passed', 'applied', 'archived'].includes(run.status),
+        'Select a verified change / 请选择已验收的改动',
+      )
+      const text = clean(field(data.text, 800, true), 800).trim()
+      ensure(text, 'Enter a project note / 请填写项目经验')
+      ensure(
+        (await snapshot(this.workspace(run), run.base)).hash === hash,
+        'Recheck this copy / 请重新验收副本',
+      )
+      const item = {
+        id: randomUUID(),
+        source: run.id,
+        title: run.title,
+        hash,
+        base: run.base,
+        round: run.round,
+        text,
+      }
+      this.updateLessons(run.projectId, (notes) => {
+        ensure(notes.length < 32, 'Remove an old note first / 请先移除不再使用的经验')
+        ensure(!notes.some((n) => n.text === text), 'Already saved / 已保存这条经验')
+        return [item, ...notes]
+      })
+      return item
+    })
+  }
+
+  updateLessons(id, fn) {
+    const project = this.config.projects.find((p) => p.id === id)
+    ensure(project && !this.purging.has(id), 'Choose a project')
+    const notes = fn(project.lessons || [])
+    this.settingsUpdate({
+      projects: this.config.projects.map((p) => (p === project ? { ...project, lessons: notes } : p)),
     })
   }
 
