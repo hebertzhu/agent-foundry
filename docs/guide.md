@@ -26,7 +26,7 @@ The launcher opens a private loopback URL. If your browser does not open, use th
 | A workbook | Excel. Enable the extra evidence option to include original rows, quoted passages and correction notes for an internal review. |
 | A presentation or memo | PowerPoint or Word with editable content. Check line breaks and fonts in the receiving application. |
 | Lightweight text | Markdown includes text and tables. CSV takes the first analysis, actions or notes. |
-| A working copy | The `.arcbolt` handoff includes parsed material, corrections, drafts and comments. Choose **My work → Open** to load it as an independent copy. Opening a handoff does not run an agent or command. |
+| A working copy | The `.arcbolt.json` handoff includes parsed material, corrections, drafts and comments. Choose **My work → Open** to load it as an independent copy. Opening a handoff does not run an agent or command. |
 
 ### Inputs and limits
 
@@ -128,3 +128,5 @@ If the original project, index or candidate changed, preserve the work first. A 
 ## Build
 
 From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. `npm run site:offline` emits the offline folder at `dist/Arcbolt-demo`. Keep the full output tree. For web hosting include `.nojekyll`. Package and site builds require development dependencies.
+
+The online [video walkthrough](https://hebertzhu.github.io/arcbolt/watch/) uses release media on GitHub Pages. For self-hosting, put `Arcbolt-cn.mp4`, `Arcbolt-en.mp4` and `Arcbolt-code-cn.mp4` from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip) in one folder and set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits these pages.

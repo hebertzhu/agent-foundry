@@ -26,7 +26,7 @@
 | 可继续计算的表格 | Excel。默认不附原始明细，复核时可主动勾选附带原始行、修正明细与引用段落 |
 | 汇报或书面文件 | PowerPoint 或 Word。导出后可在兼容软件中继续编辑。不同客户端的字体与分页可能有差异 |
 | 轻量复制 | Markdown 保留文本和表格。CSV 取首张分析表、清单或笔记 |
-| 继续同一项工作 | `.arcbolt` 交接文件包含已读取材料、编辑记录、草稿和批注。在「我的成果 → 打开」导入独立副本。导入不会运行模型或命令 |
+| 继续同一项工作 | `.arcbolt.json` 交接文件包含已读取的材料、单元格修正记录、草稿和批注。在「我的成果 → 打开」导入独立副本。导入不会运行模型或命令 |
 
 ### 支持的材料
 
@@ -147,3 +147,5 @@ node bin/arcbolt.mjs patch --id RUN_ID
 ## 自行构建
 
 源码目录运行 `npm ci --ignore-scripts`，再执行 `npm run build:portable`、`npm run site` 或 `npm run site:offline`。对应输出为 `dist/Arcbolt`、`dist/site`、`dist/Arcbolt-demo`。便携包构建使用新的输出目录。静态站发布需保留 `.nojekyll` 和完整的 `app`、`assets` 与 `licenses` 目录。
+
+在线版有[周报短片](https://hebertzhu.github.io/arcbolt/zh/watch/)和[代码实测](https://hebertzhu.github.io/arcbolt/zh/watch/code/)，默认从官方 Pages 读取视频。自托管时可先将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip)的三支 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页。

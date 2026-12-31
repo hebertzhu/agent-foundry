@@ -177,7 +177,8 @@ ${offline ? '' : `<link rel="preload" href="${base}assets/Inter.woff2" as="font"
       <p class="tag">${t('AI work you can check.', '让 AI 的成果经得起核对。')}</p>
       <p class="lede">${t('Turn spreadsheets into editable reports. Give coding agents the same tests. Check every source and choose what ships.', '把表格做成能编辑的报告，让多个代理用同一套测试改代码。数字能追到原始行，补丁能验收、能撤回。')}</p>
       <div class="actions flex">${cta(app, t('Open in browser', '打开网页版'))}${cta(download, t('Windows x64', '下载 Windows 版'), 'download', 'secondary')}</div>
-      <a class="hint" href="#try">${i('arrow-down', 15)} ${t('Try a report without a key', '免密钥试做一份周报')}</a>
+      <div class="try-hints"><a class="hint" href="#try">${i('arrow-down', 15)} ${t('Try without a key', '免密钥试做周报')}</a>
+      ${offline ? '' : `<a class="hint watch" href="watch/">${i('play', 15)} ${t('Watch · 28 sec', '看短片 · 28 秒')}</a>`}</div>
     </div>
   </div>
  </section>

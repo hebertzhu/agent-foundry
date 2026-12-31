@@ -1,0 +1,320 @@
+.film {
+  --m: min(1120px, 90vw);
+  background: radial-gradient(ellipse 57% 66% at 72% 34%, #0d2450, transparent), #050911;
+  min-height: 100vh;
+}
+.film.landscape {
+  --m: min(1390px, 92vw);
+}
+.film header {
+  border-bottom: 1px solid #839dd62b;
+}
+.film nav,
+.film footer,
+.film main {
+  width: var(--m);
+  margin: auto;
+}
+.film nav,
+.film footer,
+.film-actions,
+.film .film-tag {
+  display: flex;
+  align-items: center;
+}
+.film nav {
+  gap: 28px;
+  height: 75px;
+}
+.film .brand {
+  margin-right: auto;
+}
+.film nav a:not(.brand),
+.film footer a,
+.film-actions a:not(.primary) {
+  font-size: 14px;
+  color: #c7d6f1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 42px;
+}
+.film a:hover {
+  color: white;
+}
+.film main {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  grid-template-rows: auto auto;
+  grid-template-areas: 'head vid' 'intro vid';
+  column-gap: clamp(32px, 6vw, 95px);
+  padding: clamp(32px, 5vh, 68px) 0;
+  align-items: center;
+}
+.film .headline {
+  grid-area: head;
+  align-self: end;
+}
+.film .film-tag {
+  color: #a7caff;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 560;
+}
+.film .film-tag span {
+  font-size: 13px;
+  color: #b0bed2;
+  padding-left: 12px;
+  margin-left: 4px;
+  border-left: 1px solid #49607c;
+}
+.film h1 {
+  font-size: clamp(38px, 4.85vw, 69px);
+  font-weight: 676;
+  letter-spacing: -0.044em;
+  margin: 20px 0 18px -0.04em;
+  line-height: 1.12;
+}
+[lang='zh-CN'] .film h1 {
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+}
+.film .summary {
+  font-size: clamp(16px, 1.21vw, 18px);
+  color: #becce3;
+  max-width: 26em;
+  line-height: 1.7;
+}
+.film .movie-content {
+  grid-area: intro;
+  align-self: start;
+}
+.film .cinema {
+  grid-area: vid;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 43vh, 443px);
+  aspect-ratio: 9/16;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #abccff45,
+    0 20px 50px #0007;
+  background: #010307;
+}
+.film.landscape main {
+  grid-template-columns: minmax(315px, 0.83fr) 1.8fr;
+  column-gap: 4vw;
+  min-height: min(82vh, 935px);
+}
+.film.landscape h1 {
+  font-size: clamp(36px, 3.2vw, 55px);
+}
+.film.landscape .cinema {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.film video:focus-visible {
+  outline-offset: -5px;
+}
+.film .play-movie {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: white;
+  background: linear-gradient(transparent 12%, #0412350f 50%, transparent 88%);
+}
+.film .play-movie:focus-visible {
+  outline-offset: -4px;
+}
+.film .play-movie svg {
+  box-sizing: content-box;
+  width: 31px;
+  height: 31px;
+  padding: 21px;
+  border-radius: 50%;
+  background: #1c54e8ee;
+  border: 1px solid #a2caff;
+  box-shadow: 0 8px 28px #0b1f4b77;
+  transition: transform 0.2s;
+}
+.film .play-movie:hover svg {
+  background: #1034c6;
+  transform: scale(1.05);
+}
+.film #movie-error {
+  position: absolute;
+  bottom: 50px;
+  left: 8%;
+  right: 8%;
+  text-align: center;
+  background: #1f2d4a;
+  padding: 12px;
+  border-radius: 10px;
+}
+.film #movie-error a {
+  text-decoration: underline;
+}
+.film .film-actions {
+  gap: 26px;
+  flex-wrap: wrap;
+  margin: 26px 0;
+}
+.film .film-actions .primary {
+  background: #2457ec;
+  color: white;
+  border-color: #618eff;
+}
+.film .film-actions .primary:hover {
+  background: #1642c5;
+}
+.film h2 {
+  font-size: 13px;
+  font-weight: 510;
+  color: #a9bddc;
+  letter-spacing: 0.045em;
+  margin: 0 0 8px;
+}
+.film ol {
+  list-style: none;
+}
+.film li {
+  border-top: 1px solid #28374c;
+}
+.film li:last-child {
+  border-bottom: 1px solid #28374c;
+}
+.film li button {
+  width: 100%;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-height: 42px;
+  color: #e6ecff;
+}
+.film li button span {
+  color: #a9bfde;
+  font: 14px var(--mono);
+}
+.film li button b {
+  font-size: 15px;
+  font-weight: 550;
+}
+.film li button svg {
+  margin-left: auto;
+}
+.film li button:is(:hover, [aria-current]),
+.film li button[aria-current] span {
+  color: #93c8ff;
+}
+.film li p {
+  font-size: 13px;
+  color: #b6c4da;
+  line-height: 1.52;
+  padding: 0 12px 11px 52px;
+}
+.film .film-note {
+  font-size: 12px;
+  color: #99abcb;
+  margin-top: 13px;
+}
+.film footer {
+  padding: 10px 0 24px;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid #253145;
+  background: none;
+  flex-wrap: wrap;
+}
+@media (max-width: 1090px) {
+  .film.landscape main {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'head' 'vid' 'intro';
+    gap: 26px;
+  }
+  .film.landscape .summary {
+    max-width: 47em;
+  }
+  .film.landscape h1 br {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .film,
+  .film.landscape {
+    --m: min(90vw, 550px);
+  }
+  .film main,
+  .film.landscape main {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'head' 'vid' 'intro';
+    row-gap: 22px;
+    padding-top: 24px;
+  }
+  .film nav {
+    height: 58px;
+    gap: 15px;
+  }
+  .film nav .back:not(.brand) {
+    display: none;
+  }
+  .film .brand {
+    font-size: 20px;
+  }
+  .film .cinema {
+    width: min(86%, 38svh, 366px);
+    border-radius: 16px;
+  }
+  .film .film-tag {
+    font-size: 13px;
+  }
+  .film .headline h1 {
+    font-size: clamp(26px, 7.6vw, 39px);
+    margin: 12px 0 10px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .film h1 br {
+    display: none;
+  }
+  html[lang='en'] .film h1 br {
+    display: inline;
+  }
+  .film .summary {
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 38em;
+  }
+  .film .film-actions {
+    margin: 0 0 22px;
+    gap: 16px;
+  }
+  .film .play-movie svg {
+    width: 24px;
+    height: 24px;
+    padding: 17px;
+  }
+  .film nav a:not(.brand),
+  .film footer a,
+  .film-actions a:not(.primary) {
+    font-size: 13px;
+  }
+  .film footer {
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film .play-movie:hover svg {
+    transform: none;
+  }
+}

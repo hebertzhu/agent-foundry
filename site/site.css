@@ -1572,3 +1572,23 @@ footer .brand {
     transition: none !important;
   }
 }
+
+.try-hints {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.try-hints .hint {
+  margin-inline: 0;
+}
+.watch:hover .icon {
+  transform: translateX(2px);
+}
+@media (max-width: 760px) {
+  .try-hints {
+    justify-content: center;
+    gap: 0 17px;
+  }
+}

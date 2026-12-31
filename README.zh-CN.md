@@ -8,7 +8,7 @@
   <a href="https://hebertzhu.github.io/arcbolt/app/?lang=zh"><strong>打开网页版</strong></a> &nbsp;·&nbsp;
   <a href="https://hebertzhu.github.io/arcbolt/zh/#try"><strong>试做周报</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-cn.mp4">看 28 秒短片</a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/zh/watch/">看 28 秒短片</a> &nbsp;·&nbsp;
   <a href="docs/guide.zh-CN.md">使用指南</a>
 </p>
 
@@ -45,7 +45,7 @@
 
 **让代理改代码，保留最后决定权。** 最多四个方案从同一提交开始，各用一个独立 Git 副本。查看差异、搜文件、逐行批注。中途失败可带着文件和失败摘要换模型继续。手动编辑后要重新验收，采用后可有条件撤回。
 
-[![本机代码项目，比较退票示例中两份改动的验收结果](site/assets/desk-zh.webp)](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-code-cn.mp4)
+[![本机代码项目，比较退票示例中两份改动的验收结果](site/assets/desk-zh.webp)](https://hebertzhu.github.io/arcbolt/zh/watch/code/)
 
 - **接入已有工具**　Codex、Claude Code、Pi、ACP，或通过 Magpie、CC Switch 连接现有网关。支持 Chat Completions、Responses、Messages 和手动确认的 MCP 工具。[接入说明](docs/guide.zh-CN.md#模型与工具)
 - **从需求走到验收**　把报告里的要求转为代码任务草稿，完成后把验收摘要带回报告。模型草稿与成品分开保存。

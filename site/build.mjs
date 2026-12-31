@@ -4,6 +4,7 @@ import { resolve, join, relative, isAbsolute } from 'node:path'
 import { build } from 'esbuild'
 import { buildStudio, notices } from '../scripts/studio.mjs'
 import { render } from './page.mjs'
+import { watch, videos } from './watch.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const offline = process.argv[2] === '--offline'
@@ -100,6 +101,19 @@ if (offline) {
     '\uFEFF先解压，打开 Arcbolt.html，或直接打开 app/index.html。文件在浏览器内处理。建议导出交接文件，再关闭窗口。\r\nExtract the folder. Open Arcbolt-en.html or go straight to app/index.html. Export a handoff file before closing your browser. AI agents and Git need the local version.\r\n',
   )
 } else {
+  await mkdir(join(out, 'media'), { recursive: true })
+  await copy('site/viewer.js', 'viewer.js')
+  await copy('site/watch.css', 'watch.css')
+  for (const video of videos) {
+    const name = 'Arcbolt-' + video.id + '.mp4'
+    const poster = 'assets/poster-' + video.id + '.jpg'
+    await copy('site/' + poster, poster)
+    const media = process.env.ARCBOLT_MEDIA_DIR
+    if (media) await copyFile(join(resolve(media), name), join(out, 'media', name))
+    const dir = join(out, video.page)
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'index.html'), watch(video, Boolean(media)))
+  }
   await mkdir(join(out, 'zh'), { recursive: true })
   for (const zh of [false, true])
     await writeFile(join(out, zh ? 'zh' : '', 'index.html'), render(zh, false, records))

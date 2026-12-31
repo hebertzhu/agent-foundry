@@ -8,7 +8,7 @@
   <a href="https://hebertzhu.github.io/arcbolt/app/?lang=en"><strong>Open the app</strong></a> &nbsp;·&nbsp;
   <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try an example</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><strong>Get Windows x64</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-en.mp4">Watch in 28 seconds</a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/watch/">Watch in 28 seconds</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">Handbook</a>
 </p>
 
