@@ -216,12 +216,14 @@ def report(items, ids, samples, fresh):
             outcomes = Counter((x[i], y[i]) for i in range(len(ids)))
             print(route, a, 'vs', b, *(outcomes[z] for z in [(1,0), (0,1), (1,1), (0,0)]))
 
+    return matched, groups, times
+
 
 def main(path):
     raw = Path(path).read_bytes()
     items = {q['uid']: (context, q) for context in json.loads(raw)
              for q in context['questions'] if q['answer_type'] == 'arithmetic'}
-    used = set()
+    used, batches = set(), {}
     for fresh, name, split in [(False, 'numbers', (60, 60)), (True, 'numbers-fresh', (64, 32))]:
         sample = read(name + '-set')
         require(sha256(raw).hexdigest() == sample['sha256'], 'Different development dataset')
@@ -229,7 +231,8 @@ def main(path):
         require(ids == sample['records'], 'Selection differs')
         with localcontext() as ctx:
             ctx.prec = 80
-            report(items, ids, read(name), fresh)
+            batches[name] = report(items, ids, read(name), fresh)
+    return batches
 
 
 if __name__ == '__main__':

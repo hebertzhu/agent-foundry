@@ -173,7 +173,7 @@ def reading(file, new=False):
         return total, match, literal, abstain, filled, int(total == 4)
 
     if new:
-        pairs = defaultdict(dict)
+        pairs, points = defaultdict(dict), defaultdict(dict)
         require(set(tasks).isdisjoint({r['id'] for r in read('reading-set')['records']}), 'IDs overlap')
         for name, key, mode, ms, local, attempts, final in read('reading-new')['records']:
             results = pairs[(name, mode)]
@@ -203,6 +203,14 @@ def reading(file, new=False):
                 require(not local, 'Unexpected local comparison')
             if final:
                 require(final == next(a[-1] for a in reversed(attempts) if a[-1]), 'Missing final answer')
+            scores = []
+            for i in range(4):
+                one = [['ignore']] * 4
+                if final:
+                    one[i] = final[i]
+                scores.append(score(key, one)[0])
+            require(sum(scores) == score(key, final)[0], 'Individual and group scores differ')
+            points[name, mode][key] = scores
             results[key] = (*score(key, final), len(attempts), ms, agree, missed, local,
                             sum(a[2] or 0 for a in attempts), sum(a[3] or 0 for a in attempts),
                             sum(None in a[2:4] for a in attempts))
@@ -215,7 +223,7 @@ def reading(file, new=False):
             ms = median(row[7] for row in group.values())
             print(f'{name + " " + mode:20} {total:5} {hits:4} {literal:7} {blank:7} {filled:4} '
                   f'{complete:6} {calls:5} {ms:9.1f} {same:5} {bad:5} {saved:5} {inp:6} {out:7} {missing:7}')
-        return
+        return list(tasks), points, pairs
 
     groups = defaultdict(dict)
     for name, key, assisted, ms, attempts in read('reading')['records']:

@@ -1,5 +1,6 @@
 import { language } from '../studio/common.mjs'
 import { quote, receipt } from './experience.mjs'
+import { mountComparison } from './compare.mjs'
 import './demo.mjs'
 
 language(document.documentElement.lang.startsWith('zh'))
@@ -56,6 +57,7 @@ for (const [idx, b] of tabs.entries()) {
   }
 }
 
+mountComparison(get)
 const issue = get('issue')
 function showIssue() {
   for (const item of get('repair-results').children) item.hidden = item.dataset.issue !== issue.value
@@ -67,7 +69,7 @@ const address = locale.href
 function links() {
   locale.href = address + location.hash
   const id = location.hash.slice(1)
-  if (['tickets', 'runs', 'repairs'].includes(id)) get(id).open = true
+  if (['tickets', 'runs', 'repairs', 'compare'].includes(id)) get(id).open = true
   if (['view-budget', 'view-calculation', 'view-desk'].includes(id)) {
     show(tabs.find((b) => b.getAttribute('aria-controls') === id))
     get(id).scrollIntoView()

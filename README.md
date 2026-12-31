@@ -33,6 +33,8 @@ The agents wrote gameplay modules. The maintainer built the scenes, integrated t
 
 **Try your model.** In the local app, open **Models & tools → Try my model**. Give it an order to calculate on its own. See how the same model handles the order with the local calculation and formatting rules. Compare seven values, citations, attempts and time. [Replay the recorded runs](https://hebertzhu.github.io/arcbolt/#runs) · [Run your own](docs/guide.md#try-my-model)
 
+**[Can DeepSeek catch up?](https://hebertzhu.github.io/arcbolt/#compare)** Compare gains, losses, calls and time on four sets of tasks. On 61 tables, Flash on high reasoning scored one more than local Codex with the same two-formula workflow. On [96 other tables](docs/product/4/22-independent.md), the independent Flash estimate scored 84. The reviewed result scored 82.
+
 | Task | What we observed |
 |---|---|
 | [24 new orders](docs/product/4/15-results.md) | With reasoning off, assisted Flash delivered all 24 rows ready to import. High reasoning alone and a local template also passed all 24. Fixed rules need no model. |

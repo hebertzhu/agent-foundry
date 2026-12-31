@@ -33,6 +33,8 @@
 
 **再试你的模型。** 本机版进入「模型与工具 → 用我的模型试跑」。同一笔公开订单，先看模型自己算的交付，再看它拿到本机计算和格式要求后的交付。七个数、格式、引用、调用次数和耗时都能核对。[看历史实测](https://hebertzhu.github.io/arcbolt/zh/#runs) · [试跑说明](docs/product/4/24-try.md)
 
+**[DeepSeek 能追上吗？](https://hebertzhu.github.io/arcbolt/zh/#compare)** 切换四组真实任务，看同题得失、调用和耗时。61 张表上高推理 Flash 的两份算式比本机 Codex 同流程多对 1 题。换成 [96 张表](docs/product/4/22-independent.md)，Flash 独立试算答对 84 题，合并复核后只对 82 题。
+
 | 实测任务 | 观察到的结果 |
 |---|---|
 | [24 笔新订单](docs/product/4/15-results.md) | Flash 关推理时，辅助后 24 笔都能直接入表。高推理直答和本机模板也全部合格。固定规则交给模板即可。 |

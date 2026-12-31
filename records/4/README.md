@@ -13,6 +13,7 @@ python records/4/sphinx.py
 python records/4/recount.py path/to/dev-v2.0.json
 python records/4/arithmetic.py path/to/tatqa_dataset_dev.json
 python records/4/dual.py path/to/tatqa_dataset_dev.json
+python records/4/comparisons.py path/to/tatqa_dataset_dev.json path/to/dev-v2.0.json
 ```
 
 | Input | What you can check | Boundary |
@@ -22,6 +23,7 @@ python records/4/dual.py path/to/tatqa_dataset_dev.json
 | Reading [first](reading.json) · [fresh](reading-new.json) | Reconstruct the [first](reading-set.json) and [second](reading-new-set.json) selection by ID. Score source positions or saved answers against all reference spans | 120 and 160 questions. Separate topics. [Normalization and protocol](../../docs/product/4/18-reading.md) |
 | Tables [first](numbers.json) · [fresh](numbers-fresh.json) | Redraw both [120](numbers-set.json) and [96](numbers-fresh-set.json) disjoint samples, locate operands by UTF-16 offsets, rerun 780 formulas with Decimal, compare values, units and disagreements | Custom score. Use the original [dataset](https://github.com/NExTplusplus/TAT-QA/tree/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw) with its own terms |
 | [Two formulas](numbers-dual.json) · [61 other tables](numbers-dual-set.json) | Check the remaining selection, both formulas, agreement, 505 nonempty computations and paired differences on the same questions | [Protocol and exceptions](../../docs/product/4/23-two-formulas.md). Each route used a different number of calls |
+| [Interactive comparison](https://hebertzhu.github.io/arcbolt/#compare) · [data](comparisons.json) | [Regenerate](comparisons.py) correct answer positions, median time and total calls for all four sets. Positions count from zero in manifest order. Each reading passage contains four consecutive questions | Reading times are per passage. The independent estimate in the 96-table run shares the full workflow budget. Missing routes cannot be selected |
 | [Repairs](repairs.json) · [imports](worktrees.json) | Match bases and final check digests, count reported checks, verify the manual continuation and recorded import outcomes | The scripts read the saved checks. Running a fresh repair requires separate tools and a trusted repository |
 | [Repair feedback](reproduction.json) | [Recount](reproduction.py) 40 runs, their order, baseline failures, first and final checks, verified patch IDs, reported usage and retry effort | [Five previously used projects](../../docs/product/4/25-reproduce.md). The second batch followed a change prompted by the first. No equal-budget comparison |
 | [Sphinx](sphinx.json) · [fixed manifest](sphinx-set.json) | [Audit](sphinx.py) 35 runs on seven new issues and a [separate 21-run recheck](sphinx-recheck.json), saved bases, verification digests, earliest and final passes, stop reasons and usage | [One upstream repository](../../docs/product/4/26-sphinx.md). Each acceptance check runs the affected test file. No leaderboard submission |
