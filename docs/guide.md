@@ -127,6 +127,8 @@ Original checks are recorded separately and do not consume an agent round. For n
 
 **Retry with the same DeepSeek model.** Select one official DeepSeek Chat connection with coding reasoning off or low. Enter a check and choose **Use high reasoning after failure**. Keep the same agent and allow at least two rounds. Later rounds can use high reasoning after a failed check or a tool or output limit. It can take longer and cost more. This affects only the current task. On the CLI, add `--retry-high` to `run` without `--fallback` or `--plan`. [Conditions and 40 recorded runs](product/4/25-reproduce.md)
 
+For official DeepSeek Chat coding rounds with at least 12 turns, Arcbolt reminds the model at the halfway mark if no write succeeded, then with three turns left. Reminders never extend the limit. If the first round hits a limit before producing a checkable patch, an automatic high-reasoning retry keeps the original failure excerpt from reproduction. [Compare seven real issues](https://hebertzhu.github.io/arcbolt/#repairs).
+
 ## Pick up an existing change
 
 Choose **Pick up local changes** in a new coding task. Use the current working tree, another tree or a separate clone at the same HEAD. Select 1–50 tracked text files and a patch of at most 2 MiB. Partially staged files contribute their current working content. Untracked files, binaries, submodules, symlinks, protected paths and common secret files are excluded.

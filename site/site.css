@@ -220,7 +220,7 @@ nav .right,
 figcaption,
 .show-links,
 .unreal span,
-#runs > summary,
+.recorded > summary,
 .limits,
 .files a,
 .files div,
@@ -795,14 +795,14 @@ figcaption .text-link,
   margin-top: 24px;
 }
 /* Comparison of saved trials */
-#runs {
+.recorded {
   background: #fff;
   border: 1px solid #ced9ed;
   border-radius: 16px;
   margin-bottom: 38px;
   box-shadow: 0 7px 26px #0c307408;
 }
-#runs > summary {
+.recorded > summary {
   padding: 24px 29px;
   gap: 14px;
   color: #0c3594;
@@ -810,18 +810,29 @@ figcaption .text-link,
   font-size: 18px;
   line-height: 1.4;
 }
-#runs > summary span {
+.recorded > summary span {
   margin-left: auto;
   font-size: 14px;
   font-weight: 450;
   color: var(--muted);
 }
-#runs > summary:hover,
-#runs[open] > summary {
+.recorded > summary:hover,
+.recorded[open] > summary {
   color: var(--blue);
 }
-#runs > summary .icon:last-child {
+.recorded > summary .icon:last-child {
   margin-left: 4px;
+}
+.recorded td.equal svg {
+  display: inline-block;
+  vertical-align: -0.16em;
+  margin-right: 5px;
+}
+#repairs table {
+  white-space: normal;
+}
+#repairs .case-options select {
+  max-width: 100%;
 }
 .receipt {
   padding: 5px 29px 29px;
@@ -1741,15 +1752,15 @@ footer .brand {
   .works span {
     font-size: 13px;
   }
-  #runs > summary {
+  .recorded > summary {
     padding: 19px 15px;
     gap: 9px;
     font-size: 16px;
   }
-  #runs > summary span {
+  .recorded > summary span {
     display: none;
   }
-  #runs > summary .icon:last-child {
+  .recorded > summary .icon:last-child {
     margin-left: auto;
   }
   .receipt {

@@ -39,7 +39,7 @@
 | [61 张财报表格](docs/product/4/23-two-formulas.md) | 高推理 Flash 直问答对 46 题，两份算式独立复算后答对 52 题。仍有 6 题双方一致却失分。 |
 | [160 道原文问答](docs/product/4/19-cross-read.md) | 高推理 Flash 从 119 提升到 129。同样独立读两遍，第三方网关请求的 Astra 答对 140 题。 |
 | [5 个代码仓库](docs/product/4/20-repairs.md) | 高推理 Flash、本机 Codex、网关 Astra 各完成 5 个修复，每条路线 428 项通过、20 项跳过。 |
-| [7 道 Sphinx 新题](docs/product/4/26-sphinx.md) | Flash 普通关推理通过 2 题，先复现再按需升档通过 6 题，始终高推理也通过 6 题。唯一一次升档没有救回失分。本机 Codex 和网关 Astra 各通过 7 题。 |
+| [7 道 Sphinx 新题](https://hebertzhu.github.io/arcbolt/zh/#repairs) | Flash 普通关推理通过 2 题，先复现再按需升档通过 6 题，始终高推理也通过 6 题。唯一一次升档没有救回失分。本机 Codex 和网关 Astra 各通过 7 题。[方法与限制](docs/product/4/26-sphinx.md) |
 
 调用预算不同。网关的底层型号无法独立确认。结果仅限这些题目。[数据与独立复算](records/4/) · [实测范围与失败记录](docs/evidence.md)
 

@@ -39,7 +39,7 @@ The agents wrote gameplay modules. The maintainer built the scenes, integrated t
 | [61 financial tables](docs/product/4/23-two-formulas.md) | High-reasoning Flash went from 46 correct direct answers to 52 with two independent formulas. Both formulas agreed and still missed the reference on six questions. |
 | [160 reading questions](docs/product/4/19-cross-read.md) | High-reasoning Flash went from 119 to 129 correct. The Astra route on a third-party gateway got 140 with the same two-read workflow. |
 | [Five repository fixes](docs/product/4/20-repairs.md) | High-reasoning Flash, local Codex and the Astra gateway each completed all five fixes with 428 tests passed and 20 skipped. |
-| [Seven new Sphinx issues](docs/product/4/26-sphinx.md) | Flash passed 2 with reasoning off, 6 after seeing the original failure with optional escalation, and 6 starting on high. Local Codex and the Astra gateway each passed 7. The one escalation failed. |
+| [Seven new Sphinx issues](https://hebertzhu.github.io/arcbolt/#repairs) | Flash passed 2 with reasoning off, 6 after seeing the original failure with optional escalation, and 6 starting on high. Local Codex and the Astra gateway each passed 7. The one escalation failed. [Method](docs/product/4/26-sphinx.md) |
 
 Request budgets differ. A gateway's underlying model cannot be independently verified. These observations apply to the tasks shown. [Recalculate the scores](records/4/) · [Evidence and failures](docs/evidence.md)
 

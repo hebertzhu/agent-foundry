@@ -2,6 +2,7 @@ import manifest from '../package.json' with { type: 'json' }
 import { icon as i } from '../web/icons.mjs'
 import { language, t } from '../studio/common.mjs'
 import { quotePanel, replayPanel } from './experience.mjs'
+import { repairsPanel } from './repairs.mjs'
 import { ticket } from './ticket.mjs'
 
 const url = 'https://hebertzhu.github.io/arcbolt/'
@@ -237,8 +238,9 @@ ${cta(readme, 'GitHub', 'arrow-up-right', 'git')}</div></nav></header>
     <h2>${t('Does a second pass<br>actually help?', '多做一步，<br>真的更准确吗？')}</h2>
     <p>${t('Sometimes. With reasoning off, Flash delivered all 24 orders when given the local totals and rules. With reasoning high, it already passed every order. The local template also solved them all.', '要看任务。关推理的 Flash 拿到复算摘要和格式要求后，24 笔订单全部通过。开高推理时，直接交给它也能全对。本机模板同样能独立完成。')}</p>
    </div>
-   <details id="runs"><summary>${i('receipt-text', 20)} ${t('Compare the 24 orders, field by field', '逐笔核对 24 笔订单')}<span>${t('Recorded answers · Recalculated here', '历史回答 · 现场验算')}</span>${i('chevron-down', 18)}</summary>${replayPanel(repo + '/tree/main/records/4')}</details>
+   <details class="recorded" id="runs"><summary>${i('receipt-text', 20)} ${t('Compare the 24 orders, field by field', '逐笔核对 24 笔订单')}<span>${t('Recorded answers · Recalculated here', '历史回答 · 现场验算')}</span>${i('chevron-down', 18)}</summary>${replayPanel(repo + '/tree/main/records/4')}</details>
    <div class="limits try-model"><p>${t('How would your model do? In the local app, choose Models & tools → Try my model. Compare the two deliveries, time and usage on one order.', '换成你的模型会怎样？在本机版打开「模型与工具 → 用我的模型试跑」，选一笔订单，对照两份交付、耗时与用量。')}</p>${cta(guide + t('#try-my-model', '#用我的模型试跑'), t('See how', '查看操作'), 'arrow-up-right', 'text-link')}</div>
+   <details class="recorded" id="repairs"><summary>${i('git-compare', 20)} ${t('Who fixed the bug?', '同一个问题，谁修好了？')}<span>${t('7 Sphinx issues · 5 workflows', '7 道开源题 · 5 种做法')}</span>${i('chevron-down', 18)}</summary>${repairsPanel(lookup('26-sphinx'))}</details>
    <div class="studies">${studies.map(([subject, headline, line, result]) => `<a href="${lookup(result)}"><span>${subject}</span><div><h3>${headline}</h3><p>${line}</p></div>${i('arrow-up-right', 20)}</a>`).join('')}</div>
    <div class="limits"><p>${t('Selected tasks, no overall ranking. We cannot independently verify third-party model identities.', '这是指定任务的对照。第三方网关背后的模型身份无法独立核验，不能据此给平台排名。')}</p>${cta(cn ? lookup('15-results') : proof, t('Methods and limits', '评测方法与边界'), 'arrow-up-right', 'text-link')}</div>
   </section></div>

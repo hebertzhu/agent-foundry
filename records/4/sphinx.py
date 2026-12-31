@@ -58,6 +58,11 @@ def audit(task, row):
         c = checks.pop(i)
         assert h["status"] in ("passed", "failed")
         assert c["kind"] == "check" and c["duration"] >= 0
+        if c.get("rejection"):
+            assert c["rejection"] == "scope" and c["code"] == 1 and "counts" not in c
+            assert row.get("reminders") is not None and h["status"] == "failed"
+            assert row["row"] == 416 and name == "flash-retry"
+            continue
         passed, failed, skipped = values(c["counts"], COUNTS)
         assert passed + failed == reference[0] and skipped == reference[2]
         assert (c["code"] == 0) == (not failed)
@@ -71,31 +76,42 @@ def audit(task, row):
     assert not checks and row["status"] == attempts[-1]["status"]
     assert row["patch"] == attempts[-1]["hash"]
     assert bool(row["files"]) == (row["patch"] != EMPTY)
-    assert all(re.fullmatch(r"sphinx/[\w/]+\.py", path) for path, _, _ in row["files"])
+    fits = all(re.fullmatch(r"sphinx/[\w/]+\.py", path) for path, _, _ in row["files"])
+    assert fits == (not any(c.get("rejection") for c in row["checks"]))
+    if "reminders" in row:
+        seen = set()
+        for n, left, wrote in row["reminders"]:
+            assert 1 <= n <= len(attempts) and left in (3, 16)
+            assert type(wrote) is bool and (left == 3 or not wrote)
+            assert (n, left) not in seen
+            seen.add((n, left))
     assert row["verified"] == (row["patch"] if row["status"] == "passed" else None)
     assert values(row["usage"], USAGE) == [usage[k] for k in USAGE]
 
 
-def main():
+def recount(recheck=False):
     if not __debug__:
         raise RuntimeError("Run without -O so assertions are enabled")
     manifest = (HERE / "sphinx-set.json").read_bytes().replace(b"\r\n", b"\n")
     spec = json.loads(manifest)
-    data = json.loads((HERE / "sphinx.json").read_bytes())
-    assert data["revision"] == "a89ff02"
+    data = json.loads((HERE / ("sphinx-recheck.json" if recheck else "sphinx.json")).read_bytes())
+    assert data["revision"] == ("66a5bab" if recheck else "a89ff02")
+    print("\nDevelopment recheck" if recheck else "First evaluation", data["revision"])
     assert data["manifestSHA256"] == hashlib.sha256(manifest).hexdigest()
-    routes = spec["routes"]
+    order = spec["routes"]
+    assert order == ["flash-off", "flash-retry", "flash-high", "gateway-astra", "codex"]
+    routes = order[:3] if recheck else order
     tasks = spec["tests"]
     assert [t["row"] for t in tasks] == [410, 411, 415, 416, 417, 421, 422]
-    assert len(routes) == len(set(routes)) == 5
     expected = []
     for i, t in enumerate(tasks):
-        offset = i % len(routes)
-        assert t["order"] == routes[offset:] + routes[:offset]
-        expected.extend((t, r) for r in t["order"])
+        offset = i % len(order)
+        assert t["order"] == order[offset:] + order[:offset]
+        expected.extend((t, r) for r in t["order"] if r in routes)
     records = data["records"]
     for (task, route), row in zip(expected, records, strict=True):
         assert (row["row"], row["route"]) == (task["row"], route)
+        assert ("reminders" in row) == recheck
         audit(task, row)
     print("route          n first final high     input    cached  output    ms/med   total ms")
     passed = {}
@@ -117,5 +133,14 @@ def main():
           sum(h["early"] and h["status"] == "passed" for h in attempts), "verified despite stops")
 
 
+    if recheck:
+        print(sum(len(r["reminders"]) for r in records), "reminders,",
+              sum(c.get("rejection") == "scope" for r in records for c in r["checks"]), "scope rejections")
+    return passed
+
+
 if __name__ == "__main__":
-    main()
+    initial = recount()
+    repeated = recount(True)
+    for name, new in repeated.items():
+        print(name, "gained", sorted(new - initial[name]), "lost", sorted(initial[name] - new))

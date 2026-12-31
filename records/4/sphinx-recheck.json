@@ -1,0 +1,1695 @@
+{
+  "revision": "66a5bab",
+  "manifestSHA256": "10bac005b382e3148a270fbc246f48f30ac021cc1574590f570a21f80408fc11",
+  "records": [
+    {
+      "row": 410,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          false
+        ],
+        [
+          2,
+          16,
+          false
+        ],
+        [
+          2,
+          3,
+          false
+        ]
+      ],
+      "route": "flash-off",
+      "base": "4b452338f914d4f6b54704222d70ae8a746e3db5",
+      "status": "failed",
+      "ms": 68403,
+      "usage": {
+        "input": 1116948,
+        "output": 6957,
+        "cached": 1064960
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": true,
+          "ms": 34536,
+          "hash": "01d076e80b0e3a97ecec5ceb572081fb100d923c4b32d8c2719a3ef1ef9af895",
+          "usage": {
+            "input": 589112,
+            "output": 3345,
+            "cached": 561792
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "failed",
+          "early": true,
+          "ms": 32367,
+          "hash": "bf00af9c551bc61c2b29540db3b187667144b877b46846ff412a2af35946a481",
+          "usage": {
+            "input": 527836,
+            "output": 3612,
+            "cached": 503168
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "bf00af9c551bc61c2b29540db3b187667144b877b46846ff412a2af35946a481",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 7278,
+          "round": 1,
+          "counts": {
+            "passed": 34,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 6291,
+          "round": 2,
+          "counts": {
+            "passed": 34,
+            "failed": 1,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/autodoc/__init__.py",
+          25,
+          0
+        ]
+      ],
+      "tools": 81
+    },
+    {
+      "row": 410,
+      "reminders": [],
+      "route": "flash-retry",
+      "base": "4b452338f914d4f6b54704222d70ae8a746e3db5",
+      "status": "passed",
+      "ms": 33229,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 34,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 195005,
+        "output": 2348,
+        "cached": 181760
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 23974,
+          "hash": "98c63e6def5a2e77db4be116aa193644a0751a18498bb0322ac36e3603af9601",
+          "usage": {
+            "input": 195005,
+            "output": 2348,
+            "cached": 181760
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "98c63e6def5a2e77db4be116aa193644a0751a18498bb0322ac36e3603af9601",
+      "patch": "98c63e6def5a2e77db4be116aa193644a0751a18498bb0322ac36e3603af9601",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 6833,
+          "round": 0,
+          "counts": {
+            "passed": 34,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 7443,
+          "round": 1,
+          "counts": {
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/domains/python.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 24
+    },
+    {
+      "row": 410,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "4b452338f914d4f6b54704222d70ae8a746e3db5",
+      "status": "passed",
+      "ms": 43232,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 34,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 134116,
+        "output": 5850,
+        "cached": 120320
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 34430,
+          "hash": "98c63e6def5a2e77db4be116aa193644a0751a18498bb0322ac36e3603af9601",
+          "usage": {
+            "input": 134116,
+            "output": 5850,
+            "cached": 120320
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "98c63e6def5a2e77db4be116aa193644a0751a18498bb0322ac36e3603af9601",
+      "patch": "98c63e6def5a2e77db4be116aa193644a0751a18498bb0322ac36e3603af9601",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 6573,
+          "round": 0,
+          "counts": {
+            "passed": 34,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6197,
+          "round": 1,
+          "counts": {
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/domains/python.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 19
+    },
+    {
+      "row": 411,
+      "reminders": [],
+      "route": "flash-retry",
+      "base": "82ef497a8c88f0f6e50d84520e7276bfbf65025d",
+      "status": "passed",
+      "ms": 20977,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 4,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 36808,
+        "output": 771,
+        "cached": 30971
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 11829,
+          "hash": "6a9e0c43d876506284fbb2d6ea6978a822ed0b37afd0a8f419a7ffde791aea9f",
+          "usage": {
+            "input": 36808,
+            "output": 771,
+            "cached": 30971
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "6a9e0c43d876506284fbb2d6ea6978a822ed0b37afd0a8f419a7ffde791aea9f",
+      "patch": "6a9e0c43d876506284fbb2d6ea6978a822ed0b37afd0a8f419a7ffde791aea9f",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 6654,
+          "round": 0,
+          "counts": {
+            "passed": 4,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6312,
+          "round": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/viewcode.py",
+          2,
+          0
+        ]
+      ],
+      "tools": 9
+    },
+    {
+      "row": 411,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "82ef497a8c88f0f6e50d84520e7276bfbf65025d",
+      "status": "passed",
+      "ms": 24578,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 4,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 54565,
+        "output": 1479,
+        "cached": 48384
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 15344,
+          "hash": "0f937eb4b9e9d15a93c669b6df6d6d8439606f2baf1b15be5518e0db17042db1",
+          "usage": {
+            "input": 54565,
+            "output": 1479,
+            "cached": 48384
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "0f937eb4b9e9d15a93c669b6df6d6d8439606f2baf1b15be5518e0db17042db1",
+      "patch": "0f937eb4b9e9d15a93c669b6df6d6d8439606f2baf1b15be5518e0db17042db1",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 6599,
+          "round": 0,
+          "counts": {
+            "passed": 4,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6202,
+          "round": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/viewcode.py",
+          2,
+          0
+        ]
+      ],
+      "tools": 9
+    },
+    {
+      "row": 411,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "route": "flash-off",
+      "base": "82ef497a8c88f0f6e50d84520e7276bfbf65025d",
+      "status": "passed",
+      "ms": 26380,
+      "usage": {
+        "input": 241699,
+        "output": 2342,
+        "cached": 229632
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 24945,
+          "hash": "0f937eb4b9e9d15a93c669b6df6d6d8439606f2baf1b15be5518e0db17042db1",
+          "usage": {
+            "input": 241699,
+            "output": 2342,
+            "cached": 229632
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "0f937eb4b9e9d15a93c669b6df6d6d8439606f2baf1b15be5518e0db17042db1",
+      "patch": "0f937eb4b9e9d15a93c669b6df6d6d8439606f2baf1b15be5518e0db17042db1",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 5985,
+          "round": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/viewcode.py",
+          2,
+          0
+        ]
+      ],
+      "tools": 31
+    },
+    {
+      "row": 415,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "8ec06e9a1bd862cd713b9db748e039ccc7b3e15b",
+      "status": "passed",
+      "ms": 24406,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 38,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 32413,
+        "output": 1483,
+        "cached": 28032
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 16226,
+          "hash": "666714c3d3e7c917fa6a2b2d39225b9f0a4a38b954dd890b82820096fd857ece",
+          "usage": {
+            "input": 32413,
+            "output": 1483,
+            "cached": 28032
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "666714c3d3e7c917fa6a2b2d39225b9f0a4a38b954dd890b82820096fd857ece",
+      "patch": "666714c3d3e7c917fa6a2b2d39225b9f0a4a38b954dd890b82820096fd857ece",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5723,
+          "round": 0,
+          "counts": {
+            "passed": 38,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 7047,
+          "round": 1,
+          "counts": {
+            "passed": 39,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/util/inspect.py",
+          2,
+          0
+        ]
+      ],
+      "tools": 7
+    },
+    {
+      "row": 415,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "route": "flash-off",
+      "base": "8ec06e9a1bd862cd713b9db748e039ccc7b3e15b",
+      "status": "passed",
+      "ms": 27306,
+      "usage": {
+        "input": 229032,
+        "output": 2239,
+        "cached": 212224
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 25487,
+          "hash": "46a37f3860490f6bc844973f8011ca2146ae247ee8597fc4d995e048a8fed8ca",
+          "usage": {
+            "input": 229032,
+            "output": 2239,
+            "cached": 212224
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "46a37f3860490f6bc844973f8011ca2146ae247ee8597fc4d995e048a8fed8ca",
+      "patch": "46a37f3860490f6bc844973f8011ca2146ae247ee8597fc4d995e048a8fed8ca",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 6721,
+          "round": 1,
+          "counts": {
+            "passed": 39,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/util/inspect.py",
+          2,
+          0
+        ]
+      ],
+      "tools": 27
+    },
+    {
+      "row": 415,
+      "reminders": [],
+      "route": "flash-retry",
+      "base": "8ec06e9a1bd862cd713b9db748e039ccc7b3e15b",
+      "status": "passed",
+      "ms": 23314,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 38,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 78266,
+        "output": 1200,
+        "cached": 69632
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 15279,
+          "hash": "6b231d094cac682bcad8b857e385f30e2cf7e32fd212a86bcbddbbcf3478440c",
+          "usage": {
+            "input": 78266,
+            "output": 1200,
+            "cached": 69632
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "6b231d094cac682bcad8b857e385f30e2cf7e32fd212a86bcbddbbcf3478440c",
+      "patch": "6b231d094cac682bcad8b857e385f30e2cf7e32fd212a86bcbddbbcf3478440c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5700,
+          "round": 0,
+          "counts": {
+            "passed": 38,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6299,
+          "round": 1,
+          "counts": {
+            "passed": 39,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/util/inspect.py",
+          2,
+          0
+        ]
+      ],
+      "tools": 18
+    },
+    {
+      "row": 416,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "route": "flash-off",
+      "base": "e05cef574b8f23ab1b57f57e7da6dee509a4e230",
+      "status": "passed",
+      "ms": 49189,
+      "usage": {
+        "input": 472546,
+        "output": 5038,
+        "cached": 444160
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 31458,
+          "hash": "ee7d2424dabc58d165b5e027878f6a85ec1f60f8691f7287743ea2404ebba057",
+          "usage": {
+            "input": 422773,
+            "output": 3837,
+            "cached": 401920
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 16191,
+          "hash": "08f4facd26d41126d60f0f54b9dfa5a5206f5984044627de76064d6b5cfbb233",
+          "usage": {
+            "input": 49773,
+            "output": 1201,
+            "cached": 42240
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "08f4facd26d41126d60f0f54b9dfa5a5206f5984044627de76064d6b5cfbb233",
+      "patch": "08f4facd26d41126d60f0f54b9dfa5a5206f5984044627de76064d6b5cfbb233",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 6337,
+          "round": 1,
+          "counts": {
+            "passed": 9,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 7925,
+          "round": 2,
+          "counts": {
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/cmd/quickstart.py",
+          5,
+          4
+        ]
+      ],
+      "tools": 52
+    },
+    {
+      "row": 416,
+      "reminders": [],
+      "route": "flash-retry",
+      "base": "e05cef574b8f23ab1b57f57e7da6dee509a4e230",
+      "status": "failed",
+      "ms": 112024,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 9,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 471241,
+        "output": 20406,
+        "cached": 450688
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 24456,
+          "hash": "d7a4c3f11ea4cc6bdaa2484544b3e4453e03f9eba6c0c33768121f1763246707",
+          "usage": {
+            "input": 214603,
+            "output": 4570,
+            "cached": 204416
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "failed",
+          "early": false,
+          "ms": 79469,
+          "hash": "e40602ec1c245d33e3e6f20d9c947a2a981d70a3eabef67d3b653a5a96813dff",
+          "usage": {
+            "input": 256638,
+            "output": 15836,
+            "cached": 246272
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": null,
+      "patch": "e40602ec1c245d33e3e6f20d9c947a2a981d70a3eabef67d3b653a5a96813dff",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5771,
+          "round": 0,
+          "counts": {
+            "passed": 9,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 2820,
+          "round": 1,
+          "rejection": "scope"
+        },
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 3449,
+          "round": 2,
+          "rejection": "scope"
+        }
+      ],
+      "files": [
+        [
+          "NOTES_TMP.md",
+          1,
+          0
+        ],
+        [
+          "_qs_check.py",
+          1,
+          0
+        ],
+        [
+          "run_qs_check.py",
+          1,
+          0
+        ],
+        [
+          "sphinx/cmd/quickstart.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 53
+    },
+    {
+      "row": 416,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "e05cef574b8f23ab1b57f57e7da6dee509a4e230",
+      "status": "passed",
+      "ms": 34136,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 9,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 60863,
+        "output": 4185,
+        "cached": 52864
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 26303,
+          "hash": "0bcdfa85b333d6be134aa6f17f8918c945a22795c3d2a91a42392c539a8c206c",
+          "usage": {
+            "input": 60863,
+            "output": 4185,
+            "cached": 52864
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "0bcdfa85b333d6be134aa6f17f8918c945a22795c3d2a91a42392c539a8c206c",
+      "patch": "0bcdfa85b333d6be134aa6f17f8918c945a22795c3d2a91a42392c539a8c206c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5389,
+          "round": 0,
+          "counts": {
+            "passed": 9,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6119,
+          "round": 1,
+          "counts": {
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/cmd/quickstart.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 10
+    },
+    {
+      "row": 417,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "route": "flash-off",
+      "base": "6918e69600810a4664e53653d6ff0290c3c4a788",
+      "status": "passed",
+      "ms": 42745,
+      "usage": {
+        "input": 337465,
+        "output": 3574,
+        "cached": 319099
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": true,
+          "ms": 28991,
+          "hash": "f64427769286273bfd11b7c6e30b5391fcf08d3c527d475b44e11af3cc2ac796",
+          "usage": {
+            "input": 307233,
+            "output": 2761,
+            "cached": 293371
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 12026,
+          "hash": "9601acb11e86f6ea0c135cd41f47a847fc585ad03fd7f5a82778429df228cbdf",
+          "usage": {
+            "input": 30232,
+            "output": 813,
+            "cached": 25728
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "9601acb11e86f6ea0c135cd41f47a847fc585ad03fd7f5a82778429df228cbdf",
+      "patch": "9601acb11e86f6ea0c135cd41f47a847fc585ad03fd7f5a82778429df228cbdf",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 4861,
+          "round": 1,
+          "counts": {
+            "passed": 41,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 5031,
+          "round": 2,
+          "counts": {
+            "passed": 42,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/pycode/ast.py",
+          3,
+          1
+        ],
+        [
+          "sphinx/util/inspect.py",
+          5,
+          1
+        ]
+      ],
+      "tools": 41
+    },
+    {
+      "row": 417,
+      "reminders": [],
+      "route": "flash-retry",
+      "base": "6918e69600810a4664e53653d6ff0290c3c4a788",
+      "status": "passed",
+      "ms": 18103,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 41,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 16123,
+        "output": 442,
+        "cached": 13824
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 10002,
+          "hash": "b5a3422c48a92329bfda44c0ab2fedf7e2e79854bf5927b34e82977542a38451",
+          "usage": {
+            "input": 16123,
+            "output": 442,
+            "cached": 13824
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "b5a3422c48a92329bfda44c0ab2fedf7e2e79854bf5927b34e82977542a38451",
+      "patch": "b5a3422c48a92329bfda44c0ab2fedf7e2e79854bf5927b34e82977542a38451",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5607,
+          "round": 0,
+          "counts": {
+            "passed": 41,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4998,
+          "round": 1,
+          "counts": {
+            "passed": 42,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/pycode/ast.py",
+          3,
+          1
+        ]
+      ],
+      "tools": 4
+    },
+    {
+      "row": 417,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "6918e69600810a4664e53653d6ff0290c3c4a788",
+      "status": "passed",
+      "ms": 27269,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 41,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 66748,
+        "output": 3138,
+        "cached": 61440
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 20422,
+          "hash": "ad176043e0803e26eef3c586dd68900a3cf50ca1218a00c85771655e5f218e8f",
+          "usage": {
+            "input": 66748,
+            "output": 3138,
+            "cached": 61440
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "ad176043e0803e26eef3c586dd68900a3cf50ca1218a00c85771655e5f218e8f",
+      "patch": "ad176043e0803e26eef3c586dd68900a3cf50ca1218a00c85771655e5f218e8f",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4449,
+          "round": 0,
+          "counts": {
+            "passed": 41,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4660,
+          "round": 1,
+          "counts": {
+            "passed": 42,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/pycode/ast.py",
+          10,
+          3
+        ]
+      ],
+      "tools": 10
+    },
+    {
+      "row": 421,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ],
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "route": "flash-off",
+      "base": "232dbe41c5250eb7d559d40438c4743483e95f15",
+      "status": "passed",
+      "ms": 59795,
+      "usage": {
+        "input": 901857,
+        "output": 6539,
+        "cached": 856192
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 32410,
+          "hash": "0af09a27054d5ff8b3e48ec0b7562ce0d867d3d2a272d68d2003e0b3965609b7",
+          "usage": {
+            "input": 590207,
+            "output": 3573,
+            "cached": 565248
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 25830,
+          "hash": "81b2d875534f46cf6da4b041bebd7986c7799083e651b6fcc810083646d472eb",
+          "usage": {
+            "input": 311650,
+            "output": 2966,
+            "cached": 290944
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "81b2d875534f46cf6da4b041bebd7986c7799083e651b6fcc810083646d472eb",
+      "patch": "81b2d875534f46cf6da4b041bebd7986c7799083e651b6fcc810083646d472eb",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 5107,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 2
+          }
+        },
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 5106,
+          "round": 2,
+          "counts": {
+            "passed": 25,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/util/typing.py",
+          6,
+          0
+        ]
+      ],
+      "tools": 63
+    },
+    {
+      "row": 421,
+      "reminders": [
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "route": "flash-retry",
+      "base": "232dbe41c5250eb7d559d40438c4743483e95f15",
+      "status": "failed",
+      "ms": 133228,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 24,
+          "failed": 1,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 828414,
+        "output": 26299,
+        "cached": 786432
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 20020,
+          "hash": "77e45bfad0b9f8e684c99a6424b6393ee153012e07b23d34cab3299f32d7edde",
+          "usage": {
+            "input": 187002,
+            "output": 2059,
+            "cached": 170496
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "failed",
+          "early": false,
+          "ms": 106174,
+          "hash": "deea51586b9365c2eca12f7b4faf7e64c0d5faf3b328e90d919a2d523d07f33d",
+          "usage": {
+            "input": 641412,
+            "output": 24240,
+            "cached": 615936
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": null,
+      "patch": "deea51586b9365c2eca12f7b4faf7e64c0d5faf3b328e90d919a2d523d07f33d",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4642,
+          "round": 0,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 4939,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 5206,
+          "round": 2,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/autodoc/mock.py",
+          1,
+          1
+        ],
+        [
+          "sphinx/util/typing.py",
+          0,
+          1
+        ]
+      ],
+      "tools": 68
+    },
+    {
+      "row": 421,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "232dbe41c5250eb7d559d40438c4743483e95f15",
+      "status": "error",
+      "ms": 52889,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 24,
+          "failed": 1,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 70408,
+        "output": 12279,
+        "cached": 59648
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "error",
+          "early": true,
+          "ms": 45248,
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "usage": {
+            "input": 70408,
+            "output": 12279,
+            "cached": 59648
+          },
+          "thinking": "high",
+          "stop": "output-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5154,
+          "round": 0,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [],
+      "tools": 11
+    },
+    {
+      "row": 422,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          false
+        ]
+      ],
+      "route": "flash-retry",
+      "base": "5fb51fb1467dc5eea7505402c3c5d9b378d3b441",
+      "status": "passed",
+      "ms": 105076,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 24,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 1057555,
+        "output": 17343,
+        "cached": 1005312
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "error",
+          "early": true,
+          "ms": 28882,
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "usage": {
+            "input": 690359,
+            "output": 3318,
+            "cached": 659328
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 66752,
+          "hash": "fbdfa1ccde86324f0b7033624527aec062ad394c92c3063e5bc522d1f7658293",
+          "usage": {
+            "input": 367196,
+            "output": 14025,
+            "cached": 345984
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "fbdfa1ccde86324f0b7033624527aec062ad394c92c3063e5bc522d1f7658293",
+      "patch": "fbdfa1ccde86324f0b7033624527aec062ad394c92c3063e5bc522d1f7658293",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 6788,
+          "round": 0,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 7558,
+          "round": 2,
+          "counts": {
+            "passed": 25,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/autodoc/typehints.py",
+          1,
+          1
+        ],
+        [
+          "sphinx/ext/napoleon/docstring.py",
+          0,
+          3
+        ]
+      ],
+      "tools": 75
+    },
+    {
+      "row": 422,
+      "reminders": [],
+      "route": "flash-high",
+      "base": "5fb51fb1467dc5eea7505402c3c5d9b378d3b441",
+      "status": "passed",
+      "ms": 38225,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 24,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 73311,
+        "output": 4165,
+        "cached": 66045
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 28485,
+          "hash": "6b1f8d78a24cb33666f74d108468683393616d1275246334e3910a0ce3c6a501",
+          "usage": {
+            "input": 73311,
+            "output": 4165,
+            "cached": 66045
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "6b1f8d78a24cb33666f74d108468683393616d1275246334e3910a0ce3c6a501",
+      "patch": "6b1f8d78a24cb33666f74d108468683393616d1275246334e3910a0ce3c6a501",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 6826,
+          "round": 0,
+          "counts": {
+            "passed": 24,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6787,
+          "round": 1,
+          "counts": {
+            "passed": 25,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/autodoc/typehints.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 14
+    },
+    {
+      "row": 422,
+      "reminders": [],
+      "route": "flash-off",
+      "base": "5fb51fb1467dc5eea7505402c3c5d9b378d3b441",
+      "status": "passed",
+      "ms": 22810,
+      "usage": {
+        "input": 140886,
+        "output": 2478,
+        "cached": 128000
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 21273,
+          "hash": "bc976cce72ff3b024147a58d0499c07719e7fe3c35fa4dd346c0b7dc93cc651a",
+          "usage": {
+            "input": 140886,
+            "output": 2478,
+            "cached": 128000
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "bc976cce72ff3b024147a58d0499c07719e7fe3c35fa4dd346c0b7dc93cc651a",
+      "patch": "bc976cce72ff3b024147a58d0499c07719e7fe3c35fa4dd346c0b7dc93cc651a",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 7049,
+          "round": 1,
+          "counts": {
+            "passed": 25,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "sphinx/ext/autodoc/typehints.py",
+          4,
+          3
+        ]
+      ],
+      "tools": 18
+    }
+  ]
+}

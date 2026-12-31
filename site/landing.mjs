@@ -56,12 +56,18 @@ for (const [idx, b] of tabs.entries()) {
   }
 }
 
+const issue = get('issue')
+function showIssue() {
+  for (const item of get('repair-results').children) item.hidden = item.dataset.issue !== issue.value
+}
+issue.onchange = showIssue
+showIssue()
 const locale = get('locale')
 const address = locale.href
 function links() {
   locale.href = address + location.hash
   const id = location.hash.slice(1)
-  if (['tickets', 'runs'].includes(id)) get(id).open = true
+  if (['tickets', 'runs', 'repairs'].includes(id)) get(id).open = true
   if (['view-budget', 'view-calculation', 'view-desk'].includes(id)) {
     show(tabs.find((b) => b.getAttribute('aria-controls') === id))
     get(id).scrollIntoView()
