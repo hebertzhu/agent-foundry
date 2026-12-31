@@ -1,6 +1,6 @@
 import { build } from 'esbuild'
 import { copyFile, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(fileURLToPath(import.meta.url))
@@ -79,7 +79,14 @@ for (const key of list) {
     await cp(join(folder, 'assets'), join(dir, 'assets'), { recursive: true })
   await writeFile(join(dir, 'index.html'), markup(key))
   await copyFile(join(folder, 'style.css'), join(dir, 'style.css'))
+  const constants = {}
+  if (key === 'stamp') {
+    const { compile } = await import('./stamp/compile.mjs')
+    constants.PROOF_BOOK = JSON.stringify(await compile())
+    await copyFile(join(folder, 'ProofBook.sol'), join(dir, 'ProofBook.sol'))
+  }
   const result = await build({
+    define: constants,
     absWorkingDir: root,
     entryPoints: [key + '/index.mjs'],
     outdir: dir,
