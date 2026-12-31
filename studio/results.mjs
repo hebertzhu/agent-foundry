@@ -62,6 +62,7 @@ function reference(d, ref) {
 
 function chart(s, view) {
   const a = s.stats.get(view.id)
+  const highlight = view.op === 'min' ? a.lowest : a.highest
   const line = a.chart === 'trend' && a.groups.length > 0
   const pie = a.chart === 'pie'
   const groups = a.groups.slice(0, pie ? 12 : 10)
@@ -79,7 +80,7 @@ function chart(s, view) {
       return `<button type="button" data-do="evidence" data-id="${view.id}" data-index="${index}" class="chart-row" title="${esc(t('Inspect contributing rows', '查看计入的原始行'))}">
       <span class="cat">${esc(g.label)}</span>
       <svg viewBox="0 0 100 14" preserveAspectRatio="none" role="presentation"><rect class="base-bar" x="0" y="1" width="100" height="12"/>
-        <rect class="${g.value < 0 ? 'bar neg' : g.value === a.highest.value ? 'bar peak' : 'bar'}" x="${Math.min(zero, pos)}" y="1" width="${Math.abs(pos - zero)}" height="12"/>
+        <rect class="${g.value < 0 ? 'bar neg' : g.value === highlight.value ? 'bar peak' : 'bar'}" x="${Math.min(zero, pos)}" y="1" width="${Math.abs(pos - zero)}" height="12"/>
         ${min < 0 ? '<path class="baseline" d="M' + zero + ' 0v14" vector-effect="non-scaling-stroke"/>' : ''}</svg>
       <span class="value">${esc(renderValue(g.value, a.perc))}</span>${icon('ChevronRight', 15)}</button>`
     })

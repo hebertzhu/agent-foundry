@@ -153,7 +153,7 @@ export function chips(sources) {
   return sources
     .map(
       (src) =>
-        `<div class="chip">${icon(src.kind === 'table' ? 'FileSpreadsheet' : 'FileText')}<span title="${esc(displayName(src))}">${esc(cut(displayName(src), 36))}</span><small>${fmt((src.rows || src.units).length)} ${src.kind === 'table' ? t('rows', '行') : t('blocks', '段')}</small>${mini('remove-input', 'X', t('Remove', '移除'), { id: src.id })}</div>`,
+        `<div class="chip">${icon(src.kind === 'table' ? 'FileSpreadsheet' : 'FileText')}<span title="${esc(displayName(src))}">${esc(cut(displayName(src), 36))}</span><small>· ${fmt((src.rows || src.units).length)} ${src.kind === 'table' ? t('rows', '行') : t('blocks', '段')}</small>${mini('remove-input', 'X', t('Remove', '移除'), { id: src.id })}</div>`,
     )
     .join('')
 }
@@ -171,6 +171,7 @@ export function home(s) {
     <div class="home-title"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>
     <div class="composer" id="drop">
       <div id="chips">${chips(s.sources)}</div>
+      <div id="start-sheet"></div>
       <textarea rows="3" id="prompt" maxlength="2000000" spellcheck="false" aria-label="${t('Request or material', '需求或原始材料')}" placeholder="${local ? t('Drop a sheet, paste notes, or tell AI what to draft…', '拖入表格、粘贴原文，或告诉 AI 具体要写什么…') : t('Drop files or paste source text here…', '拖入文件或粘贴原文…')}">${esc(s.prompt)}</textarea>
       <div class="compose-row">${btn('add', 'Paperclip', t('Add files', '添加文件'), { c: 'quiet' })}
       <div class="kind">${recipe ? btn('detach', 'X', t('Remove template', '取消模板')) : select('kind', { auto: t('Auto', '自动识别'), table: titleFor('table'), actions: titleFor('actions'), brief: titleFor('brief'), text: t('Use as text', '当作原文') }, s.kind, 'id="kind" aria-label="' + t('Format', '成果类型') + '"')}</div>

@@ -15,6 +15,7 @@ import {
 } from './common.mjs'
 import { checkView, analyze, suggest } from './analysis.mjs'
 import { inferKind, extractActions, clips } from './organize.mjs'
+import { chooseTable, importedTitle } from './sheets.mjs'
 import { allowSources } from './inputs.mjs'
 
 const schema = 'arcbolt.work/1'
@@ -236,20 +237,28 @@ export function writeRequest(goal) {
     accepted: [],
   }
 }
-export function draft(sources, goal = '', kind = 'auto', title = '') {
+export function draft(sources, goal = '', kind = 'auto', title = '', preferred = '') {
   requireThat(sources.length, t('Add materials or paste text first.', '请先添加文件或粘贴原文。'))
   allowSources(sources)
-  if (!kinds.includes(kind)) kind = inferKind(sources, goal)
-  const table = tables(sources)[0]
+  const table = chooseTable(sources, goal, preferred)
+  if (!kinds.includes(kind)) kind = inferKind(sources, goal, table)
   if (kind === 'table')
     requireThat(
       table,
       t('Choose a CSV, workbook or pasted table for a report.', '数据报告需要 CSV、工作簿或粘贴的表格。'),
     )
-  const name = sources[0].name.replace(/\.[^. ]+$/, '')
-  const label = sources[0].kind === 'text' ? sources[0].units[0].text.replace(/^[#>*\s]+/, '') : name
+  const focus = (kind === 'table' && table) || sources[0]
+  const name = focus.name.replace(/\.[^. ]+$/, '')
+  const label =
+    focus.kind === 'text'
+      ? focus.units[0].text.replace(/^[#>*\s]+/, '')
+      : focus.tab && tables(sources).length > 1
+        ? name + ' · ' + focus.tab
+        : name
   const headline =
-    title || (!label || label.length > 36 || /^\[.|^待办|^action:/i.test(label) ? titleFor(kind) : label)
+    title ||
+    (kind !== 'brief' && importedTitle(table, sources)) ||
+    (!label || label.length > 36 || /^\[.|^待办|^action:/i.test(label) ? titleFor(kind) : label)
   const views = kind === 'table' ? [suggest(table, goal)] : []
   return {
     schema,

@@ -1,4 +1,5 @@
 import { t, zh, id, tidy, cut, ranked, requireThat, refLabel, displayName } from './common.mjs'
+import { chooseTable, sheetRole } from './sheets.mjs'
 import { renderValue } from './analysis.mjs'
 
 const flag =
@@ -48,6 +49,7 @@ export function actionFrom(text, ref = null) {
 export function extractActions(sources) {
   const list = []
   for (const src of sources.filter((x) => x.kind === 'table')) {
+    if (['cover', 'register', 'evidence', 'series'].includes(sheetRole(src))) continue
     const find = (re) => src.headers.findIndex((h) => re.test(h))
     const task = find(
       /^(task|action|item|title|todo|action item|事项|任务|工作项|待办|行动项|内容|标题|任务名称)$/i,
@@ -55,7 +57,7 @@ export function extractActions(sources) {
     if (task < 0) continue
     const person = find(/负责人|责任人|owner|assignee|跟进人/i)
     const due = find(/截止|日期|due|deadline/i)
-    const status = find(/完成|状态|status|done/i)
+    const status = find(/完成|状态|进度|status|done/i)
     for (const row of src.rows) {
       if (!tidy(row.cells[task])) continue
       list.push({
@@ -130,11 +132,9 @@ export function searchSources(sources, query = '', limit = 50) {
   }
   return out
 }
-export function inferKind(sources, goal = '') {
+export function inferKind(sources, goal = '', sheet = chooseTable(sources, goal)) {
   if (/待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工/i.test(goal)) return 'actions'
-  const sheet = sources.find((s) => s.kind === 'table')
-  if (sheet && sheet.headers.some((h) => /^(task|todo|action item|待办|任务|行动项)$/i.test(h)))
-    return 'actions'
+  if (sheet && sheetRole(sheet) === 'tasks') return 'actions'
   if (sheet) return 'table'
   if (/简报|摘要|研究|调研|报告|brief|research|summary/i.test(goal)) return 'brief'
   return candidates(sources).some((v) => flag.test(v.text) || ownerOf(v.text)) ? 'actions' : 'brief'

@@ -136,7 +136,7 @@ function describeEntry(e) {
     return ''
   }
 }
-export function excerpt(e, checkable = false) {
+export function excerpt(e, checkable = false, selected = true) {
   const shown = describeEntry(e)
   const title = esc(e.key) + ' · ' + esc(e.where)
   const hint =
@@ -145,7 +145,9 @@ export function excerpt(e, checkable = false) {
   const body = checkable
     ? '<label><input class="ref-toggle" type="checkbox" name="send-' +
       esc(e.key) +
-      '" checked><div>' +
+      '"' +
+      (selected ? ' checked' : '') +
+      '><div>' +
       content +
       '</div></label>'
     : content
@@ -171,6 +173,8 @@ export function scopeHTML(s, purpose, q = '') {
       '</p>'
     )
   const sheet = purpose === 'analysis'
+  const active = new Set(s.report.views.map((v) => v.source))
+  const selected = (e) => !sheet || active.has(e.table) || (entries.length === 1 && !active.size)
   const instructions = sheet
     ? t(
         'Only send column names and inferred types. File names stay here. The model suggests settings. Arcbolt calculates values locally.',
@@ -182,7 +186,8 @@ export function scopeHTML(s, purpose, q = '') {
     ${canSearch ? '<div class="row wrap filter-scope"><input name="scope-query" type="search" value="' + esc(q) + '" maxlength="120" aria-label="' + t('Filter original excerpts', '过滤原文片段') + '" placeholder="' + t('Find relevant original passages', '检索材料原文') + '">' + btn('filter-scope', 'Search', t('Find', '查找'), { c: 'quiet' }) + '</div>' : ''}
     <div class="row between"><strong>${t('Evidence to send', '将发送的材料')}</strong>${btn('toggle-refs', '', t('Select all / clear', '全选或清空'), { c: 'textual' })}</div>
     ${total > entries.length || (q && entries.length === 60) ? '<p class="warning">' + t('Only the previewed excerpts are included. Additional passages or groups are omitted.', '仅包含下方预览，部分原文或分组未列入。') + '</p>' : ''}
-    <div class="refs">${entries.map((e) => excerpt(e, true)).join('') || '<p>' + t('Nothing matched. Try a different search.', '没有匹配的材料，请换个关键词。') + '</p>'}</div>`
+    ${sheet && entries.length > 1 ? '<p class="hint">' + t('Only sheets used by your analyses start selected. Check any others you need.', '默认仅勾选当前分析用到的表，其他表可按需选择。') + '</p>' : ''}
+    <div class="refs">${entries.map((e) => excerpt(e, true, selected(e))).join('') || '<p>' + t('Nothing matched. Try a different search.', '没有匹配的材料，请换个关键词。') + '</p>'}</div>`
 }
 export function previewSettings(report, result) {
   const planned = []

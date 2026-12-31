@@ -48,6 +48,8 @@ import {
   refreshFlow,
   assignment,
 } from './agents.mjs'
+import { chooseInput, previewInput } from './sheet-picker.mjs'
+import { chooseTable } from './sheets.mjs'
 import { home, navigation, topbar, library, chips } from './start.mjs'
 import { local, storage, subscribe, api } from './storage.mjs'
 import {
@@ -100,6 +102,7 @@ const standard = () => ({ documents: [], workflows: [], profiles: [], tools: [],
 const s = {
   info: standard(),
   sources: [],
+  sheetId: '',
   prompt: '',
   kind: 'auto',
   page: 'new',
@@ -268,6 +271,7 @@ function composeHint() {
   if (!$('input-hint')) return
   const has = s.sources.length > 0
   $('chips').innerHTML = chips(s.sources)
+  $('start-sheet').innerHTML = chooseInput(s)
   const typed = s.prompt.trim()
   $('pin-paste').hidden = !typed
   $('prompt').placeholder = has
@@ -380,7 +384,7 @@ async function start(useAI = false, intent = '') {
     ? writeRequest(goal)
     : s.template
       ? applyRecipe(s.template, materials, goal)
-      : draft(materials, goal, kind)
+      : draft(materials, goal, kind, '', ['auto', 'table'].includes(kind) ? s.sheetId : '')
   return finishNew(d, useAI, promptOnly)
 }
 async function finishNew(d, useAI = false, promptOnly = false) {
@@ -398,6 +402,7 @@ async function finishNew(d, useAI = false, promptOnly = false) {
   s.template = null
   s.prompt = ''
   s.sources = []
+  s.sheetId = ''
   if (useAI) assignment(s, { purpose: aim })
 }
 async function setLanguage() {
@@ -535,6 +540,7 @@ const actions = {
     close()
     $('portable').click()
   },
+  'preview-table': () => previewInput(s),
   'remove-input': ({ id }) => {
     s.sources = s.sources.filter((x) => x.id !== id)
     composeHint()
@@ -650,7 +656,8 @@ const actions = {
   groups: ({ id }) => evidence(s, { id, groups: true }),
   'page-left': () => evidence(s, { ...s.evidence, page: s.evidence.page - 1 }),
   'page-right': () => evidence(s, { ...s.evidence, page: s.evidence.page + 1 }),
-  'add-view': () => viewEditor(s, suggest(s.report.sources.find((x) => x.kind === 'table'))),
+  'add-view': () =>
+    viewEditor(s, suggest(chooseTable(s.report.sources, s.report.goal, s.report.views.at(-1)?.source))),
   view: ({ id }) => viewEditor(s, structuredClone(s.report.views.find((x) => x.id === id))),
   'view-copy': ({ id: source }) =>
     viewEditor(s, { ...structuredClone(s.report.views.find((x) => x.id === source)), id: id() }),
@@ -938,7 +945,11 @@ document.addEventListener('change', async (event) => {
     else if (n.id === 'portable') await portable(n.files[0])
     else if (n.name === 'match-columns') s.reviewMapping = n.checked
     else if (n.name?.startsWith('map-sheet-')) updateMapping(s, n)
-    else if (n.name === 'kind') {
+    else if (n.name === 'start-table') {
+      s.sheetId = n.value
+      $('start-sheet').innerHTML = chooseInput(s)
+      $('start-sheet').querySelector('select')?.focus({ preventScroll: true })
+    } else if (n.name === 'kind') {
       s.kind = n.value
       composeHint()
     } else if (n.form?.dataset.submit === 'view') fixEditor(s, n)

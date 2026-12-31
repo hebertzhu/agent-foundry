@@ -96,41 +96,103 @@ export function describe(table) {
     return { name, col, date, number, unique: new Set(vals).size, empty: !n }
   })
 }
+// Exports have one row per original group and a separate count column.
+// Averages and distinct counts are not additive across groups.
+export function exportedSeries(table, goal = '') {
+  if (!/^(analysis|分析)\s*\d+$/i.test(table.tab || '') || table.headers.length !== 3) return ''
+  const [, name, count] = table.headers
+  if (!/^(Rows|记录数)(?: \(\d+\))?$/i.test(count)) return ''
+  let op
+  if (/^(Count rows|记录数)$/i.test(name) || / · (Sum|求和)$/i.test(name)) op = 'sum'
+  else if (/ · (Minimum|最小值)$/i.test(name)) op = 'min'
+  else if (/ · (Maximum|Average|Distinct values|最大值|平均值|去重计数)$/i.test(name)) op = 'max'
+  else return ''
+  // A request mentioning an average may be naming the existing column.
+  // Its rows are groups, not observations with equal weights.
+  const lowest = /最低|最小|最少|\b(?:min|minimum|smallest|lowest|fewest)\b/i.test(goal)
+  const highest = /最高|最大|最多|\b(?:max|maximum|largest|highest|most)\b/i.test(goal)
+  return lowest === highest ? op : lowest ? 'min' : 'max'
+}
 export function suggest(table, goal = '') {
   const cols = describe(table),
     words = goal.toLowerCase()
-  const mentioned = (c) => words.includes(c.name.toLowerCase())
+  const series = exportedSeries(table, goal)
+  if (series) {
+    return filterSuggestion(table, cols, goal, {
+      id: id(),
+      source: table.id,
+      key: 0,
+      secondary: -1,
+      metric: 1,
+      op: series,
+      period: 'raw',
+      filters: [],
+      sort: series === 'min' ? 'asc' : 'desc',
+    })
+  }
+  // Row counts have no numeric target. A numeric field such as a magnitude
+  // or store number remains a valid grouping column.
+  const countRows = /计数|多少条|记录数|行数|\bcount\b|number of (?:rows|records)/i.test(goal)
+  const distinct = /去重|不重复|\b(?:distinct|unique)\b/i.test(goal)
+  const average = /平均|均值|\b(?:average|mean|avg)\b/i.test(goal)
+  const frequency = countRows && !distinct && !average
+  const normalized = ' ' + words.replace(/[^a-z\d_]+/g, ' ') + ' '
+  const mentioned = (c) => {
+    const name = c.name.toLowerCase()
+    return /^[a-z\d_ ]+$/.test(name) ? normalized.includes(' ' + name + ' ') : words.includes(name)
+  }
+  const groupNames = [
+    ...words.matchAll(
+      /(?:\b(?:by|per|for each)\b|按照?|每个|每种|各个)\s*["“‘'「【]?([^,，。；;?!？！\n]+)/gi,
+    ),
+  ].map((x) => x[1].trim())
+  const explicit = cols
+    .filter(
+      (c) =>
+        !c.empty &&
+        mentioned(c) &&
+        groupNames.some((v) => {
+          const name = c.name.toLowerCase()
+          return v.startsWith(name) && !(/[a-z\d_]$/.test(name) && /^[a-z\d_]/.test(v.slice(name.length)))
+        }),
+    )
+    .sort((a, b) => b.name.length - a.name.length)[0]
   const choose = (a, score) => a.map((c) => ({ c, score: score(c) })).sort((a, b) => b.score - a.score)[0]?.c
-  const metric = choose(
-    cols.filter((c) => c.number),
-    (c) =>
-      (mentioned(c) ? 50 + c.name.length : 0) +
-      (amounts.test(c.name) ? 20 : 0) -
-      (identifier.test(c.name) ? 60 : 0) +
-      Math.min(5, c.unique / 5),
-  )
-  const key = choose(
-    cols.filter((c) => c !== metric && !c.empty),
-    (c) =>
-      (mentioned(c) ? 60 : 0) +
-      (categ.test(c.name) ? 18 : 0) +
-      (c.date && /月|month|quarter|year|季度/i.test(goal) ? 100 : 0) +
-      (c.unique > 1 && c.unique < 40 ? 7 : 0) -
-      (c.number ? 16 : 0) -
-      (identifier.test(c.name) ? 10 : 0),
-  )
+  const metric = frequency
+    ? undefined
+    : choose(
+        cols.filter((c) => c !== explicit && (distinct ? !c.empty : c.number)),
+        (c) =>
+          (mentioned(c) ? 50 + c.name.length : 0) +
+          (amounts.test(c.name) ? 20 : 0) -
+          (identifier.test(c.name) && !distinct ? 60 : 0) +
+          Math.min(5, c.unique / 5),
+      )
+  const key =
+    explicit ||
+    choose(
+      cols.filter((c) => c !== metric && !c.empty),
+      (c) =>
+        (mentioned(c) ? 60 : 0) +
+        (categ.test(c.name) ? 18 : 0) +
+        (c.date && /月|month|quarter|year|季度/i.test(goal) ? 100 : 0) +
+        (c.unique > 1 && c.unique < 40 ? 7 : 0) -
+        (c.number ? 16 : 0) -
+        (identifier.test(c.name) ? 10 : 0),
+    )
   const question = ops()
-  const op = /平均|均值|average|mean/i.test(goal)
-    ? 'avg'
-    : /去重|distinct/i.test(goal)
-      ? 'distinct'
-      : /计数|多少条|count\b/i.test(goal) || !metric || identifier.test(metric.name)
-        ? 'count'
-        : /最大值|maximum/i.test(goal)
-          ? 'max'
-          : /最小值|minimum/i.test(goal)
-            ? 'min'
-            : 'sum'
+  const op =
+    average && metric
+      ? 'avg'
+      : distinct && metric
+        ? 'distinct'
+        : frequency || !metric || identifier.test(metric.name)
+          ? 'count'
+          : /最大值|maximum/i.test(goal)
+            ? 'max'
+            : /最小值|minimum/i.test(goal)
+              ? 'min'
+              : 'sum'
   const period = key?.date
     ? /季度|quarter/i.test(goal)
       ? 'quarter'
@@ -140,17 +202,23 @@ export function suggest(table, goal = '') {
           ? 'day'
           : 'month'
     : 'raw'
+  const onePerRow =
+    op === 'count' && key && !key.date && !mentioned(key) && key.unique === table.rows.length && !goal.trim()
   const view = {
     id: id(),
     source: table.id,
-    key: key?.col ?? -1,
+    key: onePerRow ? -1 : (key?.col ?? -1),
     secondary: -1,
     metric: metric?.col ?? 0,
     op: Object.hasOwn(question, op) ? op : 'count',
     period,
     filters: [],
-    sort: 'desc',
+    sort: op === 'min' ? 'asc' : 'desc',
   }
+  return filterSuggestion(table, cols, goal, view)
+}
+
+function filterSuggestion(table, cols, goal, view) {
   // Only suggest a filter when the requested exclusion exactly names an existing category.
   for (const match of goal.matchAll(
     /(?:排除|剔除|不含|exclude|excluding|without)\s*["“']?([\p{L}\d._-]+)/giu,
@@ -327,7 +395,13 @@ export function analyze(table, view) {
   const lowest = groups.reduce((a, b) => (!a || b.value < a.value ? b : a), null)
   const labels = groups.filter((x) => x.value === highest?.value)
   const total = finish(all, op)
-  const label = op === 'count' ? ops().count : table.headers[metric] + ' · ' + ops()[op]
+  const imported = metric === 1 && exportedSeries(table)
+  const label =
+    op === 'count'
+      ? ops().count
+      : imported === op && (op === 'sum' || table.headers[metric].endsWith(' · ' + ops()[op]))
+        ? table.headers[metric]
+        : table.headers[metric] + ' · ' + ops()[op]
   const axis =
     [key, secondary]
       .filter((k) => k >= 0)
@@ -351,18 +425,46 @@ export function analyze(table, view) {
     .filter(Boolean)
     .join('  /  ')
   const show = (value) => renderValue(value, perc)
+  function describeCount() {
+    const amount = show(highest.value)
+    if (labels.length === groups.length && highest.value === 1)
+      return t(
+        'Each group appears once · ' + fmt(groups.length) + ' groups',
+        fmt(groups.length) + ' 个分组各有 1 条记录',
+      )
+    if (labels.length > 1)
+      return t(
+        fmt(labels.length) + ' groups tie at ' + amount + ' rows',
+        fmt(labels.length) + ' 组并列最多，每组 ' + amount + ' 条',
+      )
+    return t(
+      highest.label + ' appears most often · ' + amount + ' rows',
+      highest.label + ' 出现最多，共 ' + amount + ' 条',
+    )
+  }
+  function describeMinimum() {
+    const value = show(lowest.value)
+    const n = groups.filter((g) => g.value === lowest.value).length
+    return n === 1
+      ? t(lowest.label + ' is lowest at ' + value, lowest.label + ' 最低，为 ' + value)
+      : t(fmt(n) + ' groups tie for lowest at ' + value, fmt(n) + ' 组并列最低，均为 ' + value)
+  }
   const headline =
     highest === null
       ? t('No matching records', '没有可统计的记录')
       : groups.length === 1
         ? (key < 0 ? '' : highest.label + ' · ') + label + ' ' + show(total)
-        : zh
-          ? labels.length > 1
-            ? labels.length + ' 组并列最高，均为 ' + show(highest.value)
-            : highest.label + ' 最高，为 ' + show(highest.value)
-          : labels.length > 1
-            ? labels.length + ' groups tie at ' + show(highest.value)
-            : highest.label + ' leads at ' + show(highest.value)
+        : op === 'min'
+          ? describeMinimum()
+          : op === 'count'
+            ? describeCount()
+            : zh
+              ? labels.length > 1
+                ? labels.length + ' 组并列最高，均为 ' + show(highest.value)
+                : highest.label + ' 最高，为 ' + show(highest.value)
+              : labels.length > 1
+                ? labels.length + ' groups tie at ' + show(highest.value)
+                : highest.label + ' leads at ' + show(highest.value)
   const issue = chartIssue(chart, op, groups, total)
   requireThat(!issue, issue)
   return {

@@ -55,7 +55,10 @@ export function makeTable(name, records, tab = '', warnings = [], headerLine = 0
     warnings.push(t('Fully blank rows omitted.', '已忽略整行空白的记录。'))
   if (headers.some((v, i) => v !== tidy(header.cells[i])))
     warnings.push(t('Blank or repeated headers were disambiguated.', '已为缺失或重名的列添加区分标识。'))
-  if (rows.some((r) => r.cells.length !== header.cells.length))
+  // XLSX skips trailing empty cells. Their column coordinates remain unambiguous.
+  if (
+    rows.some((r) => r.cells.length > header.cells.length || (!tab && r.cells.length < header.cells.length))
+  )
     warnings.push(
       t(
         'Some rows have different widths. Check the column mapping.',
