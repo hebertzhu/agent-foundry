@@ -1,0 +1,586 @@
+{
+  "scope": "Four selected public JavaScript tasks. Saved check results, not an overall ranking. The relay model ID is provider-reported. Timing and token usage reflect available reports, including partial results.",
+  "models": {
+    "Sol via relay": "gpt-6.2-sol",
+    "Flash": "deepseek-flash"
+  },
+  "results": [
+    {
+      "id": "camelcase",
+      "repo": "sindresorhus/camelcase",
+      "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+      "goal": "Fix camelCase losing the capital letter after text from a script without letter case, for instance 用户Id and foo中文Bar. Preserve digit and punctuation behavior.",
+      "earlyAttempt": {
+        "title": "Fix camelCase losing the capital letter after text from a script without letter case",
+        "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+        "status": "error",
+        "agent": "Flash",
+        "elapsedMs": 14959,
+        "usage": {
+          "input": 2973,
+          "output": 3000,
+          "cached": 384
+        },
+        "history": [
+          {
+            "agent": "Flash",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 14300,
+            "interrupted": true
+          }
+        ],
+        "files": [],
+        "patchId": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verified": null,
+        "checks": []
+      },
+      "direct": {
+        "title": "Fix camelCase losing the capital letter after text from a script without letter case",
+        "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 30150,
+        "usage": {
+          "input": 11211,
+          "output": 1151,
+          "cached": 5610
+        },
+        "history": [
+          {
+            "agent": "Sol via relay",
+            "round": 1,
+            "status": "passed",
+            "hash": "d7eb08247a5bed4088b8c263b667a90316c64518f9e09934341f3bed1243f5f9",
+            "ms": 29501,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 3,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "patchId": "d7eb08247a5bed4088b8c263b667a90316c64518f9e09934341f3bed1243f5f9",
+        "verified": "d7eb08247a5bed4088b8c263b667a90316c64518f9e09934341f3bed1243f5f9",
+        "checks": [
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1765,
+            "round": 1,
+            "counts": {
+              "passed": 35,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
+      "followup": {
+        "title": "Fix camelCase losing the capital letter after text from a script without letter case",
+        "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 64111,
+        "usage": {
+          "input": 110091,
+          "output": 7014,
+          "cached": 94791
+        },
+        "history": [
+          {
+            "agent": "Flash",
+            "round": 1,
+            "status": "failed",
+            "hash": "e7a3dfd6d9c26672055b891f11617199204ed8c52673c0caa59f78cde5a4f35b",
+            "ms": 14268,
+            "interrupted": true
+          },
+          {
+            "agent": "Flash",
+            "round": 2,
+            "status": "failed",
+            "hash": "8247846be39c7c646330c7fde7f90711f152c55464e9aa2b303d018829816651",
+            "ms": 11848,
+            "interrupted": true
+          },
+          {
+            "agent": "Sol via relay",
+            "round": 3,
+            "status": "passed",
+            "hash": "efab5781700bfe87751e51221af8d476a899d11c8e895083c8f7690ada6d1a63",
+            "ms": 37438,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 4,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "patchId": "efab5781700bfe87751e51221af8d476a899d11c8e895083c8f7690ada6d1a63",
+        "verified": "efab5781700bfe87751e51221af8d476a899d11c8e895083c8f7690ada6d1a63",
+        "checks": [
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 1575,
+            "round": 1,
+            "counts": {
+              "passed": 13,
+              "failed": 22,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 1670,
+            "round": 2,
+            "counts": {
+              "passed": 22,
+              "failed": 13,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1706,
+            "round": 3,
+            "counts": {
+              "passed": 35,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pretty-ms",
+      "repo": "sindresorhus/pretty-ms",
+      "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+      "goal": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an hours field even for short durations. Under a minute keep seconds too. Other formats should not change.",
+      "earlyAttempt": {
+        "title": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an",
+        "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+        "status": "error",
+        "agent": "Flash",
+        "elapsedMs": 14192,
+        "usage": {
+          "input": 2953,
+          "output": 3000,
+          "cached": 256
+        },
+        "history": [
+          {
+            "agent": "Flash",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 13587,
+            "interrupted": true
+          }
+        ],
+        "files": [],
+        "patchId": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verified": null,
+        "checks": []
+      },
+      "direct": {
+        "title": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an",
+        "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 10858,
+        "usage": {
+          "input": 5191,
+          "output": 225,
+          "cached": 2549
+        },
+        "history": [
+          {
+            "agent": "Sol via relay",
+            "round": 1,
+            "status": "passed",
+            "hash": "b4c765ba09d07fbb71d1bc8b4f4c9e0787e756fadeb7aa66106108a5ad22f2fe",
+            "ms": 10254,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 1,
+            "removed": 1,
+            "binary": false
+          }
+        ],
+        "patchId": "b4c765ba09d07fbb71d1bc8b4f4c9e0787e756fadeb7aa66106108a5ad22f2fe",
+        "verified": "b4c765ba09d07fbb71d1bc8b4f4c9e0787e756fadeb7aa66106108a5ad22f2fe",
+        "checks": [
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1871,
+            "round": 1,
+            "counts": {
+              "passed": 58,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
+      "followup": {
+        "title": "When colonNotation and hideSeconds are both on, minutes alone are ambiguous. Keep an",
+        "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+        "status": "passed",
+        "agent": "Flash",
+        "elapsedMs": 20586,
+        "usage": {
+          "input": 80640,
+          "output": 2984,
+          "cached": 70656
+        },
+        "history": [
+          {
+            "agent": "Flash",
+            "round": 1,
+            "status": "failed",
+            "hash": "3078503ab35bb81aeb0ff18597b21caec608e1675d56f4d8dac1f7deacd3a9ec",
+            "ms": 10082,
+            "interrupted": true
+          },
+          {
+            "agent": "Flash",
+            "round": 2,
+            "status": "passed",
+            "hash": "45ee8406c0a6a9e5446d69476ef85c3e853c828fc83e404870745a3ad6a8352b",
+            "ms": 9990,
+            "interrupted": true
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 5,
+            "removed": 1,
+            "binary": false
+          }
+        ],
+        "patchId": "45ee8406c0a6a9e5446d69476ef85c3e853c828fc83e404870745a3ad6a8352b",
+        "verified": "45ee8406c0a6a9e5446d69476ef85c3e853c828fc83e404870745a3ad6a8352b",
+        "checks": [
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 1817,
+            "round": 1,
+            "counts": {
+              "passed": 55,
+              "failed": 3,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1725,
+            "round": 2,
+            "counts": {
+              "passed": 58,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "indent-string",
+      "repo": "sindresorhus/indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "goal": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavior of lone carriage returns, text with trailing newlines, and ordinary LF.",
+      "direct": {
+        "title": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavio",
+        "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 25593,
+        "usage": {
+          "input": 2077,
+          "output": 889,
+          "cached": 0
+        },
+        "history": [
+          {
+            "agent": "Sol via relay",
+            "round": 1,
+            "status": "passed",
+            "hash": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+            "ms": 25082,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 1,
+            "removed": 1,
+            "binary": false
+          }
+        ],
+        "patchId": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+        "verified": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+        "checks": [
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1497,
+            "round": 1,
+            "counts": {
+              "passed": 15,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
+      "followup": {
+        "title": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavio",
+        "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 37422,
+        "usage": {
+          "input": 41196,
+          "output": 3132,
+          "cached": 34071
+        },
+        "history": [
+          {
+            "agent": "Flash",
+            "round": 1,
+            "status": "failed",
+            "hash": "6f43455b3a495bb51f2e4479c721f79df299f7da9a3add6224accb865679ad07",
+            "ms": 8995,
+            "interrupted": true
+          },
+          {
+            "agent": "Flash",
+            "round": 2,
+            "status": "failed",
+            "hash": "d629f81cd27914d32d54c4fb5141c046978ebcf5a7d3e0488706ae3455c7fba5",
+            "ms": 7775,
+            "interrupted": true
+          },
+          {
+            "agent": "Sol via relay",
+            "round": 3,
+            "status": "error",
+            "hash": "d629f81cd27914d32d54c4fb5141c046978ebcf5a7d3e0488706ae3455c7fba5",
+            "ms": 6140,
+            "interrupted": true
+          },
+          {
+            "agent": "Sol via relay",
+            "round": 4,
+            "status": "passed",
+            "hash": "a221718849943c2baff5ba70cb81411056a4b99ad5c6a49ff5e8c46b0d2aeaf1",
+            "ms": 13903,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 2,
+            "removed": 1,
+            "binary": false
+          }
+        ],
+        "patchId": "a221718849943c2baff5ba70cb81411056a4b99ad5c6a49ff5e8c46b0d2aeaf1",
+        "verified": "a221718849943c2baff5ba70cb81411056a4b99ad5c6a49ff5e8c46b0d2aeaf1",
+        "checks": [
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 1469,
+            "round": 1,
+            "counts": {
+              "passed": 14,
+              "failed": 1,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 1477,
+            "round": 2,
+            "counts": {
+              "passed": 14,
+              "failed": 1,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1505,
+            "round": 4,
+            "counts": {
+              "passed": 15,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "decamelize",
+      "repo": "sindresorhus/decamelize",
+      "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+      "goal": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode letter regardless of its encoding, including supplementary letters and decomposed accents. Keep the usual lowercase default.",
+      "direct": {
+        "title": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode ",
+        "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 12980,
+        "usage": {
+          "input": 2466,
+          "output": 349,
+          "cached": 1169
+        },
+        "history": [
+          {
+            "agent": "Sol via relay",
+            "round": 1,
+            "status": "passed",
+            "hash": "da9e99e46506ca465f9bc964a9f13ebe11d297ee99b33b9ef786ead255f541f4",
+            "ms": 12476,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 2,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "patchId": "da9e99e46506ca465f9bc964a9f13ebe11d297ee99b33b9ef786ead255f541f4",
+        "verified": "da9e99e46506ca465f9bc964a9f13ebe11d297ee99b33b9ef786ead255f541f4",
+        "checks": [
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1661,
+            "round": 1,
+            "counts": {
+              "passed": 29,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
+      "followup": {
+        "title": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode ",
+        "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+        "status": "passed",
+        "agent": "Sol via relay",
+        "elapsedMs": 198830,
+        "usage": {
+          "input": 72688,
+          "output": 5139,
+          "cached": 62283
+        },
+        "history": [
+          {
+            "agent": "Flash",
+            "round": 1,
+            "status": "failed",
+            "hash": "abc33404500a13376f54abf1d7eacb2f433e5bcb3ab0f83aefc900b4a8d87e8d",
+            "ms": 12131,
+            "interrupted": true
+          },
+          {
+            "agent": "Flash",
+            "round": 2,
+            "status": "failed",
+            "hash": "adfff42885e41102d76643e02d10465db407708e9eebdb7ad460b5683505abf2",
+            "ms": 146018,
+            "interrupted": true
+          },
+          {
+            "agent": "Sol via relay",
+            "round": 3,
+            "status": "passed",
+            "hash": "1b9b30957cf1e732d80c7eaf77c77b63c730ed99b70a042fad3d2b010b7b3df0",
+            "ms": 40037,
+            "interrupted": false
+          }
+        ],
+        "files": [
+          {
+            "path": "index.js",
+            "added": 2,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "patchId": "1b9b30957cf1e732d80c7eaf77c77b63c730ed99b70a042fad3d2b010b7b3df0",
+        "verified": "1b9b30957cf1e732d80c7eaf77c77b63c730ed99b70a042fad3d2b010b7b3df0",
+        "checks": [
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 3586,
+            "round": 1,
+            "counts": {
+              "passed": 0,
+              "failed": 1,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 1,
+            "kind": "check",
+            "duration": 136829,
+            "round": 2,
+            "counts": {
+              "passed": 18,
+              "failed": 11,
+              "skipped": 0
+            }
+          },
+          {
+            "code": 0,
+            "kind": "check",
+            "duration": 1705,
+            "round": 3,
+            "counts": {
+              "passed": 29,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

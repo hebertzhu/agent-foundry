@@ -1,0 +1,239 @@
+{
+  "id": "indent-string",
+  "repo": "sindresorhus/indent-string",
+  "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+  "ref": "55fb1b1da3a8f5d2cabf5de01f75a3e8f983fcb3",
+  "blob": "37e1670a9282b174d8532695131231bf4f2abb9e",
+  "test": "test.js",
+  "source": "index.js",
+  "title": "Keep Windows line endings intact",
+  "zh": "缩进空行时破坏了 Windows 换行",
+  "goal": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavior of lone carriage returns, text with trailing newlines, and ordinary LF.",
+  "passed": 15,
+  "failed": 1,
+  "skipped": 0,
+  "original": {
+    "replay": {
+      "id": "original",
+      "task": "indent-string"
+    },
+    "title": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavio",
+    "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+    "status": "failed",
+    "agent": "Original",
+    "elapsedMs": 2306,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cached": 0
+    },
+    "history": [
+      {
+        "agent": "Original",
+        "round": 1,
+        "status": "failed",
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ms": 1764,
+        "interrupted": false
+      }
+    ],
+    "files": [],
+    "patchId": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verified": null,
+    "checks": [
+      {
+        "code": 1,
+        "kind": "check",
+        "duration": 1399,
+        "round": 1,
+        "counts": {
+          "passed": 14,
+          "failed": 1,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "report": {
+    "title": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavio",
+    "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 44547,
+    "usage": {
+      "input": 113110,
+      "output": 939,
+      "cached": 89112
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "64457fac6ec771c38b1d0f647fb499eab60b1b13b5ee1a098b94b0f5fde60408",
+        "ms": 43934,
+        "interrupted": false
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 2,
+        "removed": 1,
+        "binary": false
+      }
+    ],
+    "patchId": "64457fac6ec771c38b1d0f647fb499eab60b1b13b5ee1a098b94b0f5fde60408",
+    "verified": "64457fac6ec771c38b1d0f647fb499eab60b1b13b5ee1a098b94b0f5fde60408",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1443,
+        "round": 1,
+        "counts": {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "relay": {
+    "title": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavio",
+    "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+    "status": "passed",
+    "agent": "Sol via relay",
+    "elapsedMs": 25593,
+    "usage": {
+      "input": 2077,
+      "output": 889,
+      "cached": 0
+    },
+    "history": [
+      {
+        "agent": "Sol via relay",
+        "round": 1,
+        "status": "passed",
+        "hash": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+        "ms": 25082,
+        "interrupted": false
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 1,
+        "removed": 1,
+        "binary": false
+      }
+    ],
+    "patchId": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+    "verified": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1497,
+        "round": 1,
+        "counts": {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "handover": {
+    "title": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavio",
+    "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+    "status": "passed",
+    "agent": "Sol via relay",
+    "elapsedMs": 37422,
+    "usage": {
+      "input": 41196,
+      "output": 3132,
+      "cached": 34071
+    },
+    "history": [
+      {
+        "agent": "Flash",
+        "round": 1,
+        "status": "failed",
+        "hash": "6f43455b3a495bb51f2e4479c721f79df299f7da9a3add6224accb865679ad07",
+        "ms": 8995,
+        "interrupted": true
+      },
+      {
+        "agent": "Flash",
+        "round": 2,
+        "status": "failed",
+        "hash": "d629f81cd27914d32d54c4fb5141c046978ebcf5a7d3e0488706ae3455c7fba5",
+        "ms": 7775,
+        "interrupted": true
+      },
+      {
+        "agent": "Sol via relay",
+        "round": 3,
+        "status": "error",
+        "hash": "d629f81cd27914d32d54c4fb5141c046978ebcf5a7d3e0488706ae3455c7fba5",
+        "ms": 6140,
+        "interrupted": true
+      },
+      {
+        "agent": "Sol via relay",
+        "round": 4,
+        "status": "passed",
+        "hash": "a221718849943c2baff5ba70cb81411056a4b99ad5c6a49ff5e8c46b0d2aeaf1",
+        "ms": 13903,
+        "interrupted": false
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 2,
+        "removed": 1,
+        "binary": false
+      }
+    ],
+    "patchId": "a221718849943c2baff5ba70cb81411056a4b99ad5c6a49ff5e8c46b0d2aeaf1",
+    "verified": "a221718849943c2baff5ba70cb81411056a4b99ad5c6a49ff5e8c46b0d2aeaf1",
+    "checks": [
+      {
+        "code": 1,
+        "kind": "check",
+        "duration": 1469,
+        "round": 1,
+        "counts": {
+          "passed": 14,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "code": 1,
+        "kind": "check",
+        "duration": 1477,
+        "round": 2,
+        "counts": {
+          "passed": 14,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1505,
+        "round": 4,
+        "counts": {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "instructions": "Change implementation only. Do not modify tests or docs, use the network or look up upstream solutions. Work on index.js. Independent checks run after the turn. Do not delegate. Never access the network. Report briefly."
+}

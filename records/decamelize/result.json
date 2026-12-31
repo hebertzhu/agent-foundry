@@ -1,0 +1,231 @@
+{
+  "id": "decamelize",
+  "repo": "sindresorhus/decamelize",
+  "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+  "ref": "6cea6a823f1e636fa239ba6cef04bee6035ca739",
+  "blob": "a971d5e4d6b9dab57b42761ed6bd9d7d47ef1e03",
+  "test": "test.js",
+  "source": "index.js",
+  "title": "Preserve single Unicode letters",
+  "zh": "单个 Unicode 字母的大小写不一致",
+  "goal": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode letter regardless of its encoding, including supplementary letters and decomposed accents. Keep the usual lowercase default.",
+  "passed": 29,
+  "failed": 1,
+  "skipped": 0,
+  "original": {
+    "replay": {
+      "id": "original",
+      "task": "decamelize"
+    },
+    "title": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode ",
+    "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+    "status": "failed",
+    "agent": "Original",
+    "elapsedMs": 2462,
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cached": 0
+    },
+    "history": [
+      {
+        "agent": "Original",
+        "round": 1,
+        "status": "failed",
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ms": 1965,
+        "interrupted": false
+      }
+    ],
+    "files": [],
+    "patchId": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verified": null,
+    "checks": [
+      {
+        "code": 1,
+        "kind": "check",
+        "duration": 1612,
+        "round": 1,
+        "counts": {
+          "passed": 28,
+          "failed": 1,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "report": {
+    "title": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode ",
+    "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+    "status": "passed",
+    "agent": "Codex",
+    "elapsedMs": 58603,
+    "usage": {
+      "input": 166149,
+      "output": 1483,
+      "cached": 134087
+    },
+    "history": [
+      {
+        "agent": "Codex",
+        "round": 1,
+        "status": "passed",
+        "hash": "5f820fc6ca15cae6f3322def93589d57b5f52dc56f1d7f4e07a9f62802a9c545",
+        "ms": 57974,
+        "interrupted": false
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 2,
+        "removed": 2,
+        "binary": false
+      }
+    ],
+    "patchId": "5f820fc6ca15cae6f3322def93589d57b5f52dc56f1d7f4e07a9f62802a9c545",
+    "verified": "5f820fc6ca15cae6f3322def93589d57b5f52dc56f1d7f4e07a9f62802a9c545",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1684,
+        "round": 1,
+        "counts": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "relay": {
+    "title": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode ",
+    "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+    "status": "passed",
+    "agent": "Sol via relay",
+    "elapsedMs": 12980,
+    "usage": {
+      "input": 2466,
+      "output": 349,
+      "cached": 1169
+    },
+    "history": [
+      {
+        "agent": "Sol via relay",
+        "round": 1,
+        "status": "passed",
+        "hash": "da9e99e46506ca465f9bc964a9f13ebe11d297ee99b33b9ef786ead255f541f4",
+        "ms": 12476,
+        "interrupted": false
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 2,
+        "removed": 2,
+        "binary": false
+      }
+    ],
+    "patchId": "da9e99e46506ca465f9bc964a9f13ebe11d297ee99b33b9ef786ead255f541f4",
+    "verified": "da9e99e46506ca465f9bc964a9f13ebe11d297ee99b33b9ef786ead255f541f4",
+    "checks": [
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1661,
+        "round": 1,
+        "counts": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "handover": {
+    "title": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode ",
+    "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+    "status": "passed",
+    "agent": "Sol via relay",
+    "elapsedMs": 198830,
+    "usage": {
+      "input": 72688,
+      "output": 5139,
+      "cached": 62283
+    },
+    "history": [
+      {
+        "agent": "Flash",
+        "round": 1,
+        "status": "failed",
+        "hash": "abc33404500a13376f54abf1d7eacb2f433e5bcb3ab0f83aefc900b4a8d87e8d",
+        "ms": 12131,
+        "interrupted": true
+      },
+      {
+        "agent": "Flash",
+        "round": 2,
+        "status": "failed",
+        "hash": "adfff42885e41102d76643e02d10465db407708e9eebdb7ad460b5683505abf2",
+        "ms": 146018,
+        "interrupted": true
+      },
+      {
+        "agent": "Sol via relay",
+        "round": 3,
+        "status": "passed",
+        "hash": "1b9b30957cf1e732d80c7eaf77c77b63c730ed99b70a042fad3d2b010b7b3df0",
+        "ms": 40037,
+        "interrupted": false
+      }
+    ],
+    "files": [
+      {
+        "path": "index.js",
+        "added": 2,
+        "removed": 2,
+        "binary": false
+      }
+    ],
+    "patchId": "1b9b30957cf1e732d80c7eaf77c77b63c730ed99b70a042fad3d2b010b7b3df0",
+    "verified": "1b9b30957cf1e732d80c7eaf77c77b63c730ed99b70a042fad3d2b010b7b3df0",
+    "checks": [
+      {
+        "code": 1,
+        "kind": "check",
+        "duration": 3586,
+        "round": 1,
+        "counts": {
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "code": 1,
+        "kind": "check",
+        "duration": 136829,
+        "round": 2,
+        "counts": {
+          "passed": 18,
+          "failed": 11,
+          "skipped": 0
+        }
+      },
+      {
+        "code": 0,
+        "kind": "check",
+        "duration": 1705,
+        "round": 3,
+        "counts": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "instructions": "Change implementation only. Do not modify tests or docs, use the network or look up upstream solutions. Work on index.js. Independent checks run after the turn. Do not delegate. Never access the network. Report briefly."
+}

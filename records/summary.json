@@ -116,5 +116,43 @@
       "binary": false
     },
     "patch": "face1a547df043e8c3391f63439730327c926d34214ab223d26d8b4cd671d3be"
+  },
+  {
+    "repo": "sindresorhus/indent-string",
+    "id": "indent-string",
+    "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+    "ref": "55fb1b1da3a8f5d2cabf5de01f75a3e8f983fcb3",
+    "title": "Keep Windows line endings intact",
+    "zh": "缩进空行时破坏了 Windows 换行",
+    "passed": 15,
+    "failed": 1,
+    "skipped": 0,
+    "ms": 44547,
+    "file": {
+      "path": "index.js",
+      "added": 2,
+      "removed": 1,
+      "binary": false
+    },
+    "patch": "64457fac6ec771c38b1d0f647fb499eab60b1b13b5ee1a098b94b0f5fde60408"
+  },
+  {
+    "repo": "sindresorhus/decamelize",
+    "id": "decamelize",
+    "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+    "ref": "6cea6a823f1e636fa239ba6cef04bee6035ca739",
+    "title": "Preserve single Unicode letters",
+    "zh": "单个 Unicode 字母的大小写不一致",
+    "passed": 29,
+    "failed": 1,
+    "skipped": 0,
+    "ms": 58603,
+    "file": {
+      "path": "index.js",
+      "added": 2,
+      "removed": 2,
+      "binary": false
+    },
+    "patch": "5f820fc6ca15cae6f3322def93589d57b5f52dc56f1d7f4e07a9f62802a9c545"
   }
 ]

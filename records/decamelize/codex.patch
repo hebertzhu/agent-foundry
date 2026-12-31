@@ -1,0 +1,15 @@
+diff --git a/index.js b/index.js
+index 3161e88c242e4fe2ec43e0456f152e54f23cf189..0daaa2f88cd75d167f068a9189b27d5057c2f10c 100644
+--- a/index.js
++++ b/index.js
+@@ -19,8 +19,8 @@ export default function decamelize(
+ 		);
+ 	}
+ 
+-	// Checking the second character is done later on. Therefore process shorter strings here.
+-	if (text.length < 2) {
++	// A single letter can span two UTF-16 code units and have trailing combining marks.
++	if (text.length < 2 || /^\P{Mark}\p{Mark}*$/u.test(text)) {
+ 		return preserveConsecutiveUppercase ? text : text.toLowerCase();
+ 	}
+ 

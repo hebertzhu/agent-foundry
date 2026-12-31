@@ -8,6 +8,8 @@ import { execute, ensure } from './process.mjs'
 
 const file = fileURLToPath(import.meta.url)
 const goals = {
+  'indent-string': '开启 includeEmptyLines 时，保持 Windows 换行符 CRLF 完整。单独的回车符、末尾换行和普通换行仍应正确处理。',
+  decamelize: '开启 preserveConsecutiveUppercase 时，保留单个 Unicode 字母的原始大小写，包括增补字符和分解的重音。默认模式仍转为小写。',
   camelcase:
     '转换为驼峰命名时，「用户Id」会变成「用户id」。保留中文后的大写字母，同时保持数字和标点的原有行为。',
   'pretty-ms':
@@ -100,6 +102,30 @@ export const tasks = [
     goal: 'The Sphinx kbd role renders keyboard shortcuts incorrectly in HTML when separator characters are themselves keys. For example, the key "-" is a single key, and Alt+^ should show Alt and caret as keys separated by "+". Fix this behavior without breaking regular shortcuts.',
     python: true,
   },
+{
+  "id": "indent-string",
+  "repo": "sindresorhus/indent-string",
+  "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+  "ref": "55fb1b1da3a8f5d2cabf5de01f75a3e8f983fcb3",
+  "blob": "37e1670a9282b174d8532695131231bf4f2abb9e",
+  "test": "test.js",
+  "source": "index.js",
+  "title": "Keep Windows line endings intact",
+  "zh": "缩进空行时破坏了 Windows 换行",
+  "goal": "Keep CRLF together when indenting lines with includeEmptyLines. Preserve the behavior of lone carriage returns, text with trailing newlines, and ordinary LF."
+},
+{
+  "id": "decamelize",
+  "repo": "sindresorhus/decamelize",
+  "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+  "ref": "6cea6a823f1e636fa239ba6cef04bee6035ca739",
+  "blob": "a971d5e4d6b9dab57b42761ed6bd9d7d47ef1e03",
+  "test": "test.js",
+  "source": "index.js",
+  "title": "Preserve single Unicode letters",
+  "zh": "单个 Unicode 字母的大小写不一致",
+  "goal": "When preserveConsecutiveUppercase is enabled, preserve the case of a single Unicode letter regardless of its encoding, including supplementary letters and decomposed accents. Keep the usual lowercase default."
+},
 ]
 
 async function inputFor(task) {
@@ -190,6 +216,12 @@ export async function replay(w, id, zh = false) {
             name: t('Codex · handoff', 'Codex · 接力后'),
             hash: report.handoff.secondPatch,
           },
+        ]
+      : []),
+    ...(report.relay
+      ? [
+          { id: 'relay', name: t('Sol · via gateway', 'Sol · 网关独立完成'), hash: report.relay.patchId },
+          { id: 'handover', name: t('Flash → Sol · handoff', 'Flash → Sol · 接力'), hash: report.handover.patchId },
         ]
       : []),
     { id: 'codex', name: t('Codex · direct', 'Codex · 独立完成'), hash: report.report.patchId },

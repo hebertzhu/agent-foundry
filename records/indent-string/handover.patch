@@ -1,0 +1,14 @@
+diff --git a/index.js b/index.js
+index 918fe8ee711a313ad556a14c0d050985a6615319..e2d08d6b52166fb21336d7f6ea78ef9fce36b7b4 100644
+--- a/index.js
++++ b/index.js
+@@ -32,7 +32,8 @@ export default function indentString(string, count = 1, options = {}) {
+ 		return string;
+ 	}
+ 
+-	const regex = includeEmptyLines ? /^/gmv : /^(?!\s*$)/gmv;
++	// Multiline ^ also matches between CR and LF; skip that position.
++	const regex = includeEmptyLines ? /^(?!(?<=\r)\n)/gmv : /^(?!\s*$)/gmv;
+ 
+ 	// The indent is a replacement string, so a `$` sequence in it expands as a pattern instead
+ 	// of being inserted literally. That is the published behavior, so it stays.
