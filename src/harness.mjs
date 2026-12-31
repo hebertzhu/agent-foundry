@@ -2,6 +2,7 @@ import { join, matchesGlob } from 'node:path'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
+import { compareChecks, failureExcerpt } from './checks.mjs'
 import { confirmCopy, diagnostic } from './brief.mjs'
 import { runAgent } from './agents.mjs'
 import { checkout, git, snapshot, summary } from './git.mjs'
@@ -160,6 +161,13 @@ export class Harness extends Store {
         }
       }
     }
+    if (kind === 'check' && run.baseline?.status === 'failed' && !run.baseline.changed) {
+      const original = run.checks.filter((c) => c.kind === 'baseline' && c.command === record.command)
+      if (original.length === 1) {
+        const comparison = compareChecks(original[0].output, record.output)
+        if (comparison) record.comparison = comparison
+      }
+    }
     run.checks.push(record)
     run.checks = run.checks.slice(-60)
     this.event(run, result.code ? 'failed' : 'passed', output || 'exit ' + result.code)
@@ -238,8 +246,7 @@ export class Harness extends Store {
         if (result.code !== 0) {
           baseline.status = 'failed'
           this.persist(run)
-          const detail = diagnostic(this, run, result.output.replaceAll(result.command, '[check]'))
-          const excerpt = detail.length > 1800 ? detail.slice(0, 1000) + '\n…\n' + detail.slice(-780) : detail
+          const excerpt = diagnostic(this, run, failureExcerpt(result)).slice(0, 1800)
           return [
             'Check ' + baseline.checked + ' failed on the unmodified commit (exit ' + result.code + ').',
             excerpt,
@@ -314,14 +321,18 @@ export class Harness extends Store {
       (c) => c.kind === 'check' && c.code && c.round > (run.scopeStart || 0),
     )
     const previousDiff = files && feedback ? (await this.patch(run, run.change.hash)).slice(0, 3000) : ''
-    const evidence = [
-      feedback && diagnostic(this, run, feedback).slice(-1900),
-      lastCheck && feedback && !feedback.includes(lastCheck.output)
-        ? diagnostic(this, run, lastCheck.output).slice(-1500)
-        : '',
-    ]
-      .filter(Boolean)
-      .join('\n')
+    const repair =
+      feedback && run.reproduce && !run.scope && lastCheck?.round === run.round - 1 && feedback === run.error
+    const evidence = repair
+      ? diagnostic(this, run, failureExcerpt(lastCheck) || feedback).slice(0, 1900)
+      : [
+          feedback && diagnostic(this, run, feedback).slice(-1900),
+          lastCheck && feedback && !feedback.includes(lastCheck.output)
+            ? diagnostic(this, run, lastCheck.output).slice(-1500)
+            : '',
+        ]
+          .filter(Boolean)
+          .join('\n')
     return [
       run.mode === 'plan'
         ? 'Inspect and propose a plan only. Do not write files.'
@@ -342,7 +353,9 @@ export class Harness extends Store {
       feedback &&
         (run.baseline?.status === 'failed' && run.round === 1
           ? 'The original code failed a check before any edits. Diagnose it against the goal. If the problem is environmental or unrelated, report it. Never modify the check. Diagnostic data:\n'
-          : 'Last attempt failed. Diagnose this evidence and correct the implementation:\n') + evidence,
+          : repair && lastCheck?.comparison?.regressed.length
+            ? 'A previously passing case now fails. Compare the original and current behavior, preserve the gains, then fix both cases in the code. Do not edit tests or hard-code examples. Diagnostic data:\n'
+            : 'Last attempt failed. Diagnose this evidence and correct the implementation:\n') + evidence,
     ]
       .filter(Boolean)
       .join('\n\n')

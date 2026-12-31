@@ -2389,3 +2389,17 @@ dialog .toast {
     margin: 0;
   }
 }
+
+.case-diff {
+  padding: 10px 14px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.case-diff ul {
+  padding-left: 18px;
+  margin: 3px 0 8px;
+}
+.case-diff small {
+  font-size: 11px;
+  color: var(--muted);
+}

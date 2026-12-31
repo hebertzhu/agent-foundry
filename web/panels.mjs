@@ -301,6 +301,7 @@ function verdict(s, r) {
   return `<div class="verdict">
  <div><strong>${esc(message)}</strong>
  ${summary ? `<small>${esc(retry + summary)} · ${t('Round ', '第 ')}${r.round}${t('', ' 轮')}</small>` : ''}
+ ${latest?.comparison?.regressed.length ? `<small>${t('Previously passing cases now failing', '原版通过、本轮失败的用例')} · ${latest.comparison.regressed.length}</small>` : ''}
  ${switched ? `<small>${t('Handoff', '最近接力')} · ${esc(switched.from)} → ${esc(switched.to)}${switched.excerpts ? ' · ' + switched.excerpts + ' ' + t('excerpts', '段摘录') : ''}${switched.notes ? ' · ' + switched.notes + ' ' + t('notes', '条批注') : ''}</small>` : ''}</div>
  ${!accepted && !r.appliedHash && other ? action('select', 'arrow-right', t('Review verified ', '查看已通过的方案 ') + String.fromCharCode(64 + other.lane), idOf(other), 'subtle') : ''}
  ${(accepted || r.status === 'applied') && !r.replay ? action('remember', 'plus', t('Keep a project note', '保存项目经验'), '', 'subtle') : ''}
@@ -561,6 +562,23 @@ export function baselineNote(r) {
       : '')
   )
 }
+function comparisonLines(data) {
+  if (!data) return ''
+  const contents = [
+    [t('Passed before, now failing', '原版通过，本轮失败'), data.regressed],
+    [t('Still failing', '两次都失败'), data.unresolved],
+    [t('Now passing', '原版失败，本轮通过'), data.recovered],
+  ]
+  return `<div class="case-diff">${contents
+    .filter(([, list]) => list.length)
+    .map(
+      ([label, list]) =>
+        `<div><b>${label} · ${list.length}</b><ul>${list.map((name) => '<li>' + esc(name) + '</li>').join('')}</ul></div>`,
+    )
+    .join(
+      '',
+    )}<small>${t('Only names visible in both logs. The command exit determines the check.', '只比较两份日志中均有记录的同名用例。验收仍以命令退出码为准。')}</small></div>`
+}
 function checks(r) {
   const entries = [...r.checks].reverse()
   const checkpoint = r.history.filter((h) => h.hash && !h.hash.startsWith('e3b0c44298fc1c149afbf4c8996fb924'))
@@ -586,6 +604,7 @@ function checks(r) {
               const lines = sample ? v.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL)/.test(l)) : []
               return `<details class="check-record" id="check-${r.id}-${entries.length - i}" ${i === 0 ? 'open' : ''}>
         <summary>${stateIcon(v.code ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : v.kind === 'baseline' ? t('Original', '原版验收') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
+        ${comparisonLines(v.comparison)}
         ${sample ? lines.map((l, j) => `<div class="case">${stateIcon(l.startsWith('PASS') ? 'passed' : 'failed')}${esc([t('First fan gets the ticket', '队首观众拿到票'), t('No duplicate entries', '每人只能排一次'), t('Empty line releases the seat', '无人候补时释放座位')][j])}</div>`).join('') : `<pre tabindex="0">${esc(v.output || 'exit ' + v.code)}</pre>`}
       </details>`
             })

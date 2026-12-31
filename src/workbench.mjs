@@ -700,7 +700,14 @@ export class Workbench extends Harness {
       files: run.change?.files,
       patchId: run.change?.hash,
       verified: run.verified || null,
-      checks: run.checks.map(({ code, kind, duration, round, counts }) => ({
+      checks: run.checks.map(({ code, kind, duration, round, counts, comparison }) => ({
+        ...(comparison
+          ? {
+              comparison: Object.fromEntries(
+                Object.entries(comparison).map(([key, names]) => [key, names.length]),
+              ),
+            }
+          : {}),
         code,
         kind,
         duration,
