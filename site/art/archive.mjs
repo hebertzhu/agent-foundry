@@ -22,7 +22,7 @@ export async function socialArchive(out) {
       }
     }
   }
-  files['LICENSE.txt'] = new Uint8Array(await readFile(join(out, 'LICENSE')))
+  files['LICENSE.txt'] = strToU8((await readFile(join(out, 'LICENSE'), 'utf8')).replaceAll('\r\n', '\n'))
   files['START-HERE.md'] = strToU8(`# Arcbolt · 推广素材
 
 中文素材在 zh 目录，英文素材在 en 目录。选择一个主题，搭配同名前缀的短文案或长文案。海报上有二维码，配文最后一行也有体验链接。请保留数据来源和实测范围。

@@ -31,8 +31,11 @@ await page.route(/^https?:/, (route) => route.abort())
 
 async function render(name, width, height) {
   await page.evaluate(async () => {
-    await document.fonts.ready
     await Promise.all([...document.images].map((el) => el.decode()))
+    await document.fonts.ready
+    const qr = document.getElementById('qr')
+    if (qr && (qr.width !== qr.naturalWidth || qr.width !== qr.height))
+      throw Error('QR must be square and rendered at its native size')
     const title = document.querySelector('h1')
     const limit = document.querySelector('.graphic')
     if (limit && title.getBoundingClientRect().bottom > innerWidth * 0.406)
@@ -85,7 +88,7 @@ try {
     await page.goto('about:blank')
     await page.setViewportSize({ width: 1080, height: 1440 })
     for (const story of stories(zh)) {
-      const qr = await QR.toDataURL(story.target, { margin: 4, scale: 12, errorCorrectionLevel: 'M' })
+      const qr = await QR.toDataURL(story.target, { margin: 4, scale: 6, errorCorrectionLevel: 'M' })
       await page.goto(url('poster.html'))
       await page.evaluate((opts) => window.artwork(opts), { zh, story, qr, weights, before, after })
       const file = await render(story.id + suffix, 1080, 1440)
