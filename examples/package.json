@@ -1,0 +1,25 @@
+{
+  "name": "arcbolt-examples",
+  "private": true,
+  "version": "4.0.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && node serve.mjs"
+  },
+  "devDependencies": {
+    "three": "0.188.0",
+    "ethers": "6.18.0",
+    "@ethereumjs/vm": "10.2.0",
+    "@ethereumjs/common": "10.2.0",
+    "@ethereumjs/tx": "10.2.0",
+    "@ethereumjs/util": "10.2.0",
+    "@ethereumjs/block": "10.2.0",
+    "solc": "0.8.30",
+    "esbuild": "0.28.2"
+  }
+}
