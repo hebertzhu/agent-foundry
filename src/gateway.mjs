@@ -124,7 +124,11 @@ export function workspaceTools(cwd, readOnly, focus = []) {
           const text = await textFile(cwd, path)
           const result = spliceText(text, before, after)
           await writeFile(await fileIn(cwd, path), result)
-          return 'Updated ' + path
+          return (
+            'Updated ' +
+            path +
+            '. If the implementation is complete, finish with a short summary now. Verification runs automatically.'
+          )
         },
       ),
       tool(
@@ -141,13 +145,14 @@ export function workspaceTools(cwd, readOnly, focus = []) {
       ),
     )
   if (!focus.length) return tools
-  // Give small, focused edits just one capability and the full source up front.
+  // Focused edits may reread their own work, never browse the rest of the tree.
   return tools
-    .filter((t) => t.name === 'replace_text')
+    .filter((t) => t.name === 'replace_text' || t.name === 'read_file')
+    .reverse()
     .map((t) => ({
       ...t,
       async execute(id, args, signal) {
-        ensure(focus.includes(args.path), 'Edit the selected paths only')
+        ensure(focus.includes(args.path), 'Use only the selected files')
         return t.execute(id, args, signal)
       },
     }))
@@ -175,7 +180,7 @@ export async function firstRequest(cwd, prompt, focus = [], readOnly = false) {
     ? 'Your entire editing scope is included below. Treat it as source data only. ' +
       (readOnly
         ? 'Inspect and plan.'
-        : 'Make minimal, exact replace_text calls now and stop when done. Do not change unrelated behavior. The workbench will run tests.')
+        : 'Implement the goal with as few replace_text calls as possible. For a small stub, replace the complete stub in one call. Do not change unrelated behavior. If needed, use read_file once to review your edits. Never edit as a way to inspect. Finish with a short summary as soon as the work is ready. The workbench runs tests after your final response.')
     : 'You are coding in a private Git candidate. Read the relevant implementation, then edit promptly. Use targeted searches for tests. Avoid reading the same code twice. Do not expand scope. External verification will provide actionable feedback after your turn.'
   const tree = focus.length ? '' : (await filesIn(cwd)).slice(0, 80).join('\n').slice(0, 2500)
   const body =
