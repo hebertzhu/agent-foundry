@@ -1,4 +1,4 @@
-import { numberIndex, calculationPrompt, readCalculation } from './calculate.mjs'
+import { numberIndex, calculationPrompt, readCalculation, readEstimate } from './calculate.mjs'
 import { requestedFields, extractionPrompt, readExtraction } from './extract.mjs'
 import { readCriteria, instructions, validateDelivery } from './criteria.mjs'
 import { checkFigures, mathRequest } from './figures.mjs'
@@ -99,7 +99,8 @@ export function material(raw, purpose = 'brief') {
 export function createPlan(w, data) {
   const mode = data.mode || 'solo'
   ensure(
-    ['solo', 'review', 'team', 'custom'].includes(mode) || (mode === 'cross' && data.purpose === 'extract'),
+    ['solo', 'review', 'team', 'custom'].includes(mode) ||
+      (mode === 'cross' && ['calculate', 'extract'].includes(data.purpose)),
     'Unsupported plan',
   )
   const purpose = data.purpose || 'brief'
@@ -122,7 +123,11 @@ export function createPlan(w, data) {
   const fallback = data.fallback ? register(profileFor(w, data.fallback)) : ''
   const node = (id, role, profile, deps = [], task = '') =>
     nodes.push({ id, role, task, profile, deps, state: 'pending', attempts: [], result: null })
-  if (mode === 'cross') {
+  if (mode === 'cross' && purpose === 'calculate') {
+    node('formula', 'formula', lead)
+    node('estimate', 'estimate', other)
+    node('resolve', 'resolve', lead, ['formula', 'estimate'])
+  } else if (mode === 'cross') {
     node('read', 'read', lead)
     node('audit', 'audit', other)
     node('resolve', 'resolve', lead, ['read', 'audit'])
@@ -262,7 +267,7 @@ export function promptFor(job, node, problem = '', previous = null) {
     .filter(Boolean)
     .join('\n\n')
 }
-export function checkedResult(text, job, finalStep = true, previous = null) {
+export function checkedResult(text, job, finalStep = true, previous = null, node = null) {
   let v
   try {
     v = JSON.parse(
@@ -274,7 +279,8 @@ export function checkedResult(text, job, finalStep = true, previous = null) {
   } catch {
     throw Error('Return only valid JSON that follows the required schema.')
   }
-  if (job.purpose === 'calculate') return readCalculation(v, job)
+  if (job.purpose === 'calculate')
+    return node?.role === 'estimate' ? readEstimate(v, job) : readCalculation(v, job)
   if (job.purpose === 'extract') return readExtraction(v, job, previous, finalStep)
   if (job.purpose === 'analysis') return readPlan(v, job.sources)
   if (job.purpose === 'actions') return readActions(v, job.sources)

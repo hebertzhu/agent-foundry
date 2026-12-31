@@ -63,11 +63,35 @@ export function calculationScope(report, raw, q) {
 
 export function calculationView(job, node) {
   const { calculation: c, sections } = node.result
-  if (c.value === null) return '<p class="warning">' + esc(sections[0].text) + '</p>'
+  const pair =
+    job.mode === 'cross' && node.role === 'resolve'
+      ? '<div class="' +
+        (node.result.local ? 'callout' : 'warning') +
+        '"><strong>' +
+        (node.result.local
+          ? t('Agreement at the selected precision', '按所选精度核对一致')
+          : t('Formula checked again', '已重新核对算式')) +
+        '</strong><p>' +
+        t('Initial calculation', '首次列式') +
+        ' · ' +
+        esc(job.nodes[0].result.sections[0].text) +
+        '</p><p>' +
+        t('Independent estimate', '独立试算') +
+        ' · ' +
+        esc(job.nodes[1].result.sections[0].text) +
+        '</p><small>' +
+        t(
+          'Even matching results may use the wrong figures. Review the sources.',
+          '双方可能选错同一组数字，请检查下方依据。',
+        ) +
+        '</small></div>'
+      : ''
+  if (c.value === null) return pair + '<p class="warning">' + esc(sections[0].text) + '</p>'
   const allow =
     node === job.nodes.at(-1) &&
     (job.state === 'review' || (job.state === 'closed' && job.resolution === 'accepted'))
   return (
+    pair +
     '<section class="plan-output extracted-field"><small>' +
     t('Computed on this device', '本机计算结果') +
     '</small><strong class="pre">' +

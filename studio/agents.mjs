@@ -120,6 +120,8 @@ export const badges = () => ({
   stopping: t('Stopping', '停止中'),
 })
 const roles = () => ({
+  formula: t('Build a formula', '取数并列式'),
+  estimate: t('Independent estimate', '独立试算'),
   read: t('Read the fields', '独立提取'),
   audit: t('Check the premise', '独立检查提问前提'),
   resolve: t('Compare and resolve', '比对原文，复核分歧'),
@@ -132,7 +134,7 @@ const roles = () => ({
 })
 const modes = () => ({
   solo: t('Draft only', '单模型起草'),
-  cross: t('Read twice → Check differences', '独立读两遍 → 只复核分歧'),
+  cross: t('Check independently → Resolve differences', '独立核对 → 只复核分歧'),
   review: t('Draft → Review', '起草 → 复核'),
   team: t('Parallel analysis → Combine → Review', '分工分析 → 整合 → 复核'),
   custom: t('Custom assignments', '自定分工'),
@@ -304,7 +306,7 @@ export function assignment(s, options = {}) {
     .map(([id, o]) => btn('fill-prompt', 'Bookmark', o.name, { data: { id }, c: 'meta' }))
     .join('')}${btn('keep-prompt', 'Plus', t('Save prompt', '保存提示词'), { c: 'textual', size: 14 })}</div>
   ${s.teams.length ? '<div class="row wrap team-presets"><small>' + t('Use a saved team', '使用已存分工') + '</small>' + s.teams.map((team) => btn('use-team', 'Users', team.name, { data: { id: team.id }, c: 'meta' })).join('') + '</div>' : ''}
-  ${label(t('Workflow', '工作方式'), select('mode', modes(), prefs.mode === 'cross' && purpose !== 'extract' ? 'solo' : prefs.mode || 'solo'))}
+  ${label(t('Workflow', '工作方式'), select('mode', modes(), prefs.mode === 'cross' && !['extract', 'calculate'].includes(purpose) ? 'solo' : prefs.mode || 'solo'))}
   <div class="pair">${label(t('Writer', '主笔'), select('primary', who, front))}<div id="reviewer">${label(t('Reviewer', '复核'), select('reviewer', who, second))}</div></div>
   <div id="part-list">${parts}</div>
   <div id="manual">${check('gate', t('Pause for my approval before combining', '整合前等我确认'), true)}</div>
@@ -403,7 +405,11 @@ function scopeReview(s) {
   $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
   const extracting = v.purpose === 'extract'
   const cross = $('dialog').querySelector('select[name=mode] option[value=cross]')
-  cross.disabled = cross.hidden = !extracting
+  const counting = v.purpose === 'calculate'
+  cross.disabled = cross.hidden = !(extracting || counting)
+  cross.textContent = counting
+    ? t('Formula + independent estimate', '列式计算 + 独立试算')
+    : t('Read twice → Check differences', '独立读两遍 → 只复核分歧')
   $('decimal-picker').hidden = v.purpose !== 'calculate'
   $('extract-picker').hidden = !extracting
   $('extract-picker').querySelector('textarea').disabled = !extracting
@@ -432,14 +438,21 @@ function scopeReview(s) {
     t(' attempts', ' 次尝试') +
     '</strong>' +
     fieldSummary(v.fields) +
-    (v.mode === 'cross'
+    (v.mode === 'cross' && counting
       ? '<p>' +
         t(
-          'Two independent reads of all selected passages. Both can use the same connection. If they disagree, the writer gets those fields, both suggestions and the passages again. Review all differences before using the table.',
-          '两次独立阅读所选原文，可以用同一个模型。只有分歧项会连同双方建议、所选原文再次发给主笔。采用前需核对分歧。',
+          'The reviewer independently estimates a number using the selected material. Only different rounded results or units trigger another request to the writer with the excerpts and both suggestions. Only locally evaluated formulas can supply a number.',
+          '复核者用所选材料独立试算。舍入后的结果或单位不同时，再把所选材料和两份建议发给主笔。最终数值只取自本机执行的算式。',
         ) +
         '</p>'
-      : '') +
+      : v.mode === 'cross'
+        ? '<p>' +
+          t(
+            'Two independent reads of all selected passages. Both can use the same connection. If they disagree, the writer gets those fields, both suggestions and the passages again. Review all differences before using the table.',
+            '两次独立阅读所选原文，可以用同一个模型。只有分歧项会连同双方建议、所选原文再次发给主笔。采用前需核对分歧。',
+          ) +
+          '</p>'
+        : '') +
     (extracting && v.recheck
       ? '<p>' +
         t(
@@ -881,8 +894,8 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       )
       const fields = $('dialog').querySelector('form').elements
       requireThat(
-        team.mode !== 'cross' || fields.purpose.value === 'extract',
-        t('Select Fill a table from original text first.', '请先选择「从原文提取字段填表」。'),
+        team.mode !== 'cross' || ['extract', 'calculate'].includes(fields.purpose.value),
+        t('Select extraction or calculation first.', '请先选择字段提取或列式计算。'),
       )
       for (const key of ['mode', 'primary', 'reviewer', 'fallback', 'attempts']) fields[key].value = team[key]
       if (!team.reviewer) fields.reviewer.value = team.primary
@@ -1012,7 +1025,11 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
             track(doc)
             doc.drafts.push({
               id: jobId,
-              by: last.result.local ? t('Two independent reads', '两次独立阅读') : last.attempts.at(-1).label,
+              by: last.result.local
+                ? last.result.calculation
+                  ? t('Formula + independent estimate', '列式计算 + 独立试算')
+                  : t('Two independent reads', '两次独立阅读')
+                : last.attempts.at(-1).label,
               sections,
               ungrounded: flow.purpose === 'write',
               stale: doc.updated > flow.created,
@@ -1145,7 +1162,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         }
       }
       if (node.name === 'purpose') {
-        if (node.value !== 'extract' && node.form.elements.mode.value === 'cross')
+        if (!['extract', 'calculate'].includes(node.value) && node.form.elements.mode.value === 'cross')
           node.form.elements.mode.value = 'solo'
         const goal = node.form.elements.goal
         if (

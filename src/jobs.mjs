@@ -1,3 +1,4 @@
+import { compareCalculation } from './calculate.mjs'
 import { localComparison } from './extract.mjs'
 import { correctionFor } from './criteria.mjs'
 import { randomUUID } from 'node:crypto'
@@ -230,7 +231,7 @@ export class Jobs extends Shelf {
   }
   async runNode(job, node, signal) {
     signal.throwIfAborted()
-    const local = localComparison(job, node)
+    const local = job.purpose === 'calculate' ? compareCalculation(job, node) : localComparison(job, node)
     if (local) {
       node.result = local
       node.state = 'done'
@@ -295,7 +296,7 @@ export class Jobs extends Shelf {
         deadline.throwIfAborted()
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
-        const checked = checkedResult(result.text, job, node === job.nodes.at(-1), checkedDraft)
+        const checked = checkedResult(result.text, job, node === job.nodes.at(-1), checkedDraft, node)
         const issues = checked.notes?.filter(
           (n) => !checked.extraction || !['blank', 'disagreement'].includes(n.issue),
         )

@@ -15,6 +15,8 @@ const levels = () => ({
   max: t('Max', '最高'),
 })
 const roles = () => ({
+  formula: t('Build a formula', '取数并列式'),
+  estimate: t('Independent estimate', '独立试算'),
   read: t('Read the fields', '独立提取'),
   audit: t('Check the premise', '独立检查提问前提'),
   resolve: t('Compare and resolve', '比对原文，复核分歧'),
@@ -70,7 +72,12 @@ export function attemptLog(node, job) {
         : '') +
     (node.result?.local
       ? '<small>' +
-        t('Same answers and locations. No third request.', '两次结果和出处一致，已省去第三次请求。') +
+        (node.result.calculation
+          ? t(
+              'Same rounded answer and unit, or both blank. No extra request.',
+              '舍入后的结果与单位一致，或双方均留空，未额外请求。',
+            )
+          : t('Same answers and locations. No third request.', '两次结果和出处一致，已省去第三次请求。')) +
         '</small>'
       : '') +
     (current?.route ? '<small class="receipt-line">' + esc(routeName(current.route)) + '</small>' : '') +
@@ -191,7 +198,7 @@ export async function checkRevision(s, form) {
    ${job.recheck && affected.includes(job.nodes.at(-1)) ? '<p>' + (job.cap - job.calls > affected.length ? t('One optional correction within these limits, using the same connection.', '上述上限内，可由同一个连接自动修订一次。') : t('No spare attempt for an automatic correction.', '没有剩余次数用于自动修订，可返回追加。')) + '</p>' : ''}
    ${fieldSummary(job.fields)}${criteriaSummary(job.criteria)}${budget}${shortList(keep, t('Kept · ', '保留 · '))}${shortList(other, t('Still paused · ', '仍暂停 · '))}
    </div>
-   ${job.mode === 'cross' && job.step === 'resolve' ? '<p>' + t('Redoing the comparison asks for every field, including agreements.', '主动重做比对会重新询问全部字段，包括双方一致的项。') + '</p>' : ''}
+   ${job.mode === 'cross' && job.step === 'resolve' ? '<p>' + (job.purpose === 'calculate' ? t('Redoing the comparison sends both suggestions and the excerpts, even when they agree.', '主动重做比对会重新发送材料和双方建议，包括一致的结果。') : t('Redoing the comparison asks for every field, including agreements.', '主动重做比对会重新询问全部字段，包括双方一致的项。')) + '</p>' : ''}
    ${steps}
    ${job.fallback ? '<div class="route-stop"><div>' + t('Fallback', '允许备用') + '</div><div>' + labelFor(job, job.fallback) + '</div></div>' : '<p>' + t('No fallback', '不切换备用连接') + '</p>'}
    ${job.feedback ? '<p class="pre">' + t('Notes · ', '补充说明 · ') + esc(job.feedback) + '</p>' : ''}
