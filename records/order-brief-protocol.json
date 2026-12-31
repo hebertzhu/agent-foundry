@@ -1,0 +1,33 @@
+{
+  "schema": "arcbolt.order-brief/1",
+  "goal": "Create exactly one cited paragraph for the purchasing ledger. Output the following seven numbers in this exact order, separated by a vertical bar, with no labels or other prose: old units, new units, old total, new total, signed total change (new minus old), signed quantity effect, signed price effect. Units are integers. All dollar amounts are decimal USD, two digits after the point. Use minus signs only for negative values. No dollar symbols or thousands separators. For both orders multiply store count by units per store, apply the extra percentage to the whole order, then round the unit count as specified. Multiply the rounded units by the relevant unit price and round each bill to cents (half up). Compute an intermediate bill for the new quantity at the old price, also rounded to cents. Quantity effect is intermediate minus old bill. Price effect is new minus intermediate. Use the provided local calculations if present. Cite all supplied excerpts.",
+  "input": "Old list {a} stores. New list {b} stores. No unresolved or duplicate rows. Units per store {n}. Extra {r}%. Unit rounding {mode}. Old USD per unit {p}. New USD per unit {q}.",
+  "modes": {
+    "round": "nearest whole, half up",
+    "ceil": "up to whole",
+    "floor": "down to whole"
+  },
+  "fields": [
+    "a",
+    "b",
+    "n",
+    "r",
+    "mode",
+    "p",
+    "q"
+  ],
+  "cases": [
+    [1228,1257,1,"5","round","17.69","18.69"],
+    [1228,1257,1,"5","ceil","17.69","18.69"],
+    [1257,1228,1,"5","floor","18.69","17.69"],
+    [1228,1257,3,"7.25","ceil","17.69","15.97"],
+    [1228,1257,11,"1.75","floor","11.0115","13.5099"],
+    [1257,1228,7,"4.1","round","16.179","16.55"],
+    [1228,1257,8,"2.04","round","18.7001","18.239"],
+    [1257,1228,5,"2.5","ceil","19.05","20.125"],
+    [1228,1257,13,"6.125","floor","9.8995","9.8995"],
+    [1257,1228,2,"0","round","11.125","11.99"],
+    [1228,1257,25,"0.5","ceil","0.025","0.0245"],
+    [1257,1228,1,"12.5","round","0.995","1.019"]
+  ]
+}
