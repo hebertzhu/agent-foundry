@@ -1,0 +1,1197 @@
+{
+  "schema": "arcbolt.examples/1",
+  "tasks": [
+    {
+      "id": "isles",
+      "filename": "model.mjs",
+      "goal": "Build the real social feed domain module for a Chinese illustrated travel community. Replace every stub in model.mjs with pure named export function declarations, with ordinary JS and no imports, environment access, external services or dynamic code. Do not change the interface or add dependencies. Each action is synchronous. Throw on invalid actions, never mutate inputs, and support JSON-safe plain data.\n\nState has posts (newest first) and people (object by actor id). A post is {id,author,kind:\"photo\"|\"note\",title,body,tags,image,alt,stamp,hearts,replies:[{id,author,body,stamp}]}. For a new post only, id/time/author supplied by trusted meta and actor, hearts=0 and replies empty. Member summary {likes,saves,follows} stores unique string IDs. Seed posts have existing heart counts.\napply(state,actor,event,meta): actor is a simple safe alphanumeric id with _ or - up to 48. Reject dangerous object key values including inherited names. meta={id,stamp} supplied by caller, never trust authored ids. Check duplicate new ids. event.type=create contains kind/title/body/tags/image/alt at top level. Trim strings. Photos need title <=60 nonempty, image matching data:image/(png|jpeg|webp);base64, with valid character set and <=540000 chars, descriptive alt <=160 nonempty, body optional <=1000. Notes require nonempty body <=280 Unicode codepoints and store no image/alt. Up to five deduplicated string tags of 1..24 after trim and stripping #. Defaults for title/body/image/alt are ''. reply uses {type:'reply',id:postId,body}, trimmed body 1..280, append. like and save toggle membership based on event.id with no duplicate ids. Like updates post.hearts by +/-1 but never below 0. follow toggles an existing author via event.id; refuse following self. remove only by owner removes post and all associated saves/likes. Invalid ids and unknown events throw.\nstream(state,actor,options={}): return matching posts. tab 'photo' by default, 'note', 'saved', 'mine', 'following', 'all'. query (optional) matches normalized case-insensitive substring across title, body, tags or author, ignore leading #. order 'popular' sorts by hearts descending then stamp descending, otherwise newest first. No mutations. Keep it clear and small."
+    },
+    {
+      "id": "ember",
+      "filename": "model.mjs",
+      "goal": "Build the deterministic combat math and progression module for an original top-down ocean roguelite in plain synchronous JS. Replace each stub using only named exported function declarations, no dependency, global state, clock, random source or IO. Do not mutate inputs. A runtime and browser renderer will use these interfaces. It is a new design. Use no existing game names, art or assets.\n\nsweep(a,b,c,r) computes earliest t in [0,1] at which the moving point from a to b strikes a closed circle c of radius r. Points are {x,y}. Return null for misses. Start inside or on edge is t=0. Tangency counts. Validate finite values and nonnegative radius.\nsteer(pos,target,speed,dt) moves at most speed*dt in seconds, returns {x,y} exact target when reachable; coincident, vertical and diagonal case. Invalid negative time or speed throw.\nfan(origin,target,n,spread,speed) returns n velocity vectors {x,y}, aimed symmetrically about line of sight, with spread total radians edge to edge, n=1 directly at target, zero displacement aims east, n integer between 1 and 64. Validate invalid speeds.\nwave(stage) returns a fresh array of {at,kind,angle} with at seconds sorted earliest first starting at 0 and finite spawn angles in [0,2pi). Each stage integer 1..5. Stages 1..4 have 5,8,11,14 enemies. First stage only 'skiff', introduce 'ray' starting stage 2 and 'ram' from 3. Stage 5 starts one 'leviathan' plus six escorts of other kinds, at most 1 boss. Each stage spawn sequence lasts <=10 seconds with at least one spawn after t=2. Vary spawn angles around player with golden-angle spacing. \ndraft(seed,stage,owned) returns three UNIQUE upgrades as string ids from ['ember','split','tide','ward','pulse','wake','surge','chill'] except those at rank >=3 (owned is plain dict with missing meaning zero). If fewer than 3 eligible, return all eligible only. Deterministic seed integer, incorporates stage and distributes choices across seeds. \nupgrade(stats,id) returns new stats with these exact fields {hp,maxHp,power,shots,hz,speed,shield,dash,pierce,slow} preserving extra fields. ember:+5 power, split:+1 shots up to 5, tide:+16 maxHp and +24 hp capped at new maxHp, ward:+1 shield, pulse:hz times 1.2, wake:dash cooldown times 0.8 floor .38, surge:+20 speed, chill:+0.15 slow up to .65. Unknown id throws."
+    },
+    {
+      "id": "radio",
+      "filename": "model.mjs",
+      "goal": "Build a small geometry and interaction engine for a real Three.js product viewer of a portable FM radio. Replace all stubs in model.mjs. Keep it framework independent. Named pure export function declarations, no imports, browser APIs, environment, external IO, dynamic code or dependencies. Do not mutate inputs. Throw on invalid/nonfinite inputs. Plain JS numbers. Document units and assumptions. \ndial(value) returns {channel,angle}: clamp MHz value to 87.5..108, round to nearest tenth half-up, map rounded channel linearly to -135..135 degrees then convert to radians. \nseparate(part, amount) returns [x,y,z] additional translation in mm for Three's Y-up space, front is positive Z. Clamp amount to 0..1 and apply smoothstep (3t²-2t³). At 1 these values by part: shell [0,0,-105], board [0,0,-43], driver [-8,0,4], face [0,0,53], grille [-14,0,96], dial [12,0,122], strap [26,0,-78]. Unknown part throws. \norbit(azimuth,elevation,distance,target) returns [x,y,z] camera position about target [x,y,z], yaw 0 at positive Z, yaw pi/2 at positive X. Elevation in radians positive above target, clamped to +/- 1.4. Require positive distance. \nfit(radius,fovDegrees,aspect,padding=1.15) returns minimum orbit distance required to keep a sphere of given positive radius times padding in view, accounting for the narrower of horizontal and vertical fields of view, perspective projection, fovDegrees is vertical in (0,180), aspect=width/height >0. Padding >=1. \nglide(current,goal,seconds,rate=9) returns new view object {yaw,pitch,distance,open,target:[x,y,z]} interpolating all fields with factor 1-exp(-rate*seconds), yaw shortest arc in radians without wrapping the output, at antipodes either direction OK. Seconds >=0, rate>0. Fps-independent; no overshoot. Inputs valid except reject nonfinite, nonpositive distance, wrong target size. Do not need to clamp pitch or open in glide."
+    },
+    {
+      "id": "supply",
+      "filename": "model.mjs",
+      "goal": "Implement the pure pricing and order domain of a field gear storefront. Replace all stubs in model.mjs. Use synchronous named export function declarations and plain JSON-safe data with no imports, platform IO, environment access or dynamic code. All inputs must remain unchanged. Throw on invalid requests. No external libraries.\n\nCatalog is an array of {sku,price,stock,...} unique sku strings, price integer cents, stock nonnegative integer. Cart lines are plain {sku,qty} with positive integer qty up to 20 and stock. Ignore client prices. Reject duplicates, unknown products and invalid quantities. adjust(catalog,lines,sku,delta) returns a validated line array merging deltas (nonzero signed integer), removing if qty becomes exactly 0, throwing on negative, overstock or missing SKU. Keep existing order.\nquote(catalog,lines,method='standard',code='') returns {lines:[{sku,qty,price,total}],subtotal,discount,shipping,total}, all monetary arithmetic integer cents, total checked as safe integer. Empty cart has zero shipping. Method is standard (1200 cents, free when subtotal before discount >=30000), express (2600 always for nonempty cart), pickup (free). Trim and uppercase coupon. COAST10 available for subtotal >=15000, gives 10% nearest cent half up, maximum 8000. Other nonempty codes or ineligible coupons throw. Reject unsafe amounts.\ninventory(catalog,orders) returns a new same-shape catalog with available stock subtracting all orders whose status is placed. cancel(orders,actor,id) returns new orders with only that actor's own placed order marked 'cancelled'; reject if missing, wrong owner or already cancelled. place(catalog,orders,actor,request,stamp) returns new order array newest first. request={id,lines,method,code,point}. Nonempty safe alphanumeric id with _ or - up to 64, point one of A,B,C (fictional stations), actor supplied by caller. Ignore any injected prices, status, totals or ownership. Calculate against available stock from all active orders. Reject empty orders. New order has {id,actor,method,code,point,stamp,status:'placed',...quote} with normalized code/method. Same order id with same owner, point, method, normalized code and original lines should be idempotent without consuming stock again, even after cancellation; different data or different actor reusing an id must throw. No real payments."
+    },
+    {
+      "id": "stamp",
+      "filename": "ProofBook.sol",
+      "goal": "Implement the complete ProofBook contract in Solidity 0.8.30, MIT license, for a local Ethereum content fingerprint learning app. Only the digest of a local file goes on chain. Do not store the actual work, send tokens, handle money, make outbound calls or use external imports. All code in ProofBook.sol. Write short NatSpec comments explaining that this receipt proves a submission only and does not certify authorship. Use bytes32 for the digest. Provide custom errors EmptyDigest() and AlreadyRecorded(bytes32 digest). One record per nonzero digest, first submission immutable for all users. record(bytes32 digest) external, nonpayable, reject zero and repeats. On success store creator address, block.number, block.timestamp and increment public uint256 count. Emit exactly event Recorded(bytes32 indexed digest, address indexed creator, uint256 atBlock, uint256 recordedAt). lookup(bytes32 digest) external view returns(address creator,uint256 atBlock,uint256 recordedAt), returning zero tuple for absent digests. No other entry points, owner or admin, no metadata beyond the stated fields."
+    }
+  ],
+  "matrix": [
+    {
+      "id": "isles",
+      "status": "failed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "failed",
+          "hash": "d05cb40ccdaefabe50afae6f37513fb36bab15b538e2834ac46b72253a8b8111",
+          "ms": 8666,
+          "interrupted": false
+        },
+        {
+          "agent": "DeepSeek",
+          "round": 2,
+          "status": "failed",
+          "hash": "ac86d86f783fcc6851cfb2fdf72785b0bea626742eed3e5718c3e7f3204ba5ec",
+          "ms": 5196,
+          "interrupted": false
+        }
+      ],
+      "usage": {
+        "input": 42269,
+        "output": 4133,
+        "cached": 34688
+      },
+      "ms": 14336,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 315,
+          "removed": 2,
+          "binary": false
+        }
+      ],
+      "hash": "ac86d86f783fcc6851cfb2fdf72785b0bea626742eed3e5718c3e7f3204ba5ec"
+    },
+    {
+      "id": "isles",
+      "status": "passed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "passed",
+          "hash": "49e1fc3553fd30fe26a2e34a85a68559aeb25ac6c195ebb958ba2de805ad460c",
+          "ms": 34851,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 3780,
+        "output": 2164,
+        "cached": 0
+      },
+      "ms": 35328,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 133,
+          "removed": 2,
+          "binary": false
+        }
+      ],
+      "hash": "49e1fc3553fd30fe26a2e34a85a68559aeb25ac6c195ebb958ba2de805ad460c"
+    },
+    {
+      "id": "radio",
+      "status": "passed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "passed",
+          "hash": "ed79ef13f0dea077e388e38980014fc911bb6ee8f74cd064eb2ed825bce572e6",
+          "ms": 8808,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 4703,
+        "output": 2597,
+        "cached": 4352
+      },
+      "ms": 9227,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 191,
+          "removed": 5,
+          "binary": false
+        }
+      ],
+      "hash": "ed79ef13f0dea077e388e38980014fc911bb6ee8f74cd064eb2ed825bce572e6"
+    },
+    {
+      "id": "radio",
+      "status": "passed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "passed",
+          "hash": "f61d983755cdd6011032d9f2ba995383cd433cbbadfbe0caf4c5132ecee826a2",
+          "ms": 33591,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 3769,
+        "output": 2077,
+        "cached": 2560
+      },
+      "ms": 34013,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 125,
+          "removed": 5,
+          "binary": false
+        }
+      ],
+      "hash": "f61d983755cdd6011032d9f2ba995383cd433cbbadfbe0caf4c5132ecee826a2"
+    },
+    {
+      "id": "supply",
+      "status": "passed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "failed",
+          "hash": "c80d8eaca52c3c0a38b9e9af2db04644bf74e62e1dc9e7e7f0279b1e9fa7e973",
+          "ms": 16700,
+          "interrupted": false
+        },
+        {
+          "agent": "DeepSeek",
+          "round": 2,
+          "status": "passed",
+          "hash": "8009cbb51a727fe1f7bf270a3efc3c8c40c4f85083a7ecb0892c76a79b0c9f4d",
+          "ms": 3052,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 67293,
+        "output": 5328,
+        "cached": 57728
+      },
+      "ms": 20148,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 304,
+          "removed": 5,
+          "binary": false
+        }
+      ],
+      "hash": "8009cbb51a727fe1f7bf270a3efc3c8c40c4f85083a7ecb0892c76a79b0c9f4d"
+    },
+    {
+      "id": "supply",
+      "status": "failed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "failed",
+          "hash": "e80efe79a00805dd4f455e5d049277b3a861863e179295ab994a036be889a2f9",
+          "ms": 47481,
+          "interrupted": false
+        },
+        {
+          "agent": "Compatible gateway",
+          "round": 2,
+          "status": "failed",
+          "hash": "1d39e06970a07c39c138123c2ca9813422c2b2e4cc2add0238256c43f01f07a1",
+          "ms": 9338,
+          "interrupted": false
+        }
+      ],
+      "usage": {
+        "input": 11650,
+        "output": 3229,
+        "cached": 0
+      },
+      "ms": 57226,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 151,
+          "removed": 5,
+          "binary": false
+        }
+      ],
+      "hash": "1d39e06970a07c39c138123c2ca9813422c2b2e4cc2add0238256c43f01f07a1"
+    },
+    {
+      "id": "stamp",
+      "status": "failed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "failed",
+          "hash": "b6a1a151c0e5ff42f9decf257b6604996a0c84883fe1adec24c2a8fdd4c85212",
+          "ms": 6727,
+          "interrupted": false
+        },
+        {
+          "agent": "DeepSeek",
+          "round": 2,
+          "status": "failed",
+          "hash": "e0ad186a4074ff9981e4b8a683bb38bee445f77b25f092d0c8251f66827a9dd4",
+          "ms": 4263,
+          "interrupted": false
+        }
+      ],
+      "usage": {
+        "input": 17980,
+        "output": 2045,
+        "cached": 12928
+      },
+      "ms": 11439,
+      "changes": [
+        {
+          "path": "ProofBook.sol",
+          "added": 67,
+          "removed": 1,
+          "binary": false
+        }
+      ],
+      "hash": "e0ad186a4074ff9981e4b8a683bb38bee445f77b25f092d0c8251f66827a9dd4"
+    },
+    {
+      "id": "stamp",
+      "status": "passed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "passed",
+          "hash": "8509f9b69bb92ada463576518650187cce9df55d533f019732c89d909ab8e45f",
+          "ms": 15145,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 1545,
+        "output": 653,
+        "cached": 0
+      },
+      "ms": 15563,
+      "changes": [
+        {
+          "path": "ProofBook.sol",
+          "added": 30,
+          "removed": 1,
+          "binary": false
+        }
+      ],
+      "hash": "8509f9b69bb92ada463576518650187cce9df55d533f019732c89d909ab8e45f"
+    },
+    {
+      "id": "ember",
+      "status": "passed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "passed",
+          "hash": "50950f5998219e5f87ad01ec76e1be0858e484fa67c75052aa6d389437bae386",
+          "ms": 14491,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 45198,
+        "output": 4775,
+        "cached": 40192
+      },
+      "ms": 14917,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 178,
+          "removed": 6,
+          "binary": false
+        }
+      ],
+      "hash": "50950f5998219e5f87ad01ec76e1be0858e484fa67c75052aa6d389437bae386"
+    },
+    {
+      "id": "ember",
+      "status": "passed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "passed",
+          "hash": "d39dcac19767b030a3883933a2dd8cca1bc6ec2f05cb989eace0d429a5655398",
+          "ms": 44012,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 4047,
+        "output": 2862,
+        "cached": 0
+      },
+      "ms": 44421,
+      "changes": [
+        {
+          "path": "model.mjs",
+          "added": 142,
+          "removed": 6,
+          "binary": false
+        }
+      ],
+      "hash": "d39dcac19767b030a3883933a2dd8cca1bc6ec2f05cb989eace0d429a5655398"
+    }
+  ],
+  "relay": [
+    {
+      "id": "isles",
+      "target": "gpt-6.2-sol",
+      "outcome": "passed",
+      "history": [
+        {
+          "status": "failed",
+          "ms": 8666
+        },
+        {
+          "status": "failed",
+          "ms": 5196
+        },
+        {
+          "status": "passed",
+          "ms": 90623,
+          "handoff": "Compatible gateway · gpt-6.2-sol"
+        }
+      ],
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 70748,
+        "output": 9993,
+        "cached": 38016
+      }
+    },
+    {
+      "id": "supply",
+      "target": "deepseek-flash",
+      "outcome": "failed",
+      "history": [
+        {
+          "status": "failed",
+          "ms": 47481
+        },
+        {
+          "status": "failed",
+          "ms": 9338
+        },
+        {
+          "status": "failed",
+          "ms": 12800,
+          "handoff": "DeepSeek · deepseek-flash"
+        },
+        {
+          "status": "failed",
+          "ms": 6574
+        }
+      ],
+      "usage": {
+        "input": 109385,
+        "output": 8377,
+        "cached": 84096
+      }
+    },
+    {
+      "id": "stamp",
+      "target": "gpt-6.2-sol",
+      "outcome": "passed",
+      "history": [
+        {
+          "status": "failed",
+          "ms": 6727
+        },
+        {
+          "status": "failed",
+          "ms": 4263
+        },
+        {
+          "status": "passed",
+          "ms": 9039,
+          "handoff": "Compatible gateway · gpt-6.2-sol"
+        }
+      ],
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 20924,
+        "output": 2309,
+        "cached": 14208
+      }
+    }
+  ],
+  "manualDiagnosis": [
+    {
+      "id": "supply",
+      "target": "deepseek-flash",
+      "outcome": "passed",
+      "history": [
+        {
+          "status": "failed",
+          "ms": 47481
+        },
+        {
+          "status": "failed",
+          "ms": 9338
+        },
+        {
+          "status": "failed",
+          "ms": 12800,
+          "handoff": "DeepSeek · deepseek-flash"
+        },
+        {
+          "status": "failed",
+          "ms": 6574
+        },
+        {
+          "status": "passed",
+          "ms": 5865,
+          "handoff": "DeepSeek · deepseek-flash"
+        }
+      ],
+      "counts": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 128158,
+        "output": 9244,
+        "cached": 99584
+      }
+    }
+  ],
+  "selected": [
+    {
+      "id": "isles",
+      "model": "gpt-6.2-sol",
+      "candidateSha256": "a866900f2e6b95e51cc7f8faa3eea84763a55e783c8dca1891c8cd42a5c3575f",
+      "shippedSha256": "0d0b07cd45c189ba93cc9572d871a6d0527413d4540e3bfdff1e9193df6fe1b5",
+      "checks": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "timeMs": 61777
+    },
+    {
+      "id": "ember",
+      "model": "gpt-6.2-sol",
+      "candidateSha256": "d5a185177e7254c3e5d9ce3d72a9896c5c46ab4cbe8346cb2c4216561cd8fdd9",
+      "shippedSha256": "3e042db1d6f1cac7a43b6aa21f39724bac165e81def160614218228380651a94",
+      "checks": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "timeMs": 78315
+    },
+    {
+      "id": "radio",
+      "model": "gpt-6.2-sol",
+      "candidateSha256": "22a7e3a41c170c52cab75f329c9498eeeb29a8534056f9a3bd4ee5b796f3ac67",
+      "shippedSha256": "8022fc686b1acd26f1cf1000ea0079ff11ea381178b664aca79c0381e6ca19f6",
+      "checks": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      "timeMs": 64875
+    },
+    {
+      "id": "supply",
+      "model": "deepseek-flash",
+      "candidateSha256": "2862c52e4b85c1b95cc0d4dddcb9b108498091c739a8ba72c7ec32318d06f64d",
+      "shippedSha256": "aa223147532826410b3cfeabe2176f0f3c22a05404f07b6bf4a92953b8b0bbff",
+      "checks": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      },
+      "timeMs": 27455
+    },
+    {
+      "id": "stamp",
+      "model": "gpt-6.2-sol",
+      "candidateSha256": "06cac3641a8ed45990e427d438448a6edbf803c9e3e38d5bf7acc450bb460de0",
+      "shippedSha256": "62b925ff6f2a4d289860acd9adccfceff4a50b4a16cab336183e476de654d6ad",
+      "checks": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "timeMs": 17987
+    }
+  ],
+  "developmentTrialsOutsideMatrix": [
+    [
+      {
+        "id": "ember",
+        "status": "error",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 39440,
+            "interrupted": true
+          }
+        ],
+        "usage": {
+          "input": 1161,
+          "output": 8192,
+          "cached": 256
+        },
+        "ms": 39875,
+        "changes": [],
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "ember",
+        "status": "passed",
+        "model": "gpt-6.2-sol",
+        "history": [
+          {
+            "agent": "Compatible gateway",
+            "round": 1,
+            "status": "passed",
+            "hash": "ca31f11c5ad421d31f608ad1e8606195991c135eb9408399a9429a1c7eb78d15",
+            "ms": 77877,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 26725,
+          "output": 3786,
+          "cached": 10752
+        },
+        "ms": 78315,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 129,
+            "removed": 6,
+            "binary": false
+          }
+        ],
+        "hash": "ca31f11c5ad421d31f608ad1e8606195991c135eb9408399a9429a1c7eb78d15"
+      }
+    ],
+    [
+      {
+        "id": "radio",
+        "status": "error",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 72719,
+            "interrupted": true
+          }
+        ],
+        "usage": {
+          "input": 1047,
+          "output": 16384,
+          "cached": 256
+        },
+        "ms": 73161,
+        "changes": [],
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "radio",
+        "status": "passed",
+        "model": "gpt-6.2-sol",
+        "history": [
+          {
+            "agent": "Compatible gateway",
+            "round": 1,
+            "status": "passed",
+            "hash": "c6bb7c51f03fbfcd8870f943b70579b9bc33a14b85bee91f7e53199406ba3283",
+            "ms": 64439,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 19673,
+          "output": 3713,
+          "cached": 9728
+        },
+        "ms": 64875,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 121,
+            "removed": 5,
+            "binary": false
+          }
+        ],
+        "hash": "c6bb7c51f03fbfcd8870f943b70579b9bc33a14b85bee91f7e53199406ba3283"
+      }
+    ],
+    [
+      {
+        "id": "isles",
+        "status": "error",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 34505,
+            "interrupted": true
+          }
+        ],
+        "usage": {
+          "input": 264954,
+          "output": 9802,
+          "cached": 257920
+        },
+        "ms": 34930,
+        "changes": [],
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    [
+      {
+        "id": "supply",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "passed",
+            "hash": "f1395100c68c2835efae8cc35cb728adbb3da962c2fe51779ca55ecc1b94d9da",
+            "ms": 26985,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 27137,
+          "output": 9303,
+          "cached": 25472
+        },
+        "ms": 27455,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 375,
+            "removed": 5,
+            "binary": false
+          }
+        ],
+        "hash": "f1395100c68c2835efae8cc35cb728adbb3da962c2fe51779ca55ecc1b94d9da"
+      },
+      {
+        "id": "supply",
+        "status": "failed",
+        "model": "gpt-6.2-sol",
+        "history": [
+          {
+            "agent": "Compatible gateway",
+            "round": 1,
+            "status": "failed",
+            "hash": "ffad54f5d17c5233c764949be5fe6a323841ad0a8e4e6dda0904727fb328846f",
+            "ms": 64777,
+            "interrupted": false
+          },
+          {
+            "agent": "Compatible gateway",
+            "round": 2,
+            "status": "failed",
+            "hash": "c38b6f6a1ea012396da9fb0405fc5d2cedab1feda4949aaac9694eb761e7f130",
+            "ms": 9806,
+            "interrupted": false
+          }
+        ],
+        "usage": {
+          "input": 14953,
+          "output": 4680,
+          "cached": 3328
+        },
+        "ms": 75046,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 152,
+            "removed": 5,
+            "binary": false
+          }
+        ],
+        "hash": "c38b6f6a1ea012396da9fb0405fc5d2cedab1feda4949aaac9694eb761e7f130"
+      }
+    ],
+    [
+      {
+        "id": "isles",
+        "status": "failed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "failed",
+            "hash": "4cfd52fc27ccb246810ba1dcd0b0afd6da7d523e2658719294db128ad1ccafd7",
+            "ms": 28559,
+            "interrupted": true
+          },
+          {
+            "agent": "DeepSeek",
+            "round": 2,
+            "status": "failed",
+            "hash": "634a98d4fc81abca05d0c01cf7de2b2fd9177d77a42a858ebe8af2a8478040e5",
+            "ms": 27205,
+            "interrupted": true
+          }
+        ],
+        "usage": {
+          "input": 467024,
+          "output": 13101,
+          "cached": 449408
+        },
+        "ms": 56224,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 263,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "hash": "634a98d4fc81abca05d0c01cf7de2b2fd9177d77a42a858ebe8af2a8478040e5"
+      },
+      {
+        "id": "radio",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "passed",
+            "hash": "a6da19bb59cb55fa52392f1276e36482db8aed97411cfa735bcf4e7514483c84",
+            "ms": 29452,
+            "interrupted": true
+          }
+        ],
+        "counts": {
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 181300,
+          "output": 6849,
+          "cached": 174464
+        },
+        "ms": 29862,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 125,
+            "removed": 5,
+            "binary": false
+          }
+        ],
+        "hash": "a6da19bb59cb55fa52392f1276e36482db8aed97411cfa735bcf4e7514483c84"
+      }
+    ],
+    [
+      {
+        "id": "stamp",
+        "status": "passed",
+        "model": "gpt-6.2-sol",
+        "history": [
+          {
+            "agent": "Compatible gateway",
+            "round": 1,
+            "status": "passed",
+            "hash": "4273b53078e8366520c4664cd96f3624c404550504a060b7b5849c7e7a4b8f25",
+            "ms": 17562,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 2413,
+          "output": 822,
+          "cached": 0
+        },
+        "ms": 17987,
+        "changes": [
+          {
+            "path": "ProofBook.sol",
+            "added": 30,
+            "removed": 1,
+            "binary": false
+          }
+        ],
+        "hash": "4273b53078e8366520c4664cd96f3624c404550504a060b7b5849c7e7a4b8f25"
+      },
+      {
+        "id": "stamp",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "passed",
+            "hash": "19e244402ed709345ab4d67f6da469fba1990d2f328e19e986bd0b56d184ed16",
+            "ms": 10588,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 5333,
+          "output": 2283,
+          "cached": 4480
+        },
+        "ms": 11040,
+        "changes": [
+          {
+            "path": "ProofBook.sol",
+            "added": 65,
+            "removed": 1,
+            "binary": false
+          }
+        ],
+        "hash": "19e244402ed709345ab4d67f6da469fba1990d2f328e19e986bd0b56d184ed16"
+      }
+    ],
+    [
+      {
+        "id": "isles",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "passed",
+            "hash": "391483fae488279bcf4936ae60fc4cb463abd68d2e5ef479787173df2551de9c",
+            "ms": 9829,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 14205,
+          "output": 3318,
+          "cached": 11520
+        },
+        "ms": 10250,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 209,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "hash": "391483fae488279bcf4936ae60fc4cb463abd68d2e5ef479787173df2551de9c"
+      },
+      {
+        "id": "radio",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "passed",
+            "hash": "66c1ff25f2906d761f8e1ffb7961d34573b87c3bae07eba4e4d27cb16cc753bd",
+            "ms": 7100,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 4369,
+          "output": 2261,
+          "cached": 3328
+        },
+        "ms": 7514,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 164,
+            "removed": 5,
+            "binary": false
+          }
+        ],
+        "hash": "66c1ff25f2906d761f8e1ffb7961d34573b87c3bae07eba4e4d27cb16cc753bd"
+      },
+      {
+        "id": "supply",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "failed",
+            "hash": "ba2b6b9df4ba951faa1ef46fb7210f0cdc4c7a4f9edcbde36a4119d3abe7ea6f",
+            "ms": 9190,
+            "interrupted": false
+          },
+          {
+            "agent": "DeepSeek",
+            "round": 2,
+            "status": "passed",
+            "hash": "3c3be23775ff69ea46bf99c8cef10fae2d2b3112f47a0036a0b4cb6d631f14b6",
+            "ms": 3636,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 24963,
+          "output": 3816,
+          "cached": 18432
+        },
+        "ms": 13232,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 282,
+            "removed": 5,
+            "binary": false
+          }
+        ],
+        "hash": "3c3be23775ff69ea46bf99c8cef10fae2d2b3112f47a0036a0b4cb6d631f14b6"
+      }
+    ],
+    [
+      {
+        "id": "isles",
+        "status": "error",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 37095,
+            "interrupted": true
+          }
+        ],
+        "usage": {
+          "input": 1026,
+          "output": 8192,
+          "cached": 256
+        },
+        "ms": 37526,
+        "changes": [],
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "isles",
+        "status": "passed",
+        "model": "gpt-6.2-sol",
+        "history": [
+          {
+            "agent": "Compatible gateway",
+            "round": 1,
+            "status": "passed",
+            "hash": "0bea7d4e7ae08e75b8d18c4bfa714cc187fdf39b4c35d305bbaedafb3e88154f",
+            "ms": 61343,
+            "interrupted": true
+          }
+        ],
+        "counts": {
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 3194,
+          "output": 4071,
+          "cached": 0
+        },
+        "ms": 61777,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 134,
+            "removed": 2,
+            "binary": false
+          }
+        ],
+        "hash": "0bea7d4e7ae08e75b8d18c4bfa714cc187fdf39b4c35d305bbaedafb3e88154f"
+      }
+    ],
+    [
+      {
+        "id": "isles",
+        "status": "error",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "error",
+            "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ms": 75733,
+            "interrupted": true
+          }
+        ],
+        "usage": {
+          "input": 1026,
+          "output": 16384,
+          "cached": 892
+        },
+        "ms": 76169,
+        "changes": [],
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "ember",
+        "status": "passed",
+        "model": "deepseek-flash",
+        "history": [
+          {
+            "agent": "DeepSeek",
+            "round": 1,
+            "status": "passed",
+            "hash": "50e74d8614f808e5b675bb9e70e8fcb996af19c6d787b92eba955d70ff33d4cd",
+            "ms": 98551,
+            "interrupted": false
+          }
+        ],
+        "counts": {
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0
+        },
+        "usage": {
+          "input": 99327,
+          "output": 23307,
+          "cached": 98048
+        },
+        "ms": 98962,
+        "changes": [
+          {
+            "path": "model.mjs",
+            "added": 245,
+            "removed": 6,
+            "binary": false
+          }
+        ],
+        "hash": "50e74d8614f808e5b675bb9e70e8fcb996af19c6d787b92eba955d70ff33d4cd"
+      }
+    ]
+  ]
+}

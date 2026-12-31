@@ -1,0 +1,196 @@
+{
+  "schema": "arcbolt.repairs/1",
+  "initial": [
+    {
+      "id": "indent-string",
+      "model": "deepseek-flash",
+      "status": "passed",
+      "ms": 25651,
+      "usage": {
+        "input": 5251,
+        "output": 4833,
+        "cached": 4224
+      },
+      "checks": [
+        {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "2a74653cfe2bfb4c4c46b814f3028cc3d10d4c1811e6e0efd1a02cfcbebaa954",
+      "issue": ""
+    },
+    {
+      "id": "indent-string",
+      "model": "gpt-6.2-sol",
+      "status": "passed",
+      "ms": 8756,
+      "usage": {
+        "input": 1325,
+        "output": 193,
+        "cached": 0
+      },
+      "checks": [
+        {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+      "issue": ""
+    },
+    {
+      "id": "camelcase",
+      "model": "deepseek-flash",
+      "status": "error",
+      "ms": 36234,
+      "usage": {
+        "input": 2961,
+        "output": 8192,
+        "cached": 256
+      },
+      "checks": [],
+      "changed": [],
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "issue": "unknown"
+    },
+    {
+      "id": "camelcase",
+      "model": "gpt-6.2-sol",
+      "status": "passed",
+      "ms": 13040,
+      "usage": {
+        "input": 5507,
+        "output": 383,
+        "cached": 0
+      },
+      "checks": [
+        {
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "f5b36df83a386a1d89f1752bf37022f19abf95b83bfce86e99a1e2598be41128",
+      "issue": ""
+    },
+    {
+      "id": "decamelize",
+      "model": "deepseek-flash",
+      "status": "passed",
+      "ms": 29268,
+      "usage": {
+        "input": 8421,
+        "output": 5783,
+        "cached": 7040
+      },
+      "checks": [
+        {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "2af2834efddb2753a96bf0fa612c7a5b35056f5273b8076dfd042c0a3785b539",
+      "issue": ""
+    },
+    {
+      "id": "decamelize",
+      "model": "gpt-6.2-sol",
+      "status": "passed",
+      "ms": 13797,
+      "usage": {
+        "input": 2643,
+        "output": 365,
+        "cached": 0
+      },
+      "checks": [
+        {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "c5d2d6383e2da54f9311d0e760abd0ae0a5cf4f7c574240a564d281f0122834f",
+      "issue": ""
+    },
+    {
+      "id": "pretty-ms",
+      "model": "deepseek-flash",
+      "status": "passed",
+      "ms": 34174,
+      "usage": {
+        "input": 11909,
+        "output": 6897,
+        "cached": 9088
+      },
+      "checks": [
+        {
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "a2b8e7cfe9eb25c7d4fa49c99830c904334ebc2916d9d7bcc1bacd4d44e5f6c5",
+      "issue": ""
+    },
+    {
+      "id": "pretty-ms",
+      "model": "gpt-6.2-sol",
+      "status": "passed",
+      "ms": 10634,
+      "usage": {
+        "input": 5239,
+        "output": 186,
+        "cached": 0
+      },
+      "checks": [
+        {
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed": [
+        "index.js"
+      ],
+      "hash": "b4c765ba09d07fbb71d1bc8b4f4c9e0787e756fadeb7aa66106108a5ad22f2fe",
+      "issue": ""
+    }
+  ],
+  "relay": {
+    "task": "camelcase",
+    "fromModel": "deepseek-flash",
+    "toModel": "gpt-6.2-sol",
+    "status": "passed",
+    "checks": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ms": 31503,
+    "changed": [
+      "index.js"
+    ]
+  }
+}

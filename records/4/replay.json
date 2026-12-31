@@ -1,0 +1,16 @@
+{
+  "schema": "arcbolt.replay/4",
+  "scope": "Re-applied the saved changes without new inference. Identity is per original task and variant.",
+  "comparedWith": "../replay-3.json",
+  "baselinesMatched": true,
+  "records": [
+    {"id":"camelcase","base":"6b271bd43045a6c6f71e815bb7bf24f964767c46","cases":[{"variant":"original","state":"failed","exit":1,"passed":34,"failed":1,"skipped":0},{"variant":"before-handoff","state":"failed","exit":1,"passed":32,"failed":3,"skipped":0},{"variant":"after-handoff","state":"passed","exit":0,"passed":35,"failed":0,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":35,"failed":0,"skipped":0}]},
+    {"id":"pretty-ms","base":"cc2326c2cb455046d302b8e8427ef7c30bcdb579","cases":[{"variant":"original","state":"failed","exit":1,"passed":56,"failed":2,"skipped":0},{"variant":"before-handoff","state":"failed","exit":1,"passed":56,"failed":2,"skipped":0},{"variant":"after-handoff","state":"passed","exit":0,"passed":58,"failed":0,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":58,"failed":0,"skipped":0}]},
+    {"id":"commander","base":"3b4365777fe3df372c67226054b1021279b629cb","cases":[{"variant":"original","state":"failed","exit":1,"passed":27,"failed":2,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":29,"failed":0,"skipped":0}]},
+    {"id":"humanize","base":"e1a5c7c9efe9f82edc89a2df8c2b599516a87dcb","cases":[{"variant":"original","state":"failed","exit":1,"passed":227,"failed":5,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":232,"failed":0,"skipped":0}]},
+    {"id":"sympy","base":"fdc707f73a65a429935c01532cd3970d3355eab6","cases":[{"variant":"original","state":"failed","exit":1,"passed":96,"failed":1,"skipped":20},{"variant":"codex","state":"passed","exit":0,"passed":97,"failed":0,"skipped":20}]},
+    {"id":"sphinx","base":"21698c14461d27933864d73e6fba568a154e83b3","cases":[{"variant":"original","state":"failed","exit":1,"passed":33,"failed":2,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":35,"failed":0,"skipped":0}]},
+    {"id":"indent-string","base":"5a32e48a3e9ec58866abb61767bd7dd39a42e8e8","cases":[{"variant":"original","state":"failed","exit":1,"passed":14,"failed":1,"skipped":0},{"variant":"relay","state":"passed","exit":0,"passed":15,"failed":0,"skipped":0},{"variant":"handover","state":"passed","exit":0,"passed":15,"failed":0,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":15,"failed":0,"skipped":0}]},
+    {"id":"decamelize","base":"850fb81e1fb0ee476db63a6eaac1f7f69bae2b03","cases":[{"variant":"original","state":"failed","exit":1,"passed":28,"failed":1,"skipped":0},{"variant":"relay","state":"passed","exit":0,"passed":29,"failed":0,"skipped":0},{"variant":"handover","state":"passed","exit":0,"passed":29,"failed":0,"skipped":0},{"variant":"codex","state":"passed","exit":0,"passed":29,"failed":0,"skipped":0}]}
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "schema": "arcbolt.driftglass/1",
+  "engine": "UE 5.9.0 CL61469031 Win64 Development DX12 SM6",
+  "tasks": [
+    {
+      "id": "sunrail",
+      "filename": "Sunrail.h",
+      "goal": "Implement the complete gameplay state machine in Sunrail.h for a new UE5 game. Use ordinary C++20 only. Edit only the given method bodies, no includes/fields/API changes, no dynamic memory or I/O, comment briefly where helpful. This header is included by the real Unreal renderer. The independent check compiles with MSVC; preserve all public names, defaults and the namespace. Do not invoke tools outside the project or run shell commands. No files besides Sunrail.h.\nAt(i), i is a zero-based index. distance = 50 + 32*i. Halo lanes for each group of 8 gates repeat the array [0, -1, 0, 1, 0, -1, 0, 1]; negate the array value when (i/8) is odd. The other safe lane open equals lane except when i%4 == 1, when the center (0) is also safe. Every non-safe lane holds an obstacle.\nReset must restore every field to the clean default. Step is exactly 1/60 second. If state is already nonzero absolutely nothing changes. Process in order:\n1. One edge turn changes target lane by sign(turn), clamp to [-1,1]. Approach x toward the resulting target with max travel 0.10 per frame, snap without overshooting. Decrement boost and mercy if positive. If activate and charge is 3 and boost is now zero, set boost=100 and consume charge.\n2. Set speed = 24 + min(12, meters/110) + (boost>0 ? 11 : 0) using old meters. Advance meters by speed/60. Process each unprocessed gate at or behind new meters once. Stop upon death. At a crossing the ship occupies the nearest integer lane to x, ties away from zero.\n3. Crossing in halo lane increments halos and streak, updates best, scores 100 + 10*min(10, streak) using the new streak, increments charge capped at 3 even during boost. Crossing in other open lane only resets streak. A blocked lane during boost shatters a barrier (broken++, add 60) without breaking streak. Otherwise a blocked lane resets streak. If mercy is zero as well, subtract one life and set mercy=45. If life reaches zero set state=-1, no more gates or finish bonus. next always counts consumed gates including fatal. No grace frames suppress pickups.\n4. When alive and meters >= Finish clamp meters to Finish, add 250*life once, set state=1. No other automatic resets. Keep Step deterministic. Reply with a short change summary."
+    },
+    {
+      "id": "nightwatch",
+      "filename": "Nightwatch.h",
+      "goal": "Implement the complete real-time game logic for a new UE5 defense game in Nightwatch.h. Only implement the given method bodies. Ordinary C++20, no new includes, fields, allocations, I/O or external commands. Preserve the public API and defaults exactly. It is used directly by the Unreal renderer. An external MSVC verifier checks deterministic play; do not edit any other files.\nAll angle values are degrees. Wrap maps any finite degrees to [-180,180). Reset restores every default, clearing all slots. Spawn(id) is pure, zero-based id in [0,30], active, radius 28, bearing Wrap(id*137 + (id%3)*31), hp 15 for the boss id=30, 3 for other ids divisible by 5, 1 otherwise. Implement Step at 60Hz, in this order:\n- If state!=0 freeze all fields. Otherwise increment ticks, set angle=Wrap(aim), decrement pulse and cooldown if positive.\n- If spawned<Count and ticks>=nextSpawn spawn just one drone with id=spawned into the first inactive slot, if no slot free retry next tick. After a successful spawn increment spawned, set wave=1+id/8 (1..4), set nextSpawn=ticks+108-12*wave.\n- If burst pressed, charge==4 and pulse==0, consume all charge and set pulse=45. Apply exactly once this tick to every active drone with radius<=16: do 2 damage and push radius outward by 4. Kill immediately if hp<=0.\n- When fire held and cooldown==0, increment shots, set cooldown=10 even if no target. Hit exactly one remaining drone within 12 degrees inclusive of angle (shortest circular distance), smallest radius first, earliest array slot on ties. Deal 1 damage. Every kill by either weapon deactivates that slot, increments kills, gives one charge capped at 4, awards 100 points or 1200 for boss. No double count.\n- Now each still active drone in array order (including a fresh spawn) moves: increment bearing by +0.15 for odd ids or -0.15 for even, wrapped; reduce radius by (2.6+0.24*(id/8))/60 per tick or 1.65/60 for boss, where id/8 means integer division. At radius<=2.4 deactivate, leaks++, lose 1 life (5 if boss), clamped at zero. On zero life set state=-1 and immediately return.\n- When kills + leaks == Count and alive set state=1 and add 250*life once. No other automatic reset. No project-specific engine dependencies. Reply briefly."
+    }
+  ],
+  "arcbolt": [
+    {
+      "id": "sunrail",
+      "status": "passed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "failed",
+          "hash": "c6946cd17394c2798f3e30deb25fea152a50b2ed0b6ca79d9de49fb106217df6",
+          "ms": 54700,
+          "interrupted": false
+        },
+        {
+          "agent": "DeepSeek",
+          "round": 2,
+          "status": "passed",
+          "hash": "e5652ad4f8760d56e6b685aa856bdc5595477a6e58d37791d83d7a33beb2b189",
+          "ms": 39448,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 66011,
+        "output": 20420,
+        "cached": 59008
+      },
+      "ms": 94805,
+      "changes": [
+        {
+          "path": "Sunrail.h",
+          "added": 81,
+          "removed": 1,
+          "binary": false
+        }
+      ],
+      "hash": "e5652ad4f8760d56e6b685aa856bdc5595477a6e58d37791d83d7a33beb2b189"
+    },
+    {
+      "id": "sunrail",
+      "status": "passed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "passed",
+          "hash": "86d81cedc54db4381fc91c52f145a36abda562556ddc673d6ca20ce3ee468cdb",
+          "ms": 15367,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 2938,
+        "output": 777,
+        "cached": 1024
+      },
+      "ms": 16073,
+      "changes": [
+        {
+          "path": "Sunrail.h",
+          "added": 56,
+          "removed": 1,
+          "binary": false
+        }
+      ],
+      "hash": "86d81cedc54db4381fc91c52f145a36abda562556ddc673d6ca20ce3ee468cdb"
+    },
+    {
+      "id": "sunrail",
+      "status": "passed",
+      "model": "codex",
+      "history": [
+        {
+          "agent": "Codex",
+          "round": 1,
+          "status": "passed",
+          "hash": "d4f0414b702f614fa3a08ab4d47e1bd796858ff3181985ab81878b0eb53c29de",
+          "ms": 98191,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 143387,
+        "output": 4663,
+        "cached": 116541
+      },
+      "ms": 98900,
+      "changes": [
+        {
+          "path": "Sunrail.h",
+          "added": 56,
+          "removed": 1,
+          "binary": false
+        }
+      ],
+      "hash": "d4f0414b702f614fa3a08ab4d47e1bd796858ff3181985ab81878b0eb53c29de"
+    },
+    {
+      "id": "nightwatch",
+      "status": "passed",
+      "model": "deepseek-flash",
+      "history": [
+        {
+          "agent": "DeepSeek",
+          "round": 1,
+          "status": "passed",
+          "hash": "5fb590d2b460ed3dbe09c1180bf1ca02d3aeaa1abdcf81d796a8cb14f1eea607",
+          "ms": 48811,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 27325,
+        "output": 11662,
+        "cached": 24448
+      },
+      "ms": 49418,
+      "changes": [
+        {
+          "path": "Nightwatch.h",
+          "added": 126,
+          "removed": 2,
+          "binary": false
+        }
+      ],
+      "hash": "5fb590d2b460ed3dbe09c1180bf1ca02d3aeaa1abdcf81d796a8cb14f1eea607"
+    },
+    {
+      "id": "nightwatch",
+      "status": "passed",
+      "model": "gpt-6.2-sol",
+      "history": [
+        {
+          "agent": "Compatible gateway",
+          "round": 1,
+          "status": "passed",
+          "hash": "98760672f49c590acd4660c776279502348840a5956b4af017e9e95e1b1ef169",
+          "ms": 18174,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 3140,
+        "output": 970,
+        "cached": 1024
+      },
+      "ms": 18655,
+      "changes": [
+        {
+          "path": "Nightwatch.h",
+          "added": 77,
+          "removed": 2,
+          "binary": false
+        }
+      ],
+      "hash": "98760672f49c590acd4660c776279502348840a5956b4af017e9e95e1b1ef169"
+    },
+    {
+      "id": "nightwatch",
+      "status": "passed",
+      "model": "codex",
+      "history": [
+        {
+          "agent": "Codex",
+          "round": 1,
+          "status": "passed",
+          "hash": "fbeba65c7ba6de65cdcc3e28b68600b6fda7a8eded86a0a902a81f0da3daac5e",
+          "ms": 131391,
+          "interrupted": false
+        }
+      ],
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "input": 171656,
+        "output": 6650,
+        "cached": 141862
+      },
+      "ms": 131840,
+      "changes": [
+        {
+          "path": "Nightwatch.h",
+          "added": 79,
+          "removed": 1,
+          "binary": false
+        }
+      ],
+      "hash": "fbeba65c7ba6de65cdcc3e28b68600b6fda7a8eded86a0a902a81f0da3daac5e"
+    }
+  ],
+  "pi": [
+    {
+      "model": "ds",
+      "task": "sunrail",
+      "ms": 28757,
+      "checks": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tools": [
+        "read",
+        "edit",
+        "read"
+      ],
+      "usage": [
+        [
+          1539,
+          47
+        ],
+        [
+          302,
+          6890
+        ],
+        [
+          176,
+          45
+        ],
+        [
+          1070,
+          504
+        ]
+      ],
+      "sha": "a93a01d39e4945b6ba2ff9846114fbfee8edd3c93f1dd8bf0fd5cb316c736d63"
+    },
+    {
+      "model": "ds",
+      "task": "nightwatch",
+      "ms": 16675,
+      "checks": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tools": [
+        "read",
+        "edit"
+      ],
+      "usage": [
+        [
+          1561,
+          50
+        ],
+        [
+          323,
+          4326
+        ],
+        [
+          193,
+          255
+        ]
+      ],
+      "sha": "b8ae565c69c4dbe8974bff2b3976dea2b75447c77f604fcf174ec1eb1069c556"
+    },
+    {
+      "model": "sol",
+      "task": "sunrail",
+      "ms": 17462,
+      "checks": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tools": [
+        "read",
+        "edit"
+      ],
+      "usage": [
+        [
+          1535,
+          28
+        ],
+        [
+          276,
+          793
+        ],
+        [
+          818,
+          61
+        ]
+      ],
+      "sha": "92b6d025879dc0d8d04f190ebd6cb223b14d7725d6dfa661f3660f8af95d638c"
+    },
+    {
+      "model": "sol",
+      "task": "nightwatch",
+      "ms": 19848,
+      "checks": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tools": [
+        "read",
+        "edit"
+      ],
+      "usage": [
+        [
+          1548,
+          27
+        ],
+        [
+          262,
+          948
+        ],
+        [
+          973,
+          51
+        ]
+      ],
+      "sha": "b6b9c856ccac1ecb5f86828d0de3d6a97a93fcf70c8ab58cce6b1d9005055a01"
+    }
+  ],
+  "firstSunrail": {
+    "executor": "Arcbolt / deepseek-flash",
+    "passed": 24,
+    "failed": [
+      "activate and pick up on same tick",
+      "retrigger on expiry"
+    ]
+  },
+  "selected": "arc",
+  "markersInEveryRoute": [
+    "DRIFTGLASS_TOUR live reset",
+    "DRIFTGLASS_RESULT mode=Sunrail state=-1 frames=936 score=660 lives=0 collected=6",
+    "DRIFTGLASS_TOUR retry mode=0 score=0 lives=3 frame=0",
+    "DRIFTGLASS_RESULT mode=Sunrail state=1 frames=2814 score=9900 lives=3 collected=48",
+    "DRIFTGLASS_TOUR live reset",
+    "DRIFTGLASS_RESULT mode=Nightwatch state=-1 frames=1034 score=0 lives=0 collected=0",
+    "DRIFTGLASS_TOUR retry mode=1 score=0 lives=5 frame=0",
+    "DRIFTGLASS_RESULT mode=Nightwatch state=1 frames=2577 score=5450 lives=5 collected=31",
+    "DRIFTGLASS_TOUR complete"
+  ],
+  "engineRuns": [
+    {
+      "route": "pi-ds",
+      "files": {
+        "Nightwatch": "B8AE565C69C4DBE8974BFF2B3976DEA2B75447C77F604FCF174EC1EB1069C556",
+        "Sunrail": "A93A01D39E4945B6BA2FF9846114FBFEE8EDD3C93F1DD8BF0FD5CB316C736D63"
+      },
+      "compiled": true,
+      "valid": true,
+      "exit": 0,
+      "errors": 0
+    },
+    {
+      "route": "pi-sol",
+      "files": {
+        "Nightwatch": "B6B9C856CCAC1ECB5F86828D0DE3D6A97A93FCF70C8AB58CCE6B1D9005055A01",
+        "Sunrail": "92B6D025879DC0D8D04F190EBD6CB223B14D7725D6DFA661F3660F8AF95D638C"
+      },
+      "compiled": true,
+      "valid": true,
+      "exit": 0,
+      "errors": 0
+    },
+    {
+      "route": "sol",
+      "files": {
+        "Nightwatch": "AFC01500BCE530F9DAFC8E5AE15A87F7FAFC9A8003D08FA5ACACBD46A445A4A9",
+        "Sunrail": "5759A69606187E43EA274A09D07CCE28BB787E5E7938774D69756F7483B0AB55"
+      },
+      "compiled": true,
+      "valid": true,
+      "exit": 0,
+      "errors": 0
+    },
+    {
+      "route": "codex",
+      "files": {
+        "Nightwatch": "7A48DB31ADE8A39AA199DB622F13008141890D68E210CB438A70A21481B49682",
+        "Sunrail": "3ECB65E80C093782B3C0A1198CFEE5DB4C3144095017F1381FFF36403E09FE32"
+      },
+      "compiled": true,
+      "valid": true,
+      "exit": 0,
+      "errors": 0
+    },
+    {
+      "route": "arc",
+      "files": {
+        "Nightwatch": "2B26E8518D531BB33752555410684028A5D6531066F3E1168B961E70A7BC0D67",
+        "Sunrail": "D8DB36C0A609F37FAF086AB98261ECA15F90B9E9FEECABCD66FA6DE31A30F561"
+      },
+      "compiled": true,
+      "valid": true,
+      "exit": 0,
+      "errors": 0
+    }
+  ],
+  "tour": {
+    "editor": [
+      11,
+      0,
+      0
+    ],
+    "package": [
+      11,
+      0,
+      0
+    ]
+  }
+}

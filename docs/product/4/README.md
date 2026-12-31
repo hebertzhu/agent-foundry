@@ -17,3 +17,16 @@
 | 哪些结果可以公开，怎样发现回归与撤回 | [07 评测与发布](07-validation.md) |
 
 立项日期为 2026-12-31。调研用[代码基线](https://github.com/hebertzhu/arcbolt/tree/36ee484f0bb8f3c6aeb3bece14fc54cdf4b03d6b)和 [3.0.1 发行包](https://github.com/hebertzhu/arcbolt/releases/tag/v3.0.1)。本组文件在修改产品前冻结，落地偏差与新证据另记，以便追查原始取舍。[上一轮决策](../README.md)
+
+## 落地与实测
+
+这些记录保留了实现前的假设和运行后的数据。快速了解完成度可以先看[结论与反例](15-results.md)、[五个可操作实例](12-examples.md)、[UE 两种玩法](16-driftglass.md)，或[在本机复算](../../../records/4/README.md)。
+
+| 关心的问题 | 运行前的选择 | 实际观察 |
+|---|---|---|
+| 办公、研究与可编辑成果 | [08 交付规则](08-output-decisions.md) | [13 表格、数据与文件](13-deliverables.md) |
+| 与六个工具如何配合 | [09 同机对照](09-peer-trials.md) | [11 产品路径、接手和撤回](11-peer-results.md) |
+| 从要求到完整程序 | [10 交付与分工](10-delivery.md) | [12 应用](12-examples.md) · [16 游戏](16-driftglass.md) · [20 真实修复](20-repairs.md) |
+| 本机工具能否缩小差距 | [14 采购协议](14-order-protocol.md) | [15 对照和拆分实验](15-results.md) |
+| 找原文和保留空缺 | [17 字段](17-field-protocol.md) | [18 首批阅读](18-reading.md) · [19 两次独立阅读](19-cross-read.md) |
+| 从材料找到正确的数 | [21 单人列式](21-numbers.md) | [22 独立试算](22-independent.md) |

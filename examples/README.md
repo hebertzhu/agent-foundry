@@ -1,26 +1,35 @@
-# 五件能打开的作品
+# Five working apps · 五件能打开的作品
 
-[回到 Arcbolt](../README.zh-CN.md) · [任务与验收](../docs/product/4/10-delivery.md)
+[中文作品集](https://hebertzhu.github.io/arcbolt/lab/?lang=zh) · [Live showcase](https://hebertzhu.github.io/arcbolt/lab/?lang=en) · [Build log](../docs/product/4/12-examples.md) · [两种 UE 玩法](ue/README.md) · [Excel 月度计划](retail/README.md)
 
-用同一台工作台制作五个独立应用。先把最需要一致性的部分交给模型，在候选外运行验收程序，再把选中的实现与界面、存储、素材和设备输入接起来。每个应用保留源码。它们不依赖 Arcbolt 后台或模型密钥。
+Arcbolt ran coding agents against five separate module contracts. The maintainers selected passing candidates and integrated them with the interfaces, art, rendering, device input, storage and browser checks. The [record](../records/4/examples.json) distinguishes first attempts, retries, handoffs and a manual diagnosis. Each finished app works without an Arcbolt server or model key.
 
-## 先定画面和动作
+| Try it · 在线入口 | What to do · 动手试 | Selected module · 交付模块 |
+|---|---|---|
+| [Ember Sea](https://hebertzhu.github.io/arcbolt/lab/ember/?lang=en) · [烬海](https://hebertzhu.github.io/arcbolt/lab/ember/?lang=zh) | Steer, dash through the warning lines, equip upgrades and survive five waves. 拖动或按方向键掌舵，冲刺穿过弹幕，迎战首领 | [Combat and upgrades](ember/model.mjs) |
+| [VELA 01](https://hebertzhu.github.io/arcbolt/lab/radio/?lang=en) · [拆开收音机](https://hebertzhu.github.io/arcbolt/lab/radio/?lang=zh) | Rotate, tune and separate the parts. 换外壳、拧旋钮、点标注看内部结构 | [Camera and parts](radio/model.mjs) · [Blender source](art/objects.py) |
+| [Island Letters](https://hebertzhu.github.io/arcbolt/lab/isles/?lang=en) · [岛屿来信](https://hebertzhu.github.io/arcbolt/lab/isles/?lang=zh) | Save a draft, add an image description, reply and refresh. 切换图文和短帖，刷新后继续上次的草稿 | [Social state](isles/model.mjs) |
+| [Shore Supply](https://hebertzhu.github.io/arcbolt/lab/supply/?lang=en) · [岸线装备](https://hebertzhu.github.io/arcbolt/lab/supply/?lang=zh) | Compare variants, check shipping and cancel a test order. 比较型号，核对运费，取消测试订单后查看库存 | [Stock and pricing](supply/model.mjs) |
+| [Imprint](https://hebertzhu.github.io/arcbolt/lab/stamp/?lang=en) · [印记](https://hebertzhu.github.io/arcbolt/lab/stamp/?lang=zh) | Register a test file digest and check another file against the receipt. 换一份文件再核对，观察回执是否匹配 | [Solidity contract](stamp/ProofBook.sol) |
 
-| 作品 | 画面 | 内容和入口 | 交互 |
-| --- | --- | --- | --- |
-| 岛屿来信 | 像翻阅一本装满版画的旅行手账，暖白纸张和海蓝印墨 | 从插画和短帖浏览，打开作者与回复，最后写自己的帖子 | 原位展开大图、切换阅读方式、从草稿恢复 |
-| 烬海 | 夜海占满屏幕，发亮的尾流和暖红警戒线刻出危险 | 学会移动和闪避，逐波升级，迎战深海巨兽 | 船尾的水纹随速度变化，突进穿过弹幕，暂停后原地恢复 |
-| VELA 01 | 粉末涂层机身和金属刻度充满视野，橘红织带带出方向 | 看整体、转到细节、分层展开、重新装回 | 轨道旋转、旋钮调频、零件和注释一同移动 |
-| 岸线装备 | 明亮的户外用品目录，物品清楚投影在自然色背景上 | 按用途选装备，比较规格，决定配送方式，查看测试订单 | 色样即时替换实物图，侧边购物袋重算明细，取消后归还库存 |
-| 印记 | 一张有压印和编号的蓝墨色收据，文件是主体 | 选取文件、预览摘要、决定提交、拿到回执、再次核对 | 拖放显示摘要，提交前确认，查重和核对直接落在回执上 |
+## Run locally · 本机运行
 
-## 本机运行
-
-需要 Node.js 22.19 或更高版本。在仓库根目录执行以下命令。
+From the repository root, with Node.js 22.19 or newer. 在仓库根目录运行，然后打开终端显示的回环地址。结束时按 Ctrl+C。
 
 ```sh
 npm ci --prefix examples --ignore-scripts
 npm --prefix examples start
 ```
 
-开发服务只监听本机回环地址。不要用真实个人资料、支付信息或钱包。静态部署使用本浏览器的存储。
+The [portable build](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0) needs only Node. Extract it and run `node serve.mjs`. To build your own copy, run `npm --prefix examples run pack:portable` and choose an unused output directory with `-- path/to/new-folder`. For a static site, `npm --prefix examples run build` writes `examples/dist`. Serve it over HTTP. The browser handles module loading and WebGL.
+
+公开版在浏览器里保存帖子和购物状态。本机版用 SQLite 在同机的浏览器之间共享演示数据，默认为 `~/.arcbolt-examples/lab.sqlite`。启动前可用 `ARCBOLT_EXAMPLES_HOME` 指定目录，用 `ARCBOLT_EXAMPLES_PORT` 指定端口。身份仅供练习。不要填写个人资料、支付信息或使用有真实资产的账户。没有发货、收款或公共用户服务。
+
+## Anvil · 可选的以太坊开发链
+
+Imprint uses a fresh in-tab EthereumJS VM and a local clock by default. The local server also allows testing the contract with Anvil. Use a separate development wallet profile with disposable accounts. The app checks the chain, client and deployed bytecode and requests confirmation for each zero-value write. A record is a digest on a test chain. It conveys no ownership rights.
+
+1. 默认浏览器模式无需钱包，刷新即换新链。需要复验本机链时，在独立终端启动 `anvil --host 127.0.0.1 --chain-id 31337`。只用临时开发账户，切勿把开发密钥用于公链。
+2. 在已安装示例依赖的仓库根目录运行 `npm --prefix examples run deploy:anvil`。默认端口 8545，可在命令末尾加 `-- 你的端口号`。记录输出的合约地址。
+3. 在 `127.0.0.1` 本机作品集打开「印记」。仅在测试钱包中手动连接同一本机链，选择开发账户，填入合约地址。选择测试文件，核对并确认登记。切换账户或网络后需要重新连接。
+4. 换文件、重复提交或拒绝授权，检查界面反馈。停止节点后，未另行保存的链状态会丢失。实测范围见[交付说明](../docs/product/4/12-examples.md)。

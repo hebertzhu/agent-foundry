@@ -1,0 +1,276 @@
+{
+  "schema": "arcbolt.files/1",
+  "csv": [
+    {
+      "id": "climate",
+      "source": [
+        "1f647f0eaef032213746773ff20431ab72fedd71e074171fc0480d8486960912",
+        "e5fdd3b24abcc2648866e4a1daa0539dfa6dc4eec9ec25ee1b0fdba13a85aff3"
+      ],
+      "rows": [
+        3882,
+        3885
+      ],
+      "added": 3,
+      "removed": 0,
+      "changed": 2098,
+      "same": 1784
+    },
+    {
+      "id": "volatility",
+      "source": [
+        "23f0929b84772154d98f2211936e573a6887f4a471be916727d37fef0c574246",
+        "91a1d379e88f0e375d1717a1f3615aa588e2fb397168301963cf06284024ca79"
+      ],
+      "rows": [
+        9346,
+        9347
+      ],
+      "added": 1,
+      "removed": 0,
+      "changed": 0,
+      "same": 9346
+    },
+    {
+      "id": "exchange",
+      "source": [
+        "435a6545d2b982efa8ad08d2aaa8704e4df0971ca06b7605a8867dd1d6b9ac6b",
+        "3c04a2c4c1ba374e3c9f0abdae84a0ce7f363956b64b40a544a684bde06b9f24"
+      ],
+      "rows": [
+        274801,
+        274911
+      ],
+      "added": 110,
+      "removed": 0,
+      "changed": 0,
+      "same": 274801
+    },
+    {
+      "id": "rates",
+      "source": [
+        "4954b2aa6102670e72a515c503cc4ddee5304ee4a590c05e40d66410bcb3d812",
+        "0d7375fffc6c56a2cf94c10e37e079dc8cd2dba0986b910251e019b703a20ecb"
+      ],
+      "rows": [
+        17050,
+        17160
+      ],
+      "added": 110,
+      "removed": 0,
+      "changed": 0,
+      "same": 17050
+    }
+  ],
+  "document": {
+    "id": "node",
+    "sha256": [
+      "c1ae766466a54e7678ce92086b10d3d7b3fddb60593d677da0eb78ec95e7d490",
+      "a9b68e26c5edfe3488d612040d15a7ff24de51aee706314f8074847ab04b5ab8"
+    ],
+    "lines": [
+      4939,
+      5002
+    ],
+    "added": 63
+  },
+  "workbook": {
+    "id": "c3525d4d-2012-45df-853e-2d2a0e902991",
+    "sha256": [
+      "0d79e0cdd2e811609e73dcadc34d682f6d27c38b712de4824385e98f52e3b347",
+      "123c0b1cf9e9b6ecfccc06501a205384c58366059d70c74b82fc476d2b6d21cf",
+      "8548106161db37c37ff079eb0eec6ff98625da4ce565d96ccfb0403d7703be1d"
+    ],
+    "headerLines": [
+      5,
+      4
+    ],
+    "before": [
+      1228,
+      1289,
+      "17.69",
+      "22802.41"
+    ],
+    "after": [
+      1257,
+      1320,
+      "18.69",
+      "24670.80"
+    ],
+    "gap": "1868.39",
+    "volume": "548.39",
+    "price": "1320.00",
+    "labels": 31,
+    "removed": 2,
+    "live": {
+      "deepseek-flash": {
+        "mode": "solo",
+        "excerpts": 1,
+        "runs": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "state": "done",
+                "ms": 2481,
+                "input": 514,
+                "output": 607
+              }
+            ]
+          }
+        ],
+        "amountInDocx": true
+      },
+      "codex": {
+        "mode": "review",
+        "excerpts": 1,
+        "runs": [
+          {
+            "step": "draft",
+            "attempts": [
+              {
+                "state": "done",
+                "ms": 9741,
+                "input": 19964,
+                "output": 382
+              }
+            ]
+          },
+          {
+            "step": "review",
+            "attempts": [
+              {
+                "state": "done",
+                "ms": 7869,
+                "input": 20064,
+                "output": 212
+              },
+              {
+                "state": "done",
+                "ms": 10771,
+                "input": 20096,
+                "output": 410
+              }
+            ]
+          }
+        ],
+        "amountInDocx": true
+      }
+    }
+  },
+  "spreadsheetBench": [
+    {
+      "case": "283-32",
+      "sha256": [
+        "37a403b7074630d98af2380ee50d08afca6bd5334a4d8bd6c4228c8c8efd282d",
+        "f31828386929c7185629154b928c918823bdc0f89b6a26ec9f002bcce771d362"
+      ],
+      "sheets": [
+        3,
+        4
+      ],
+      "cells": [
+        14,
+        14
+      ],
+      "unequal": 0
+    },
+    {
+      "case": "80-42",
+      "sha256": [
+        "5af95aad9f50d10f86de76a30ca87aae9283e77a9163eeff9f0534fb521660e1",
+        "930d2c20ab947edcf5162291eef8d0691da7df60331ec67b50fb9dcad9afa038"
+      ],
+      "sheets": [
+        1
+      ],
+      "cells": [
+        95964
+      ],
+      "unequal": 0
+    }
+  ],
+  "penguins": {
+    "rows": 344,
+    "used": 342,
+    "groups": [
+      {
+        "species": "Gentoo",
+        "mean": 5076.0162601626,
+        "n": 123
+      },
+      {
+        "species": "Chinstrap",
+        "mean": 3733.08823529412,
+        "n": 68
+      },
+      {
+        "species": "Adelie",
+        "mean": 3700.66225165563,
+        "n": 151
+      }
+    ],
+    "steps": [
+      {
+        "step": "analysis",
+        "attempts": [
+          {
+            "model": "deepseek-flash",
+            "state": "done",
+            "ms": 1029,
+            "input": 712,
+            "output": 208
+          }
+        ]
+      },
+      {
+        "step": "counter",
+        "attempts": [
+          {
+            "model": "gpt-6.2-sol",
+            "state": "done",
+            "ms": 5825,
+            "input": 5742,
+            "output": 287
+          }
+        ]
+      },
+      {
+        "step": "combine",
+        "attempts": [
+          {
+            "model": "deepseek-flash",
+            "state": "done",
+            "ms": 765,
+            "input": 1119,
+            "output": 174
+          }
+        ]
+      },
+      {
+        "step": "review",
+        "attempts": [
+          {
+            "model": "gpt-6.2-sol",
+            "state": "done",
+            "ms": 3270,
+            "input": 5952,
+            "output": 139
+          }
+        ]
+      }
+    ],
+    "formats": [
+      "xlsx",
+      "docx",
+      "pptx"
+    ]
+  },
+  "warehouse": {
+    "id": "11dcc268-cb07-4d3a-a184-c6d7a19349bc",
+    "log": 3,
+    "unknown": 3,
+    "exceptionInLog": false,
+    "completed": false
+  }
+}
