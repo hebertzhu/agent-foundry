@@ -1,3 +1,4 @@
+import { observation, routeName, issueName } from './observations.mjs'
 import { t, esc, fmt, timestamp, ranked } from './common.mjs'
 import { $, btn, mini, icon, field, label, select, dialog } from './ui.mjs'
 import { aliases, apiNames, presets } from './presets.mjs'
@@ -31,7 +32,7 @@ export function connections(s, q = '') {
         return `<div class="list-row profile">
   <div class="prefix">${icon(gateway ? 'Network' : 'SquareTerminal', 20)}</div>
   <div class="expand"><strong>${esc(p.name)} <small>${esc(gateway ? apiNames[p.protocol || 'chat'] : p.kind)}</small></strong>
-    <small title="${esc(details)}">${esc(details)}</small>
+    <small title="${esc(details)}">${esc(details)}</small>${observation(p, s)}
   </div>
   <span class="status ${p.available ? 's-done' : 's-pending'}">${ready(p)}</span>
   <div class="toolbar">
@@ -62,7 +63,7 @@ export function ledger(s, status) {
   ${rows
     .map(
       (r) => `<div class="usage-row">
-  <div><strong>${esc(r.label)}</strong><small>${t('Complete', '完成')} ${r.done} / ${r.tries} · ${t('Failed', '失败')} ${r.failed}</small></div>
+  <div><strong>${esc(r.label)}</strong><small class="receipt-line">${esc(routeName(r.route))}</small><small>${r.issue ? esc(issueName(r.issue)) + ' · ' : ''}${t('Complete', '完成')} ${r.done} / ${r.tries} · ${t('Failed', '失败')} ${r.failed}</small></div>
   <div><strong>${r.measured ? fmt(r.input) + ' / ' + fmt(r.output) : '—'}</strong><small>${t('Input / output tokens', '输入 / 输出 token')} · ${r.measured}/${r.tries}</small></div>
   <div><strong>${esc(amount(r.priced ? r.cost : null))}</strong><small>${t('Priced', '可估算')} ${r.priced}/${r.tries}</small></div>
   <div><button type="button" class="usage-link" data-do="open-flow" data-id="${esc(r.job)}">${status(r.state)}${icon('ChevronRight', 14)} </button>

@@ -2,7 +2,7 @@ import { findLines, lineNotes, changeNote } from './review.mjs'
 import { toolSetup, useTool } from './tools.mjs'
 import { publicPlan } from './plan.mjs'
 import { maxDocument } from './library.mjs'
-import { generate } from './connections.mjs'
+import { currentVersion } from './revise.mjs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
@@ -68,7 +68,7 @@ const mime = {
 
 async function route(w, name, data) {
   if (
-    ['flow-create', 'flow-resume', 'start', 'continue'].includes(name) ||
+    ['flow-create', 'flow-resume', 'flow-preview', 'start', 'continue'].includes(name) ||
     (name === 'enqueue' && !data.cancel) ||
     (['probe', 'models', 'profile'].includes(name) && data.id)
   )
@@ -122,10 +122,23 @@ async function route(w, name, data) {
       return publicPlan(w.workflows.get(data.id), true)
     case 'flow-stop':
       return w.workflows.stop(data.id)
+    case 'flow-preview':
+      return w.workflows.revise(data, true)
     case 'flow-resume':
-      return w.workflows.resume(data)
+      return w.workflows.revise(data)
     case 'flow-review':
-      return w.workflows.resolve(data.id, data.result)
+      return w.workflows.resolve(data.id, data.result, data.ticket)
+    case 'flow-apply': {
+      const job = w.workflows.get(data.id)
+      currentVersion(job, data.ticket)
+      ensure(
+        job.state === 'review' && data.doc?.id === job.scope && data.doc?.accepted?.includes(job.id),
+        'Open the latest draft and the linked report. / 请打开当前草稿及对应成果。',
+      )
+      const entry = w.docs.save(data.doc)
+      w.workflows.resolve(job.id, 'accepted', data.ticket)
+      return entry
+    }
     case 'flow-remove':
       return w.workflows.forget(data.id)
     case 'state':
@@ -155,6 +168,7 @@ async function route(w, name, data) {
     case 'profile':
       return w.profile(data)
     case 'unprofile':
+      if (data.routeRevision != null) w.checkRoutes(data.routeRevision)
       return w.removeProfile(data.id)
     case 'prefer':
       return w.prefer(data.id)
@@ -167,17 +181,8 @@ async function route(w, name, data) {
         data.clearSecret ? '' : data.id || '',
         name === 'models',
       )
-      const start = Date.now()
       if (name === 'models') return catalog(p, data.secret)
-      const r = await generate(
-        p,
-        'Reply with the single word OK.',
-        AbortSignal.timeout(45000),
-        500,
-        data.secret,
-      )
-      ensure(r.text?.trim(), 'The provider returned no text.')
-      return { ms: Date.now() - start, usage: r.usage }
+      return w.probe(p, data)
     }
     case 'parallel':
       return w.parallel(data.value)
@@ -263,7 +268,15 @@ async function receive(req) {
   const chunks = []
   for await (const chunk of req) {
     size += chunk.length
-    ensure(size <= (req.url === '/api/document-save' ? maxDocument : 2500000), 'Request too large')
+    ensure(
+      size <=
+        (req.url === '/api/flow-apply'
+          ? maxDocument + 500
+          : req.url === '/api/document-save'
+            ? maxDocument
+            : 2500000),
+      'Request too large',
+    )
     chunks.push(chunk)
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')

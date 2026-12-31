@@ -1,31 +1,24 @@
+import { randomUUID } from 'node:crypto'
+import { PrioritySemaphore, delayUnlessAborted } from './permits.mjs'
+import { classify, receipt, retryDecision, summary } from './routing.mjs'
+import { revisePlan, currentVersion } from './revise.mjs'
 import { join } from 'node:path'
 import { mkdtemp, rmdir } from 'node:fs/promises'
 import { Shelf } from './library.mjs'
 import { mapSettledWithConcurrency } from './concurrency.mjs'
-import { clean, ensure, field, integer } from './process.mjs'
+import { clean, ensure } from './process.mjs'
 import { runCli } from './agents.mjs'
 import { estimate, generate, normalizedUsage } from './connections.mjs'
-import {
-  createPlan,
-  publicPlan,
-  promptFor,
-  checkedResult,
-  profileFor,
-  destination,
-  displayOf,
-} from './plan.mjs'
+import { createPlan, publicPlan, promptFor, checkedResult, requireRoute, displayOf } from './plan.mjs'
 
 const live = (s) => ['running', 'queued', 'stopping'].includes(s)
-const serious = (reason) =>
-  /HTTP (?:40[0134]|422)|Missing command|Missing environment|This connection is not ready|The route changed/.test(
-    reason,
-  )
 const shortProblem = (e) => clean(e?.message || 'Request failed', 260)
 const interrupted = (job) => {
   if (live(job.state)) {
     job.state = 'interrupted'
     for (const n of job.nodes)
-      if (n.state === 'running') {
+      if (n.state === 'running' || n.state === 'queued') {
+        delete n.next
         n.state = 'interrupted'
         const a = n.attempts.at(-1)
         if (a?.state === 'running') a.state = 'interrupted'
@@ -65,12 +58,12 @@ async function ask(p, prompt, signal, job, home, attempt) {
 }
 
 export class Jobs extends Shelf {
-  queue = []
-  current = null
+  running = new Map()
   closing = false
   constructor(w) {
     super(w.home, 'workflows')
     this.work = w
+    this.pool = new PrioritySemaphore(w.config.parallel)
     this.load((value) => {
       ensure(
         value?.version === 1 &&
@@ -103,7 +96,7 @@ export class Jobs extends Shelf {
     })
   }
   touch(job) {
-    job.updated = Date.now()
+    job.updated = Math.max(Date.now(), (job.updated || 0) + 1)
     this.write(job)
     this.work.notify()
   }
@@ -116,10 +109,11 @@ export class Jobs extends Shelf {
       for (const node of job.nodes) {
         for (const a of node.attempts) {
           // A retry can use another connection. Group by what was actually tried.
-          const key = JSON.stringify([a.profile, a.label])
+          const key = JSON.stringify([a.profile, a.route || a.label])
           const row = rows.get(key) || {
             id: a.profile,
             label: a.label,
+            route: a.route,
             tries: 0,
             done: 0,
             failed: 0,
@@ -143,7 +137,16 @@ export class Jobs extends Shelf {
             row.priced++
           }
           if (a.started >= row.last)
-            Object.assign(row, { last: a.started, state: a.state, ms: a.ms, job: job.id })
+            Object.assign(row, {
+              last: a.started,
+              label: a.label,
+              state: a.state,
+              ms: a.ms,
+              job: job.id,
+              issue: a.issue,
+              reported: a.reported,
+              retryAt: a.retryAfter ? a.started + (a.ms || 0) + a.retryAfter : null,
+            })
           rows.set(key, row)
         }
       }
@@ -158,51 +161,57 @@ export class Jobs extends Shelf {
   uses(id) {
     return [...this.items.values()].some((j) => live(j.state) && Object.hasOwn(j.profiles, id))
   }
-  schedule(job) {
-    ensure(!this.closing, 'Workspace is closing')
+  resize() {
+    this.pool.resize(this.work.config.parallel)
+  }
+  schedule(job, affected = null) {
+    ensure(!this.closing && !this.running.has(job.id), 'Workspace is closing or task is active.')
     job.state = 'queued'
     job.error = ''
+    job.ticket = randomUUID()
     this.touch(job)
-    this.queue.push(job)
-    this.pump()
+    const ctl = new AbortController()
+    this.running.set(job.id, ctl)
+    ctl.done = this.execute(job, ctl.signal, affected)
+      .catch((e) => {
+        for (const n of job.nodes) {
+          if (n.state === 'queued' || n.state === 'running') {
+            delete n.next
+            n.state = ctl.signal.aborted ? (this.closing ? 'interrupted' : 'stopped') : 'failed'
+            const a = n.attempts.at(-1)
+            if (a?.state === 'running') a.state = n.state
+          }
+        }
+        job.state = ctl.signal.aborted ? (this.closing ? 'interrupted' : 'stopped') : 'failed'
+        job.error = ctl.signal.aborted ? '' : shortProblem(e)
+        try {
+          this.touch(job)
+        } catch {
+          job.error = 'Could not save progress. Check local storage. / 进度未能保存，请检查本机存储。'
+          this.work.notify()
+        }
+      })
+      .finally(() => this.running.delete(job.id))
     return publicPlan(job, true)
   }
   launch(data) {
-    const job = createPlan(this.work, data)
-    return this.schedule(job)
+    return this.schedule(createPlan(this.work, data))
   }
-  pump() {
-    if (this.current || !this.queue.length || this.closing) return
-    const job = this.queue.shift()
-    const ctl = new AbortController()
-    this.current = { job, ctl }
-    this.current.done = this.execute(job, ctl.signal)
-      .catch((e) => {
-        job.state = ctl.signal.aborted ? (this.closing ? 'interrupted' : 'stopped') : 'failed'
-        job.error = ctl.signal.aborted ? '' : shortProblem(e)
-        this.touch(job)
-      })
-      .finally(() => {
-        this.current = null
-        this.pump()
-      })
-  }
-  async execute(job, signal) {
-    job.state = 'running'
-    this.touch(job)
+  async execute(job, signal, affected) {
     while (true) {
       signal.throwIfAborted()
       const ready = job.nodes.filter(
         (n) =>
+          (!affected || affected.has(n.id)) &&
           n.state !== 'done' &&
           n.deps.every((id) => job.nodes.some((x) => x.id === id && x.state === 'done')),
       )
       if (!ready.length) {
-        ensure(
-          job.nodes.every((n) => n.state === 'done'),
-          'Incomplete dependency plan',
-        )
-        job.state = 'review'
+        if (job.nodes.every((n) => n.state === 'done')) job.state = 'review'
+        else {
+          job.state = job.nodes.some((n) => n.state === 'failed') ? 'failed' : 'stopped'
+          job.error = 'Other steps still need attention. / 已保留其他分支的状态，请处理未完成的步骤。'
+        }
         this.touch(job)
         return
       }
@@ -211,29 +220,26 @@ export class Jobs extends Shelf {
         this.touch(job)
         return
       }
-      const results = await mapSettledWithConcurrency(ready, this.work.config.parallel, (n) =>
-        this.runNode(job, n, signal),
-      )
+      const results = await mapSettledWithConcurrency(ready, 4, (n) => this.runNode(job, n, signal))
       signal.throwIfAborted()
       const failure = results.find((r) => r.status === 'rejected')
       if (failure) throw failure.reason
     }
   }
   async runNode(job, node, signal) {
-    let problem = ''
+    let correction = ''
     for (let index = 0; index < job.attempts; index++) {
-      signal.throwIfAborted()
       const who = (index && job.fallback) || node.profile
-      let attempt
+      const release = await this.pool.acquire(
+        () => (job.nodes.some((n) => n.state === 'running') ? 1 : 0),
+        signal,
+      )
+      let duration, attempt, deadline, p
+      let phase = 'prepare'
       try {
-        const p = profileFor(this.work, who)
-        ensure(
-          destination(p) === job.profiles[who]?.target &&
-            (p.priceIn ?? null) === job.profiles[who].priceIn &&
-            (p.priceOut ?? null) === job.profiles[who].priceOut,
-          'The route changed. Start a new workflow with the reviewed target.',
-        )
-        const prompt = promptFor(job, node, problem)
+        signal.throwIfAborted()
+        p = requireRoute(this.work, job, who)
+        const prompt = promptFor(job, node, correction)
         const tries = job.nodes.flatMap((n) => n.attempts)
         ensure(tries.length < job.cap, 'Request limit reached. / 已达到请求次数上限。')
         const hold = estimate(p, {
@@ -241,99 +247,98 @@ export class Jobs extends Shelf {
           output: Math.min(p.output || 8192, job.output),
         })
         if (job.budget != null) {
-          const used = tries.reduce((sum, a) => sum + (a.cost ?? a.hold ?? Infinity), 0)
-          ensure(hold !== null && used + hold <= job.budget, 'Estimated budget reached. / 预计会超出预算。')
+          const { known, reserved } = summary(tries)
+          ensure(
+            hold !== null && reserved !== null && known + reserved + hold <= job.budget,
+            'Estimated budget reached. / 预计会超出预算。',
+          )
         }
-        node.state = 'running'
+        job.state = node.state = 'running'
+        delete node.next
+        delete node.issue
+        delete node.error
         attempt = {
           profile: who,
           label: displayOf(p),
+          route: receipt(p),
           state: 'running',
           started: Date.now(),
           hold,
-          reason: problem,
+          reason: correction,
+          feedback: node.feedback || '',
         }
         node.attempts.push(attempt)
+        phase = 'save'
         this.touch(job)
-        const deadline = AbortSignal.any([signal, AbortSignal.timeout(job.timeout * 1000)])
+        phase = 'request'
+        deadline = AbortSignal.any([signal, AbortSignal.timeout(job.timeout * 1000)])
         const result = await ask(p, prompt, deadline, job, this.work.home, attempt)
-        Object.assign(attempt, result.usage || {}, { cost: estimate(p, result.usage) })
+        Object.assign(attempt, result.usage || {}, {
+          cost: estimate(p, result.usage),
+          reported: result.reported || '',
+        })
         deadline.throwIfAborted()
+        phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
         node.result = checkedResult(result.text, job)
         node.state = attempt.state = 'done'
         attempt.ms = Date.now() - attempt.started
+        phase = 'save'
         this.touch(job)
         return
       } catch (e) {
-        problem = signal.aborted ? 'Stopped by user' : shortProblem(e)
-        node.state = signal.aborted ? 'stopped' : 'failed'
-        if (attempt)
-          Object.assign(attempt, { state: node.state, error: problem, ms: Date.now() - attempt.started })
+        if (phase === 'save')
+          throw Error('Could not save progress. Check local storage. / 未能保存进度，请检查本机存储。')
+        const cause = deadline?.aborted ? deadline.reason : e
+        const problem = signal.aborted ? 'Stopped by user' : shortProblem(cause)
+        const issue = signal.aborted ? 'stopped' : classify(cause, phase)
+        const state = signal.aborted ? (this.closing ? 'interrupted' : 'stopped') : 'failed'
+        Object.assign(node, { state, issue, error: problem })
+        if (attempt) {
+          Object.assign(attempt, { state, error: problem, issue, ms: Date.now() - attempt.started })
+          if (e?.retryAfter) attempt.retryAfter = e.retryAfter
+        }
         this.touch(job)
-        if (
-          signal.aborted ||
-          index + 1 >= job.attempts ||
-          (!attempt && /limit reached|budget reached|route changed/i.test(problem)) ||
-          (serious(problem) && !job.fallback)
-        )
-          throw e
-        // Never include a previous provider's raw error or credentials in a handoff.
-        problem =
+        if (signal.aborted || !attempt || index + 1 >= job.attempts) throw cause
+        const next = requireRoute(this.work, job, job.fallback || node.profile)
+        duration = retryDecision(attempt, p, next, index)
+        if (duration == null) throw cause
+        // No raw gateway messages or original credentials go into a retry prompt.
+        correction =
           /^(Unknown (?:citation|sheet|column)|Each section needs|Return only valid JSON|Expected one to eight sections|Copy assigned names|Expected an items array|Return a views array|Unsupported spreadsheet|Invalid calculation)/.test(
             problem,
           )
             ? problem
             : 'Prior attempt did not complete. Produce a fresh response.'
+        node.next = { profile: next.id, at: Date.now() + duration }
+        node.state = 'queued'
+        this.touch(job)
+      } finally {
+        release()
       }
+      if (duration) await delayUnlessAborted(duration, signal)
+      signal.throwIfAborted()
     }
   }
-  resume(data) {
-    const job = this.get(data.id)
-    ensure(['waiting', 'failed', 'stopped', 'interrupted'].includes(job.state), 'Workflow is not paused')
-    const needs = job.nodes.filter((n) => n.state !== 'done')
-    if (data.primary) {
-      const p = profileFor(this.work, data.primary)
-      ensure(
-        job.budget == null || (p.priceIn != null && p.priceOut != null),
-        'Set token rates before a budgeted retry',
-      )
-      job.profiles[p.id] = {
-        id: p.id,
-        label: displayOf(p),
-        target: destination(p),
-        priceIn: p.priceIn ?? null,
-        priceOut: p.priceOut ?? null,
-      }
-      for (const n of needs) n.profile = p.id
-      job.fallback = ''
-    }
-    for (const n of needs) {
-      const p = profileFor(this.work, n.profile)
-      ensure(destination(p) === job.profiles[p.id]?.target, 'Profile changed. Select the target again.')
-    }
-    const extra = integer(data.extra, 0, 12, 0)
-    ensure(job.cap + extra <= 48, 'Start a new task after 48 calls.')
-    job.cap += extra
-    if (data.feedback != null) job.feedback = field(data.feedback, 1500)
-    if (job.state === 'waiting') job.approved = true
-    for (const n of needs) n.state = 'pending'
-    return this.schedule(job)
+  revise(data, preview = false) {
+    const { job, affected, plan } = revisePlan(this.work, this.get(data.id), data)
+    if (preview) return plan
+    return this.schedule(job, affected)
   }
   stop(id) {
     const job = this.get(id)
-    if (this.current?.job === job && live(job.state)) {
+    if (this.running.has(id) && live(job.state)) {
       job.state = 'stopping'
-      this.current.ctl.abort(new Error('Stopped'))
+      this.running.get(id).abort(new Error('Stopped'))
     } else {
-      ensure(['waiting', 'queued'].includes(job.state), 'This workflow is no longer active')
-      this.queue = this.queue.filter((j) => j !== job)
+      ensure(job.state === 'waiting', 'This workflow is no longer active')
       job.state = 'stopped'
     }
     this.touch(job)
   }
-  resolve(id, result) {
+  resolve(id, result, ticket) {
     const job = this.get(id)
+    currentVersion(job, ticket)
     ensure(job.state === 'review' && ['accepted', 'dismissed'].includes(result), 'Review has ended')
     job.state = 'closed'
     job.resolution = result
@@ -346,13 +351,8 @@ export class Jobs extends Shelf {
   }
   async close() {
     this.closing = true
-    for (const j of this.queue) {
-      j.state = 'interrupted'
-      this.touch(j)
-    }
-    this.queue = []
-    const running = this.current
-    running?.ctl.abort(new Error('Closing workspace'))
-    await running?.done
+    const list = [...this.running.values()]
+    for (const ctl of list) ctl.abort(new Error('Closing workspace'))
+    await Promise.all(list.map((c) => c.done))
   }
 }

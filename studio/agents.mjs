@@ -1,3 +1,5 @@
+import { routeName, modelNotice, issueName } from './observations.mjs'
+import { attemptLog, reviseForm, checkRevision, applyRevision } from './revisions.mjs'
 import {
   amount,
   host,
@@ -222,6 +224,7 @@ export function assignment(s, options = {}) {
   const second = ids.includes(prefs.reviewer) ? prefs.reviewer : ids.find((x) => x !== front) || front
   const outputs = availableAims(s)
   const purpose = outputs[options.purpose] ? options.purpose : outputs.brief ? 'brief' : 'write'
+  s.focusChange = options.change || ''
   s.purpose = purpose
   s.firstAsk = options.initial || false
   const parts = [0, 1, 2, 3]
@@ -233,7 +236,7 @@ export function assignment(s, options = {}) {
   const html = `<div class="properties">
   ${field('routeRevision', s.info.routeRevision, 'type="hidden"')}
   ${label(t('Output', '希望得到什么？'), select('purpose', outputs, purpose))}
-  ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || suggestedGoal(purpose), 'rows="3" required maxlength="4000" autofocus'))}
+  ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || (d.comparison && purpose === 'brief' ? t('Explain the impact of the changes, separate calculated facts from open questions and suggest a next step.', '用业务语言解释变化的影响，区分已算出的事实和待确认的问题，并建议下一步。') : suggestedGoal(purpose)), 'rows="3" required maxlength="4000" autofocus'))}
   ${options.previous ? label(t('Earlier draft to include', '一并发送的原草案'), area('previous', options.previous, 'rows="4" maxlength="10000"')) : ''}
   <div class="row wrap">${Object.entries(opt)
     .map(([id, o]) => btn('fill-prompt', 'Bookmark', o.name, { data: { id }, c: 'meta' }))
@@ -300,7 +303,10 @@ function scopeReview(s) {
   const ids = [
     ...new Set([v.primary, v.reviewer, v.fallback, ...v.parts.map((p) => p.profile)].filter(Boolean)),
   ]
-  const endpoints = ids.map((i) => choices(s)[i])
+  const endpoints = ids.map((i) => {
+    const p = usable(s).find((p) => p.id === i)
+    return p ? p.name + ' · ' + routeName(p.route) : t('Connection no longer available', '原连接已失效')
+  })
   const previous = formPrevious()
   function formPrevious() {
     const box = $('dialog').querySelector('[name=previous]')
@@ -318,6 +324,8 @@ function scopeReview(s) {
     (previous ? '<p>' + t('Includes an earlier draft.', '含上方的原草稿。') + '</p>' : '') +
     '<p>' +
     endpoints.map(esc).join('<br>') +
+    '<br>' +
+    modelNotice() +
     '</p><small>' +
     t(
       'API steps make one request per attempt. A CLI call can use more.',
@@ -332,8 +340,7 @@ function progressHTML(j, report) {
       (
         n,
       ) => `<div class="step"><div class="row between"><strong>${esc(n.task || roles()[n.role])}</strong>${status(n.state)}</div>
-    ${!n.attempts.length ? '<small>' + esc(j.profiles[n.profile]) + '</small>' : ''}
-    ${n.attempts.map((a) => `<p class="attempt">${esc(a.label)} · ${a.ms == null ? '…' : (a.ms / 1000).toFixed(1) + 's'} · ${a.input == null ? t('Usage unknown', '用量未知') : fmt(a.input) + ' / ' + fmt(a.output) + ' tokens'}${a.error ? ' · ' + esc(a.error) : ''}</p>`).join('')}
+    ${attemptLog(n, j)}
     ${
       n.result
         ? '<details ' +
@@ -382,6 +389,22 @@ function progressHTML(j, report) {
     </div>`,
     )
     .join('')
+  const failed = j.nodes.filter((n) => n.state === 'failed')
+  const advice = failed.map((n) => {
+    const issue = n.issue || n.attempts.at(-1)?.issue
+    const detail = {
+      output: t('Shorten the request, or choose another model.', '请缩短要求或为这一步换个模型。'),
+      budget: t('Check rates or adjust the estimate.', '可核对单价或调整预算。'),
+      cap: t('Allow more attempts when resuming.', '继续时可追加尝试次数。'),
+      auth: t('Check the key or switch connection for this step.', '核对密钥，或只给这一步更换连接。'),
+      limit: t('Check quota or retry later.', '请核对额度，稍后再试。'),
+      timeout: t(
+        'Check service availability. The attempt may be billed.',
+        '检查服务可用性，上次尝试可能已计费。',
+      ),
+    }
+    return [n.task || roles()[n.role], issueName(issue), detail[issue]].filter(Boolean).join(' · ')
+  })
   const help = {
     analysis: t(
       'Preview calculated locally from the suggested columns. Check the filters before accepting.',
@@ -391,7 +414,8 @@ function progressHTML(j, report) {
     write: t('Written without source files. Review all details.', '本次起草未附带资料，请核对所有内容。'),
   }
   return `<p class="pre">${esc(j.goal)}</p><div class="row wrap">${status(j.state)}<small>${t('Used ' + j.calls + ' of ' + j.cap + ' attempts', '已用 ' + j.calls + ' 次，最多 ' + j.cap + ' 次')} · ${j.cost == null ? t('Cost unavailable', '费用未知') : t('Est. ', '预计花费 ') + esc(amount(j.cost))}</small></div>
-  ${j.error ? '<p class="warning">' + esc(j.error) + '</p>' : ''}
+  ${j.unknown > 0 ? '<p class="muted">' + t('Priced estimates · ', '已知预估 · ') + esc(amount(j.calls > j.unknown ? j.known : null)) + ' · ' + j.unknown + t(' unpriced · held ', ' 次费用未知 · 已预留 ') + esc(amount(j.reserved)) + '</p>' : ''}
+  ${j.error ? '<div class="warning">' + (advice.length ? advice.map(esc).join('<br>') + '<details><summary>' + t('Details', '查看详情') + '</summary>' + esc(j.error) + '</details>' : esc(j.error)) + '</div>' : ''}
   <div id="read-ref"></div>${lines}<p class="muted">${help[j.purpose] || t('Citation IDs were checked. Confirm the meaning and numbers before using the draft.', '系统检查了引用编号。采用前请核对原文、数字和含义。')}</p>`
 }
 export async function viewFlow(s, id, update = false) {
@@ -404,30 +428,16 @@ export async function viewFlow(s, id, update = false) {
   const active = activeJobs(job),
     waiting = job.state === 'waiting'
   const actionable = ['failed', 'stopped', 'interrupted', 'waiting'].includes(job.state)
-  const fields = actionable
-    ? label(
-        t('Instructions for the remaining steps', '给后续步骤的补充要求'),
-        area('feedback', job.feedback, 'maxlength="1500" rows="3"'),
-      ) +
-      (!waiting
-        ? label(
-            t('Change remaining steps to', '剩余步骤改用'),
-            select('primary', { '': t('Keep current targets', '保留原连接'), ...choices(s) }, ''),
-            t(
-              'A new choice sends the selected evidence and prior drafts to that connection.',
-              '更换连接后，选中的材料和现有草稿会发往新连接。',
-            ),
-          ) +
-          label(
-            t('Allow extra attempts', '允许追加尝试'),
-            field('extra', '2', 'type="number" min="0" max="12"'),
-          )
-        : '')
-    : ''
+  const fields = !active ? '<p class="muted">' + modelNotice() + '</p>' : ''
   const footer = active
     ? btn('stop-flow', 'Square', t('Stop', '停止'), { c: 'danger', data: { id } })
     : actionable
-      ? submit(waiting ? t('Approve & combine', '确认并整合') : t('Resume', '继续执行'), 'Play')
+      ? btn(
+          'revise-step',
+          'Play',
+          waiting ? t('Review next steps', '核对后续步骤') : t('Resume', '继续执行'),
+          { c: 'primary' },
+        )
       : job.state === 'review'
         ? btn('dismiss-flow', '', t('Discard draft', '放弃草案'), { data: { id } }) +
           btn('accept-flow', 'Check', t('Add to report', '加入成果'), { c: 'primary', data: { id } })
@@ -451,7 +461,7 @@ export async function viewFlow(s, id, update = false) {
       replace +
       fields,
     footer,
-    { form: 'resume', c: 'medium' },
+    { c: 'medium' },
   )
   if (update) {
     if (active)
@@ -545,7 +555,7 @@ function toolConfig(s, i) {
     { form: 'tool-run' },
   )
 }
-export function agentEvents(s, { change, refresh, navigate, save, append, openReport, showHome }) {
+export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, openReport, showHome }) {
   const profile = (id) => s.info.profiles.find((x) => x.id === id)
   const tool = (id) => s.info.tools.find((x) => x.id === id)
   const actions = {
@@ -573,7 +583,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
         t('Delete connection?', '删除连接？'),
         profile(id).name,
         async () => {
-          await api('unprofile', { id })
+          await api('unprofile', { id, routeRevision: s.editRevision })
           await refresh()
         },
         t('Delete', '删除'),
@@ -630,6 +640,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
           t('Connected', '已连通') +
           ' · ' +
           values.model +
+          (got.reported ? t(' · reported ', ' · 服务自报 ') + got.reported : '') +
           ' · ' +
           got.ms +
           ' ms · ' +
@@ -643,6 +654,17 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
         target.textContent = connectionProblem(e)
       }
     },
+    'revise-step': ({ step }) => reviseForm(s, choices(s), step),
+    'back-flow': () => viewFlow(s, s.flow.id),
+    'edit-revision': () => reviseForm(s, choices(s), s.reviseValues.step, s.reviseValues),
+    'ask-change': ({ key }) =>
+      assignment(s, {
+        change: key,
+        goal: t(
+          'Explain the selected edit and what needs to be confirmed. If only summary data is selected, stay at that level.',
+          '解释勾选的这处变动，列出待确认事项。如果只选了摘要，请仅说明整体变化。',
+        ),
+      }),
     ask: () => assignment(s),
     'filter-scope': () => {
       const form = $('dialog').querySelector('form')
@@ -730,7 +752,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
       box.scrollIntoView({ block: 'nearest' })
     },
     'dismiss-flow': async ({ id }) => {
-      await api('flow-review', { id, result: 'dismissed' })
+      await api('flow-review', { id, ticket: s.flow.ticket, result: 'dismissed' })
       close()
       await refresh()
     },
@@ -758,10 +780,14 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
             t('Up to 12 analyses. Remove older views first.', '最多 12 张分析表，请先删除旧分析。'),
           )
           target = '#v-' + newViews[0].id
-          change((doc) => {
-            track(doc)
-            doc.views = replace ? newViews : [...doc.views, ...newViews]
-          }, true)
+          await acceptDraft(
+            flow,
+            (doc) => {
+              track(doc)
+              doc.views = replace ? newViews : [...doc.views, ...newViews]
+            },
+            true,
+          )
         } else if (result.items) {
           const items = newTasks(d, flow)
           requireThat(
@@ -772,7 +798,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
             ),
           )
           requireThat(d.actions.length + items.length <= 2000, t('Action list is full.', '行动清单已满。'))
-          change((doc) => {
+          await acceptDraft(flow, (doc) => {
             track(doc)
             doc.actions.push(...items)
           })
@@ -793,7 +819,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
             }),
           }))
           requireThat(d.drafts.length < 50, t('Remove an older draft first.', '请先删除一份旧草稿。'))
-          change((doc) => {
+          await acceptDraft(flow, (doc) => {
             track(doc)
             doc.drafts.push({
               id: jobId,
@@ -805,9 +831,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
           })
           target = '.draft-section'
         }
-      }
-      await save()
-      await api('flow-review', { id: jobId, result: 'accepted' })
+      } else await api('flow-review', { id: jobId, ticket: flow.ticket, result: 'accepted' })
       close()
       await refresh()
       if (target)
@@ -862,8 +886,9 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
       await viewFlow(s, job.id)
       await refresh()
     },
+    revise: (form) => checkRevision(s, form),
     resume: async (form) => {
-      const job = await api('flow-resume', { id: s.flow.id, ...formValues(form) })
+      const job = await applyRevision(s, form)
       await viewFlow(s, job.id)
       await refresh()
     },

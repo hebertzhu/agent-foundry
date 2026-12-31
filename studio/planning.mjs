@@ -1,3 +1,4 @@
+import { scopeForChanges } from './comparison-scope.mjs'
 import { workingTable } from './adjustments.mjs'
 import { t, id, fmt, tidy, displayName, refLabel, requireThat, ranked, esc } from './common.mjs'
 import { describe, analyze, ops, periods, tests } from './analysis.mjs'
@@ -74,6 +75,7 @@ export function scopeOptions(s, purpose, q = '') {
     return { entries, total: entries.length }
   }
   const raw = textParts(d, q)
+  if (purpose === 'brief' && d.comparison) return scopeForChanges(s, q, raw)
   let entries = raw.entries,
     total = raw.total
   if (!q && purpose === 'brief' && (d.views.length || d.notes.some((n) => n.tag !== 'quote') || !raw.total)) {
@@ -174,14 +176,21 @@ export function scopeHTML(s, purpose, q = '') {
     )
   const sheet = purpose === 'analysis'
   const active = new Set(s.report.views.map((v) => v.source))
-  const selected = (e) => !sheet || active.has(e.table) || (entries.length === 1 && !active.size)
-  const instructions = sheet
+  const changes = purpose === 'brief' && s.report.comparison
+  const selected = (e) =>
+    e.select ?? (!sheet || active.has(e.table) || (entries.length === 1 && !active.size))
+  const instructions = changes
     ? t(
-        'Only send column names and inferred types. File names stay here. The model suggests settings. Arcbolt calculates values locally.',
-        '仅发送表头和推测的数据类型，不发送文件名与明细。模型建议分组和筛选，数字由本机计算。',
+        'Only the local summary starts selected. Check any individual excerpts to include. Row details cover selected columns only.',
+        '默认只选中本机复算摘要。需要附上原文时逐项勾选，单行明细只列出参与对照的字段。',
       )
-    : t('Review source names and the exact excerpts below.', '请检查原文件名和下面的具体片段。')
-  const canSearch = !sheet && s.report.sources.some((x) => x.kind === 'text')
+    : sheet
+      ? t(
+          'Only send column names and inferred types. File names stay here. The model suggests settings. Arcbolt calculates values locally.',
+          '仅发送表头和推测的数据类型，不发送文件名与明细。模型建议分组和筛选，数字由本机计算。',
+        )
+      : t('Review source names and the exact excerpts below.', '请检查原文件名和下面的具体片段。')
+  const canSearch = changes || (!sheet && s.report.sources.some((x) => x.kind === 'text'))
   return `<p class="muted">${instructions}</p>
     ${canSearch ? '<div class="row wrap filter-scope"><input name="scope-query" type="search" value="' + esc(q) + '" maxlength="120" aria-label="' + t('Filter original excerpts', '过滤原文片段') + '" placeholder="' + t('Find relevant original passages', '检索材料原文') + '">' + btn('filter-scope', 'Search', t('Find', '查找'), { c: 'quiet' }) + '</div>' : ''}
     <div class="row between"><strong>${t('Evidence to send', '将发送的材料')}</strong>${btn('toggle-refs', '', t('Select all / clear', '全选或清空'), { c: 'textual' })}</div>

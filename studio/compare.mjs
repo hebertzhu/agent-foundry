@@ -249,6 +249,7 @@ export function costs(result, input) {
     before,
     after,
     unitDelta: after.units - before.units,
+    priceDelta: new Amount(p.now).minus(p.old).toString(),
     delta: diff(after.total, before.total),
     volume: diff(step.total, before.total),
     rate: diff(after.total, step.total),

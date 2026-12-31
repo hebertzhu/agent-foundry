@@ -86,6 +86,10 @@ function impactLines(c) {
         m(b.rate) +
         '。',
     ),
+    t('Quantity change ', '数量变化 ') +
+      fmt(c.unitDelta) +
+      t(' · Unit price change ', ' · 单价变化 ') +
+      m(c.priceDelta),
     priceTitle(c) + t(', from ', '，从 ') + m(a.total) + t(' to ', ' 变为 ') + m(b.total) + t('.', '。'),
     t('Volume effect ', '数量影响 ') + m(c.volume) + t(' · Price effect ', ' · 单价影响 ') + m(c.rate),
     c.excluded

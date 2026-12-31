@@ -4,11 +4,13 @@ const temporary = new Map()
 export const sameEndpoint = (a, b) =>
   a?.kind === b?.kind && a?.url === b?.url && (a?.protocol || 'chat') === (b?.protocol || 'chat')
 export const hasTemporary = (p) => !p.key && temporary.has(p.id) && sameEndpoint(temporary.get(p.id), p)
-export function updateSecret(p, secret = '') {
+export function prepareSecret(p, secret = '') {
   const value = field(secret, 8192)
   ensure(p.kind === 'gateway' && !/\s/.test(value), 'Check the session key for whitespace')
-  if (!value) temporary.delete(p.id)
-  else temporary.set(p.id, { kind: p.kind, url: p.url, protocol: p.protocol, value })
+  return () => {
+    if (!value) temporary.delete(p.id)
+    else temporary.set(p.id, { kind: p.kind, url: p.url, protocol: p.protocol, value })
+  }
 }
 export const forgetSecret = (id) => temporary.delete(id)
 export function endpoint(raw) {
@@ -47,7 +49,14 @@ export function connectionURL(p, part) {
   return base + '/' + part
 }
 export async function responseData(response, max = 2000000) {
-  ensure(response.ok, 'HTTP ' + response.status)
+  if (!response.ok) {
+    const raw = response.headers.get('retry-after')?.trim()
+    const ms = raw && /^\d+$/.test(raw) ? Number(raw) * 1000 : raw ? Date.parse(raw) - Date.now() : 0
+    const delay = ms > 0 ? Math.min(ms, 86400000) : 0
+    await response.body?.cancel().catch(() => {})
+    throw Object.assign(Error('HTTP ' + response.status), { status: response.status, retryAfter: delay })
+  }
+  ensure(response.body, 'Could not read a bounded JSON response')
   const reader = response.body.getReader()
   const chunks = []
   let n = 0
@@ -140,6 +149,7 @@ export async function generate(p, prompt, signal, output = 1800, override = '') 
     body: JSON.stringify(data),
   })
   const v = await responseData(response)
+  ensure(v && typeof v === 'object', 'Could not read a bounded JSON response')
   const text = responses
     ? (v.output_text ??
       v.output
@@ -156,5 +166,8 @@ export async function generate(p, prompt, signal, output = 1800, override = '') 
   const usage = normalizedUsage(v.usage)
   const clipped =
     v.choices?.[0]?.finish_reason === 'length' || v.status === 'incomplete' || v.stop_reason === 'max_tokens'
-  return { text: typeof text === 'string' ? text : '', clipped, usage }
+  const scrub = (s) =>
+    typeof s !== 'string' ? '' : key && key.length >= 6 ? s.replaceAll(key, '[hidden]') : s
+  const reported = /^[\p{L}\p{N}_][\p{L}\p{N}_.:\/@~+-]{0,179}$/u.test(scrub(v.model)) ? v.model : ''
+  return { text: scrub(text), reported, clipped, usage }
 }

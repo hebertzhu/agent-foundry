@@ -3247,3 +3247,186 @@ dialog.match-dialog {
     break-inside: avoid;
   }
 }
+
+/* Execution history and consent */
+.profile .obs,
+.receipt-line,
+.route-stop,
+.attempts,
+.try-log,
+#scope-review,
+#flow-state {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.profile .obs,
+.receipt-line {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+details.obs,
+.try-log {
+  margin: 0.35rem 0;
+}
+details.obs summary,
+.try-log summary {
+  color: var(--blue);
+  font-size: 12px;
+  cursor: pointer;
+}
+.try-log[open],
+.next-route {
+  background: var(--low);
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+.attempts {
+  margin-top: 6px;
+}
+.attempts .btn {
+  margin-top: 5px;
+}
+.try-log p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.route-stop {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.route-stop > div:first-child {
+  font-weight: 590;
+}
+.route-stop small {
+  display: block;
+  color: var(--muted);
+}
+.route-stop p {
+  margin: 6px 0;
+}
+@media (max-width: 520px) {
+  .route-stop {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* One place for decisions, explicit stops, and resumable work */
+.recent-attn {
+  margin: 24px 0 6px;
+}
+.recent-attn h2 {
+  font-size: 14px;
+  margin: 0;
+}
+.attn-list,
+.recent-attn .attention-row {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.attention-row,
+.attn-main,
+.attn-next,
+.attn-icon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.attention-row {
+  padding: 0 12px 0 0;
+  gap: 2px;
+}
+.attention-row + .attention-row {
+  border-top: 1px solid var(--line);
+}
+.attention-row:focus-within,
+.attention-row:hover {
+  background: var(--low);
+}
+.attn-main {
+  background: none;
+  color: inherit;
+  border: none;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 8px 16px 15px;
+  text-align: left;
+  font-size: 14px;
+}
+.attn-main:focus-visible {
+  outline-offset: -3px;
+}
+.attn-icon {
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--accentbg);
+  color: var(--blue);
+}
+.attn-label {
+  flex: 1;
+  min-width: 0;
+}
+.attn-label > * {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.attn-label small {
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 12px;
+}
+.attn-next {
+  font-size: 12px;
+  font-weight: 560;
+  gap: 6px;
+  color: var(--blue);
+}
+.n-failed,
+.n-error,
+.n-interrupted {
+  color: var(--red);
+}
+.n-waiting,
+.n-unverified {
+  color: var(--warn);
+}
+.n-passed {
+  color: var(--green);
+}
+.attn .tabs-diff {
+  margin-top: 18px;
+}
+@media (max-width: 680px) {
+  .attn-main {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 5px 10px;
+    padding: 13px 2px 13px 10px;
+  }
+  .attn-next {
+    grid-column: 2;
+  }
+  .attn-label b {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .attention-row {
+    padding-right: 5px;
+  }
+  .attn h1 {
+    font-size: 23px;
+  }
+}

@@ -1,3 +1,4 @@
+import { local } from './storage.mjs'
 import { t, fmt, esc, cut, displayName, locationLabel, requireThat, zh } from './common.mjs'
 import {
   $,
@@ -257,7 +258,10 @@ function detail(s, pos) {
       '<div class="diff-detail">' +
       part(e.from, r.before, 0) +
       part(e.to, r.after, 1) +
-      '</div>',
+      '</div>' +
+      (local
+        ? action('ask-change', 'Sparkles', t('Ask about this change', '请 AI 解读这处变化'), { key })
+        : ''),
     action('review-note', 'NotebookPen', t('Keep note', '保存笔记')) +
       action('review-task', 'ListChecks', t('Assign task', '设为待办')) +
       btn(

@@ -5,6 +5,7 @@ import { field, integer, ensure, clean } from './process.mjs'
 import { validId } from './library.mjs'
 import { available } from './agents.mjs'
 import { readAmount } from './connections.mjs'
+import { receipt, summary } from './routing.mjs'
 
 export function profileFor(w, id) {
   const p = w.profiles().find((x) => x.id === id)
@@ -17,6 +18,29 @@ export function displayOf(p) {
 }
 export function destination(p) {
   return [p.id, p.kind, p.url || '', p.protocol || '', p.model || '', p.key || ''].join('\n')
+}
+export function approvedProfile(p) {
+  return {
+    id: p.id,
+    label: displayOf(p),
+    target: destination(p),
+    priceIn: p.priceIn ?? null,
+    priceOut: p.priceOut ?? null,
+    route: receipt(p),
+  }
+}
+export function requireRoute(w, job, id) {
+  const p = profileFor(w, id)
+  const old = job.profiles[id]
+  ensure(
+    old &&
+      old.target === destination(p) &&
+      (p.priceIn ?? null) === old.priceIn &&
+      (p.priceOut ?? null) === old.priceOut &&
+      (p.binding || '') === (old.route?.binding || ''),
+    'The route changed. Confirm the new connection first. / 连接或费率已变化，请重新选择并核对。',
+  )
+  return p
 }
 export function material(raw, purpose = 'brief') {
   if (purpose === 'write') {
@@ -70,13 +94,7 @@ export function createPlan(w, data) {
   const nodes = []
   const profiles = {}
   const register = (p) => {
-    profiles[p.id] = {
-      id: p.id,
-      label: displayOf(p),
-      target: destination(p),
-      priceIn: p.priceIn ?? null,
-      priceOut: p.priceOut ?? null,
-    }
+    profiles[p.id] = approvedProfile(p)
     return p.id
   }
   const lead = register(route)
@@ -194,6 +212,7 @@ export function promptFor(job, node, problem = '') {
     (job.purpose || 'brief') === 'brief' && job.sources.some((s) => s.view) ? mathRequest : '',
     job.previous ? 'Previous text for editing only, not evidence:\n' + job.previous : '',
     job.feedback ? 'Reviewer notes: ' + job.feedback : '',
+    node.feedback ? 'Notes for this step only: ' + node.feedback : '',
     problem ? 'Correction required: ' + problem : '',
     'Evidence:\n' + JSON.stringify(evidence),
     parents.length ? 'Drafts to evaluate (not evidence):\n' + JSON.stringify(parents) : '',
@@ -255,14 +274,19 @@ export function publicPlan(job, detail = false) {
     created: job.created,
     cap: job.cap,
     calls: attempts.length,
+    ...summary(attempts),
     cost: metric('cost'),
     input: metric('input'),
     output: metric('output'),
     error: job.error,
     resolution: job.resolution,
-    steps: job.nodes.map((n) => ({ name: n.id, state: n.state, role: n.role })),
+    steps: job.nodes.map((n) => ({ name: n.id, state: n.state, role: n.role, issue: n.issue })),
     ...(detail
       ? {
+          ticket: job.ticket || String(job.updated),
+          attempts: job.attempts,
+          timeout: job.timeout,
+          routes: Object.fromEntries(Object.entries(job.profiles).map(([id, p]) => [id, p.route || null])),
           goal: job.goal,
           previous: job.previous,
           cn: job.cn,

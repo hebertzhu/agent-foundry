@@ -1,3 +1,4 @@
+import { attention, inbox, promptAttention, toggleLater } from './attention.mjs'
 import { largeEvents } from './large-panel.mjs'
 import { workbookEvents } from './workbook-panel.mjs'
 import { comparison } from './compare.mjs'
@@ -160,6 +161,7 @@ function draw(preserve = false) {
     examples: examplesView,
     methods,
     flows: jobs,
+    attention: inbox,
   }
   stage.innerHTML = views[s.page](s)
   stage.scrollTop = scroll
@@ -176,6 +178,7 @@ async function refresh(redraw = true) {
   loadMethods(s)
   if (s.page === 'new' || s.page === 'report' || !redraw) paintNav()
   else if (!['filter-work', 'find-profile'].includes(document.activeElement.name)) draw(true)
+  if ($('home-attention')) $('home-attention').innerHTML = promptAttention(s)
   if ($('pending-flows')) $('pending-flows').innerHTML = pendingTasks(s)
   await refreshFlow(s)
 }
@@ -231,6 +234,28 @@ function change(fn, stats = false, repaint = true) {
   }
   changed()
   if (repaint) draw(true)
+}
+async function acceptDraft(flow, update, stats) {
+  await save()
+  const doc = s.report
+  requireThat(doc?.id === flow.scope, t('Open the linked report first.', '请先打开对应成果。'))
+  const next = structuredClone(doc)
+  update(next)
+  if (stats) {
+    if (next.previous) next.previous.reviewed = false
+    if (next.comparison) next.reviewed = []
+    next.drafts.forEach((d) => (d.stale = true))
+  }
+  serialize(next)
+  const meta = await api('flow-apply', { id: flow.id, ticket: flow.ticket, doc: next })
+  if (doc !== s.report) return
+  s.history.capture(doc)
+  Object.assign(doc, next, { revision: meta.revision, updated: meta.updated })
+  s.info.documents = [meta, ...s.info.documents.filter((x) => x.id !== meta.id)]
+  s.stats = calculate(doc)
+  s.difference = null
+  s.saveText = noteSaved()
+  draw(true)
 }
 function step(undo) {
   if (s.history.step(s.report, undo)) {
@@ -589,7 +614,7 @@ const workbook = workbookEvents(s)
 const matches = matchEvents(s, { finishNew, change, openReport, current: () => comparison(s.report) })
 const reviews = reviewEvents(s, { draw, change, editCell, editItem })
 const corrections = correctionEvents(s, change)
-const agents = agentEvents(s, { change, refresh, navigate, save, showHome, openReport })
+const agents = agentEvents(s, { acceptDraft, refresh, navigate, save, showHome, openReport })
 const actions = {
   ...large.actions,
   ...workbook.actions,
@@ -646,6 +671,38 @@ const actions = {
   methods: () => navigate('methods'),
   providers: () => navigate('providers'),
   flows: () => navigate('flows'),
+  attention: () => {
+    const list = attention(s)
+    s.attentionTab = list.now.length ? 'now' : list.live.length ? 'live' : list.later.length ? 'later' : 'now'
+    s.attentionMax = 60
+    return navigate('attention')
+  },
+  'attention-tab': ({ key }) => {
+    s.attentionTab = key
+    s.attentionMax = 60
+    draw(true)
+    document.querySelector('.attn [aria-pressed="true"]')?.focus({ preventScroll: true })
+  },
+  'toggle-later': ({ key }) => {
+    toggleLater(s, key)
+    draw(true)
+    toast(t('Activity updated', '已更新待处理列表'))
+  },
+  'more-attention': () => {
+    s.attentionMax += 60
+    draw(true)
+  },
+  'halt-work': ({ id, group }) =>
+    confirmAction(
+      t('Stop this task?', '停止这项工作？'),
+      t('A running request may still be billed.', '已发出的请求仍可能计费。'),
+      async () => {
+        await api(group === 'ai' ? 'flow-stop' : 'stop', { id })
+        await refresh()
+      },
+      t('Stop', '停止'),
+      true,
+    ),
   'to-code': (data) => goalPanel(s, data),
   code: () => leaveForCode(),
   'code-run': ({ id }) => leaveForCode(id),

@@ -13,13 +13,12 @@ import {
   check,
 } from './ui.mjs'
 import { local, storage } from './storage.mjs'
+import { attention, promptAttention } from './attention.mjs'
 import { samples } from './examples.mjs'
 
 export function navigation(s) {
   const recent = s.info.documents
-  const busy = s.info.workflows.filter((j) =>
-    ['running', 'queued', 'waiting', 'review'].includes(j.state),
-  ).length
+  const busy = attention(s).now.length
   const nav = (key, ico, label, params = {}) =>
     btn(key, ico, label, { c: 'rail-link ' + (s.page === key ? 'chosen' : ''), ...params })
   const rows = recent
@@ -36,9 +35,10 @@ export function navigation(s) {
   <nav aria-label="${t('Workspace', '工作区')}">
     ${nav('new', 'SquarePen', t('New task', '新任务'), { c: 'rail-link entry' })}
     ${nav('search', 'Search', t('Find', '搜索'), { after: '<kbd>Ctrl K</kbd>' })}
+    ${nav('attention', 'Inbox', t('Activity', '待处理'), { after: busy ? '<b class="badge">' + busy + '</b>' : '' })}
     ${nav('library', 'Folder', t('My work', '我的成果'))}
     ${nav('methods', 'Bookmark', t('Templates', '我的模板'))}
-    ${local ? nav('flows', 'Workflow', t('AI tasks', 'AI 任务'), { after: busy ? '<b class="badge">' + busy + '</b>' : '' }) + nav('code', 'SquareTerminal', t('Code projects', '代码项目')) : nav('examples', 'Library', t('Examples', '示例库'))}
+    ${local ? nav('code', 'SquareTerminal', t('Code projects', '代码项目')) : nav('examples', 'Library', t('Examples', '示例库'))}
   </nav>
   <div class="rail-section">${btn('collapse', '', t('Recent', '最近打开'), { c: 'micro', extra: 'aria-expanded="' + !s.fold + '"', after: icon(s.fold ? 'ChevronRight' : 'ChevronDown', 13) })}</div>
   <div class="rail-scroll" ${s.fold ? 'hidden' : ''}>${rows || '<p class="faint">' + t('Your work will appear here.', '完成第一份成果后，会在这里显示。') + '</p>'}</div>
@@ -53,6 +53,7 @@ export function topbar(s) {
     new: t('Workspace', '工作台'),
     library: t('My work', '我的成果'),
     methods: t('Templates', '我的模板'),
+    attention: t('Activity', '待处理'),
     flows: t('AI tasks', 'AI 任务'),
     providers: t('Models & tools', '模型与工具'),
     examples: t('Examples', '示例库'),
@@ -186,6 +187,7 @@ export function home(s) {
     </div>
     ${recipe?.views.length ? check('match-columns', t('Match the columns before calculating', '计算前手动匹配列名'), s.reviewMapping) : ''}
     <div id="pending" class="faint" role="status"></div>
+    <div id="home-attention">${promptAttention(s)}</div>
     <div class="row between examples-title"><h2>${t('Start with an example', '用一份示例试试')}</h2>${btn('examples', '', t('View all', '查看全部'), { after: icon('ArrowRight', 14), c: 'textual' })}</div>
     <button class="spotlight" data-do="example" data-key="budget">
       <span class="spot-art" aria-hidden="true"><i>−1</i><i>+3</i></span>

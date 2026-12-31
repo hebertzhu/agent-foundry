@@ -1,6 +1,8 @@
+import { receipt, classify } from './routing.mjs'
+import { generate } from './connections.mjs'
 import { Jobs } from './jobs.mjs'
 import { Library, Methods } from './library.mjs'
-import { sameEndpoint, hasTemporary, forgetSecret, updateSecret } from './connections.mjs'
+import { sameEndpoint, hasTemporary, forgetSecret, prepareSecret } from './connections.mjs'
 import { randomUUID, createHash } from 'node:crypto'
 import { join, isAbsolute, matchesGlob, dirname, basename } from 'node:path'
 import { realpath, readFile, writeFile, rm, stat, readdir } from 'node:fs/promises'
@@ -51,6 +53,7 @@ function getProfile(profiles, id) {
 }
 
 export class Workbench extends Harness {
+  probes = new Map()
   routeRevision = randomUUID()
 
   checkRoutes(revision) {
@@ -82,7 +85,13 @@ export class Workbench extends Harness {
       parallel: this.config.parallel,
       projects: this.config.projects,
       git: !!program('git'),
-      profiles: this.profiles().map((p) => ({ ...p, available: available(p), temporary: hasTemporary(p) })),
+      profiles: this.profiles().map((p) => ({
+        ...p,
+        route: receipt(p),
+        probe: this.probes.get(p.id),
+        available: available(p),
+        temporary: hasTemporary(p),
+      })),
       runs: [...this.runs.values()].sort((a, b) => b.createdAt - a.createdAt).map((r) => this.brief(r)),
     }
   }
@@ -182,6 +191,48 @@ export class Workbench extends Harness {
     }
   }
 
+  async probe(p, data) {
+    const saved = this.config.profiles.find((x) => x.id === data.id)
+    const comparable =
+      saved &&
+      !data.secret &&
+      !(data.clearSecret && hasTemporary(saved)) &&
+      sameEndpoint(saved, p) &&
+      saved.key === p.key &&
+      saved.model === p.model &&
+      saved.magpie === p.magpie
+    const start = Date.now()
+    const record = (observation) => {
+      if (comparable && this.config.profiles.includes(saved)) {
+        this.probes.set(saved.id, { at: Date.now(), ms: Date.now() - start, ...observation })
+        this.notify()
+      }
+    }
+    try {
+      const r = await generate(
+        p,
+        'Reply with the single word OK.',
+        AbortSignal.timeout(45000),
+        500,
+        data.secret,
+      )
+      ensure(r.text?.trim(), 'The provider returned no text.')
+      record({ ok: true, reported: r.reported })
+      return { ms: Date.now() - start, usage: r.usage, reported: r.reported }
+    } catch (e) {
+      record({ ok: false, issue: classify(e) })
+      throw e
+    }
+  }
+
+  settingsUpdate(fields, afterWrite) {
+    const next = { ...this.config, ...fields }
+    atomic(this.settings, JSON.stringify(next))
+    this.config = next
+    afterWrite?.()
+    this.notify()
+  }
+
   profile(data) {
     ensure(!this.workflows.uses(data.id), 'In use by a workflow')
     const current = this.config.profiles.find((p) => p.id === data.id)
@@ -195,12 +246,29 @@ export class Workbench extends Harness {
     )
     ensure(!data.secret || !data.key, 'Use either a session key or an environment variable')
     const item = profileData(data.secret ? { ...data, sessionOnly: true } : data, current?.id || randomUUID())
-    if (data.secret) updateSecret(item, data.secret)
-    else if (data.clearSecret || item.key || !sameEndpoint(current, item)) forgetSecret(item.id)
-    if (current) this.config.profiles.splice(this.config.profiles.indexOf(current), 1, item)
-    else this.config.profiles.push(item)
-    this.routeRevision = randomUUID()
-    this.persist()
+    const clear = data.clearSecret || item.key || !sameEndpoint(current, item)
+    const saveSecret = data.secret
+      ? prepareSecret(item, data.secret)
+      : clear
+        ? () => forgetSecret(item.id)
+        : null
+    const identityChanged =
+      !current ||
+      data.secret ||
+      data.clearSecret ||
+      current.key !== item.key ||
+      current.sessionOnly !== item.sessionOnly ||
+      current.magpie !== item.magpie ||
+      !sameEndpoint(current, item)
+    item.binding = identityChanged ? randomUUID() : current.binding
+    const profiles = current
+      ? this.config.profiles.map((p) => (p === current ? item : p))
+      : [...this.config.profiles, item]
+    this.settingsUpdate({ profiles }, () => {
+      saveSecret?.()
+      this.routeRevision = randomUUID()
+      if (identityChanged || current?.model !== item.model) this.probes.delete(item.id)
+    })
     return item
   }
 
@@ -212,11 +280,13 @@ export class Workbench extends Harness {
       ),
       'Profile in use',
     )
-    forgetSecret(id)
-    this.config.profiles = this.config.profiles.filter((p) => p.id !== id)
-    this.routeRevision = randomUUID()
-    if (this.config.preferred === id) this.config.preferred = ''
-    this.persist()
+    const profiles = this.config.profiles.filter((p) => p.id !== id)
+    ensure(profiles.length < this.config.profiles.length, 'Connection not found')
+    this.settingsUpdate({ profiles, ...(this.config.preferred === id ? { preferred: '' } : {}) }, () => {
+      forgetSecret(id)
+      this.routeRevision = randomUUID()
+      this.probes.delete(id)
+    })
   }
 
   prefer(id) {
@@ -224,14 +294,13 @@ export class Workbench extends Harness {
       const p = getProfile(this.profiles(), id)
       ensure(p.kind !== 'acp', 'Select a document model')
     }
-    this.config.preferred = id
-    this.persist()
+    this.settingsUpdate({ preferred: id })
     return id
   }
 
   parallel(value) {
-    this.config.parallel = integer(value, 1, 4, 2)
-    this.persist()
+    this.settingsUpdate({ parallel: integer(value, 1, 4, 2) })
+    this.workflows.resize()
     this.pump()
   }
 
