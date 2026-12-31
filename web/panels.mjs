@@ -40,9 +40,41 @@ const clock = (at) =>
   })
 const count = (r) => r.change?.files?.length ?? r.change?.count ?? 0
 
-function item(r, selected) {
-  return `<button type="button" class="thread ${selected ? 'selected' : ''}" data-act="select" ${idOf(r)}>
-    ${stateIcon(r.status, 14)}<span class="cut">${esc(r.replay ? r.agent + ' · ' + r.title : r.sample ? r.agent : r.title)}</span>${r.lane > 1 ? `<b>${r.lane}</b>` : ''}</button>`
+function item(r, selected, shared = false) {
+  const name = shared || r.sample ? r.agent : r.replay ? r.agent + ' · ' + r.title : r.title
+  const tag = shared && !r.sample ? String.fromCharCode(64 + r.lane) : ''
+  const description = [r.title, tag, r.agent, names[r.status]].filter(Boolean).join(' · ')
+  return `<button type="button" class="thread ${selected ? 'selected' : ''}" data-act="select" ${idOf(r)}
+    aria-label="${esc(description)}" title="${esc(description)}" ${selected ? 'aria-current="true"' : ''}>
+    ${stateIcon(r.status, 14)}<span class="cut">${esc(name)}</span>${tag ? `<b>${tag}</b>` : ''}</button>`
+}
+
+function threads(tasks, current) {
+  const groups = new Map()
+  for (const r of tasks) {
+    const key = r.group || r.id
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(r)
+  }
+  return [...groups.values()]
+    .map((rows) => {
+      const shared =
+        rows.length > 1 && rows.every((x) => x.title === rows[0].title && x.base === rows[0].base)
+      if (!shared) return rows.map((r) => item(r, current === r.id)).join('')
+      const name = esc(rows[0].title)
+      return `<div role="group" aria-label="${name}" class="run-group"><span class="cut" title="${name}">${name}</span>${rows
+        .sort((a, b) => a.lane - b.lane)
+        .map((r) => item(r, current === r.id, true))
+        .join('')}</div>`
+    })
+    .join('')
+}
+
+function taskRequest(r) {
+  if (r.goal === r.title) return ''
+  const text = `<p class="goal">${esc(r.goal)}</p>`
+  if (r.goal.length <= 280 && r.goal.split('\n').length <= 4) return text
+  return `<details class="task-request" id="request-${esc(r.id)}"><summary>${t('Full request', '完整需求')} ${icon('chevron-down', 15)}</summary>${text}</details>`
 }
 
 export function sidebar(s) {
@@ -58,7 +90,7 @@ export function sidebar(s) {
         ${small('project', 'settings-2', t('Project settings', '项目设置'), idOf(p))}
         ${small('new', 'plus', t('New task', '新建任务'), idOf(p))}
       </div>
-      ${expanded ? (tasks.length ? tasks.map((r) => item(r, s.current === r.id)).join('') : `<button type="button" class="thread muted" data-act="new" ${idOf(p)}>${icon('plus', 14)}${t('Start a task', '开始任务')}</button>`) : ''}
+      ${expanded ? (tasks.length ? threads(tasks, s.current) : `<button type="button" class="thread muted" data-act="new" ${idOf(p)}>${icon('plus', 14)}${t('Start a task', '开始任务')}</button>`) : ''}
     </section>`
     })
     .join('')
@@ -230,6 +262,20 @@ function verdict(s, r) {
       )
   }
   const switched = r.history.findLast((h) => h.handoff)?.handoff
+  const earlier =
+    latest?.counts &&
+    latest.command &&
+    r.checks.find(
+      (c) =>
+        c.kind === 'check' &&
+        c.command === latest.command &&
+        c.counts &&
+        c.round < latest.round &&
+        c.code !== 0,
+    )
+  const retry = earlier
+    ? t('Round ' + earlier.round, '第 ' + earlier.round + ' 轮') + ' · ' + totals(earlier.counts) + ' → '
+    : ''
   const summary = latest?.counts
     ? totals(latest.counts)
     : latest?.code
@@ -239,11 +285,47 @@ function verdict(s, r) {
         : ''
   return `<div class="verdict">
  <div><strong>${esc(message)}</strong>
- ${summary ? `<small>${esc(summary)} · ${t('Round ', '第 ')}${r.round}${t('', ' 轮')}</small>` : ''}
+ ${summary ? `<small>${esc(retry + summary)} · ${t('Round ', '第 ')}${r.round}${t('', ' 轮')}</small>` : ''}
  ${switched ? `<small>${t('Handoff', '最近接力')} · ${esc(switched.from)} → ${esc(switched.to)}${switched.excerpts ? ' · ' + switched.excerpts + ' ' + t('excerpts', '段摘录') : ''}${switched.notes ? ' · ' + switched.notes + ' ' + t('notes', '条批注') : ''}</small>` : ''}</div>
  ${!accepted && !r.appliedHash && other ? action('select', 'arrow-right', t('Review verified ', '查看已通过的方案 ') + String.fromCharCode(64 + other.lane), idOf(other), 'subtle') : ''}
  ${(accepted || r.status === 'applied') && !r.replay ? action('remember', 'plus', t('Keep a project note', '保存项目经验'), '', 'subtle') : ''}
  </div>`
+}
+
+// Format code and copy it as text only. Model output never supplies markup,
+// URLs, attributes or commands to this viewer.
+export function answerText(text) {
+  const pieces = []
+  const inline = (line) =>
+    line
+      .split(/(\x60[^\x60\r\n]{1,500}\x60|\*\*[^*\r\n]{1,500}\*\*)/g)
+      .map((part, i) => {
+        if (!(i % 2)) return esc(part)
+        return part[0] === '*'
+          ? '<strong>' + esc(part.slice(2, -2)) + '</strong>'
+          : '<code>' + esc(part.slice(1, -1)) + '</code>'
+      })
+      .join('')
+  const lines = String(text).split(/\r?\n/)
+  for (let j = 0; j < lines.length; j++) {
+    const fence = /^\s*\x60{3}([\w#+.\-]{0,24})\s*$/.exec(lines[j])
+    if (!fence) {
+      pieces.push(inline(lines[j]))
+      continue
+    }
+    let end = j + 1
+    while (end < lines.length && !/^\s*\x60{3}\s*$/.test(lines[end])) end++
+    if (end === lines.length) {
+      pieces.push(esc(lines.slice(j).join('\n')))
+      break
+    }
+    const source = lines.slice(j + 1, end).join('\n')
+    pieces.push(
+      `<div class="answer-code"><div><span>${esc(fence[1]) || t('Code', '代码')}</span>${action('copy-block', 'copy', t('Copy', '复制'), '', 'subtle')}</div><pre tabindex="0"><code>${esc(source)}</code></pre></div>`,
+    )
+    j = end
+  }
+  return pieces.join('\n')
 }
 
 export function task(s, r) {
@@ -278,7 +360,7 @@ export function task(s, r) {
     sections.push(`<article class="entry ${msg ? 'reply' : e.type}">
       <div class="entry-head">${icon(msg ? 'bot' : e.type === 'user' ? 'user-round' : e.type === 'retry' ? 'refresh-cw' : 'activity', 16)}
         <strong>${esc(meta)}</strong><time>${clock(e.at)}</time></div>
-      <div class="message">${esc(text)}</div></article>`)
+      <div class="message">${msg ? answerText(text) : esc(text)}</div></article>`)
   }
   const progress = r.events.at(-1)
   const latest =
@@ -309,7 +391,7 @@ export function task(s, r) {
       <span>·</span>${r.profile === 'local-intake' ? t('Local changes · no AI call', '接手改动 · 未调用模型') : r.replay ? t('Patch replay · no live AI', '补丁复验 · 未调用模型') : r.sample ? t('Scripted example', '预设方案演示') : r.mode === 'plan' ? t('Plan', '制定计划') : t('Implementation', '执行任务')}
     </div>
     <h1>${esc(r.title)}</h1>
-    ${r.goal !== r.title ? `<p class="goal">${esc(r.goal)}</p>` : ''}
+    ${taskRequest(r)}
     ${r.replay ? `<p class="notice">${t('Rechecking saved patches in local copies. Each result comes from the tests running now. No model calls.', '在本地副本中重新运行检查。下方显示这次复验的实际结果，全程不会调用模型。')}</p>` : ''}
     ${r.intake ? `<p class="note intake-origin">${icon('git-branch', 14)} ${t('Picked up from ', '接手自 ')}<b>${esc(r.intake.branch || r.intake.name)}</b> · ${r.intake.count}${t(' files', ' 个文件')} · <code>${esc(r.intake.hash.slice(0, 10))}</code></p>` : ''}
     ${ticket(r)}${lanes(s, r)}${verdict(s, r)}

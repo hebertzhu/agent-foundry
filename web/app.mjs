@@ -762,6 +762,14 @@ async function handle(button) {
         'arcbolt-' + r.id.slice(0, 8) + '.json',
         JSON.stringify(await api('report', { id: r.id }), null, 2),
       )
+    case 'copy-block': {
+      const code = button.closest('.answer-code')?.querySelector('pre code')
+      if (code) {
+        await navigator.clipboard.writeText(code.textContent)
+        toast(t('Code copied', '已复制代码'))
+      }
+      return
+    }
     case 'copy-goal':
     case 'path':
       await navigator.clipboard.writeText(act === 'path' ? r.cwd : r.goal)

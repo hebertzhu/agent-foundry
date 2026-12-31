@@ -8,8 +8,8 @@ Arcbolt ran coding agents against five separate module contracts. The maintainer
 |---|---|---|
 | [Ember Sea](https://hebertzhu.github.io/arcbolt/lab/ember/?lang=en) · [烬海](https://hebertzhu.github.io/arcbolt/lab/ember/?lang=zh) | Steer, dash through the warning lines, equip upgrades and survive five waves. 拖动或按方向键掌舵，冲刺穿过弹幕，迎战首领 | [Combat and upgrades](ember/model.mjs) |
 | [VELA 01](https://hebertzhu.github.io/arcbolt/lab/radio/?lang=en) · [拆开收音机](https://hebertzhu.github.io/arcbolt/lab/radio/?lang=zh) | Rotate, tune and separate the parts. 换外壳、拧旋钮、点标注看内部结构 | [Camera and parts](radio/model.mjs) · [Blender source](art/objects.py) |
-| [Island Letters](https://hebertzhu.github.io/arcbolt/lab/isles/?lang=en) · [岛屿来信](https://hebertzhu.github.io/arcbolt/lab/isles/?lang=zh) | Save a draft, add an image description, reply and refresh. 切换图文和短帖，刷新后继续上次的草稿 | [Social state](isles/model.mjs) |
-| [Shore Supply](https://hebertzhu.github.io/arcbolt/lab/supply/?lang=en) · [岸线装备](https://hebertzhu.github.io/arcbolt/lab/supply/?lang=zh) | Compare variants, check shipping and cancel a test order. 比较型号，核对运费，取消测试订单后查看库存 | [Stock and pricing](supply/model.mjs) |
+| [Island Post](https://hebertzhu.github.io/arcbolt/lab/isles/?lang=en) · [岛屿来信](https://hebertzhu.github.io/arcbolt/lab/isles/?lang=zh) | Save a draft, add an image description, reply and refresh. 切换图文和短帖，刷新后继续上次的草稿 | [Social state](isles/model.mjs) |
+| [Shoreline](https://hebertzhu.github.io/arcbolt/lab/supply/?lang=en) · [岸线装备](https://hebertzhu.github.io/arcbolt/lab/supply/?lang=zh) | Compare variants, check shipping and cancel a test order. 比较型号，核对运费，取消测试订单后查看库存 | [Stock and pricing](supply/model.mjs) |
 | [Imprint](https://hebertzhu.github.io/arcbolt/lab/stamp/?lang=en) · [印记](https://hebertzhu.github.io/arcbolt/lab/stamp/?lang=zh) | Register a test file digest and check another file against the receipt. 换一份文件再核对，观察回执是否匹配 | [Solidity contract](stamp/ProofBook.sol) |
 
 ## Run locally · 本机运行
