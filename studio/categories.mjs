@@ -116,30 +116,45 @@ export function composition(groups, total) {
     '<text x="60" y="64" text-anchor="middle" font-size="14" fill="currentColor">100%</text></svg>'
   )
 }
-export function trend(groups) {
+export function trend(groups, id, show, axis) {
   const values = groups.map((g) => g.value)
-  const min = Math.min(...values),
-    max = Math.max(...values)
-  const points = values.map((v, i) => [
-    values.length === 1 ? 260 : 14 + (492 * i) / (values.length - 1),
-    max === min ? 68 : 120 - (106 * (v - min)) / (max - min),
-  ])
-  return (
-    '<svg class="spark" aria-hidden="true" viewBox="0 0 520 144"><path d="M10 14H510M10 67H510M10 120H510" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 5"/><polyline fill="none" stroke="currentColor" stroke-width="2" points="' +
-    points.map((p) => p.join(',')).join(' ') +
-    '"/>' +
-    points
-      .map(
-        ([x, y], i) =>
-          '<circle cx="' +
-          x +
-          '" cy="' +
-          y +
-          '" r="3.2" fill="currentColor"><title>' +
-          esc(groups[i].label + ' · ' + groups[i].value) +
-          '</title></circle>',
-      )
-      .join('') +
-    '</svg>'
-  )
+  const low = Math.min(...values),
+    high = Math.max(...values)
+  const min = low === high ? Math.min(low, 0) : low,
+    max = low === high ? Math.max(1, high) : high
+  const range = max - min
+  const pts = groups.map((g, i) => ({
+    x: groups.length === 1 ? 50 : 3 + (94 * i) / (groups.length - 1),
+    y: 10 + (150 * (max - g.value)) / range,
+    desc: g.label + ' · ' + show(g.value) + ' · ' + fmt(g.n) + t(' rows', ' 行'),
+  }))
+  const top = pts[values.indexOf(high)]
+  const grid = [0, 0.5, 1]
+  if (min < 0 && max > 0 && Math.abs(max / range - 0.5) > 0.12 && Math.min(-min, max) / range > 0.1)
+    grid.push(max / range)
+  const path = pts.map((p) => p.x + ',' + p.y).join(' ')
+  const dot = (p, i) => {
+    const width = Math.min(9, 94 / Math.max(1, pts.length - 1))
+    return `<g role="button" tabindex="${top === p ? 0 : -1}" data-do="evidence" data-id="${id}" data-index="${i}" aria-label="${esc(p.desc)}" class="trend-point${top === p ? ' picked' : ''}">
+    <line x1="${p.x}%" x2="${p.x}%" y1="${p.y}" y2="160" stroke="currentColor" stroke-dasharray="3 3"></line>
+    <circle cx="${p.x}%" cy="${p.y}" r="4.5"></circle>
+    <rect fill="transparent" x="${p.x - width / 2}%" width="${width}%" height="170"></rect>
+  </g>`
+  }
+  return `<figure class="trend">
+ <figcaption><strong>${esc(top.desc)}</strong><small>${t('Choose a point for its rows', '点击数据点查看原始行')}</small></figcaption>
+ <div class="trend-grid">
+   <div class="ticks">${[max, (min + max) / 2, min].map((v) => '<span>' + esc(show(v)) + '</span>').join('')}</div>
+   <div class="trend-plot">
+   <svg width="100%" height="170" role="group" aria-label="${esc(axis)}">
+    ${grid.map((p) => `<line x1="0" x2="100%" y1="${10 + p * 150}" y2="${10 + p * 150}" class="guide${Math.abs(max - p * range) < Number.EPSILON ? ' zero' : ''}"/>`).join('')}
+    <svg width="100%" height="170" viewBox="0 0 100 170" aria-hidden="true" preserveAspectRatio="none">
+      <polygon points="${pts[0].x},160 ${path} ${pts.at(-1).x},160" fill="currentColor" fill-opacity=".065"/>
+      <polyline fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" points="${path}" vector-effect="non-scaling-stroke"/>
+    </svg>
+    ${pts.map(dot).join('')}
+   </svg>
+   <div class="periods">${[...new Set([0, ...(groups.length > 3 ? [Math.floor((groups.length - 1) / 2)] : []), groups.length - 1])].map((i) => '<span title="' + esc(groups[i].label) + '">' + esc(groups[i].label) + '</span>').join('')}</div>
+   </div>
+ </div></figure>`
 }

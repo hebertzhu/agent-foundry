@@ -177,7 +177,7 @@ export function home(s) {
       <div class="drop-hint">${icon('FileUp', 28)}${t('Release to add files', '松开即可添加材料')}</div>
     </div>
     <div class="under-composer">
-      <span id="input-hint">${t('Excel, CSV, PDF, Word, PowerPoint and text', '支持 Excel、CSV、PDF、Word、PPT 和文本')}</span>
+      <div class="input-guide"><span id="input-hint">${t('Excel, CSV, PDF, Word, PowerPoint and text', '支持 Excel、CSV、PDF、Word、PPT 和文本')}</span><div id="pin-paste" hidden>${btn('pin-paste', 'Paperclip', t('Keep as a source', '将文字添加为材料'), { c: 'textual compact', size: 14 })}</div></div>
       ${btn('portable', 'FolderOpen', t('Open project', '打开成果'), { c: 'textual', size: 15 })}
     </div>
     ${recipe?.views.length ? check('match-columns', t('Match the columns before calculating', '计算前手动匹配列名'), s.reviewMapping) : ''}

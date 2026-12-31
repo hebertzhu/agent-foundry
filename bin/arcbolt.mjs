@@ -9,7 +9,7 @@ import { ensure, execute, integer, program } from '../src/process.mjs'
 import { Workbench } from '../src/workbench.mjs'
 import { serve } from '../src/server.mjs'
 import { startSample } from '../src/sample.mjs'
-import { replay, tasks } from '../src/practice.mjs'
+import { replay, tasks, verifiedReplay } from '../src/practice.mjs'
 import { defaults } from '../src/agents.mjs'
 
 const help = `Arcbolt 3.0.0
@@ -167,12 +167,12 @@ async function main() {
         )
         const runs = await replay(w, target)
         await waitForRuns(w, runs, v.json)
-        if (
-          runs.some(
-            (r) => r.status !== (['original', 'before-handoff'].includes(r.replay.id) ? 'failed' : 'passed'),
+        if (!verifiedReplay(runs)) {
+          console.error(
+            'Results do not match the recorded outcomes or test totals. Inspect each verification record.',
           )
-        )
           process.exitCode = 1
+        }
         break
       }
       case 'sample':

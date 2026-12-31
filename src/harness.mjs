@@ -118,10 +118,11 @@ export class Harness extends Store {
       round: run.round,
     }
     if (run.practice && kind === 'check') {
-      const marker = result.stdout.match(/^ARCBOLT_CHECKS (\{[^\n]+\})\r?$/m)
+      const marker = result.stdout.match(/(?:^|\n)ARCBOLT_CHECKS (\{[^\n]+\})\s*$/)
       if (marker) {
         const { passed, failed, skipped } = JSON.parse(marker[1])
-        if ([passed, failed, skipped].every(Number.isSafeInteger)) record.counts = { passed, failed, skipped }
+        if ([passed, failed, skipped].every((n) => Number.isSafeInteger(n) && n >= 0))
+          record.counts = { passed, failed, skipped }
         record.output = output.replace(marker[0].trim(), '').trim()
       }
     }

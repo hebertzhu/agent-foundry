@@ -61,6 +61,7 @@ function reference(d, ref) {
 
 function chart(s, view) {
   const a = s.stats.get(view.id)
+  const line = a.chart === 'trend' && a.groups.length > 0
   const pie = a.chart === 'pie'
   const groups = a.groups.slice(0, pie ? 12 : 10)
   const min = Math.min(0, ...groups.map((g) => g.value))
@@ -92,11 +93,11 @@ function chart(s, view) {
     </div>
     ${a.filters ? '<div class="filters">' + icon('Filter', 14) + esc(a.filters) + '</div>' : ''}
     ${a.perc ? '<p class="muted">' + t('Percentages are treated as fractions. Verify the column is consistent.', '百分比按比例处理，请确认整列单位一致。') + '</p>' : ''}
-    ${a.chart === 'trend' && a.groups.length ? trend(a.groups) : ''}
+    ${line ? trend(a.groups, view.id, (v) => renderValue(v, a.perc), a.axis) : ''}
     ${a.issues.missingKey ? '<p class="warning">' + fmt(a.issues.missingKey) + ' ' + t('included rows have a blank group.', '行缺少分组信息，已计入空白组。') + '</p>' : ''}
-    ${pie ? '<div class="pie-grid">' + composition(a.groups, a.total) + '<div>' + rows + '</div></div>' : groups.length ? '<div class="bars">' + rows + '</div>' : '<p class="warning">' + t('Check the measure, filter and date format.', '请检查数值列、筛选条件和日期格式。') + '</p>'}
+    ${line ? '' : pie ? '<div class="pie-grid">' + composition(a.groups, a.total) + '<div>' + rows + '</div></div>' : groups.length ? '<div class="bars">' + rows + '</div>' : '<p class="warning">' + t('Check the measure, filter and date format.', '请检查数值列、筛选条件和日期格式。') + '</p>'}
     <div class="row between wrap chart-foot">${shortBtn('evidence', 'Table2', t('Inspect rows', '查看原始行'), { id: view.id })}
-    ${groups.length !== a.groups.length ? shortBtn('groups', 'ListChecks', t('All ', '全部 ') + fmt(a.groups.length) + t(' groups', ' 组'), { id: view.id }) : ''}
+    ${line || groups.length !== a.groups.length ? shortBtn('groups', 'ListChecks', t('All ', '全部 ') + fmt(a.groups.length) + t(' groups', ' 组'), { id: view.id }) : ''}
     ${mini('comment', 'MessageCircle', t('Comment on analysis', '批注此分析'), { id: view.id })}</div>
     <p class="method">${esc(a.method)}</p>
   </section>`
@@ -153,7 +154,6 @@ function notes(s) {
 }
 export function result(s) {
   const d = s.report
-  const pending = s.info.workflows.filter((j) => j.scope === d.id && !['closed', 'stopped'].includes(j.state))
   const open = d.comments.filter((c) => !c.done).length
   const warnings = [...new Set(d.sources.flatMap((x) => x.warnings))]
   return `<article class="paper">
@@ -163,7 +163,7 @@ export function result(s) {
         ${shortBtn('comments', 'MessageCircle', t('Comments', '批注') + (open ? ' ' + open : ''))}
         ${shortBtn('save-method', 'Bookmark', t('Save template', '保存模板'))}
         ${local ? btn('ask', 'Sparkles', t('Ask AI', '请 AI 协助'), { c: 'soft only-small' }) : ''}
-        ${pending.length ? btn('open-flow', 'Activity', t('AI tasks', 'AI 进度') + ' ' + pending.length, { data: { id: pending[0].id }, c: 'soft' }) : ''}
+        <span id="pending-flows" class="row wrap">${pendingTasks(s)}</span>
       </div>
       ${d.goal ? '<p class="objective">' + esc(d.goal) + '</p>' : ''}
       ${warnings.length ? '<div class="hint">' + icon('Info', 15) + '<div>' + warnings.map(esc).join('<br>') + '</div></div>' : ''}
@@ -414,5 +414,28 @@ export function searchMaterials(s, src = '') {
       '</div>',
     '',
     { c: 'medium' },
+  )
+}
+export function pendingTasks(s) {
+  if (!s.report) return ''
+  const pending = s.info.workflows.filter(
+    (j) => j.scope === s.report.id && !['closed', 'stopped'].includes(j.state),
+  )
+  if (!pending.length) return ''
+  const next = pending[0]
+  const states = {
+    waiting: t('Confirm plan', '待确认'),
+    review: t('Review draft', '查看草案'),
+    failed: t('Check failure', '查看失败原因'),
+    interrupted: t('Resume', '继续执行'),
+  }
+  return (
+    btn('open-flow', 'Activity', states[next.state] || t('AI progress', 'AI 进度'), {
+      data: { id: next.id },
+      c: 'soft',
+    }) +
+    (pending.length > 1
+      ? btn('flows', 'Workflow', t('All tasks', '所有任务') + ' · ' + pending.length, { c: 'textual' })
+      : '')
   )
 }

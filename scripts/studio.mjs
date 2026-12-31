@@ -33,8 +33,26 @@ export async function buildPart(key, local = true) {
   return { bytes: result.outputFiles[0].contents, deps, warnings: result.warnings }
 }
 export async function notices(packages) {
-  let all = 'Arcbolt • File workspace dependencies\n'
+  let all = 'Arcbolt · bundled dependencies\n'
   const read = (path) => readFile(join(root, path), 'utf8')
+  // JSZip's browser distribution embeds these packages directly.
+  if (packages.has('node_modules/jszip')) {
+    for (const dir of [
+      'pako',
+      'lie',
+      'immediate',
+      'setimmediate',
+      'readable-stream',
+      'core-util-is',
+      'inherits',
+      'isarray',
+      'process-nextick-args',
+      'readable-stream/node_modules/safe-buffer',
+      'string_decoder',
+      'util-deprecate',
+    ])
+      packages.add('node_modules/' + dir)
+  }
   for (const dir of [...packages].sort()) {
     const pkg = JSON.parse(await read(join(dir, 'package.json')))
     all += '\n\n' + pkg.name + ' ' + pkg.version + ' · ' + pkg.license + '\n\n'
@@ -43,7 +61,12 @@ export async function notices(packages) {
     )
     if (!entries.length) {
       if (pkg.name.startsWith('@earendil-works/pi-')) all += await read('licenses/Pi.txt')
-      else throw Error('Missing license for ' + pkg.name)
+      else if (pkg.name === 'isarray') {
+        const text = await read(join(dir, 'README.md'))
+        const license = text.split('## License')[1]
+        if (!license?.includes('Permission is hereby granted')) throw Error('No MIT notice for isarray')
+        all += license.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+      } else throw Error('Missing license for ' + pkg.name)
     }
     for (const name of entries) all += (await read(join(dir, name))) + '\n'
   }

@@ -2032,11 +2032,112 @@ pre {
 .pie-row:hover {
   background: var(--low);
 }
-.spark {
-  max-height: 220px;
-  width: 100%;
-  color: var(--blue);
+
+.trend {
+  margin: 22px 0 0;
 }
+.trend figcaption {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+.trend figcaption strong {
+  color: var(--blue);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.trend-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+.trend-plot {
+  color: var(--blue);
+  min-width: 0;
+}
+.trend-plot > svg {
+  display: block;
+  overflow: visible;
+}
+.trend-point {
+  cursor: pointer;
+  color: var(--blue);
+  outline: none;
+}
+.trend-point circle {
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill 0.14s;
+}
+.trend-point line {
+  opacity: 0;
+}
+.trend-point.picked line {
+  opacity: 0.8;
+}
+.trend-point.picked circle {
+  fill: currentColor;
+  stroke-width: 3;
+}
+.trend-point:focus-visible circle {
+  stroke: var(--text);
+  stroke-width: 4;
+}
+.trend-plot .guide {
+  stroke: var(--edge);
+  stroke-dasharray: 4 4;
+}
+.trend-plot .guide.zero {
+  stroke: var(--faint);
+  stroke-dasharray: none;
+}
+.ticks,
+.periods {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ticks {
+  flex-direction: column;
+  align-items: flex-end;
+  height: 170px;
+}
+.periods span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 50%;
+}
+.periods span:only-child {
+  margin-inline: auto;
+}
+#pending-flows:empty {
+  display: none;
+}
+@media (max-width: 520px) {
+  .ticks,
+  .periods {
+    font-size: 11px;
+  }
+  .trend-grid {
+    gap: 6px;
+  }
+  .periods span:nth-child(2):not(:last-child) {
+    display: none;
+  }
+  .trend-point circle {
+    r: 3px;
+  }
+}
+
 @media (max-width: 750px) {
   .pie-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2138,4 +2239,19 @@ pre {
   font-size: 13px;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+.input-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+}
+#pin-paste .btn {
+  min-height: 26px;
+  padding: 0;
+  white-space: normal;
+}
+#pin-paste[hidden] {
+  display: none;
 }

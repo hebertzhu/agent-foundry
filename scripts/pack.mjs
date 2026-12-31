@@ -1,3 +1,4 @@
+import { buildStudio, notices } from './studio.mjs'
 // node scripts/pack.mjs [new directory] [optional official node.exe and its LICENSE]
 import { build } from 'esbuild'
 import { mkdir, copyFile, cp, readdir, readFile, writeFile, chmod } from 'node:fs/promises'
@@ -9,7 +10,18 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const out = resolve(process.argv[2] || join(root, 'dist', 'Arcbolt'))
 const [exe, notice] = process.argv.slice(3)
 if (!!exe !== !!notice) throw Error('Provide both the official Windows Node executable and its license')
-for (const dir of ['bin', 'src', 'web', 'records', 'licenses', 'docs', '.github']) {
+for (const dir of [
+  'bin',
+  'src',
+  'web',
+  'studio',
+  'site',
+  'scripts',
+  'records',
+  'licenses',
+  'docs',
+  '.github',
+]) {
   const name = relative(join(root, dir), out)
   if (!isAbsolute(name) && !name.startsWith('..')) throw Error('Choose an output outside the source folders')
 }
@@ -43,7 +55,7 @@ await writeFile(
     2,
   ) + '\n',
 )
-const packages = new Set()
+const packages = await buildStudio(join(out, 'web'), true)
 for (const platform of ['node', 'browser']) {
   const isNode = platform === 'node'
   const result = await build({
@@ -71,20 +83,7 @@ for (const platform of ['node', 'browser']) {
       if (match) packages.add(match[0])
     }
 }
-let licenses = 'Arcbolt ' + manifest.version + ' · bundled JavaScript\n'
-for (const dir of [...packages].sort()) {
-  const pkg = JSON.parse(await read(join(dir, 'package.json')))
-  licenses += '\n\n' + pkg.name + ' ' + pkg.version + ' · ' + pkg.license + '\n\n'
-  const entries = (await readdir(join(root, dir))).filter((f) =>
-    /^(licen[cs]e|notice|copying)(\..*)?$/i.test(f),
-  )
-  if (!entries.length) {
-    if (!pkg.name.startsWith('@earendil-works/pi-')) throw Error('Missing license for ' + pkg.name)
-    licenses += await read('licenses/Pi.txt')
-  }
-  for (const name of entries) licenses += (await read(join(dir, name))) + '\n'
-}
-await writeFile(join(out, 'licenses', 'Bundled.txt'), licenses)
+await writeFile(join(out, 'licenses', 'Bundled.txt'), await notices(packages))
 if (exe) {
   await mkdir(join(out, 'runtime'))
   await copyFile(exe, join(out, 'runtime', 'node.exe'))
@@ -97,24 +96,30 @@ if (exe) {
   )
 }
 const how = exe
-  ? 'Open Start.cmd. Git is required. Node.js is included.'
-  : 'Install Git and Node.js 24, then run node bin/arcbolt.mjs.'
+  ? 'On Windows x64, extract the entire archive and open Start.cmd. Node.js is included.'
+  : 'Install Node.js 24 LTS, extract the archive, then run node bin/arcbolt.mjs.'
 const howZh = exe
-  ? '安装 Git 后，双击 Start.cmd。已包含 Node.js。'
-  : '安装 Git 和 Node.js 24，运行 node bin/arcbolt.mjs。'
+  ? 'Windows x64 请先解压整个文件夹，再双击 Start.cmd。已包含 Node.js。'
+  : '安装 Node.js 24 LTS，解压整个文件夹，在此目录运行 node bin/arcbolt.mjs。'
 const intro = `Arcbolt ${manifest.version}
 
 ${how}
 Keep the terminal open and the printed link private. Press Ctrl+C to stop.
-Start with "Run a guided example" for an offline exercise with no API key.
-Use trusted projects and commands. Git copies are not OS sandboxes.
-Help and source code https://github.com/hebertzhu/arcbolt
+Try “Compare store sales”. Select a region to inspect its rows. Export an editable workbook or report.
+You can use your own files offline. Git is only needed for code projects. No npm install is required.
+AI is optional. Review what will be sent to the chosen provider before running.
+Use only trusted code, tools and commands. A Git copy does not isolate programs from your computer.
+Run node bin/arcbolt.mjs doctor to see the data folder. Set ARCBOLT_HOME to choose another location.
+Guide https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md
 
 ${howZh}
-保持终端打开，不要分享本地地址，按 Ctrl+C 退出。
-先点「运行免密钥示例」，离线即可体验。需要联网下载的实战题会运行上游代码。
-只打开可信项目，检查命令和外部代理可以访问本机。Git 副本不提供系统级沙盒。
-中文指南 https://github.com/hebertzhu/arcbolt/blob/main/README.zh-CN.md
+保持终端打开，勿分享本机地址，按 Ctrl+C 退出。
+先点「做一份门店周报」。点击区域看明细，再导出可编辑的工作簿或报告。
+离线也能整理自己的材料。只有代码项目需要 Git。无需安装 npm 依赖。
+AI 按需使用。执行前检查所选服务和发送范围。
+只运行可信的项目、工具和命令。Git 副本不提供系统级隔离。
+配置和成果在用户数据目录的 arcbolt 文件夹。运行 doctor 可查看位置，用 ARCBOLT_HOME 可另行指定。
+中文指南 https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.zh-CN.md
 `
-await writeFile(join(out, 'START-HERE.txt'), intro)
+await writeFile(join(out, 'START-HERE.txt'), '\uFEFF' + intro.replace(/\r?\n/g, '\r\n'))
 console.log('Built', out, 'with', packages.size, 'package notices')

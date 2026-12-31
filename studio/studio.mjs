@@ -61,6 +61,7 @@ import {
 import { deliver, download, markdown, makeDelivery } from './delivery.mjs'
 import {
   result,
+  pendingTasks,
   evidence,
   sourceDialog,
   viewEditor,
@@ -163,6 +164,7 @@ async function refresh(redraw = true) {
   loadMethods(s)
   if (s.page === 'new' || s.page === 'report' || !redraw) paintNav()
   else if (!(s.page === 'library' && document.activeElement.name === 'filter-work')) draw(true)
+  if ($('pending-flows')) $('pending-flows').innerHTML = pendingTasks(s)
   await refreshFlow(s)
 }
 async function save() {
@@ -261,13 +263,23 @@ function composeHint() {
   if (!$('input-hint')) return
   const has = s.sources.length > 0
   $('chips').innerHTML = chips(s.sources)
+  const typed = s.prompt.trim()
+  $('pin-paste').hidden = !typed
+  $('prompt').placeholder = has
+    ? t('What should the result show? Add an optional instruction…', '希望得到什么结果？可以补充要求…')
+    : local
+      ? t(
+          'Drop a sheet, paste notes, or tell AI what to draft…',
+          '拖入表格、粘贴原文，或告诉 AI 具体要写什么…',
+        )
+      : t('Drop files or paste source text here…', '拖入文件或粘贴原文…')
   $('input-hint').textContent = has
     ? t(
         'Local rules · check the suggested fields before sharing',
         '本地规则整理 · 交付前请核对建议的列与口径',
       )
     : s.prompt.trim()
-      ? local && s.kind === 'auto'
+      ? local && s.kind === 'auto' && typed.length <= 4000
         ? t(
             'Organize treats text as material. Ask AI uses it as a request.',
             '本机整理将文字当作原文，交给 AI 则按需求起草。',
@@ -275,7 +287,18 @@ function composeHint() {
         : t('Pasted text becomes source material.', '粘贴内容作为原始材料。')
       : t('Excel, CSV, PDF, Word, PowerPoint and text', '支持 Excel、CSV、PDF、Word、PPT 和文本')
 }
+let reading = false
 async function addFiles(files, toReport = false) {
+  requireThat(!reading, t('Finish reading the current files first.', '请稍等，正在读取上一批文件。'))
+  reading = true
+  try {
+    await parseFiles(files, toReport)
+  } finally {
+    reading = false
+    if ($('pending')) $('pending').textContent = ''
+  }
+}
+async function parseFiles(files, toReport = false) {
   if (!files?.length) return
   const host = toReport ? s.report : s
   const startSources = host.sources
@@ -303,7 +326,8 @@ async function addFiles(files, toReport = false) {
       searchMaterials(s, next[0].id)
     }
   } else {
-    s.sources = [...startSources, ...next]
+    allowSources([...s.sources, ...next])
+    s.sources = [...s.sources, ...next]
     composeHint()
   }
   if (errors.length)
@@ -313,15 +337,33 @@ async function addFiles(files, toReport = false) {
       btn('close', 'Check', t('OK', '知道了'), { c: 'primary' }),
     )
 }
-async function start(useAI = false) {
+async function start(useAI = false, intent = '') {
   if (s.page !== 'new') return
+  requireThat(!reading, t('Files are still loading.', '请等材料读取完成。'))
   const txt = s.prompt.trim()
   requireThat(
     s.sources.length || txt,
     t('Add a file or paste some source text.', '请添加文件或粘贴原始材料。'),
   )
   const kind = s.kind === 'text' ? 'brief' : s.kind
-  const promptOnly = useAI && !s.sources.length && s.kind === 'auto' && txt.length <= 4000
+  const couldBeRequest = useAI && !s.sources.length && s.kind === 'auto' && txt.length <= 4000
+  if (couldBeRequest && !intent && (/\n|\t/.test(txt) || txt.length > 400)) {
+    dialog(
+      t('How should AI use this text?', '这段文字要怎么用？'),
+      '<p class="pre">' +
+        esc(cut(txt, 230)) +
+        '</p><p class="muted">' +
+        t(
+          'Use pasted notes or a table as a source. Choose a request when the text describes what you want written. Review before sending.',
+          '粘贴的纪要或表格适合作为材料。若文字说明了想写什么，可按需求起草。发送前还能预览。',
+        ) +
+        '</p>',
+      btn('use-request', 'Sparkles', t('Use as instructions', '按需求起草')) +
+        btn('use-source', 'Paperclip', t('Use as source', '作为原文分析'), { c: 'primary' }),
+    )
+    return
+  }
+  const promptOnly = couldBeRequest && intent !== 'source'
   const materials = s.sources.length ? s.sources : promptOnly ? [] : [pasted(txt, undefined, s.kind)]
   const goal = s.sources.length || promptOnly ? txt : ''
   requireThat(
@@ -492,6 +534,15 @@ const actions = {
   },
   start: () => start(false),
   'start-ai': () => start(true),
+  'use-source': () => start(true, 'source'),
+  'use-request': () => start(true, 'request'),
+  'pin-paste': () => {
+    const src = pasted(s.prompt, undefined, s.kind)
+    s.sources = allowSources([...s.sources, src])
+    s.prompt = $('prompt').value = ''
+    composeHint()
+    $('prompt').focus()
+  },
   undo: () => step(true),
   redo: () => step(false),
   export: () => exportsPanel(s),
@@ -807,7 +858,7 @@ function busy(node, on) {
   else node.removeAttribute('aria-busy')
 }
 document.addEventListener('click', async (event) => {
-  const b = event.target.closest('button[data-do]')
+  const b = event.target.closest('button[data-do], .trend-point')
   if (!b || b.disabled || b.hasAttribute('aria-busy')) return
   const key = b.dataset.do
   if (!actions[key]) return
@@ -894,8 +945,36 @@ document.addEventListener('change', async (event) => {
     if (n.type === 'file') n.value = ''
   }
 })
+function inspectPoint(event) {
+  const p = event.target.closest('.trend-point')
+  if (!p || p.classList.contains('picked')) return
+  const box = p.closest('.trend')
+  const prior = box.querySelector('.picked')
+  prior.classList.remove('picked')
+  prior.setAttribute('tabindex', '-1')
+  p.classList.add('picked')
+  p.setAttribute('tabindex', '0')
+  box.querySelector('figcaption strong').textContent = p.getAttribute('aria-label')
+}
+stage.addEventListener('pointerover', inspectPoint)
+stage.addEventListener('focusin', inspectPoint)
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || e.keyCode === 229) return
+  if (e.target.matches?.('.trend-point')) {
+    const point = e.target
+    const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+    if (step) {
+      e.preventDefault()
+      const items = point.parentNode.querySelectorAll('.trend-point')
+      items[(Number(point.dataset.index) + step + items.length) % items.length].focus()
+      return
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      point.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      return
+    }
+  }
   const mod = e.metaKey || e.ctrlKey
   if (e.key === 'Escape' && !dlg.open) shell.classList.remove('open')
   if (!dlg.open && mod && e.key.toLowerCase() === 'k') {
