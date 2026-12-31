@@ -2,9 +2,24 @@
 // Unreported, skipped and ambiguous names must never count as passing.
 function observed(output) {
   const names = new Map()
+  // Node reports a separate outcome for the parent group. It has no test of
+  // its own. TAP uses the same marker for leaves, so look for nested children.
+  const groups = new Set()
+  const parents = []
   for (const raw of output.split('\n')) {
     const line = raw.trim()
     if (!line || line.length > 480 || /#\s*(?:skip|todo)\b/i.test(line)) continue
+    if (line.startsWith('▶ ')) {
+      groups.add(line.slice(2).trim())
+      continue
+    }
+    if (line.startsWith('# Subtest: ')) {
+      const indent = raw.length - raw.trimStart().length
+      while (parents.length && parents.at(-1).indent >= indent) parents.pop()
+      if (parents.length) groups.add(parents.at(-1).name)
+      parents.push({ indent, name: line.slice(11).trim() })
+      continue
+    }
     const spec = /^([✔✖✓✗])\s+(.+?)\s+\([\d.]+\s*(?:ms|s|µs)\)$/.exec(line)
     const tap = /^(not ok|ok)\s+\d+\s+-\s+(.+)$/.exec(line)
     const pytest = /^(\S+\.py::.+?)\s+(PASSED|FAILED)(?:\s+\[\s*\d+%\])?$/.exec(line)
@@ -15,6 +30,7 @@ function observed(output) {
     const value = passed ? 'pass' : 'fail'
     names.set(name, names.has(name) && names.get(name) !== value ? 'ambiguous' : value)
   }
+  for (const group of groups) names.delete(group)
   return names
 }
 

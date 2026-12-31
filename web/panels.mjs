@@ -363,6 +363,19 @@ export function task(s, r) {
   for (const e of events.slice(-12)) {
     const msg = e.type === 'message'
     let text = e.text
+    const scrollable = ['retry', 'error', 'handoff'].includes(e.type)
+    if (e.type === 'retry' && r.reproduce) {
+      const check = r.checks.findLast((c) => c.kind === 'check' && c.round === e.round && c.code)
+      const diff = check?.comparison
+      if (diff) {
+        const lines = [
+          [t('New failure', '本轮新增失败'), diff.regressed],
+          [t('Still failing', '仍未修复'), diff.unresolved],
+          [t('Now passing', '已恢复通过'), diff.recovered],
+        ].flatMap(([label, cases]) => cases.slice(0, 2).map((name) => label + ' · ' + name))
+        if (lines.length) text = lines.join('\n') + '\n' + t('See Checks for the log.', '日志见「验收」。')
+      }
+    }
     if (r.sample && e.type === 'retry')
       text =
         r.sample.id === 'sample-a'
@@ -376,7 +389,7 @@ export function task(s, r) {
     sections.push(`<article class="entry ${msg ? 'reply' : e.type}">
       <div class="entry-head">${icon(msg ? 'bot' : e.type === 'user' ? 'user-round' : e.type === 'retry' ? 'refresh-cw' : 'activity', 16)}
         <strong>${esc(meta)}</strong><time>${clock(e.at)}</time></div>
-      <div class="message">${msg ? answerText(text) : esc(text)}</div></article>`)
+      <div class="message"${scrollable ? ' tabindex="0"' : ''}>${msg ? answerText(text) : esc(text)}</div></article>`)
   }
   const progress = r.events.at(-1)
   const latest =
