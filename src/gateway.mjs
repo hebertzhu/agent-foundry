@@ -131,6 +131,15 @@ export function workspaceTools(cwd, readOnly, focus = []) {
 }
 
 // Pi owns the tool loop, validation, sequencing and streaming protocol.
+function catalogue(p) {
+  if (p.url === hubURL) return hubModel(p.model)
+  if (p.url === deepURL && (!p.protocol || p.protocol === 'chat')) return deepModel(p.model)
+  return {}
+}
+export function outputLimit(p, info = catalogue(p)) {
+  return Math.min(32768, p.output || 8192, info.maxTokens || 32768)
+}
+
 export async function firstRequest(cwd, prompt, focus = [], readOnly = false) {
   let source = ''
   for (const path of focus) {
@@ -170,6 +179,7 @@ export async function runGateway({
   signal.throwIfAborted()
   const request = reviewedRequest || (await firstRequest(cwd, prompt, focus, readOnly))
   const key = accessKey(p) || 'arcbolt'
+  const info = catalogue(p)
   const model = {
     id: p.model,
     name: p.model,
@@ -184,13 +194,13 @@ export async function runGateway({
     reasoning: false,
     input: ['text'],
     contextWindow: 64000,
-    maxTokens: 8192,
+    maxTokens: 32768,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    ...(p.url === hubURL ? hubModel(p.model) : {}),
+
     compat: { supportsStore: false, supportsDeveloperRole: false, maxTokensField: 'max_tokens' },
-    ...(p.url === deepURL && (!p.protocol || p.protocol === 'chat') ? deepModel(p.model) : {}),
+    ...info,
   }
-  model.maxTokens = Math.min(p.output || 8192, model.maxTokens)
+  model.maxTokens = outputLimit(p, info)
   const turnLimit = p.turns || 32
   let turns = 0,
     failure,

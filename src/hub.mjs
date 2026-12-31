@@ -12,7 +12,7 @@ registry.setProvider(deepseek)
 export function deepModel(id) {
   const known = registry.getModel('deepseek', id)
   ensure(known, 'Unsupported DeepSeek model. Refresh the model list.')
-  return { ...known, maxTokens: 8192 }
+  return { ...known, maxTokens: known.maxTokens || 8192 }
 }
 let loadedAt = 0
 let models = []
@@ -52,6 +52,6 @@ export function hubModel(id) {
     provider: provider.id,
     reasoning: known?.reasoning || false,
     contextWindow: route?.context || known?.contextWindow || 32768,
-    maxTokens: Math.min(8192, route?.maxOutput || known?.maxTokens || 4096),
+    maxTokens: route?.maxOutput || known?.maxTokens || 4096,
   }
 }

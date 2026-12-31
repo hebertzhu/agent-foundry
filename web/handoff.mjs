@@ -60,7 +60,7 @@ export function inclusions(p, r, opts) {
 function renderPreview(plan) {
   const { routes, request, rounds, verify, minutes, focus } = plan
   return `<section class="send-preview" tabindex="-1"><h3>${t('Before you send', '发送前核对')}</h3>
- ${routes.map((r, i) => `<div class="brief-route"><span>${t(i ? 'If it fails' : 'First', i ? '失败后接力' : '本次接手')}</span><div><b>${esc(r.name)}</b> · ${esc(r.model || r.kind)}<small>${esc(r.url || t('Local agent · its own model settings apply', '本机代理 · 使用该工具自己的连接设置'))}</small></div></div>`).join('')}
+ ${routes.map((r, i) => `<div class="brief-route"><span>${t(i ? 'If it fails' : 'First', i ? '失败后接力' : '本次接手')}</span><div><b>${esc(r.name)}</b> · ${esc(r.model || r.kind)}${r.output ? ' · ' + t('output limit ', '输出上限 ') + r.output.toLocaleString() + ' tokens' : ''}<small>${esc(r.url || t('Local agent · its own model settings apply', '本机代理 · 使用该工具自己的连接设置'))}</small></div></div>`).join('')}
  <p>${focus.length ? t('Edit scope · ', '限定修改 · ') + esc(focus.join(', ')) : t('Working copy · project scope', '当前副本 · 未限定修改文件')}<br>
  ${t('Up to ', '最多 ')}${rounds}${t(' rounds · ', ' 轮 · 每步 ')}${minutes}${t(' min per step', ' 分钟')}</p>
  <p class="notice">${routes[0].kind === 'gateway' ? (focus.length ? t('The selected files are included in full, even when you quote a shorter excerpt.', '限定文件会附带全文，包括只摘录了几行的文件。') : t('The initial message has a file list. Tools may request file contents later.', '首条包含部分文件目录。后续工具可以请求副本中的文件内容。')) : t('The local tool receives this instruction and can read the working copy.', '本机工具会收到下方指令，也能读取副本。')}

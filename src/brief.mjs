@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { formatDiffExcerpt } from './excerpt.mjs'
-import { firstRequest } from './gateway.mjs'
+import { firstRequest, outputLimit } from './gateway.mjs'
 import { snapshot } from './git.mjs'
 import { clean, ensure, field, integer } from './process.mjs'
 import { lineNotes } from './review.mjs'
@@ -126,7 +126,14 @@ async function selection(w, run, data, patch) {
 
 function target(profile) {
   const { kind, protocol, model, url } = receipt(profile)
-  return { name: profile.name, kind, model, url, protocol }
+  return {
+    name: profile.name,
+    kind,
+    model,
+    url,
+    protocol,
+    output: kind === 'gateway' ? outputLimit(profile) : null,
+  }
 }
 
 export async function planHandoff(w, run, data, desired, agent, backup) {
