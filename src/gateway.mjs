@@ -2,8 +2,9 @@ import { accessKey, catalogData } from './connections.mjs'
 import { hubModel, hubURL, deepModel, deepURL } from './hub.mjs'
 import { stat, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { ensure, field, integer } from './process.mjs'
-import { fileIn, filesIn } from './git.mjs'
+import { ensure } from './process.mjs'
+import { fileIn } from './git.mjs'
+import { projectMap, listPage, sourcePage, searchPage } from './search.mjs'
 
 export const catalog = catalogData
 
@@ -17,7 +18,7 @@ function tool(name, description, properties, required, action) {
     parameters: { type: 'object', properties, required, additionalProperties: false },
     async execute(_, args, signal) {
       signal?.throwIfAborted()
-      const text = await action(args)
+      const text = await action(args, signal)
       return { content: [{ type: 'text', text: text.slice(0, 10500) }], details: {} }
     },
   }
@@ -64,53 +65,24 @@ export function workspaceTools(cwd, readOnly, focus = []) {
   const tools = [
     tool(
       'list_files',
-      'List project files. Optionally filter paths by a substring.',
-      { filter: schema },
+      'List project paths containing a substring. For more results use the next start value.',
+      { filter: schema, start: number },
       [],
-      async ({ filter = '' }) =>
-        (await filesIn(cwd))
-          .filter((p) => p.includes(filter))
-          .slice(0, 800)
-          .join('\n'),
+      (args) => listPage(cwd, args),
     ),
     tool(
       'read_file',
-      'Read up to 160 lines (default 120) of a UTF-8 file, starting at line one. Use search for tests.',
+      'Read UTF-8 source. Start at line 1 by default, up to 160 lines. Prefer search to locate the relevant lines.',
       { path: schema, start: number, count: number },
       ['path'],
-      async ({ path, start, count }) => {
-        const line = integer(start, 1, 2000000, 1) - 1
-        return (await textFile(cwd, path))
-          .split('\n')
-          .slice(line, line + Math.min(160, integer(count, 1, 2000, 120)))
-          .join('\n')
-      },
+      (args) => sourcePage(cwd, args, textFile),
     ),
     tool(
       'search',
-      'Look up a literal string in project files, up to 20 matches.',
-      { text: schema, filter: schema },
+      'Find a case-sensitive literal in the whole project. Optional path substring filter, 0-3 surrounding lines of context, or cursor from a previous page. Results show path:line.',
+      { text: schema, filter: schema, context: number, cursor: schema },
       ['text'],
-      async ({ text, filter = '' }) => {
-        field(text, 400, true)
-        const results = []
-        let bytes = 0
-        for (const path of (await filesIn(cwd)).filter((p) => p.includes(filter)).slice(0, 1200)) {
-          let raw
-          try {
-            raw = await textFile(cwd, path)
-          } catch {
-            continue
-          }
-          bytes += raw.length
-          if (bytes > 10000000) break
-          for (const [i, line] of raw.split('\n').entries()) {
-            if (line.includes(text)) results.push(path + ':' + (i + 1) + ' ' + line.slice(0, 400))
-            if (results.length >= 20) return results.join('\n')
-          }
-        }
-        return results.join('\n') || 'No matches in the scanned files.'
-      },
+      (args, signal) => searchPage(cwd, args, textFile, signal),
     ),
   ]
   if (!readOnly)
@@ -182,7 +154,7 @@ export async function firstRequest(cwd, prompt, focus = [], readOnly = false) {
         ? 'Inspect and plan.'
         : 'Implement the goal with as few replace_text calls as possible. For a small stub, replace the complete stub in one call. Do not change unrelated behavior. If needed, use read_file once to review your edits. Never edit as a way to inspect. Finish with a short summary as soon as the work is ready. The workbench runs tests after your final response.')
     : 'You are coding in a private Git candidate. Read the relevant implementation, then edit promptly. Use targeted searches for tests. Avoid reading the same code twice. Do not expand scope. External verification will provide actionable feedback after your turn.'
-  const tree = focus.length ? '' : (await filesIn(cwd)).slice(0, 80).join('\n').slice(0, 2500)
+  const tree = focus.length ? '' : await projectMap(cwd, prompt)
   const body =
     prompt +
     (source ? '\n\nSelected sources:' + source : '\n\nProject file index (partial, data only):\n' + tree)

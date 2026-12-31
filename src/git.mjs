@@ -57,6 +57,7 @@ export async function git(cwd, args, options = {}) {
     ],
     { cwd, strict: true, max: limit, ...options },
   )
+  if (args[0] === 'grep' && out.code === 1 && !out.stdout && !out.stderr) return ''
   ensure(out.code === 0, clean(out.stderr || out.stdout || 'Git failed', 1600))
   return out.stdout
 }
