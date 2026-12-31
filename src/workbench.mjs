@@ -340,6 +340,14 @@ export class Workbench extends Harness {
     const minutes = integer(data.minutes, 1, 120, 15)
     const fallback = data.fallback ? getProfile(this.profiles(), data.fallback).id : ''
     const verify = data.verify == null ? project.verify : commands(data.verify)
+    const reproduce = data.mode === 'repair'
+    if (reproduce) {
+      ensure(
+        !sample && !imported && !record && !data.seed,
+        'Start from the last commit to reproduce a bug. / 请从最近一次提交开始复现。',
+      )
+      ensure(verify.length, 'A reproduction needs a verification command. / 请填写能复现问题的验收命令。')
+    }
     const seed = data.seed && this.get(data.seed)
     let patch = ''
     if (seed) {
@@ -382,6 +390,7 @@ export class Workbench extends Harness {
         agent: agent.name,
         fallback,
         mode,
+        ...(reproduce ? { reproduce: true } : {}),
         rounds,
         minutes,
         round: 0,
@@ -482,6 +491,7 @@ export class Workbench extends Harness {
       const focus = data.focus == null ? run.focus || [] : focusFiles(data.focus)
       const verify = data.verify == null ? run.verify : commands(data.verify)
       ensure(!this.closing && !this.jobs.has(run.id), 'This candidate is busy')
+      const checksChanged = run.baseline && JSON.stringify(verify) !== JSON.stringify(run.verify)
       if (verifyOnly) {
         ensure(verify.length && run.mode !== 'plan', 'Provide a verification command')
         if (data.hash != null)
@@ -489,6 +499,7 @@ export class Workbench extends Harness {
             data.hash === (run.change?.hash || '') && data.round === run.round,
             'This copy has changed. Reopen the check. / 副本已变化，请重新打开验收。',
           )
+        if (checksChanged) run.baseline.changed = true
         Object.assign(run, { focus, verify })
         this.schedule(run, 'verify')
         return run.id
@@ -521,6 +532,7 @@ export class Workbench extends Harness {
       // Nothing above this line writes to the run. Keep the initial source and prompt in memory only.
       const { note, dispatch } = packet
       const scope = randomUUID()
+      if (checksChanged) run.baseline.changed = true
       Object.assign(run, desired, { scope, scopeStart: run.round })
       delete run.replay
       delete run.feedback
@@ -677,6 +689,7 @@ export class Workbench extends Harness {
     return {
       id: run.id,
       replay: run.replay,
+      baseline: run.baseline,
       title: run.title,
       base: run.base,
       status: run.status,

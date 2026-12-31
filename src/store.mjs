@@ -132,6 +132,7 @@ export class Store {
             (!run.change || Array.isArray(run.change.files)),
           'Invalid run',
         )
+        if (run.baseline?.status === 'checking') run.baseline.status = 'interrupted'
         this.brief(run)
       } catch {
         this.badRuns++

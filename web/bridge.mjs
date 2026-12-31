@@ -1,3 +1,4 @@
+import { baselineNote } from './panels.mjs'
 import { el, t, toast, names, action, esc, active } from './ui.mjs'
 
 export function pendingGoal(s) {
@@ -51,9 +52,12 @@ export function reportChecks(r) {
       : r.agent
   const result = t('Task status', '任务状态') + ' · ' + names[r.status]
   const files = t('Changed files', '变更文件数') + ' · ' + (r.change?.files.length ?? 0)
-  const check = checked
-    ? t('Checks passed for this exact patch.', '该版本补丁已通过所选验收。')
-    : t('No passing checks for this patch.', '当前补丁没有通过验收的记录。')
+  const check =
+    r.baseline && !r.round
+      ? ''
+      : checked
+        ? t('Checks passed for this exact patch.', '该版本补丁已通过所选验收。')
+        : t('No passing checks for this patch.', '当前补丁没有通过验收的记录。')
   const attempts = r.history.filter((h) => h.agent !== 'Check')
   const lastHandoff = attempts.findLast((h) => h.handoff)?.handoff
   const recovery = lastHandoff
@@ -64,15 +68,23 @@ export function reportChecks(r) {
   const counts = recent
     ? t('Tests passed', '测试通过') + ' · ' + recent.passed + '/' + (recent.passed + recent.failed)
     : ''
-  const body = [r.title, result + ' · ' + label, check, counts, files, recovery].filter(Boolean).join('\n')
+  const body = [r.title, result + ' · ' + label, baselineNote(r), check, counts, files, recovery]
+    .filter(Boolean)
+    .join('\n')
   const details = r.checks
-    .filter((c) => c.kind === 'check')
+    .filter((c) => c.kind === 'check' || c.kind === 'baseline')
     .map((c) => {
       const a = c.counts
       const counts = a
         ? `${a.passed} ${t('passed', '通过')} · ${a.failed} ${t('failed', '失败')} · ${a.skipped || 0} ${t('skipped', '跳过')}`
         : ''
-      return [t('Round ', '轮次 ') + c.round, 'exit ' + c.code, counts].filter(Boolean).join(' · ')
+      return [
+        c.kind === 'baseline' ? t('Original', '原版') : t('Round ', '轮次 ') + c.round,
+        'exit ' + c.code,
+        counts,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     })
   const source = [
     body,

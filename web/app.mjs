@@ -135,7 +135,13 @@ function restoreDraft(id) {
   const boxes = [...form.querySelectorAll('input[name=profiles]')]
   for (const box of boxes) box.checked = !box.disabled && saved.profiles.includes(box.value)
   form.querySelector('details.config').open = !!saved.limits
-  el('build-options').hidden = form.elements.mode.value === 'plan'
+  showBuildMode(form)
+}
+function showBuildMode(form) {
+  const mode = form.elements.mode.value
+  el('build-options').hidden = mode === 'plan'
+  el('repair-notice').hidden = mode !== 'repair'
+  form.elements.verify.required = mode === 'repair'
 }
 function clearDraft(id) {
   delete s.drafts[id]
@@ -1001,7 +1007,7 @@ document.addEventListener('change', (e) => {
   const node = e.target
   if (node.name === 'tree' && node.form?._intake) treeChanged(node)
   if (node.name === 'project') openDraft(node.value).catch(showError)
-  if (node.name === 'mode') el('build-options').hidden = node.value === 'plan'
+  if (node.name === 'mode' && node.form?.dataset.form === 'start') showBuildMode(node.form)
   if (node.name === 'kind') presetChanged()
   if (node.name !== 'project') stashDraft(node.form)
 })

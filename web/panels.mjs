@@ -261,20 +261,35 @@ function verdict(s, r) {
         '改动超出了允许的文件范围。请先处理这些改动。',
       )
   }
+  if (!r.round && r.baseline?.status === 'passed' && r.status === 'unchanged')
+    message = t(
+      'All checks already passed on the original. No agent ran. Refine the failing case before retrying.',
+      '原版就通过了全部验收，未调用代理。请补充能复现问题的用例再试。',
+    )
+  if (!r.round && r.baseline?.status === 'error')
+    message = t(
+      'Could not check the original. Inspect setup and test output. No agent ran.',
+      '未能验收原版，未调用代理。请检查准备步骤和验收输出。',
+    )
   const switched = r.history.findLast((h) => h.handoff)?.handoff
   const earlier =
     latest?.counts &&
     latest.command &&
     r.checks.find(
       (c) =>
-        c.kind === 'check' &&
+        (c.kind === 'check' || (c.kind === 'baseline' && !r.baseline?.changed)) &&
         c.command === latest.command &&
         c.counts &&
         c.round < latest.round &&
         c.code !== 0,
     )
   const retry = earlier
-    ? t('Round ' + earlier.round, '第 ' + earlier.round + ' 轮') + ' · ' + totals(earlier.counts) + ' → '
+    ? (earlier.kind === 'baseline'
+        ? t('Original', '原版')
+        : t('Round ' + earlier.round, '第 ' + earlier.round + ' 轮')) +
+      ' · ' +
+      totals(earlier.counts) +
+      ' → '
     : ''
   const summary = latest?.counts
     ? totals(latest.counts)
@@ -504,6 +519,7 @@ const eventLabels = {
   message: t('Reply', '回复'),
   tool: t('Tool', '工具'),
   edit: t('Edit', '修改'),
+  baseline: t('Original check', '原版验收'),
   check: t('Check', '验收'),
   setup: t('Setup', '准备'),
   passed: t('Pass', '通过'),
@@ -520,6 +536,31 @@ const eventLabels = {
   stop: t('Stop', '停止'),
   warning: t('Notice', '提示'),
 }
+export function baselineNote(r) {
+  const b = r.baseline
+  if (!b) return ''
+  const message =
+    {
+      checking: t('Checking the original…', '正在验收原版…'),
+      passed: t(
+        'All original checks passed. The initial agent call was skipped.',
+        '原版验收全部通过，已跳过首次代理调用。',
+      ),
+      failed: t(
+        'Original failed check ' + b.checked + ' of ' + b.total + ' (exit ' + b.code + ').',
+        '原版第 ' + b.checked + ' / ' + b.total + ' 条验收失败，退出码 ' + b.code + '。',
+      ),
+      error: t('Could not verify the original.', '未能验收原版。'),
+      interrupted: t('Original check interrupted.', '原版验收中断。'),
+      stopped: t('Original check stopped.', '原版验收已停止。'),
+    }[b.status] || ''
+  return (
+    message +
+    (b.changed
+      ? t(' Commands changed later. Compare the runs separately.', ' 后来调整过验收命令，请分别查看。')
+      : '')
+  )
+}
 function checks(r) {
   const entries = [...r.checks].reverse()
   const checkpoint = r.history.filter((h) => h.hash && !h.hash.startsWith('e3b0c44298fc1c149afbf4c8996fb924'))
@@ -535,6 +576,7 @@ function checks(r) {
           : ''
       }
     </div>
+    ${r.baseline ? `<p class="notice">${esc(baselineNote(r))}</p>` : ''}
     <div class="review-title">${t('Verification', '验收记录')}${!active(r.status) && r.mode !== 'plan' && !r.appliedHash ? small('check', 'play', t('Run checks', '运行验收')) : ''}</div>
     ${
       entries.length
@@ -543,7 +585,7 @@ function checks(r) {
               const sample = r.sample && v.kind === 'check'
               const lines = sample ? v.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL)/.test(l)) : []
               return `<details class="check-record" id="check-${r.id}-${entries.length - i}" ${i === 0 ? 'open' : ''}>
-        <summary>${stateIcon(v.code ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
+        <summary>${stateIcon(v.code ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : v.kind === 'baseline' ? t('Original', '原版验收') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
         ${sample ? lines.map((l, j) => `<div class="case">${stateIcon(l.startsWith('PASS') ? 'passed' : 'failed')}${esc([t('First fan gets the ticket', '队首观众拿到票'), t('No duplicate entries', '每人只能排一次'), t('Empty line releases the seat', '无人候补时释放座位')][j])}</div>`).join('') : `<pre tabindex="0">${esc(v.output || 'exit ' + v.code)}</pre>`}
       </details>`
             })

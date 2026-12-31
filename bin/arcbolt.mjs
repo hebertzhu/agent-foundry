@@ -23,7 +23,7 @@ const help = `Arcbolt ${manifest.version}
     may incur charges). Neither run uses your files. --effort is for DeepSeek Chat.
   arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx|indent-string|decamelize> [--json]
   arcbolt run --project <folder> --goal "..." --check "node --test"
-              [--agent codex,pi] [--fallback <profile>] [--plan]
+              [--agent codex,pi] [--fallback <profile>] [--plan | --reproduce]
               [--rounds 2] [--minutes 15] [--json]
   arcbolt list
   arcbolt patch --id <run>
@@ -31,6 +31,8 @@ const help = `Arcbolt ${manifest.version}
 
 Run on trusted Git projects. Only committed files are checked out.
 The optional --check argument runs a local process inside the candidate.
+--reproduce checks the original first. Success skips the agent. On failure
+the agent receives a bounded excerpt from the failing command's output.
 Use the UI to apply a verified patch. Set ARCBOLT_HOME to move run data.`
 
 function openBrowser(url) {
@@ -99,7 +101,14 @@ async function waitForRuns(w, runs, json) {
     )
   else
     for (const r of runs) {
-      console.log([r.id, r.status, r.answer, r.error].filter(Boolean).join('\n'))
+      const baseline = r.baseline?.status
+      const evidence =
+        baseline === 'passed'
+          ? 'Original passed. No agent called.'
+          : baseline === 'failed'
+            ? 'Original failed check ' + r.baseline.checked + '.'
+            : ''
+      console.log([r.id, r.status, evidence, r.answer, r.error].filter(Boolean).join('\n'))
     }
   if (!runs.some((r) => ['passed', 'planned'].includes(r.status) || (r.status === 'unchanged' && r.verified)))
     process.exitCode = 1
@@ -154,6 +163,7 @@ async function main() {
       'no-open': { type: 'boolean' },
       json: { type: 'boolean' },
       plan: { type: 'boolean' },
+      reproduce: { type: 'boolean' },
       ...Object.fromEntries(
         [
           'project',
@@ -195,6 +205,7 @@ async function main() {
       )
       return await trial(w, v)
     }
+    ensure(!v.reproduce || (command === 'run' && !v.plan), 'Use --reproduce only with run, without --plan.')
     const p = v.project ? await w.project({ root: resolve(v.project) }) : null
     switch (command) {
       case 'open':
@@ -252,7 +263,7 @@ async function main() {
           minutes: v.minutes,
           verify: v.check,
           fallback: v.fallback,
-          mode: v.plan ? 'plan' : 'build',
+          mode: v.plan ? 'plan' : v.reproduce ? 'repair' : 'build',
         })
         await waitForRuns(w, runs, v.json)
         break

@@ -98,6 +98,7 @@ export function compose(s) {
             'mode',
             [
               ['build', t('Implement & verify', '执行并验收')],
+              ...(seed ? [] : [['repair', t('Reproduce before fixing', '先复现再修复')]]),
               ['plan', t('Plan first', '先制定计划')],
             ],
             'build',
@@ -126,6 +127,7 @@ export function compose(s) {
       <p class="note">${usable.length ? t('Choose up to four profiles. Each runs in a separate copy.', '最多同时选择四个配置，每个方案独立执行。') : t('Configure a gateway or install an agent CLI, then relaunch.', '请配置网关，或安装代理命令行后重新启动。')}</p>
       ${projectNotes(p)}
       <div id="build-options">
+      <p id="repair-notice" class="notice" hidden>${t('Run checks on the original commit in each copy. If all pass, no agent runs. Otherwise send a short failure excerpt to the agent and check again after the fix. Use trusted commands with no secrets in their output.', '先在各副本验收原版。全部通过就不调用代理。失败时将部分出错信息交给代理，修复后再验收。仅运行可信命令，确保输出不含敏感信息。')}</p>
       ${check(p.verify.join('\n'), true)}
       <details class="config"><summary>${t('Retry policy & limits', '重试与限制')}${icon('chevron-down', 14)}</summary>
         <div class="row">

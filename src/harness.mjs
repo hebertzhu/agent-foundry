@@ -142,7 +142,7 @@ export class Harness extends Store {
       output,
       round: run.round,
     }
-    if (kind === 'check') {
+    if (kind === 'check' || kind === 'baseline') {
       const marker = result.stdout.match(/(?:^|\n)ARCBOLT_CHECKS (\{[^\n]{1,220}\})\s*$/)
       if (marker) {
         // This optional summary is never a substitute for a passing command.
@@ -203,6 +203,58 @@ export class Harness extends Store {
         )
       run.prepared = true
       this.persist(run)
+    }
+  }
+
+  // Opt-in on a new fix only. An exit code is evidence about a check,
+  // not a diagnosis. Never forward a passing baseline or the command itself.
+  async reproduce(run, signal) {
+    this.status(run, 'checking')
+    const baseline = (run.baseline = { status: 'checking', checked: 0, total: run.verify.length })
+    try {
+      const current = await this.capture(run)
+      ensure(
+        !current.files.length,
+        'Setup changed files before reproduction. / 准备命令改动了文件，无法按原版复现。',
+      )
+      for (const line of run.verify) {
+        signal.throwIfAborted()
+        const result = await this.command(run, 'baseline', line, signal)
+        baseline.checked++
+        baseline.code = result.code
+        if (result.counts) baseline.counts = result.counts
+        else delete baseline.counts
+        const after = await this.capture(run)
+        signal.throwIfAborted()
+        ensure(
+          after.hash === current.hash,
+          'Reproduction changed files. Inspect the verification command. / 复现命令改动了文件，请检查验收命令。',
+        )
+        ensure(result.code >= 0, 'Reproduction command was interrupted. / 复现命令被中断。')
+        ensure(
+          !run.practice || result.counts?.failed || result.counts?.passed,
+          'No tests reported. Check dependencies. / 未报告测试结果，请检查依赖。',
+        )
+        if (result.code !== 0) {
+          baseline.status = 'failed'
+          this.persist(run)
+          const detail = diagnostic(this, run, result.output.replaceAll(result.command, '[check]'))
+          const excerpt = detail.length > 1800 ? detail.slice(0, 1000) + '\n…\n' + detail.slice(-780) : detail
+          return [
+            'Check ' + baseline.checked + ' failed on the unmodified commit (exit ' + result.code + ').',
+            excerpt,
+          ]
+            .filter(Boolean)
+            .join('\n')
+        }
+      }
+      baseline.status = 'passed'
+      run.verified = current.hash
+      this.event(run, 'notice', 'Original checks passed. No agent was called.')
+      return ''
+    } catch (e) {
+      baseline.status = signal.aborted ? 'stopped' : 'error'
+      throw e
     }
   }
 
@@ -287,7 +339,10 @@ export class Harness extends Store {
       context && 'Recent handoff, oldest first:\n' + context,
       previousDiff && 'Previous attempt (check for incomplete or unrelated edits):\n' + previousDiff,
       files && 'Files already changed:\n' + files,
-      feedback && 'Last attempt failed. Diagnose this evidence and correct the implementation:\n' + evidence,
+      feedback &&
+        (run.baseline?.status === 'failed' && run.round === 1
+          ? 'The original code failed a check before any edits. Diagnose it against the goal. If the problem is environmental or unrelated, report it. Never modify the check. Diagnostic data:\n'
+          : 'Last attempt failed. Diagnose this evidence and correct the implementation:\n') + evidence,
     ]
       .filter(Boolean)
       .join('\n\n')
@@ -354,6 +409,14 @@ export class Harness extends Store {
       }
       let feedback = run.feedback || ''
       delete run.feedback
+      if (run.reproduce && !run.round && !run.baseline && action === 'build' && !dispatch) {
+        feedback = await this.reproduce(run, signal)
+        signal.throwIfAborted()
+        if (!feedback) {
+          state = 'unchanged'
+          return
+        }
+      }
       let rounds = action === 'verify' || run.mode === 'plan' ? 1 : run.rounds
       for (let i = 0; i < rounds; i++) {
         signal.throwIfAborted()
