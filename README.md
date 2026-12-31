@@ -1,67 +1,64 @@
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt — One task. Multiple agents. Keep the patch that passes."></a>
+  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt · A local AI workspace for reports and code"></a>
 </p>
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try it in your browser</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
-  <a href="#quick-start">Run from source</a> &nbsp;·&nbsp;
-  <a href="docs/evidence.md">Inspect the evidence</a>
+  <a href="https://hebertzhu.github.io/arcbolt/app/?lang=en"><strong>Open the app</strong></a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try an example</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><strong>Get Windows x64</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-en.mp4">Watch in 28 seconds</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Handbook</a>
 </p>
 
 # Arcbolt
 
-**A local workbench for coding agents.** Give up to four agents the same task in separate Git copies. Run your checks on each patch, compare the changes side by side, and choose what goes back into your project.
+**A local AI workspace for reports and code.** Turn spreadsheets and notes into editable reports. Click a chart to check the source rows. Give coding agents the same starting revision and compare their changes against the same tests.
 
-If an agent runs out of requests or misses a case, the next one can continue with its files and the failed checks. No need to paste a transcript into a new chat.
+Use your own files in the browser without an account or a key. Run the local app for model collaboration, MCP tools and Git projects.
 
-<details>
-<summary><strong>Try a review on GitHub · Lin returns a ticket. Which patch would you keep?</strong></summary>
+## One store hasn't reported. Who's actually ahead?
 
-![Lin holds seat A12. Mia joined the waitlist twice, followed by Noah.](.github/ticket.svg)
+[Open the weekly sales report.](https://hebertzhu.github.io/arcbolt/#try) East leads with 44,800. Station, a store in the North, has a blank sales figure.
 
-**The rules** · Give the ticket to the first fan in line. Nobody can queue twice. Only release the seat if nobody is waiting. Expand a patch to see what happens.
+1. Enter **18,000** and the regions tie. Change it to **19,800** and North leads with **46,600**.
+2. Click North to see its four stores. Open the report to inspect the original blank and the correction.
+3. Export to Excel, Word or PowerPoint. Keep the calculation as a template for next week.
 
-<details>
-<summary>A · Release the seat and keep the waitlist</summary>
+[![Weekly sales report with regional totals and the missing entry in its source rows](site/assets/report.webp)](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=revenue)
 
-**Failed.** Lin returned the ticket, but seat A12 is empty. Mia was first in line and still has no ticket.
+| Try another task | What you can check |
+| --- | --- |
+| [Turn notes into tasks](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=launch) | Trace each action, owner and deadline to the meeting notes |
+| [Explore 344 penguins](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=nature) | Find two missing weights and calculate the mean for each species |
+| [Compare two interviews](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=interview) | Choose supporting quotes for a short decision brief |
+| [Review a ticket fix](https://hebertzhu.github.io/arcbolt/#tickets) | See how someone could get a second ticket, apply the fix and undo it |
 
-</details>
+The penguins come from [Palmer Station field observations](docs/product/datasets.md). The other examples are fictional. Ticket edits are scripted. [Start with your files →](https://hebertzhu.github.io/arcbolt/app/?lang=en)
 
-<details>
-<summary>B · Give Mia the ticket and remove the first entry</summary>
+## Bring your agents
 
-**Almost.** Mia gets A12, but the waitlist still reads `Mia → Noah`. She could take the next ticket too.
+**Have a second model review the plan.** Assign a writer and reviewer or split a question across several roles. Inspect the destination and material before sending. Pause before combining drafts. In this run on a public Microsoft workbook, two models received a request and column descriptions. Arcbolt computed the amounts locally.
 
-</details>
+[![A two-model planning run on a public financial workbook](site/assets/agent-review.webp)](docs/evidence.md#finance)
 
-<details>
-<summary>Reveal the fix and the check results</summary>
+**Keep the patch that passes.** Up to four candidates start in separate Git copies. Search files, compare changes and leave line notes. When a run stops, another agent can continue with the files and the failed checks. Edits require fresh verification. Apply a reviewed patch to a clean project and undo it while the changed files still match.
 
-**Deduplicate in arrival order before assigning the ticket.** Mia gets A12 and only Noah stays in line. All three checks pass.
+[![Two ticket fixes in the local code workspace, with the checks that separated them](site/assets/desk.webp)](docs/evidence.md#code)
 
-```diff
-- const [next, ...rest] = queue
-+ const [next, ...rest] = new Set(queue)
-```
-
-These are the recorded outcomes of the scripted example. [Inspect the functions and checks](web/tickets.mjs) · [Download the demo to apply and undo](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)
-
-</details>
-</details>
-
-[![Arcbolt local workbench, showing two alternatives for a ticket return and the checks that separated them](site/assets/desk.webp)](https://hebertzhu.github.io/arcbolt/#workspace)
+- **Connect existing tools.** Use Codex, Claude Code, Pi, ACP or an existing Magpie or CC Switch gateway. The report workspace supports Chat Completions, Responses, Messages and manually confirmed MCP calls. [Connection guide](docs/guide.md#models-and-tools)
+- **Move between reports and code.** Turn a requirement into a coding task draft. Bring a summary of the checks back into the report when the change is ready.
 
 ## Quick start
 
-**Try it without installing anything.** Extract the [offline demo](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Try two scripted ticket fixes, check the results and undo. No Git or model key required.
+| Edition | How to start |
+| --- | --- |
+| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Export a handoff before switching devices. |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
+| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip) | Bring Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
 
-**Windows x64** · Install [Git](https://git-scm.com/downloads), extract the [portable build](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. Keep the terminal open while you work.
-
-**From source** · Use Git and Node.js 22.19+ (24 recommended).
+Reporting works without Git. Install [Git](https://git-scm.com/downloads) for code projects. To run from source, use Git and Node.js 22.19+ (24 recommended).
 
 ```sh
 git clone https://github.com/hebertzhu/arcbolt.git
@@ -70,37 +67,17 @@ npm ci --ignore-scripts
 npm start
 ```
 
-1. **Try it offline.** Click **Run a guided example**. Two scripted solutions handle a returned concert ticket. Check why one leaves a fan stranded, apply the fix to the example, then undo it.
-2. **Recheck a real bug.** Open **Public tasks → Recheck** on the first issue. Arcbolt downloads a pinned project and runs the upstream checks locally. No model account needed.
-3. **Use your project.** Add a trusted Git folder. Choose setup and verification commands, select agents and start. One option is an installed, authenticated Codex CLI. [Connect another model →](docs/guide.md#agents)
+## Check the results
 
-## What happens when an agent stops?
-
-On a real [camelcase regression](https://github.com/sindresorhus/camelcase/commit/c02f56b1557506103280d96496b1ff8f96803f8c), the original code changed `用户Id` to `用户id`. We capped DeepSeek Flash at five requests and then **manually** handed the unfinished copy to Codex.
-
-| Version tested | Checks passed | Inspect |
-| --- | ---: | --- |
-| Original commit | 34 / 35 | [Source](https://github.com/sindresorhus/camelcase/tree/6b271bd43045a6c6f71e815bb7bf24f964767c46) |
-| DeepSeek Flash at the cap | 32 / 35 | [Partial patch](records/camelcase/before-handoff.patch) |
-| Codex after handoff | 35 / 35 | [Final patch](records/camelcase/after-handoff.patch) |
-| Codex from scratch | 35 / 35 | [Independent patch](records/camelcase/codex.patch) |
-
-The intermediate patch introduced two additional failures. Seeing those failures is why Arcbolt runs the checks itself. [Replay the handoff](https://hebertzhu.github.io/arcbolt/#evidence) or run `node bin/arcbolt.mjs replay camelcase` with the workbench closed.
-
-Six independent Codex runs on selected public problems produced **486 passing checks and 20 skips** on Windows. Two problems came from SWE-bench Verified. This small, local evaluation does not measure relative model quality or establish a leaderboard score. [Protocols, failures and limits](docs/evidence.md)
-
-## Inside the workbench
-
-| When you want to… | What to do |
+| Public task | Observed result |
 | --- | --- |
-| Work across projects | Keep per-project settings, draft tasks from public GitHub issues, or attach selected project skills. |
-| Compare approaches | Start with a plan or run up to four profiles. Inspect their patches and test output together. |
-| Get unstuck | Queue a follow-up, set a fallback agent, continue the same copy or fork an earlier patch. |
-| Finish by hand | Edit in CodeMirror, run checks again, then export, apply or undo the verified patch. |
-| Choose a provider | Connect Codex, Claude Code, Pi CLI, ACP, DeepSeek or an OpenAI-compatible endpoint. Browse live tool routes on Hugging Face. |
+| [GDPval time study](docs/evidence.md#hours) | 15,918 entries, 44,258.685 hours, five slides with four editable pie charts |
+| [Microsoft financial sample](docs/evidence.md#finance) | After excluding 93 discontinued-product rows, Canada ranked second by profit and Germany third |
+| [Field and survey data](docs/evidence.md#penguins) | Recomputed valid weights, a blank group and the denominator of a coffee vote |
+| [Eight upstream coding tasks](docs/evidence.md#code) | 15 failures on original revisions. One independent Codex fix per task produced 530 passes and 20 skips |
 
-[Agent setup and CLI](docs/guide.md) · [How the design evolved](docs/design.md) · [Releases](https://github.com/hebertzhu/arcbolt/releases) · [Report a problem](https://github.com/hebertzhu/arcbolt/issues)
+[Download example files and results](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-evidence.zip) · [Recalculate](docs/product/datasets.md) · [Replay a patch](docs/evidence.md#recheck-the-patches) · [Failed attempts and recovery](docs/evidence.md#live-model-handoff)
 
-**Trust boundary.** Arcbolt serves its UI on loopback. Agents and check commands can execute code on your machine. Git copies separate changes but do not isolate processes. Remote models can receive your prompt and source code and may charge for usage. Use trusted projects and review every patch. [Details](docs/guide.md#trust-and-data)
+We tested selected problems on Windows x64 and Chrome. No official benchmark score or cross-product ranking is implied. Scanned documents need OCR first. Remote models may receive selected data and charge for requests. External agents and commands run with local permissions. Only use trusted projects. [Trust and data](docs/guide.md#trust-and-data)
 
-MIT · [Third-party notices](licenses/) · [Original v1 skill](https://github.com/hebertzhu/arcbolt/tree/v1.0.0)
+[Design](docs/design.md) · [Releases and checksums](https://github.com/hebertzhu/arcbolt/releases) · [Press kit](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)

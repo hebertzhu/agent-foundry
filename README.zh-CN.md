@@ -1,67 +1,64 @@
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/zh/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt 电弧 · 多个 AI，各做一版。验收通过，再选用。"></a>
+  <a href="https://hebertzhu.github.io/arcbolt/zh/"><img src=".github/cover-zh.jpg" width="100%" alt="Arcbolt 电弧 · 在本机做报告、核对数据、验收代码"></a>
 </p>
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/zh/#try"><strong>在线体验</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-cn.mp4">23 秒短片</a> &nbsp;·&nbsp;
-  <a href="docs/evidence.md">公开实测记录</a>
+  <a href="https://hebertzhu.github.io/arcbolt/app/?lang=zh"><strong>打开网页版</strong></a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/zh/#try"><strong>试做周报</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-cn.mp4">看 28 秒短片</a> &nbsp;·&nbsp;
+  <a href="docs/guide.zh-CN.md">使用指南</a>
 </p>
 
 # Arcbolt 电弧
 
-**把一个编程任务交给多个 AI，各做一版。** Arcbolt 从同一次 Git 提交创建最多四份独立副本，按你指定的标准逐份验收。你可以并排看代码和测试结果，决定把哪一版写回项目。
+**一个可以自己核对结果的 AI 工作台。** 把表格、纪要和文档做成能继续修改的报告，点图查看原始行。需要改代码时，让几个代理分别动手，用同一组测试选出可用的改动。
 
-请求用完了，或者漏修了一处？换个模型接手已有的改动和报错，省去来回复制对话的麻烦。
+网页版打开就能用，处理文件无需账号或密钥。本机版增加了模型协作、工具调用和 Git 项目。
 
-<details>
-<summary><strong>在 GitHub 试一题 · 小林退了票，你会采用哪份代码？</strong></summary>
+## 补上一笔漏报的销售额，第一名会变吗？
 
-![小林持有 A12 的票。小米候补了两次，阿诺排在后面。](.github/ticket-zh.svg)
+[打开门店周报](https://hebertzhu.github.io/arcbolt/zh/#try)。华东以 44,800 元暂居第一，华北的车站店还没交数字。
 
-**规则**　第一位候补拿到票，每人只能排一次，没人候补才把座位放回票池。点开方案看结果。
+1. 填 **18,000**，两个区域打平。改成 **19,800**，华北以 **46,600** 元反超。
+2. 点华北，看是哪四家店贡献了销售额。打开这份周报，原来的空白和补报记录都在。
+3. 点「导出」。拿走可编辑的 Excel、Word 或 PowerPoint，下周换一份表还能复用做法。
 
-<details>
-<summary>A　释放座位，保留原候补名单</summary>
+[![门店周报实机界面，左侧选择成果，中间按区域汇总，右侧可核对原始记录](site/assets/report-zh.webp)](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=revenue)
 
-**没通过。** 小林退了票，A12 却空着。小米明明排第一，还是没拿到票。
+| 还可以直接试 | 你能拿到什么 |
+| --- | --- |
+| [整理一场会议](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=launch) | 对照原话确认待办、负责人和日期 |
+| [分析 344 条企鹅观测](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=nature) | 找到两个缺失值，按物种计算有效体重均值 |
+| [对照两份访谈](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=interview) | 从不同材料选取依据，整理成一份决策简报 |
+| [审阅退票代码](https://hebertzhu.github.io/arcbolt/zh/#tickets) | 看懂重复候补为什么会让同一人再拿一张票，试着采用和撤回修复 |
 
-</details>
+企鹅来自 [Palmer Station 公开观测](docs/product/datasets.md)。其余为虚构练习，退票示例用预设代码。[带自己的文件试用 →](https://hebertzhu.github.io/arcbolt/app/?lang=zh)
 
-<details>
-<summary>B　给排在第一位的小米一张票，删除队首记录</summary>
+## 本机版能多做什么
 
-**还差一步。** 小米已经拿到票，候补名单却是 `小米 → 阿诺`。下一次退票，她还能再领一张。
+**让模型分工，自己决定采用什么。** 选一个模型拟方案，另一个找遗漏，也可以让多位代理分头分析。执行前看清会发到哪里，整合前可暂停审阅。下图的财务分析只把需求、列名和类型发给模型，金额由本机计算。
 
-</details>
+[![微软公开财务表的双模型实测，查看每一步的输入范围与结果](site/assets/agent-review-zh.webp)](docs/evidence.md#finance)
 
-<details>
-<summary>查看修复和验收结果</summary>
+**让代理改代码，保留最后决定权。** 最多四个方案从同一提交开始，各用一个独立 Git 副本。查看差异、搜文件、逐行批注。中途失败可带着文件和失败摘要换模型继续。手动编辑后要重新验收，采用后可有条件撤回。
 
-**先按入队顺序去重，再把票给队首。** 小米拿到 A12，只有阿诺继续候补。三条规则全部通过。
+[![本机代码项目，比较退票示例中两份改动的验收结果](site/assets/desk-zh.webp)](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-code-cn.mp4)
 
-```diff
-- const [next, ...rest] = queue
-+ const [next, ...rest] = new Set(queue)
-```
-
-这是预设示例的结果。[查看实际函数和验收条件](web/tickets.mjs) · [下载演示，亲手采用再撤回](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)
-
-</details>
-</details>
-
-[![本地工作台实拍。两份方案处理同一张退票，右侧显示每轮验收结果](site/assets/desk-zh.webp)](https://hebertzhu.github.io/arcbolt/zh/#workspace)
+- **接入已有工具**　Codex、Claude Code、Pi、ACP，或通过 Magpie、CC Switch 连接现有网关。支持 Chat Completions、Responses、Messages 和手动确认的 MCP 工具。[接入说明](docs/guide.zh-CN.md#模型与工具)
+- **从需求走到验收**　把报告里的要求转为代码任务草稿，完成后把验收摘要带回报告。模型草稿与成品分开保存。
 
 ## 快速开始
 
-**只想体验一下？** [下载离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip)，完整解压后双击 `Arcbolt.html`。用预设代码试一次退票、候补和撤回，无需安装 Git 或配置密钥。
+| 版本 | 打开方式 |
+| --- | --- |
+| [浏览器](https://hebertzhu.github.io/arcbolt/app/?lang=zh) · [离线包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip) | 直接打开，或完整解压后打开 `Arcbolt.html`。换设备前导出交接文件 |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip) | 完整解压后双击 `Start.cmd`，保持终端开启。已含 Node.js |
+| [通用包](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip) | 自备 Node.js 24，在解压目录运行 `node bin/arcbolt.mjs`，无需 npm 安装 |
 
-**Windows x64** · 装好 [Git](https://git-scm.com/downloads)，解压[便携版](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip)，双击 **Start.cmd**。已包含 Node.js，使用时保持终端打开。
-
-**从源码启动** · 需要 Git 和 Node.js 22.19 以上版本，推荐使用 24。
+日常做报告无需 Git。使用代码项目时安装 [Git](https://git-scm.com/downloads)。从源码启动需要 Git 和 Node.js 22.19 以上，推荐 24。
 
 ```sh
 git clone https://github.com/hebertzhu/arcbolt.git
@@ -70,37 +67,17 @@ npm ci --ignore-scripts
 npm start
 ```
 
-1. **先离线试用。** 点击「运行免密钥示例」。有人退了一张演唱会门票，排第一的小米却候补了两次。对比两份预设代码，看看谁拿到票，再试试采用和撤回。
-2. **复验一个真实问题。** 打开「公开实战题」，点第一题的「复验」。工作台联网下载指定版本，在本机重新跑上游检查，无需模型账号。
-3. **用自己的项目。** 添加可信的 Git 目录，设置准备命令和验收命令，选择执行代理。可直接使用已安装并登录的 Codex CLI，也可[接入其他模型](docs/guide.zh-CN.md#代理与模型)。
+## 别只看截图
 
-## 一个模型没修好，下一个能接着做吗？
-
-[camelcase 的这次回归](https://github.com/sindresorhus/camelcase/commit/c02f56b1557506103280d96496b1ff8f96803f8c)会把 `用户Id` 变成 `用户id`。我们给 DeepSeek Flash 设置了五次请求上限。它用完额度后，**手动让 Codex 接手同一份副本**。
-
-| 复验版本 | 通过项数 | 查看代码 |
-| --- | ---: | --- |
-| 原始版本 | 34 / 35 | [原始提交](https://github.com/sindresorhus/camelcase/tree/6b271bd43045a6c6f71e815bb7bf24f964767c46) |
-| DeepSeek Flash 中断时 | 32 / 35 | [未完成补丁](records/camelcase/before-handoff.patch) |
-| Codex 接手后 | 35 / 35 | [接力补丁](records/camelcase/after-handoff.patch) |
-| Codex 独立从头做 | 35 / 35 | [独立补丁](records/camelcase/codex.patch) |
-
-中途改动又引入了两个失败项。**验收能把这种退步暴露出来。** 可以[在线查看两次接力记录](https://hebertzhu.github.io/arcbolt/zh/#evidence)，或关掉工作台后运行 `node bin/arcbolt.mjs replay camelcase`，亲自复验这四份代码。
-
-另外，Codex 在 Windows 上独立完成六道公开选题，所选检查共 **486 项通过，20 项跳过**。其中两道来自 SWE-bench Verified。样本有限，不能据此给模型排名或推算完整榜单分数。[方法、失败记录和限制](docs/evidence.md)
-
-## 工作台里能做什么
-
-| 想做的事 | 在 Arcbolt 里怎么做 |
+| 公开任务 | 实际结果 |
 | --- | --- |
-| 同时维护多个项目 | 按项目保存设置，从公开 GitHub Issue 起草任务，选择项目已提交的技能。 |
-| 同题比较 | 先让代理制定计划，或让最多四个配置独立试做，按文件并排看改动。 |
-| 中途换人 | 运行中追加要求，设置失败后的备用代理，或从某一轮的历史补丁重新开始。 |
-| 手动收尾 | 在 CodeMirror 里修改副本，重新验收，导出补丁，采用或撤回。 |
-| 自选模型 | 支持 Codex、Claude Code、Pi CLI、ACP、DeepSeek 和 OpenAI 兼容接口，可筛选 Hugging Face 工具调用路由。 |
+| [GDPval 工时分析](docs/evidence.md#hours) | 从 15,918 行汇总 44,258.685 小时，导出五页演示文稿，含四张可编辑饼图 |
+| [微软财务样表](docs/evidence.md#finance) | 排除 93 行停售产品后，加拿大利润排第二，德国第三 |
+| [生态与问卷](docs/evidence.md#penguins) | 核对企鹅有效体重、野外调查空白组和咖啡投票分母 |
+| [8 道开源代码题](docs/evidence.md#code) | 原版共 15 项失败。每题取一份独立 Codex 修复，共 530 项通过，20 项跳过 |
 
-[中文指南与命令行](docs/guide.zh-CN.md) · [设计取舍与社区反馈](docs/design.md) · [版本发布](https://github.com/hebertzhu/arcbolt/releases) · [反馈问题](https://github.com/hebertzhu/arcbolt/issues)
+[下载交付样例与复核材料](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-evidence.zip) · [复算表格](docs/product/datasets.md) · [本机复验补丁](docs/guide.zh-CN.md#复验开源问题) · [失败与恢复](docs/evidence.md#live-model-handoff)
 
-**使用边界**　界面仅在本机提供服务。Git 副本分开保存改动，无法提供系统级沙盒。代理和验收命令能运行本机代码，外部模型可能收到你的需求和源码，也可能产生费用。只打开可信项目，采用前请审阅补丁。[数据与权限说明](docs/guide.zh-CN.md#数据与权限)
+实测环境为 Windows x64 和 Chrome。这里选取了部分公开任务，未进行官方基准评分或同条件竞品排名。浏览器端读取文字 PDF，扫描件需先识别。远程模型可能收到选中的内容并产生费用，外部代理和命令能使用本机权限。请只运行可信项目，分享前查看[数据与权限](docs/guide.zh-CN.md#数据与权限)。
 
-MIT · [第三方许可](licenses/) · [原 v1 技能](https://github.com/hebertzhu/arcbolt/tree/v1.0.0)
+[设计与取舍](docs/product/07-delivery.md) · [版本与校验和](https://github.com/hebertzhu/arcbolt/releases) · [推广素材](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip) · [反馈](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方许可](licenses/)

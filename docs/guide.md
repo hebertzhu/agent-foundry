@@ -1,18 +1,59 @@
 # Arcbolt handbook
 
-[Home](../README.md) · [简体中文](guide.zh-CN.md) · [Browser tour](https://hebertzhu.github.io/arcbolt/)
+[Home](../README.md) · [简体中文](guide.zh-CN.md) · [Try it](https://hebertzhu.github.io/arcbolt/#try) · [What we ran](evidence.md)
 
 ## Launch
 
-Install Git. On Windows x64, extract the [Windows build](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Windows is the tested platform.
+**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
 
-The launcher prints a private loopback URL and opens the workbench. If your browser does not open, use the full printed link. Keep the terminal open. Press Ctrl+C to stop.
+**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
 
-- **Run a guided example** creates a throwaway ticket project and two solutions. The code is scripted. Git, verification and undo run locally. The [browser tour](https://hebertzhu.github.io/arcbolt/#try) runs the same example functions without local filesystem access.
-- **Public tasks → Recheck** retrieves a pinned public revision and checks recorded patches in separate local copies. No model credentials needed. Review the code before executing it.
-- **Public tasks → Solve** opens the original problem as a draft for your own agent. No model runs until you start. See the [environment requirements](evidence.md#python-environments) for Python.
+The launcher opens a private loopback URL. If your browser does not open, use the entire printed link. Keep the terminal open. Press Ctrl+C to stop. Find language, theme and help in the sidebar. Use Ctrl / ⌘ + K to search.
 
-For a presentation without internet access, extract the [offline demo](https://github.com/hebertzhu/arcbolt/releases/download/v2.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. To build it from the current main branch, run `npm ci --ignore-scripts` followed by `npm run site:offline` and keep the entire `dist/Arcbolt-demo` directory. External links and downloads still need a connection.
+## Make a report you can verify
+
+1. Choose **Compare store sales**. East leads. North has an unreported sale. Click North and inspect the source rows to find the blank for Station. With your own file, check the suggested dimensions, metric, units and filters first.
+2. Click the edit icon for that row. Choose Revenue, enter `19800` and add a reason. North should now show 46,600 and the total 140,800. Open the correction again to restore the original. Up to 500 cells can be corrected without modifying the source file.
+3. Verify filters and groupings. Check that months use the intended year and missing values use the intended denominator. Use the mouse or keyboard to explore the chart. Check category mappings before combining labels.
+4. Save your method as a template and apply it to a new file. It can carry titles, column names, filters and grouping rules. Map renamed columns before applying. Corrections belong to the original report.
+5. Edit the summary, tasks and notes. Use undo and redo to compare. Decide how much background your reader needs before exporting.
+
+### Choose what leaves the workspace
+
+| Need | Export |
+| --- | --- |
+| A client copy | **Final copy** keeps the title, summary, analyses and tasks. Check for anything sensitive you wrote in the summary itself. |
+| A workbook | Excel. Enable the extra evidence option to include original rows, quoted passages and correction notes for an internal review. |
+| A presentation or memo | PowerPoint or Word with editable content. Check line breaks and fonts in the receiving application. |
+| Lightweight text | Markdown includes text and tables. CSV takes the first analysis, actions or notes. |
+| A working copy | The `.arcbolt` handoff includes parsed material, corrections, drafts and comments. Choose **My work → Open** to load it as an independent copy. Opening a handoff does not run an agent or command. |
+
+### Inputs and limits
+
+Paste text or import CSV, TSV, XLSX, JSON records, JSONL, plain text, Markdown, SRT, VTT, DOCX, PPTX and PDFs with a text layer. Paragraphs, page numbers and slide numbers help locate passages. OCR scanned pages first. Save a calculated workbook before import. The reader uses available values and does not recalculate formulas, run macros or reproduce source formatting.
+
+Each file is limited to 16 MiB. Each table must fit within 50,000 rows, 256 columns and 400,000 cells. A report accepts up to 20 sources and about 23 MiB of parsed material. Multiple tabs may contribute multiple sources. [Archive and text limits](../studio/common.mjs) also apply. Split larger inputs by period, sheet or team.
+
+## Models and tools
+
+Use **Models & tools** for report workflows. Open **Code projects → Agents & models** for agents that operate on a Git copy. Check protocol and tool requirements separately.
+
+1. **Choose a destination.** Use a supported local CLI or select a preset or custom gateway. Match Chat Completions, Responses or Messages to the provider. Use the Base URL supplied by the issuer of your key, without the final endpoint such as `/chat/completions`. For a third-party gateway, select its address before entering credentials or retrieving the model list.
+2. **Set credentials.** A key entered in the password field is held for this server session. Alternatively set an environment variable before launch and enter its name. Duplicating or exporting a connection omits key values. Catalog requests contact the selected server. A connection test may consume tokens.
+3. **Select an exact model ID.** Enter one or load a catalog. Search by model, connection or domain. Set a default writer for new reports if useful. Public Hugging Face discovery needs no key. Confirm inference access, costs and tools for the selected route.
+4. **Choose the work.** From a report, open **Ask AI**. Write from a request, answer with citations, extract tasks or plan spreadsheet analyses. Review the selected evidence, writer, reviewer and fallback. Assign parallel roles and optionally pause for approval before combining. Save role and retry settings to reuse a team.
+5. **Review the result.** Planning uses your request, column names and types. Arcbolt calculates the figures locally. Citation tasks send selected material. Later steps may receive earlier drafts. Open each reference and inspect units and denominators. A clean number check cannot certify an interpretation.
+6. **Recover carefully.** Open **AI tasks** to inspect attempts, outputs and usage. Review existing work before continuing. Completed steps saved locally can be reused after a restart. An interrupted provider request may have been billed even if the reply was lost. Estimates require prices and cannot enforce the final bill.
+
+MCP tools support stdio and Streamable HTTP. Review the command or address before listing tools. Inspect each tool and its arguments before approving a call. Attach its result as new material if useful. Only connect services you trust.
+
+## Code projects
+
+Open **Code projects** in the local sidebar or turn a report requirement into a task draft. Review the goal and target project first. Bring the check summary back into a new or existing report, without automatically including code, command output or private comments.
+
+- **Run a guided example** creates a throwaway Git project with scripted ticket fixes. Verification and undo run locally. The [browser exercise](https://hebertzhu.github.io/arcbolt/#tickets) runs the same example functions in memory.
+- **Public tasks → Recheck** retrieves a pinned public revision and checks recorded patches in separate local copies. No model credentials needed. Inspect unfamiliar code before executing it.
+- **Public tasks → Solve** opens the original problem as a draft for your agent. See the [environment requirements](evidence.md#python-environments) for Python.
 
 ## Your first project
 
@@ -21,7 +62,7 @@ For a presentation without internet access, extract the [offline demo](https://g
 3. Set a repeatable verification command, such as `npm test`. A failing command must exit nonzero. With checks blank you can review or export changes, but cannot apply them directly. Add relative protection patterns such as `tests/**` or `**/*.test.ts` to reject changes to those files.
 4. Write a task, or import a public GitHub issue. Inspect imported text. Issue import uses the anonymous API, so you can paste the text manually when rate limited. You can attach up to three tracked skills from `skills/<name>/SKILL.md` or the equivalent under `.agents/skills`, `.claude/skills` or `.pi/skills`.
 5. Select one to four profiles. The default parallel limit is two. Change it in **Agents & models**. Use **Plan first** to ask for a plan before editing. The plan must leave no Git changes.
-6. Compare candidates from the top bar. Pick two to view their edits relative to the same original file. Expand the review panel for the patch, command output and activity. Open the candidate files to edit an idle, unapplied implementation. Saving invalidates the last verification.
+6. Compare candidates from the top bar. Pick two to view their edits relative to the same original file. Expand the review panel for the patch, command output and activity. Search candidate files, jump to a line and add a note. Choose which notes to include in a follow-up. Recheck a note if the file has changed. Open the candidate files to edit an idle, unapplied implementation. Saving invalidates the last verification.
 7. Review the exact patch. **Apply** writes it to a clean original checkout at the same commit. Nothing is staged, committed or pushed. **Undo** is available while affected files still match, before staging or committing. Archive a committed change from the task menu.
 
 Use one executable per line in setup and verification. Commands do not expand shell operators, redirects or environment variables. Quote paths with spaces, use a JSON argv array such as `["node","scripts/check app.mjs"]` or call a reviewed script. Tests that change the patch invalidate the result. Keep generated outputs in ignored directories.
@@ -76,7 +117,9 @@ Use profile IDs from `list`. Non-interactive ACP prompts are declined. Passing a
 
 ## Trust and data
 
-The web server listens on `127.0.0.1`. The launcher link contains a session token. Keep it private. Settings, run history, copies, output, patches and undo backups live in `ARCBOLT_HOME`, defaulting to the `arcbolt` subfolder of `XDG_STATE_HOME`, `LOCALAPPDATA` or `~/.local/state`. Keep this folder outside your projects. The help dialog shows the active location. Drafts stay in the current browser tab's session storage.
+**Browser edition.** Processing runs in your browser. Reports use IndexedDB on the current origin. If storage fails, the page can keep a temporary working copy. Export a handoff before switching browsers, clearing site data, moving an offline copy or closing a private window. Opening the site and following external links still require network requests.
+
+**Local app.** The web server listens on `127.0.0.1`. The launcher link contains a session token. Keep it private. Reports, parsed inputs, settings, model responses, run history, copies, output, patches and undo backups live in `ARCBOLT_HOME`, defaulting to the `arcbolt` subfolder of `XDG_STATE_HOME`, `LOCALAPPDATA` or `~/.local/state`. Keep this folder outside your projects. The help dialog shows the active location. Unsubmitted coding task drafts use the current tab's session storage. If simultaneous report edits conflict, save the second version as a copy. Stopping the server retains local work history.
 
 **Use only trusted code and tools.** Git copies keep changes separate. They do not isolate processes, operating system access or network traffic. External tools can use your local permissions, extensions and credentials. Protection patterns reject changes at verification time. Remote services may receive code, selected skills, goals and errors. Inspect logs, screenshots and exported files before sharing. Redaction is best effort. Use an isolated machine or disposable environment for unfamiliar code.
 
@@ -84,4 +127,4 @@ If the original project, index or candidate changed, preserve the work first. A 
 
 ## Build
 
-From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. Package and site builds require development dependencies.
+From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. `npm run site:offline` emits the offline folder at `dist/Arcbolt-demo`. Keep the full output tree. For web hosting include `.nojekyll`. Package and site builds require development dependencies.
