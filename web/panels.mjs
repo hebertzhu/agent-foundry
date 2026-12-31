@@ -210,8 +210,13 @@ function verdict(s, r) {
   else if (!accepted && !r.appliedHash) {
     if (/output limit|token limit/i.test(failed))
       message = t(
-        'The model ran out of output. Narrow the task or switch models.',
-        '模型用完了输出额度。可以缩小任务范围，或换个模型接手。',
+        'The model ran out of output. Increase the output limit, narrow the task or switch models.',
+        '模型用完了输出额度。可以提高输出上限、缩小任务范围，或换个模型接手。',
+      )
+    if (/Three failed edit turns/i.test(failed))
+      message = t(
+        'Three edit attempts made no progress. Check the current file, then hand off a small, unique excerpt.',
+        '连续三轮都没能写入。请核对当前文件，选一段能唯一定位的内容再接力。',
       )
     if (/Verification changed the patch/.test(failed))
       message = t(

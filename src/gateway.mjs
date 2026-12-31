@@ -31,6 +31,35 @@ async function textFile(cwd, path) {
   return text
 }
 
+// Treat LF and CRLF as the same anchor. Never trim or approximate source text.
+// Convert only the inserted lines. Untouched mixed line endings remain byte-for-byte intact.
+function spliceText(text, before, after) {
+  const flat = text.replaceAll('\r\n', '\n')
+  const needle = before.replaceAll('\r\n', '\n')
+  const start = flat.indexOf(needle)
+  ensure(
+    needle && start >= 0,
+    'Text not found. Copy a shorter unique fragment verbatim from the current source, including spaces and quotes.',
+  )
+  ensure(
+    start === flat.lastIndexOf(needle),
+    'More than one match. Include a neighboring line to identify one location.',
+  )
+  const end = start + needle.length
+  let left = start
+  let right = end
+  // Account for each CR which was removed before either boundary.
+  for (let i = text.indexOf('\r\n'); i !== -1 && i < right; i = text.indexOf('\r\n', i + 2)) {
+    if (i < left) left++
+    right++
+  }
+  const eol = /\r?\n/.exec(text.slice(left, right))?.[0] || /\r?\n/.exec(text)?.[0] || '\n'
+  const replacement = after.replace(/\r?\n/g, eol)
+  const next = text.slice(0, left) + replacement + text.slice(right)
+  ensure(next !== text, 'No change. The source already contains that exact text.')
+  return next
+}
+
 export function workspaceTools(cwd, readOnly, focus = []) {
   const tools = [
     tool(
@@ -88,19 +117,13 @@ export function workspaceTools(cwd, readOnly, focus = []) {
     tools.push(
       tool(
         'replace_text',
-        'Replace one exact, unique piece of text in a file.',
+        'Replace a unique exact fragment. Copy before verbatim. LF and CRLF are equivalent. Preserve other whitespace.',
         { path: schema, before: schema, after: schema },
         ['path', 'before', 'after'],
         async ({ path, before, after }) => {
           const text = await textFile(cwd, path)
-          ensure(
-            before && text.includes(before) && text.indexOf(before) === text.lastIndexOf(before),
-            'Expected one exact match',
-          )
-          await writeFile(
-            await fileIn(cwd, path),
-            text.replace(before, () => after),
-          )
+          const result = spliceText(text, before, after)
+          await writeFile(await fileIn(cwd, path), result)
           return 'Updated ' + path
         },
       ),
@@ -196,12 +219,12 @@ export async function runGateway({
     contextWindow: 64000,
     maxTokens: 32768,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-
     compat: { supportsStore: false, supportsDeveloperRole: false, maxTokensField: 'max_tokens' },
     ...info,
   }
   model.maxTokens = outputLimit(p, info)
   const turnLimit = p.turns || 32
+  let stalled = 0
   let turns = 0,
     failure,
     draft = ''
@@ -222,7 +245,15 @@ export async function runGateway({
         headers: { 'User-Agent': 'Arcbolt/3', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
       }),
     toolExecution: 'sequential',
-    finishTurn: ({ message }) => {
+    finishTurn: ({ message, toolResults }) => {
+      // Count turns, not individual calls. A successful edit resets the guard.
+      const edits = toolResults.filter((t) => t.toolName === 'replace_text' || t.toolName === 'create_file')
+      if (edits.length) stalled = edits.some((t) => !t.isError) ? 0 : stalled + 1
+      if (stalled >= 3) {
+        failure =
+          'Three failed edit turns without a write. Check the source and continue with a shorter, unique fragment.'
+        return { action: 'end' }
+      }
       if (message.stopReason === 'length')
         failure = 'Model output limit reached. Increase the profile limit or narrow the task.'
       if (++turns >= turnLimit && message.stopReason === 'toolUse') {
