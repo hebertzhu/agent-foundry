@@ -23,8 +23,8 @@ const help = `Arcbolt ${manifest.version}
     may incur charges). Neither run uses your files. --effort is for DeepSeek Chat.
   arcbolt replay <camelcase|pretty-ms|commander|humanize|sympy|sphinx|indent-string|decamelize> [--json]
   arcbolt run --project <folder> --goal "..." --check "node --test"
-              [--agent codex,pi] [--fallback <profile> | --retry-high] [--plan | --reproduce]
-              [--edit-only "src/**"] [--rounds 2] [--minutes 15] [--json]
+              [--agent codex,pi] [--fallback <profile> | --retry-high] [--plan | --reproduce [--check-early]]
+              [--edit-only "src/**"] [--existing-only] [--rounds 2] [--minutes 15] [--json]
   arcbolt list
   arcbolt patch --id <run>
   arcbolt report --id <run>
@@ -33,7 +33,11 @@ Run on trusted Git projects. Only committed files are checked out.
 The optional --check argument runs a local process inside the candidate.
 --reproduce checks the original first. Success skips the agent. On failure
 the agent receives a bounded excerpt from the failing command's output.
+--check-early requires --reproduce and one gateway agent. After a write and
+four inspection turns, check once in round 1. Success ends this round.
+Only opt in if checks cover the task and can run an extra time.
 Repeat --edit-only to allow more paths. Built-in tools reject other writes.
+--existing-only disallows adding, deleting or renaming Git-visible files.
 Out-of-scope changes from external agents fail verification. Reading is unaffected.
 --retry-high keeps one official DeepSeek Chat profile (off or low) and raises
 reasoning after a failed check or exhausted tool budget. Requires checks
@@ -171,6 +175,8 @@ async function main() {
       reproduce: { type: 'boolean' },
       'retry-high': { type: 'boolean' },
       'edit-only': { type: 'string', multiple: true },
+      'existing-only': { type: 'boolean' },
+      'check-early': { type: 'boolean' },
       ...Object.fromEntries(
         [
           'project',
@@ -212,10 +218,15 @@ async function main() {
       )
       return await trial(w, v)
     }
+    ensure(!v['check-early'] || v.reproduce, 'Use --check-early with --reproduce.')
     ensure(!v.reproduce || (command === 'run' && !v.plan), 'Use --reproduce only with run, without --plan.')
     ensure(
       !v['retry-high'] || (command === 'run' && !v.plan && !v.fallback),
       'Use --retry-high only with run, without --plan or --fallback.',
+    )
+    ensure(
+      !v['existing-only'] || (command === 'run' && !v.plan),
+      'Use --existing-only with run and no --plan.',
     )
     ensure(
       !v['edit-only'] || (command === 'run' && !v.plan && v['edit-only'].every((p) => p.trim())),
@@ -280,6 +291,8 @@ async function main() {
           fallback: v.fallback,
           retryHigh: v['retry-high'],
           editOnly: v['edit-only']?.join('\n'),
+          existingOnly: v['existing-only'],
+          checkEarly: v['check-early'],
           mode: v.plan ? 'plan' : v.reproduce ? 'repair' : 'build',
         })
         await waitForRuns(w, runs, v.json)

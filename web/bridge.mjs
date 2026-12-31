@@ -1,4 +1,4 @@
-import { baselineNote } from './panels.mjs'
+import { baselineNote, finalChecks } from './panels.mjs'
 import { el, t, toast, names, action, esc, active } from './ui.mjs'
 
 export function pendingGoal(s) {
@@ -63,11 +63,14 @@ export function reportChecks(r) {
   const recovery = lastHandoff
     ? t('Last handoff', '最近接力') + ' · ' + lastHandoff.from + ' → ' + lastHandoff.to
     : ''
-  const info = r.checks.filter((c) => c.kind === 'check' && c.round === r.round)
+  const info = finalChecks(r)
   const recent = info.at(-1)?.counts
-  const counts = recent
-    ? t('Tests passed', '测试通过') + ' · ' + recent.passed + '/' + (recent.passed + recent.failed)
-    : ''
+  const counts =
+    recent && !recent.passed && !recent.failed
+      ? t('No tests ran', '未实际执行测试')
+      : recent
+        ? t('Tests passed', '测试通过') + ' · ' + recent.passed + '/' + (recent.passed + recent.failed)
+        : ''
   const body = [r.title, result + ' · ' + label, baselineNote(r), check, counts, files, recovery]
     .filter(Boolean)
     .join('\n')
@@ -79,8 +82,13 @@ export function reportChecks(r) {
         ? `${a.passed} ${t('passed', '通过')} · ${a.failed} ${t('failed', '失败')} · ${a.skipped || 0} ${t('skipped', '跳过')}`
         : ''
       return [
-        c.kind === 'baseline' ? t('Original', '原版') : t('Round ', '轮次 ') + c.round,
+        c.kind === 'baseline'
+          ? t('Original', '原版')
+          : c.early
+            ? t('Early check', '提前验收')
+            : t('Round ', '轮次 ') + c.round,
         'exit ' + c.code,
+        c.rejection ? t('Check rejected', '验收未通过') + ' · ' + c.rejection : '',
         counts,
       ]
         .filter(Boolean)

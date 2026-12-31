@@ -103,6 +103,8 @@ function stashDraft(form) {
     skills: s.contexts[id] || [],
     skillRevision: s.revisions[id],
     limits: form.querySelector('details.config')?.open,
+    existingOnly: form.elements.existingOnly.checked,
+    editOnly: form.elements.editOnly.value,
     seed: s.seed,
   }
   s.drafts[id] = saved.goal
@@ -130,6 +132,7 @@ function restoreDraft(id) {
     node.value = saved[name]
   }
   form.elements.goal.value = s.drafts[id] || ''
+  if (typeof saved.existingOnly === 'boolean') form.elements.existingOnly.checked = saved.existingOnly
   for (const note of form.querySelectorAll('[name=lesson]'))
     note.checked = !!saved.lessons?.includes(note.value)
   const boxes = [...form.querySelectorAll('input[name=profiles]')]
@@ -141,6 +144,7 @@ function showBuildMode(form) {
   const mode = form.elements.mode.value
   el('build-options').hidden = mode === 'plan'
   form.elements.editOnly.disabled = mode === 'plan'
+  form.elements.existingOnly.disabled = mode === 'plan'
   el('repair-notice').hidden = mode !== 'repair'
   form.elements.verify.required = mode === 'repair'
   form.elements.verify.closest('label').querySelector('small').textContent =
@@ -152,6 +156,10 @@ function showBuildMode(form) {
       : t('One per line. Leave blank to review and export only.', '每行一条。留空时只能审阅和导出。')
   const selected = new FormData(form).getAll('profiles')
   const agent = selected.length === 1 && s.profiles.find((p) => p.id === selected[0])
+  const early = form.elements.checkEarly
+  el('early-check').hidden = mode !== 'repair' || agent?.kind !== 'gateway'
+  early.disabled = el('early-check').hidden || !form.elements.verify.value.trim()
+  early.checked = false
   const show = mode !== 'plan' && agent?.canRetryHigh
   const input = form.elements.retryHigh
   el('retry-high').hidden = !show
@@ -815,7 +823,7 @@ async function handle(button) {
       return
     case 'fork': {
       await openDraft(r.projectId)
-      s.seed = { id: r.id, hash, editOnly: r.editOnly }
+      s.seed = { id: r.id, hash, editOnly: r.editOnly, existingOnly: r.existingOnly }
       s.drafts[r.projectId] = r.goal
       draw(true)
       return
@@ -948,6 +956,8 @@ async function submit(form) {
     const [id] = await api('start', {
       ...values,
       retryHigh: values.retryHigh === 'on',
+      existingOnly: values.existingOnly === 'on',
+      checkEarly: values.checkEarly === 'on',
       profiles,
       lessons: new FormData(form).getAll('lesson'),
       skills: s.contexts[s.project],

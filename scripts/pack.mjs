@@ -119,6 +119,9 @@ You can use your own files offline. Git is only needed for code projects. No npm
 Models & tools > Try my model compares two deliveries of one public order. Up to 3 calls, possibly billed.
 In Code projects, choose Reproduce before fixing (--reproduce) to check the original before spending a turn.
 Use --retry-high for optional high reasoning on failure with one official DeepSeek Chat profile.
+Set --edit-only "src/**" to limit edits and --existing-only to keep the file list unchanged.
+With --reproduce and one gateway profile, --check-early lets a passing check end round one early.
+Only use it if the checks cover the entire task. A failed check sends a diagnostic excerpt to the same model.
 AI is optional. Review what will be sent to the chosen provider before running.
 Use only trusted code, tools and commands. A Git copy does not isolate programs from your computer.
 Run ${exe ? '.\\runtime\\node.exe' : 'node'} bin/arcbolt.mjs doctor to see the data folder. Set ARCBOLT_HOME to choose another location.
@@ -131,6 +134,9 @@ ${howZh}
 「模型与工具 → 用我的模型试跑」可对照同一笔公开订单的两种交付，最多调用三次，可能计费。
 在代码项目中选择「先复现再修复」（--reproduce），原版通过就不调用代理。
 单个 DeepSeek 官方 Chat 连接可勾选「失败后开启高推理」（--retry-high）。
+可用 --edit-only "src/**" 限定修改范围，用 --existing-only 保持文件清单不变。
+先复现且只选一个网关连接时，可选「提前验收，通过就停」（--check-early）。
+仅在验收覆盖完整目标时使用。提前验收失败会把报错摘录发回同一模型。
 AI 按需使用。执行前检查所选服务和发送范围。
 只运行可信的项目、工具和命令。Git 副本不提供系统级隔离。
 配置和成果在用户数据目录的 arcbolt 文件夹。运行 doctor 可查看位置，用 ARCBOLT_HOME 可另行指定。

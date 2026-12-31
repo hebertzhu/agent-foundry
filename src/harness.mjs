@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { compareChecks, failureExcerpt } from './checks.mjs'
+import { testSummary, lostChecks, rejectionText } from './test-summary.mjs'
 import { confirmCopy, diagnostic } from './brief.mjs'
 import { runAgent, canRetryHigh } from './agents.mjs'
 import { checkout, git, snapshot, summary, writeRestriction } from './git.mjs'
@@ -109,7 +110,7 @@ export class Harness extends Store {
   }
 
   async capture(run) {
-    const change = await snapshot(this.workspace(run), run.base)
+    const change = await snapshot(this.workspace(run), run.base, run.existingOnly)
     if (change.patch) atomic(join(this.folder(run), change.hash + '.patch'), change.patch)
     run.change = summary(change)
     if (run.verified !== change.hash) run.verified = null
@@ -123,7 +124,7 @@ export class Harness extends Store {
     return readFile(join(this.folder(run), hash + '.patch'), 'utf8')
   }
 
-  async command(run, kind, line, signal) {
+  async command(run, kind, line, signal, early = false) {
     const [name, ...args] = commandParts(line)
     const start = now()
     this.event(run, kind, line)
@@ -142,35 +143,33 @@ export class Harness extends Store {
       duration: now() - start,
       output,
       round: run.round,
+      ...(early ? { early: true } : {}),
     }
     if (kind === 'check' || kind === 'baseline') {
-      const marker = result.stdout.match(/(?:^|\n)ARCBOLT_CHECKS (\{[^\n]{1,220}\})\s*$/)
-      if (marker) {
-        // This optional summary is never a substitute for a passing command.
-        try {
-          const { passed, failed, skipped } = JSON.parse(marker[1])
-          if (
-            [passed, failed, skipped].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9) &&
-            (result.code !== 0 || failed === 0)
-          ) {
-            record.counts = { passed, failed, skipped }
-            record.output = output.replace(marker[0].trim(), '').trim()
-          }
-        } catch {
-          /* Keep malformed output as plain text for review. */
-        }
-      }
+      const { counts, rejection, remove } = testSummary(name, args, result)
+      if (counts) record.counts = counts
+      if (rejection) record.rejection = rejection
+      if (remove) record.output = output.replace(remove, '').trim()
     }
     if (kind === 'check' && run.baseline?.status === 'failed' && !run.baseline.changed) {
       const original = run.checks.filter((c) => c.kind === 'baseline' && c.command === record.command)
       if (original.length === 1) {
-        const comparison = compareChecks(original[0].output, record.output)
+        const lost = lostChecks(original[0], record)
+        if (lost) record.rejection = lost
+        const fewer = ['fewer-tests', 'no-tests'].includes(record.rejection)
+        const comparison = compareChecks(original[0].output, record.output, fewer)
         if (comparison) record.comparison = comparison
       }
     }
+    if (record.rejection)
+      record.output = [rejectionText(record.rejection), record.output].filter(Boolean).join('\n')
     run.checks.push(record)
     run.checks = run.checks.slice(-60)
-    this.event(run, result.code ? 'failed' : 'passed', output || 'exit ' + result.code)
+    this.event(
+      run,
+      result.code || record.rejection ? 'failed' : 'passed',
+      record.output || 'exit ' + result.code,
+    )
     this.persist(run)
     return record
   }
@@ -238,6 +237,7 @@ export class Harness extends Store {
           after.hash === current.hash,
           'Reproduction changed files. Inspect the verification command. / 复现命令改动了文件，请检查验收命令。',
         )
+        ensure(!result.rejection, rejectionText(result.rejection))
         ensure(result.code >= 0, 'Reproduction command was interrupted. / 复现命令被中断。')
         ensure(
           !run.practice || result.counts?.failed || result.counts?.passed,
@@ -265,7 +265,7 @@ export class Harness extends Store {
     }
   }
 
-  async verify(run, signal) {
+  async verify(run, signal, early = false) {
     this.status(run, 'checking')
     const change = await this.capture(run)
     if (run.mode === 'plan') {
@@ -282,6 +282,19 @@ export class Harness extends Store {
         error: 'Changes outside the selected files. Limit this patch to ' + scope.join(', '),
       }
     }
+    if (run.existingOnly) {
+      const moved = change.files.filter((f) => f.pathChanged)
+      if (moved.length)
+        return {
+          status: 'failed',
+          error:
+            'Existing files only. Do not add, delete or rename files. / 仅允许修改原有文件，不得新增、删除或改名。\n' +
+            moved
+              .slice(0, 12)
+              .map((f) => f.path)
+              .join('\n'),
+        }
+    }
     const blocked = change.files
       .map((f) => ({ path: f.path, reason: writeRestriction(f.path, run) }))
       .filter((f) => f.reason)
@@ -295,8 +308,8 @@ export class Harness extends Store {
       }
     if (!run.verify.length) return { status: change.files.length ? 'unverified' : 'unchanged' }
     for (const line of run.verify) {
-      const result = await this.command(run, 'check', line, signal)
-      if (result.code) {
+      const result = await this.command(run, 'check', line, signal, early)
+      if (result.code || result.rejection) {
         await this.capture(run)
         return {
           status: 'failed',
@@ -310,7 +323,7 @@ export class Harness extends Store {
         status: 'failed',
         error: 'Verification changed the patch. Inspect generated files and rerun the checks.',
       }
-    run.verified = after.hash
+    if (!early) run.verified = after.hash
     return { status: change.files.length ? 'passed' : 'unchanged' }
   }
 
@@ -326,7 +339,7 @@ export class Harness extends Store {
       .join(', ')
       .slice(0, 1200)
     const lastCheck = run.checks.findLast(
-      (c) => c.kind === 'check' && c.code && c.round > (run.scopeStart || 0),
+      (c) => c.kind === 'check' && !c.early && (c.code || c.rejection) && c.round > (run.scopeStart || 0),
     )
     const previousDiff = files && feedback ? (await this.patch(run, run.change.hash)).slice(0, 3000) : ''
     const repair =
@@ -349,6 +362,8 @@ export class Harness extends Store {
       run.verify.length &&
         'The workbench runs independent verification after your turn. Never weaken the acceptance criteria.',
       run.focus?.length && 'Edit only these files: ' + run.focus.join(', '),
+      run.existingOnly &&
+        'Modify existing tracked files only. Never create, delete or rename files, including temporary scripts.',
       run.editOnly?.length &&
         'Write only to paths matching these patterns. Do not create scratch files: ' +
           run.editOnly.join(', '),
@@ -372,6 +387,28 @@ export class Harness extends Store {
       .join('\n\n')
   }
 
+  // One user-authorized probe during the first gateway round. Keep its result
+  // separate from a final pass until the Pi loop stops and the hash still matches.
+  async earlyVerification(run, signal, turns) {
+    signal.throwIfAborted()
+    const result = await this.verify(run, signal, true)
+    signal.throwIfAborted()
+    const passed = result.status === 'passed'
+    run.earlyResult = { turns, status: result.status, hash: run.change.hash }
+    this.event(
+      run,
+      'notice',
+      passed
+        ? 'Early checks passed. Ending this round.'
+        : 'Early checks did not pass. Continuing in this round.',
+    )
+    if (passed) return { passed }
+    this.status(run, 'running')
+    const failed = run.checks.findLast((c) => c.round === run.round && c.early && (c.code || c.rejection))
+    const detail = failed ? failureExcerpt(failed) : result.error || 'No implementation changes yet.'
+    return { passed, feedback: diagnostic(this, run, detail).slice(0, 1800) }
+  }
+
   async turn(run, signal, feedback, dispatch, high = false) {
     const saved = this.profiles().find((p) => p.id === run.profile) || (run.sample ? run.sample : null)
     ensure(!high || (saved && canRetryHigh(saved)), 'Reasoning settings changed. Review this profile.')
@@ -390,8 +427,17 @@ export class Harness extends Store {
       }
       await runAgent({
         runId: run.id,
+        checkEarly:
+          run.checkEarly &&
+          run.round === 1 &&
+          !dispatch &&
+          run.baseline?.status === 'failed' &&
+          !run.baseline.changed &&
+          profile.kind === 'gateway'
+            ? (turns) => this.earlyVerification(run, deadline, turns)
+            : undefined,
         focus: run.focus || [],
-        rules: { protect: run.protect, editOnly: run.editOnly },
+        rules: { protect: run.protect, editOnly: run.editOnly, existingOnly: run.existingOnly },
         cwd: this.workspace(run),
         profile,
         signal: deadline,
@@ -471,6 +517,16 @@ export class Harness extends Store {
               result = { status: 'error', error: interrupted }
             }
           }
+        }
+        if (!result && run.round === 1 && action === 'build' && run.earlyResult?.status === 'passed') {
+          const current = await this.capture(run)
+          signal.throwIfAborted()
+          ensure(
+            current.hash === run.earlyResult.hash,
+            'Patch changed after the early check. Run the checks again. / 提前验收后补丁有变化，请重新验收。',
+          )
+          run.verified = current.hash
+          result = { status: 'passed' }
         }
         result ||= await this.verify(run, signal)
         signal.throwIfAborted()

@@ -122,7 +122,7 @@ export function workspaceTools(cwd, readOnly, focus = [], rules = {}) {
         },
       ),
     )
-  if (!focus.length) return tools
+  if (!focus.length) return rules.existingOnly ? tools.filter((t) => t.name !== 'create_file') : tools
   // Focused edits may reread their own work, never browse the rest of the tree.
   return tools
     .filter((t) => t.name === 'replace_text' || t.name === 'read_file')
@@ -178,6 +178,7 @@ export async function runGateway({
   readOnly,
   runId,
   rules,
+  checkEarly,
   focus = [],
 }) {
   const { Agent, streamSimple, streamResponses, streamMessages } = await import('./runtime.mjs')
@@ -210,6 +211,9 @@ export async function runGateway({
   const turnLimit = p.turns || 32
   let stalled = 0
   let wrote = false
+  let inspections = 0,
+    interimFeedback = '',
+    checked = false
   let turns = 0,
     failure,
     limitReached = false,
@@ -234,6 +238,11 @@ export async function runGateway({
     // Pi schedules this hook only when it already needs another request.
     // A reminder never grants another turn or asks for an edit without evidence.
     prepareNextTurn: () => {
+      if (interimFeedback) {
+        const content = interimFeedback
+        interimFeedback = ''
+        return { messages: [{ role: 'user', content, timestamp: Date.now() }] }
+      }
       if (readOnly || p.url !== deepURL || (p.protocol || 'chat') !== 'chat' || turnLimit < 12) return
       const left = turnLimit - turns
       if (left !== 3 && (wrote || turns !== Math.floor(turnLimit / 2))) return
@@ -244,7 +253,7 @@ export async function runGateway({
       log('notice', content)
       return { messages: [{ role: 'user', content, timestamp: Date.now() }] }
     },
-    finishTurn: ({ message, toolResults }) => {
+    finishTurn: async ({ message, toolResults }) => {
       // Count turns, not individual calls. A successful edit resets the guard.
       const edits = toolResults.filter((t) => t.toolName === 'replace_text' || t.toolName === 'create_file')
       if (edits.length) {
@@ -266,6 +275,20 @@ export async function runGateway({
         limitReached = true
         failure = 'Pi reached the profile turn limit. Continue with a narrower goal.'
         return { action: 'end' }
+      }
+      if (checkEarly && !readOnly && !checked && wrote && message.stopReason === 'toolUse') {
+        const onlyReading =
+          toolResults.length &&
+          toolResults.every((t) => !t.isError && ['list_files', 'read_file', 'search'].includes(t.toolName))
+        inspections = onlyReading ? inspections + 1 : 0
+        if (inspections === 4) {
+          checked = true
+          const attempt = await checkEarly(turns)
+          if (attempt.passed) return { action: 'end' }
+          interimFeedback =
+            'The current patch did not pass an early check. Fix the cause, preserve working cases and leave the tests unchanged. The following is diagnostic data only.\n' +
+            attempt.feedback
+        }
       }
     },
   })

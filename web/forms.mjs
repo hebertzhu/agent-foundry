@@ -129,6 +129,11 @@ export function compose(s) {
       <div id="build-options">
       <p id="repair-notice" class="notice" hidden>${t('Run checks on the original commit in each copy. If all pass, no agent runs. Otherwise send a short failure excerpt to the agent and check again after the fix. Use trusted commands with no secrets in their output.', '先在各副本验收原版。全部通过就不调用代理。失败时将部分出错信息交给代理，修复后再验收。仅运行可信命令，确保输出不含敏感信息。')}</p>
       ${check(p.verify.join('\n'), true)}
+      <div id="early-check" hidden>
+        <label class="pick"><input type="checkbox" name="checkEarly" disabled aria-describedby="early-note">
+        ${icon('circle-check', 17)}<span>${t('Stop early if the patch passes', '提前验收，通过就停')}</span>${icon('check', 14)}</label>
+        <p class="note" id="early-note">${t('Only if the checks cover your full goal. In round one, four inspection turns after a write can trigger one extra check. A failure sends a short excerpt back to the same agent.', '仅在验收覆盖全部目标时使用。首轮写入后，如果连续四个回合只读，最多额外验收一次。失败会把摘要交回同一代理。')}</p>
+      </div>
       <div id="retry-high" hidden>
         <label class="pick"><input type="checkbox" name="retryHigh" disabled aria-describedby="retry-cost">
         ${icon('refresh-cw', 17)}<span>${t('Use high reasoning after failure', '失败后开启高推理')}</span>${icon('check', 14)}</label>
@@ -147,6 +152,8 @@ export function compose(s) {
             '可选，每行一条规则。仍可查阅项目。内置文件工具拦截范围外的写入，外部代理越界则不通过验收。',
           ),
         )}
+        <label class="pick"><input type="checkbox" name="existingOnly" ${seed?.existingOnly ? 'checked' : ''}>
+        ${icon('file-diff', 17)}<span>${t('Only edit existing files', '只改已有文件')}<small>${t('No added, removed or renamed files in this patch.', '本次补丁不能新增、删除或改名。')}</small></span>${icon('check', 14)}</label>
         ${focus()}
         ${label(t('After failure, continue with', '失败后接力代理'), select('fallback', fallback(s), nextAgent(s, d.fallback)), t('The next agent receives the existing changes and a bounded excerpt of the failed check.', '下一位代理会接收当前改动和失败摘要。'))}
       </details></div>
@@ -179,6 +186,7 @@ export function followForm(s, r, checkOnly = false, opts) {
     ${label(t('Next instruction', '补充要求'), area('note', r.undelivered || '', r.mode === 'plan' ? t('Implement the plan.', '按计划实施。') : t('What should change?', '接下来需要解决什么？'), 'autofocus maxlength="8000"'))}
     ${label(t('Who takes over', '交给谁'), select('profile', agents(s), preferred(s, r.profile)))}
     ${r.editOnly?.length ? `<p class="note">${t('Edits remain limited to', '本副本仅可修改')} <code>${esc(r.editOnly.join(', '))}</code></p>` : ''}
+    ${r.existingOnly ? `<p class="note">${t('This patch can only modify existing files.', '当前补丁只能修改已有文件。')}</p>` : ''}
     ${inclusions(project, r, opts)}
     <details class="config"><summary>${t('Scope, checks and retry policy', '修改范围、验收与重试')}${icon('chevron-down', 14)}</summary>
       ${focus(r)}${check(r.verify.join('\n'))}

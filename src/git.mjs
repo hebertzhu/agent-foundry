@@ -104,7 +104,7 @@ export async function checkout(root, base, cwd, signal) {
   await git(cwd, ['checkout', '--quiet', '--detach', base], { signal, timeout: 180000 })
 }
 
-export async function snapshot(cwd, base) {
+export async function snapshot(cwd, base, checkPaths = false) {
   ensure(
     (await realpath(cwd)) === cwd && (await lstat(join(cwd, '.git'))).isDirectory(),
     'Candidate unavailable',
@@ -130,6 +130,13 @@ export async function snapshot(cwd, base) {
         return { path, added: Number(a) || 0, removed: Number(b) || 0, binary: a === '-' }
       })
     ensure(files.length <= 400, 'More than 400 changed files. Narrow the task.')
+    // Use the same temporary index as the patch. Zero removed lines can
+    // mean either a pure insertion into an old file or a brand new file.
+    if (checkPaths && files.length) {
+      const paths = await run([...diff, '--name-only', '--diff-filter=AD', '-z'])
+      const changed = new Set(paths.split('\0').filter(Boolean))
+      for (const file of files) if (changed.has(file.path)) file.pathChanged = true
+    }
     const patch = files.length ? await run([...diff, '--binary', '--full-index', '--no-color']) : ''
     ensure(!patch.includes('\ufffd'), 'A text change is not UTF-8. Export it manually from the candidate.')
     const total = (key) => files.reduce((sum, f) => sum + f[key], 0)

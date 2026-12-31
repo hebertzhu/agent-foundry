@@ -125,15 +125,21 @@ In **New task → Retry policy & limits → Allowed edits for this task**, enter
 
 Built-in gateway tools check paths before writing. The editor opens other files read-only. Changes by external agents are checked on the Git-visible patch before verification. These rules persist on handoff or recheck. They do not isolate external commands, ignored files or other side effects. Unrelated new tasks start with no pattern limit.
 
+For a fix that should keep the same files, select **Only edit existing files** or pass `--existing-only`. The built-in gateway omits its file creation tool. Before verification, Arcbolt rejects added, removed or renamed paths relative to the starting commit, including unignored scratch files. This option works with `--edit-only`.
+
 ```sh
-node bin/arcbolt.mjs run --project ../my-app --agent codex --goal "Keep the original dtype" --edit-only "src/**/*.py" --edit-only "lib/**/*.py" --reproduce --check "python -m pytest"
+node bin/arcbolt.mjs run --project ../my-app --agent codex --goal "Keep the original dtype" --edit-only "src/**/*.py" --edit-only "lib/**/*.py" --existing-only --reproduce --check "python -m pytest"
 ```
 
 ## Reproduce before fixing
 
 In a new coding task, choose **Mode → Reproduce before fixing**. Arcbolt runs your checks on the original commit after setup in each copy. If they all pass, it skips the model. A nonzero exit sends the agent a short failure excerpt before the first edit. Arcbolt then runs the checks again. Use trusted commands whose output contains no secrets. A failing exit may also indicate an environment problem. If a command fails to start or setup or the original check changes the Git patch, the initial attempt stops.
 
-Original checks are recorded separately and do not consume an agent round. For named cases present in both logs, look for regressions even when the total stays the same. The exit code determines whether the command passed. This mode starts from a commit, without an existing patch. To try a more expensive model only on failure, choose a fallback and allow at least two rounds. Review both destinations and their rates first.
+Original checks are recorded separately and do not consume an agent round. For named cases present in both logs, look for regressions even when the total stays the same. A nonzero exit cannot pass. This mode starts from a commit, without an existing patch. To try a more expensive model only on failure, choose a fallback and allow at least two rounds. Review both destinations and their rates first.
+
+**Check what ran.** Arcbolt reads standard summaries from direct `node --test` (spec or TAP), `pytest` and `python -m pytest` commands. Recognized empty or all-skipped runs and failures reported alongside a successful exit cannot pass. A recognized empty baseline stops before the model runs. After reproducing a failure, a successful check must still report at least as many executed tests when the same command provided a count on the original. Inspect filtered tests, duplicate names and dynamic cases. Truncated output, wrappers, unusual formats and file-only tests can defeat summary parsing. For exact acceptance, verify the expected case IDs with a separate checker that exits nonzero on failure. [Details](product/4/28-early-check.md)
+
+**Stop early if the patch passes.** With reproduction and a single built-in gateway, enable this option or add `--check-early`. Use it only when checks cover the whole task and are safe to repeat. In round one, after a write and four consecutive inspection turns, Arcbolt can run the checks once before the model finishes. A pass ends the round without a further summary request. A failure supplies a short diagnostic to the same agent, within the existing turn and time limits. Checks take time too. The option starts off.
 
 **Retry with the same DeepSeek model.** Select one official DeepSeek Chat connection with coding reasoning off or low. Enter a check and choose **Use high reasoning after failure**. Keep the same agent and allow at least two rounds. Later rounds can use high reasoning after a failed check or a tool or output limit. It can take longer and cost more. This affects only the current task. On the CLI, add `--retry-high` to `run` without `--fallback` or `--plan`. [Conditions and 40 recorded runs](product/4/25-reproduce.md)
 

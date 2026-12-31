@@ -220,7 +220,11 @@ export class Store {
       scopeStart,
       ...rest
     } = run
-    const last = checks.findLast((c) => c.kind === 'check')
+    const verifiedEarly =
+      run.earlyResult?.status === 'passed' &&
+      run.earlyResult.hash === run.verified &&
+      run.verified === change?.hash
+    const last = checks.findLast((c) => c.kind === 'check' && (!c.early || verifiedEarly))
     return {
       ...rest,
       counts: last?.round === run.round ? last?.counts : undefined,

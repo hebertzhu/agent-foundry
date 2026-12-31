@@ -34,7 +34,7 @@ function observed(output) {
   return names
 }
 
-export function compareChecks(before, after) {
+export function compareChecks(before, after, fewer = false) {
   const previous = observed(before)
   const current = observed(after)
   const result = { regressed: [], recovered: [], unresolved: [] }
@@ -44,6 +44,10 @@ export function compareChecks(before, after) {
     if (old === 'fail' && value === 'pass') result.recovered.push(name)
     if (old === 'fail' && value === 'fail') result.unresolved.push(name)
   }
+  if (fewer) {
+    const missing = [...previous].filter(([name, status]) => status !== 'ambiguous' && !current.has(name))
+    if (missing.length) result.unreported = missing.map(([name]) => name)
+  }
   return Object.values(result).some((v) => v.length) ? result : null
 }
 
@@ -52,6 +56,7 @@ export function failureExcerpt(record) {
   const cases = observed(text)
   const pairs = record.comparison
   const groups = [
+    ['Missing from this log, check for skipped tests', pairs?.unreported],
     ['Previously passing, now failing', pairs?.regressed],
     ['Still failing', pairs?.unresolved],
     ['Now passing, preserve', pairs?.recovered],

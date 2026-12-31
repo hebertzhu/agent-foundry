@@ -22,6 +22,8 @@ import {
 export const projectName = (p) => (p?.example ? t('Ticket desk', '退票演示') : p?.name || '')
 function totals(c) {
   if (!c) return ''
+  if (!(c.passed + c.failed))
+    return t('No tests ran', '未实际执行测试') + (c.skipped ? ' · ' + c.skipped + t(' skipped', ' 跳过') : '')
   return (
     c.passed +
     ' / ' +
@@ -174,14 +176,21 @@ function ticket(r) {
   </div>`
 }
 
+// A failed mid-round check remains in the log, never in the final totals.
+export function finalChecks(r) {
+  const verifiedEarly =
+    r.earlyResult?.status === 'passed' && r.earlyResult.hash === r.verified && r.verified === r.change?.hash
+  return r.checks.filter((c) => c.kind === 'check' && c.round === r.round && (!c.early || verifiedEarly))
+}
+
 function verdict(s, r) {
   if (active(r.status) || r.sample) return ''
   const siblings = s.runs.filter((x) => x.group === r.group && x.base === r.base && x.id !== r.id)
   const other = siblings.find((x) => x.status === 'passed' && x.change?.count && x.verified === x.change.hash)
   const elsewhere = s.runs.find((x) => x.id !== r.id && x.projectId === r.projectId && x.appliedHash)
-  const checks = r.checks.filter((c) => c.kind === 'check' && c.round === r.round)
+  const checks = finalChecks(r)
   const latest = checks.at(-1)
-  const passed = checks.filter((c) => !c.code).length
+  const passed = checks.filter((c) => !c.code && !c.rejection).length
   const failed = (r.error || '') + ' ' + (r.warning || '')
   const accepted = r.status === 'passed' && r.verified === r.change?.hash
   let message =
@@ -255,7 +264,7 @@ function verdict(s, r) {
         'A check rewrote the files. Inspect those changes and run it again.',
         '验收命令修改了文件。请核对生成的改动并重新验收。',
       )
-    if (/Protected file|Outside allowed edits|Changes outside/.test(failed))
+    if (/Protected file|Outside allowed edits|Changes outside|Existing files only/.test(failed))
       message = t(
         'The patch went beyond the allowed files. Fix the scope before retrying.',
         '改动超出了允许的文件范围。请先处理这些改动。',
@@ -271,6 +280,24 @@ function verdict(s, r) {
       'Could not check the original. Inspect setup and test output. No agent ran.',
       '未能验收原版，未调用代理。请检查准备步骤和验收输出。',
     )
+  const blocked =
+    latest?.rejection || (!r.round && r.checks.findLast((c) => c.kind === 'baseline')?.rejection)
+  if (blocked)
+    message =
+      blocked === 'no-tests'
+        ? t(
+            'No tests ran. Check the test location, filters and skips.',
+            '未实际执行测试。请核对用例路径、筛选和跳过条件。',
+          )
+        : blocked === 'failed-tests'
+          ? t(
+              'The command exited successfully but reported failed tests.',
+              '命令正常退出，报告中仍有失败项。',
+            )
+          : t(
+              'Check the test counts. Some or all results from the original are missing.',
+              '请检查用例数量。原版的测试在本轮部分或全部缺失。',
+            )
   const switched = r.history.findLast((h) => h.handoff)?.handoff
   const earlier =
     latest?.counts &&
@@ -280,8 +307,9 @@ function verdict(s, r) {
         (c.kind === 'check' || (c.kind === 'baseline' && !r.baseline?.changed)) &&
         c.command === latest.command &&
         c.counts &&
+        !c.early &&
         c.round < latest.round &&
-        c.code !== 0,
+        (c.code !== 0 || c.rejection),
     )
   const retry = earlier
     ? (earlier.kind === 'baseline'
@@ -365,10 +393,13 @@ export function task(s, r) {
     let text = e.text
     const scrollable = ['retry', 'error', 'handoff'].includes(e.type)
     if (e.type === 'retry' && r.reproduce) {
-      const check = r.checks.findLast((c) => c.kind === 'check' && c.round === e.round && c.code)
+      const check = r.checks.findLast(
+        (c) => c.kind === 'check' && !c.early && c.round === e.round && (c.code || c.rejection),
+      )
       const diff = check?.comparison
       if (diff) {
         const lines = [
+          [t('No result in this log', '本轮日志找不到结果'), diff.unreported || []],
           [t('New failure', '本轮新增失败'), diff.regressed],
           [t('Still failing', '仍未修复'), diff.unresolved],
           [t('Now passing', '已恢复通过'), diff.recovered],
@@ -421,6 +452,7 @@ export function task(s, r) {
     </div>
     <h1>${esc(r.title)}</h1>
     ${taskRequest(r)}
+    ${r.existingOnly ? `<p class="note">${t('Only edit existing files', '只改已有文件')}</p>` : ''}
     ${r.editOnly?.length ? `<p class="note">${t('Allowed edits', '允许修改范围')} · <code>${esc(r.editOnly.join(', '))}</code></p>` : ''}
     ${r.replay ? `<p class="notice">${t('Rechecking saved patches in local copies. Each result comes from the tests running now. No model calls.', '在本地副本中重新运行检查。下方显示这次复验的实际结果，全程不会调用模型。')}</p>` : ''}
     ${r.intake ? `<p class="note intake-origin">${icon('git-branch', 14)} ${t('Picked up from ', '接手自 ')}<b>${esc(r.intake.branch || r.intake.name)}</b> · ${r.intake.count}${t(' files', ' 个文件')} · <code>${esc(r.intake.hash.slice(0, 10))}</code></p>` : ''}
@@ -579,6 +611,7 @@ export function baselineNote(r) {
 function comparisonLines(data) {
   if (!data) return ''
   const contents = [
+    [t('Missing from this log', '本轮日志找不到结果'), data.unreported || []],
     [t('Passed before, now failing', '原版通过，本轮失败'), data.regressed],
     [t('Still failing', '两次都失败'), data.unresolved],
     [t('Now passing', '原版失败，本轮通过'), data.recovered],
@@ -591,7 +624,7 @@ function comparisonLines(data) {
     )
     .join(
       '',
-    )}<small>${t('Only names visible in both logs. The command exit determines the check.', '只比较两份日志中均有记录的同名用例。验收仍以命令退出码为准。')}</small></div>`
+    )}<small>${t('Based on visible names. Skips, renames and cropped logs can hide a result.', '根据日志中可见的名称对照。跳过、改名或日志截断都可能导致找不到结果。')}</small></div>`
 }
 function checks(r) {
   const entries = [...r.checks].reverse()
@@ -610,6 +643,7 @@ function checks(r) {
       }
     </div>
     ${r.baseline ? `<p class="notice">${esc(baselineNote(r))}</p>` : ''}
+    ${r.earlyResult ? `<p class="notice">${r.earlyResult.status === 'passed' ? t('An early check passed in round one. The agent stopped after ' + r.earlyResult.turns + ' model turns.', '首轮第 ' + r.earlyResult.turns + ' 个回合提前验收通过，代理停止继续请求。') : t('The early check did not pass. The agent received a diagnostic in the same round.', '提前验收未通过，本轮已提供诊断。')}</p>` : ''}
     ${
       attempts.length
         ? `<div class="effort-log">
@@ -637,7 +671,7 @@ function checks(r) {
               const sample = r.sample && v.kind === 'check'
               const lines = sample ? v.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL)/.test(l)) : []
               return `<details class="check-record" id="check-${r.id}-${entries.length - i}" ${i === 0 ? 'open' : ''}>
-        <summary>${stateIcon(v.code ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : v.kind === 'baseline' ? t('Original', '原版验收') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
+        <summary>${stateIcon(v.code || v.rejection ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : v.kind === 'baseline' ? t('Original', '原版验收') : v.early ? t('Early check', '提前验收') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
         ${comparisonLines(v.comparison)}
         ${sample ? lines.map((l, j) => `<div class="case">${stateIcon(l.startsWith('PASS') ? 'passed' : 'failed')}${esc([t('First fan gets the ticket', '队首观众拿到票'), t('No duplicate entries', '每人只能排一次'), t('Empty line releases the seat', '无人候补时释放座位')][j])}</div>`).join('') : `<pre tabindex="0">${esc(v.output || 'exit ' + v.code)}</pre>`}
       </details>`

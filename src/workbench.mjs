@@ -346,10 +346,11 @@ export class Workbench extends Harness {
     const group = randomUUID()
     const focus = focusFiles(data.focus)
     const editOnly = patterns(data.editOnly, true)
-    if (editOnly.length) {
+    ensure(data.existingOnly == null || typeof data.existingOnly === 'boolean', 'Invalid file restriction')
+    if (editOnly.length || data.existingOnly) {
       ensure(
         !record && !sample && !imported && mode === 'build',
-        'Set edit patterns on new implementation tasks only',
+        'Set edit patterns and file restrictions on new implementation tasks only',
       )
       checkScope(focus, { editOnly, protect: project.protect })
     }
@@ -371,6 +372,12 @@ export class Workbench extends Harness {
     const fallback = data.fallback ? getProfile(this.profiles(), data.fallback).id : ''
     const verify = data.verify == null ? project.verify : commands(data.verify)
     const reproduce = data.mode === 'repair'
+    if (data.checkEarly) {
+      ensure(
+        data.checkEarly === true && reproduce && profiles.length === 1 && profiles[0].kind === 'gateway',
+        'Early checking needs one gateway profile with reproduction. / 提前验收需要选择先复现再修复和单个网关配置。',
+      )
+    }
     if (data.retryHigh) {
       ensure(
         data.retryHigh === true &&
@@ -429,6 +436,7 @@ export class Workbench extends Harness {
         branch: info.branch,
         practice: project.practice,
         ...(editOnly.length ? { editOnly: [...editOnly] } : {}),
+        ...(data.existingOnly ? { existingOnly: true } : {}),
         focus,
         title: field(data.title, 100) || shortTitle(goal),
         goal,
@@ -437,6 +445,7 @@ export class Workbench extends Harness {
         fallback,
         mode,
         ...(reproduce ? { reproduce: true } : {}),
+        ...(data.checkEarly ? { checkEarly: true } : {}),
         ...(data.retryHigh ? { retryHigh: true } : {}),
         rounds,
         minutes,
@@ -747,7 +756,9 @@ export class Workbench extends Harness {
       replay: run.replay,
       baseline: run.baseline,
       ...(run.retryHigh ? { retryHigh: true } : {}),
+      ...(run.checkEarly ? { checkEarly: true, earlyResult: run.earlyResult } : {}),
       ...(run.editOnly?.length ? { editOnly: run.editOnly } : {}),
+      ...(run.existingOnly ? { existingOnly: true } : {}),
       title: run.title,
       base: run.base,
       status: run.status,
@@ -758,7 +769,9 @@ export class Workbench extends Harness {
       files: run.change?.files,
       patchId: run.change?.hash,
       verified: run.verified || null,
-      checks: run.checks.map(({ code, kind, duration, round, counts, comparison }) => ({
+      checks: run.checks.map(({ code, kind, duration, round, counts, comparison, rejection, early }) => ({
+        ...(early ? { early: true } : {}),
+        ...(rejection ? { rejection } : {}),
         ...(comparison
           ? {
               comparison: Object.fromEntries(
