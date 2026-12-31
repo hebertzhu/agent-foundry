@@ -1,5 +1,5 @@
-import { original, quick, firstTry, fixed, source, evaluate } from './tickets.mjs'
-import { icon } from './icons.mjs'
+import { original, quick, firstTry, fixed, source, evaluate } from '../web/tickets.mjs'
+import { icon } from '../web/icons.mjs'
 
 const zh = document.documentElement.lang === 'zh-CN'
 const t = (en, cn) => (zh ? cn : en)
@@ -105,49 +105,3 @@ el('restart').addEventListener('click', () => {
   el('next').focus({ preventScroll: true })
 })
 show()
-const switcher = el('locale')
-const localeLink = switcher.href
-function syncLink() {
-  switcher.href = localeLink + location.hash
-}
-addEventListener('hashchange', syncLink)
-syncLink()
-async function records() {
-  const response = await fetch(new URL('./results.json', import.meta.url))
-  if (!response.ok) throw Error('Cannot read results')
-  const labs = (await response.json()).filter((r) => r.firstPass)
-  const buttons = document.querySelectorAll('[data-lab]')
-  const render = (key) => {
-    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === key)))
-    const r = labs[key]
-    const problem =
-      r.id === 'camelcase'
-        ? t('Keep the capital I in 用户Id.', '让「用户Id」里的 I 保持大写。')
-        : t(
-            'Show hours and minutes so five minutes cannot be mistaken for five seconds.',
-            '把小时和分钟一起显示，避免把五分钟误读成五秒。',
-          )
-    const progress = (name, score, detail) => `<div class="run"><h4>${name}</h4>
-      <div class="number">${score} <span>/ ${r.passed} ${t('passed', '通过')}</span></div>
-      <div class="meter" aria-hidden="true"><span style="width:${(100 * score) / r.passed}%"></span></div><small>${detail}</small></div>`
-    const baseline = r.passed - r.failed
-    const difference = r.firstPass - baseline
-    const delta = !difference
-      ? t('same number passing', '通过数不变')
-      : difference < 0
-        ? t(-difference + ' fewer passed', '少通过 ' + -difference + ' 项')
-        : t(difference + ' more passed', '多通过 ' + difference + ' 项')
-    el('relay-card').innerHTML = `<p class="case"><code>${r.repo}</code>${problem}</p>
-    <div class="relay-line">
-      ${progress('DeepSeek Flash', r.firstPass, t('Stopped at the request cap', '触及请求上限，留下部分修改'))}
-      <div class="transfer">${i('arrow-right', 23)} ${t('Manual handoff', '手动接力')}</div>
-      ${progress('Codex', r.passed, t('Same files · ' + Math.round(r.relayMs / 1000) + ' extra seconds', '沿用修改 · 接手后用时 ' + Math.round(r.relayMs / 1000) + ' 秒'))}
-    </div>
-    <div class="baseline">${i('git-commit-horizontal', 18)}<span>${t('Original version passed ' + baseline + ' of ' + r.passed + '. At the cap, ' + delta + '.', '原始版本通过 ' + baseline + ' / ' + r.passed + ' 项。触及上限时，' + delta + '。')}</span></div>`
-  }
-  buttons.forEach((b, k) => b.addEventListener('click', () => render(k)))
-  render(0)
-}
-records().catch(() => {
-  el('relay-card').textContent = t('Reload to see the handoff records.', '重新加载可查看接力记录。')
-})

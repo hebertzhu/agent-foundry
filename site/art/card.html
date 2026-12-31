@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arcbolt · launch artwork</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(../../web/Inter.woff2);
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Noto;
+        src: url(../../web/NotoSC.woff2);
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(../../web/PlexMono.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: black;
+        color: #f5f8ff;
+        font-family: Inter, Noto, sans-serif;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        background: url(../assets/arcbolt.webp) center/cover no-repeat;
+        mask-image: linear-gradient(90deg, transparent 16%, #0004 38%, black 56%);
+      }
+      .copy {
+        position: absolute;
+        inset: 0 auto 0 6.4vw;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .edition,
+      footer {
+        display: flex;
+        gap: 1.15vw;
+        align-items: center;
+      }
+      .edition {
+        color: #afd6ff;
+        font:
+          1.45vw/1.25 Plex,
+          monospace;
+        letter-spacing: 0.035em;
+      }
+      .edition i {
+        width: 4.2vw;
+        height: 0.22vw;
+        border-radius: 4px;
+        background: #4697ff;
+        box-shadow: 0 0 1vw #2581ff;
+      }
+      h1 {
+        font: 735 11.85vw/0.98 Inter;
+        letter-spacing: -0.052em;
+        margin: 2.3vw 0 2.15vw -0.7vw;
+      }
+      strong {
+        font-size: 2.95vw;
+        line-height: 1.23;
+        letter-spacing: -0.045em;
+        font-weight: 625;
+      }
+      p {
+        color: #c2d4eb;
+        font-size: 1.8vw;
+        line-height: 1.45;
+        margin: 1.05vw 0 0;
+        letter-spacing: -0.02em;
+      }
+      footer {
+        margin-top: 5vw;
+        font: 1.32vw/1.4 Plex;
+        letter-spacing: -0.015em;
+        color: #afd6ff;
+      }
+      footer svg {
+        width: 1.5vw;
+        height: 1.5vw;
+      }
+      [lang='zh-CN'] strong {
+        font-size: 3.3vw;
+        letter-spacing: -0.023em;
+      }
+      [lang='zh-CN'] p {
+        font-size: 1.84vw;
+        letter-spacing: 0.015em;
+      }
+      [lang='zh-CN'] .edition {
+        letter-spacing: 0;
+      }
+      @media (min-aspect-ratio: 21/10) {
+        .scene {
+          background-size: auto 114%;
+          background-position: right center;
+        }
+        .edition {
+          font-size: 1.32vw;
+        }
+        h1 {
+          margin: 1.8vw 0 1.56vw -0.63vw;
+          font-size: 11vw;
+        }
+        footer {
+          display: none;
+        }
+        p {
+          font-size: 1.69vw;
+        }
+      }
+      @media (max-aspect-ratio: 1/1) {
+        .scene {
+          background: url(../assets/mobile.webp) center bottom -3.8vw / 100% auto no-repeat;
+          mask-image: linear-gradient(transparent 16%, black 44%);
+        }
+        .copy {
+          inset: 6.1% 0 3.2%;
+          align-items: center;
+          justify-content: flex-start;
+          text-align: center;
+        }
+        h1 {
+          font-size: 19vw;
+          letter-spacing: -0.052em;
+          margin: 4vw 0 3.4vw -0.9vw;
+        }
+        strong,
+        [lang='zh-CN'] strong {
+          font-size: 5.5vw;
+        }
+        p,
+        [lang='zh-CN'] p {
+          font-size: 3.2vw;
+          margin-top: 1.7vw;
+        }
+        .edition {
+          font-size: 2.6vw;
+          gap: 2vw;
+        }
+        .edition i {
+          width: 7vw;
+          height: 0.4vw;
+        }
+        footer {
+          font-size: 2.75vw;
+          gap: 2vw;
+          margin-top: auto;
+        }
+        footer svg {
+          width: 3.4vw;
+          height: 3.4vw;
+        }
+      }
+      @media (max-aspect-ratio: 63/100) {
+        .scene {
+          background-position: center 88%;
+          background-size: 115% auto;
+          mask-image: linear-gradient(transparent 28%, black 43%, black 84%, transparent 96%);
+        }
+        .copy {
+          inset: 10% 0 10%;
+        }
+        h1 {
+          font-size: 21vw;
+          margin: 6vw 0 4.5vw -0.85vw;
+        }
+        p,
+        [lang='zh-CN'] p {
+          font-size: 3.55vw;
+        }
+        .edition {
+          font-size: 3.1vw;
+        }
+        footer {
+          font-size: 3.05vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene"></div>
+    <main class="copy">
+      <div class="edition"><i></i>OPEN SOURCE &nbsp; / &nbsp; v3.0.0</div>
+      <h1>Arcbolt</h1>
+      <strong>AI work you can check.</strong>
+      <p>Trace the numbers. Test the code.</p>
+      <footer>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+          <circle cx="6" cy="5" r="3" />
+          <circle cx="6" cy="19" r="3" />
+          <circle cx="18" cy="5" r="3" />
+          <path d="M6 8v8m12-8c0 7-12 3-12 8" /></svg
+        >github.com/hebertzhu/arcbolt
+      </footer>
+    </main>
+    <script>
+      if (new URLSearchParams(location.search).get('lang') === 'zh') {
+        document.documentElement.lang = 'zh-CN'
+        document.querySelector('strong').textContent = '数据有出处，代码有验收。'
+        document.querySelector('p').textContent = '多模型协作，结果可追溯。'
+      }
+    </script>
+  </body>
+</html>
