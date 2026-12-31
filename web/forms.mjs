@@ -105,9 +105,10 @@ export function compose(s) {
         )}
       </div>
       ${seed ? `<p class="notice">${t('Starting from checkpoint', '从历史补丁开始')} <code>${esc(seed.hash.slice(0, 12))}</code></p>` : ''}
-      ${p.dirty ? `<p class="notice">${t('Local edits detected. Only the committed version will be used.', '检测到本地改动，本次只使用已提交的版本。')}</p>` : ''}
+      ${p.dirty ? `<p class="notice">${t('This starts at the last commit. To include local edits, choose Pick up local changes.', '新任务默认从已提交的版本开始。如需带入本地修改，请选「接手已有改动」。')}</p>` : ''}
       ${label(t('Goal', '任务目标'), area('goal', s.drafts[p.id] || '', t('Describe the change and what must keep working…', '描述你要完成的事，以及哪些行为必须保留…'), 'required maxlength="16000" class="goal-input" autofocus'))}
       <div class="context-buttons">
+        ${seed || p.example ? '' : action('intake-open', 'git-compare', t('Pick up local changes', '接手已有改动'), attrs('id', p.id), 'intake-link')}
         ${action('issue', 'link', t('From GitHub issue', '从 GitHub Issue 导入'), '', 'subtle')}
         ${action('skills', 'library', t('Project skills', '项目技能'), '', 'subtle')}
         <div id="selected-skills"></div>

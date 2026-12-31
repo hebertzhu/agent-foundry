@@ -1,3 +1,4 @@
+import { sourcesFor, intakeFiles, intakePreview, intake } from './intake.mjs'
 import { pickContext } from './brief.mjs'
 import { findLines, lineNotes, changeNote } from './review.mjs'
 import { toolSetup, useTool } from './tools.mjs'
@@ -67,6 +68,10 @@ const mime = {
 }
 
 async function route(w, name, data) {
+  if (name === 'intake-trees') return sourcesFor(w, data.project)
+  if (name === 'intake-files') return intakeFiles(w, data)
+  if (name === 'intake-preview') return intakePreview(w, data)
+  if (name === 'intake') return intake(w, data)
   if (
     ['flow-create', 'flow-resume', 'flow-preview', 'start', 'continue', 'continue-preview'].includes(name) ||
     (name === 'enqueue' && !data.cancel) ||

@@ -1,3 +1,4 @@
+import { intakeAction, submitIntake, treeChanged } from './intake.mjs'
 import { editBrief, saveNote, submitBrief } from './handoff.mjs'
 import { pendingGoal, appendGoal, dropGoal, reportChecks } from './bridge.mjs'
 import { reviewFiles } from './review.mjs'
@@ -500,6 +501,7 @@ const onDialog = () => sheet.querySelector('form')
 async function handle(button) {
   const { act, id, name, hash, tab, model } = button.dataset
   const r = s.run
+  if (act.startsWith('intake-')) return intakeAction(api, button, s)
   switch (act) {
     case 'append-goal':
       return appendGoal()
@@ -852,6 +854,11 @@ async function handle(button) {
 async function submit(form) {
   const values = dataOf(form)
   const name = form.dataset.form
+  if (name === 'intake') {
+    const id = await submitIntake(api, form)
+    if (id) return pick(id)
+    return
+  }
   if (name === 'skills') {
     const selected = new FormData(form).getAll('skill')
     if (selected.length > 3) throw new Error(t('Choose up to three skills.', '最多选择三个技能。'))
@@ -984,6 +991,7 @@ document.addEventListener('submit', async (e) => {
 })
 document.addEventListener('change', (e) => {
   const node = e.target
+  if (node.name === 'tree' && node.form?._intake) treeChanged(node)
   if (node.name === 'project') openDraft(node.value).catch(showError)
   if (node.name === 'mode') el('build-options').hidden = node.value === 'plan'
   if (node.name === 'kind') presetChanged()

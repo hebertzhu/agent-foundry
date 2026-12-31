@@ -306,11 +306,12 @@ export function task(s, r) {
   </div>`
   return `<div class="session" data-scroll="session-${r.id}"><div class="session-inner">
     <div class="kicker">${icon('git-branch', 14)}${esc(r.branch || 'HEAD')}<span>·</span><code>${esc(r.base.slice(0, 8))}</code>
-      <span>·</span>${r.replay ? t('Patch replay · no live AI', '补丁复验 · 未调用模型') : r.sample ? t('Scripted example', '预设方案演示') : r.mode === 'plan' ? t('Plan', '制定计划') : t('Implementation', '执行任务')}
+      <span>·</span>${r.profile === 'local-intake' ? t('Local changes · no AI call', '接手改动 · 未调用模型') : r.replay ? t('Patch replay · no live AI', '补丁复验 · 未调用模型') : r.sample ? t('Scripted example', '预设方案演示') : r.mode === 'plan' ? t('Plan', '制定计划') : t('Implementation', '执行任务')}
     </div>
     <h1>${esc(r.title)}</h1>
     ${r.goal !== r.title ? `<p class="goal">${esc(r.goal)}</p>` : ''}
     ${r.replay ? `<p class="notice">${t('Rechecking saved patches in local copies. Each result comes from the tests running now. No model calls.', '在本地副本中重新运行检查。下方显示这次复验的实际结果，全程不会调用模型。')}</p>` : ''}
+    ${r.intake ? `<p class="note intake-origin">${icon('git-branch', 14)} ${t('Picked up from ', '接手自 ')}<b>${esc(r.intake.branch || r.intake.name)}</b> · ${r.intake.count}${t(' files', ' 个文件')} · <code>${esc(r.intake.hash.slice(0, 10))}</code></p>` : ''}
     ${ticket(r)}${lanes(s, r)}${verdict(s, r)}
     <div class="timeline">${sections.join('')}${latest}${decision}${pending}${result}</div>
   </div></div>`

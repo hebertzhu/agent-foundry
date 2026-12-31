@@ -1,0 +1,243 @@
+{
+  "schema": "arcbolt.worktree-results/1",
+  "independentVerification": [
+    {
+      "product": "T3 Code",
+      "id": "indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "indexSha256": "aef452472d12c0117d657c869166701ab7b265720a0a3fec5e22e6f82d3d1443",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Orca",
+      "id": "indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "indexSha256": "402ad410ee244711e25610994e452970dac8169390359a6c351dd873ed02e821",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Mira",
+      "id": "indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "indexSha256": "402ad410ee244711e25610994e452970dac8169390359a6c351dd873ed02e821",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi initial",
+      "id": "indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "indexSha256": "402ad410ee244711e25610994e452970dac8169390359a6c351dd873ed02e821",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi alternate",
+      "id": "indent-string",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "indexSha256": "d3eecb6e67ade47e7d57cc4376ee6a2ab4bbd2e7e43c5312cd78be1efedd7410",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi initial",
+      "id": "camelcase",
+      "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+      "indexSha256": "b217875f16d2e284f809e4d3e6d9ec256fe09f8a583d767a837f25da9cc92e24",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi alternate",
+      "id": "camelcase",
+      "base": "6b271bd43045a6c6f71e815bb7bf24f964767c46",
+      "indexSha256": "8f23c1ca9050a494959c080ea029269065b72fb8a1c88e001a5a7f0080a94220",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi ds",
+      "id": "decamelize",
+      "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+      "indexSha256": "53dedd651e7f192722b1ad2419888752f6aa6c85dda07d0f3a43a3268336ec39",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi sol",
+      "id": "decamelize",
+      "base": "850fb81e1fb0ee476db63a6eaac1f7f69bae2b03",
+      "indexSha256": "9e315d86baba05c1d630ed723d3a3ed0007870d537ccc0d63c3c0aa7379b5962",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi ds",
+      "id": "pretty-ms",
+      "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+      "indexSha256": "527116caa3ba3f1229a6baca7bdd706bf352cf05b6b819a04a11a1b9372979e7",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "product": "Pi sol",
+      "id": "pretty-ms",
+      "base": "cc2326c2cb455046d302b8e8427ef7c30bcdb579",
+      "indexSha256": "88b01ce5679b01c355e38c9fc5553800d5a8fbf33c95b347e18fac10d30d2198",
+      "diff": "M index.js",
+      "exit": 0,
+      "checks": {
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "linkedImports": [
+    {
+      "product": "T3 Code",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "patch": "2a74653cfe2bfb4c4c46b814f3028cc3d10d4c1811e6e0efd1a02cfcbebaa954",
+      "source": "aef452472d12c0117d657c869166701ab7b265720a0a3fec5e22e6f82d3d1443",
+      "target": "a484c7011bb626ba6d9de5ae43e2fd381f2e526b5125628ffa510fbc6c6e7ac9",
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      "independent": true,
+      "adopted": true,
+      "undone": true,
+      "sourcePreserved": true,
+      "indexesPreserved": true
+    },
+    {
+      "product": "Orca",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "patch": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+      "source": "402ad410ee244711e25610994e452970dac8169390359a6c351dd873ed02e821",
+      "target": "a484c7011bb626ba6d9de5ae43e2fd381f2e526b5125628ffa510fbc6c6e7ac9",
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      "independent": true,
+      "adopted": true,
+      "undone": true,
+      "sourcePreserved": true,
+      "indexesPreserved": true
+    },
+    {
+      "product": "Mira",
+      "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "patch": "523d3012630cbe99ae2f99c9d5aa1a29d7560f5ffa6044dcf06fd0b7b0c8f1b8",
+      "source": "402ad410ee244711e25610994e452970dac8169390359a6c351dd873ed02e821",
+      "target": "a484c7011bb626ba6d9de5ae43e2fd381f2e526b5125628ffa510fbc6c6e7ac9",
+      "checks": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      "independent": true,
+      "adopted": true,
+      "undone": true,
+      "sourcePreserved": true,
+      "indexesPreserved": true
+    }
+  ],
+  "controlledIncompleteEdit": {
+    "base": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+    "original": "a484c7011bb626ba6d9de5ae43e2fd381f2e526b5125628ffa510fbc6c6e7ac9",
+    "incomplete": "9d7f4b3c7d8ba92adf7cdef808ad9c6c9ef0051c421851d400f35e4d9aab67aa",
+    "sourcePreserved": true,
+    "targetPreserved": true,
+    "final": "c0ba83591306796f4fd0812d7663de4c144acad259dcefddefd51acc0902fda0",
+    "model": "deepseek-flash",
+    "status": "passed",
+    "usage": {
+      "input": 25119,
+      "output": 8004,
+      "cached": 23040
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "status": "failed",
+        "hash": "7b77cd869779cad4ae7597563c923f5afd8e08607d72f545e1c1b667492bd4bc",
+        "ms": 1873
+      },
+      {
+        "round": 2,
+        "status": "passed",
+        "hash": "f9cfe9269f07089695ce438b205656a19156b1db00a0a23c571fd1b73c9619a3",
+        "ms": 38393,
+        "receivedFailure": true
+      }
+    ],
+    "checks": [
+      {
+        "passed": 14,
+        "failed": 1,
+        "skipped": 0
+      },
+      {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  }
+}

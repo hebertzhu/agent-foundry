@@ -1251,7 +1251,7 @@ details[open] > summary > .icon:last-child {
   text-align: right;
   padding-right: 12px;
   width: 47px;
-  opacity: 0.6;
+  opacity: 0.82;
 }
 .hunk {
   background: #19232f;
@@ -2281,4 +2281,29 @@ dialog .toast {
   .verdict > div {
     flex-basis: 100%;
   }
+}
+
+.intake-link {color: var(--accent); background: #203457;}
+.intake-origin { overflow-wrap:anywhere; }
+.intake-progress, .intake-path {display:flex; align-items:center; gap:12px;}
+.intake-progress span {display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; border-bottom:2px solid var(--line); padding-bottom:8px; flex:1;}
+.intake-progress span[aria-current] {color:var(--signal); border-color:var(--signal); font-weight:600;}
+.intake-list {max-height:248px; overflow:auto; margin:0; gap:2px;}
+.intake-list .carry:hover {background:var(--hover);}
+.intake-list legend {color:var(--fine);padding-inline:6px; font-size:13px;}
+.intake .carry .intake-kind{color:var(--muted); flex:none;font-size:12px;}
+.intake .expand,.intake-path>div{flex:1}
+.intake-path small,.intake-path strong {display:block;}
+.intake-path > div{background:var(--side); border:1px solid var(--hair);padding:12px;border-radius:8px;overflow-wrap:anywhere;}
+.intake-path strong{margin:3px 0;}
+.intake .diff-code {max-height:320px; overflow:auto;}
+.intake pre {white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;}
+.intake .brief-group summary {overflow-wrap:anywhere;}
+.intake [readonly]{opacity:.78;}
+.intake .form-end{flex-wrap:wrap}
+@media (max-width:580px){
+ .intake-progress{gap:6px;}
+ .intake-progress span{font-size:11px;}
+ .intake-path{flex-direction:column;align-items:stretch;gap:6px}
+ .intake-path>svg{align-self:center;transform:rotate(90deg);}
 }

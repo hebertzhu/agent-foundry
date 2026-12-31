@@ -183,6 +183,11 @@ export class Harness extends Store {
           input: await readFile(join(this.folder(run), 'seed.patch'), 'utf8'),
           signal,
         })
+      if (run.intake)
+        ensure(
+          (await snapshot(cwd, run.base)).hash === run.intake.hash,
+          'The copied diff differs from the preview. Start a fresh copy. / 副本改动与预览不符，请重新接手。',
+        )
       run.ready = true
       this.persist(run)
     }
@@ -191,6 +196,11 @@ export class Harness extends Store {
         const result = await this.command(run, 'setup', line, signal)
         ensure(!result.code, 'Setup failed · ' + result.output.slice(-1000))
       }
+      if (run.intake && !run.round)
+        ensure(
+          (await snapshot(cwd, run.base)).hash === run.intake.hash,
+          'Setup changed the reviewed files. / 准备命令改变了要验收的内容。',
+        )
       run.prepared = true
       this.persist(run)
     }

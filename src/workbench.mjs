@@ -1,3 +1,4 @@
+import { projectStamp } from './intake.mjs'
 import { planHandoff, selectedLessons } from './brief.mjs'
 import { snapshot } from './git.mjs'
 import { receipt, classify } from './routing.mjs'
@@ -306,7 +307,7 @@ export class Workbench extends Harness {
     this.pump()
   }
 
-  async create(data, sample = null, record = null) {
+  async create(data, sample = null, record = null, imported = null) {
     const revision = this.routeRevision
     const project = this.config.projects.find((p) => p.id === data.project)
     ensure(project && !this.purging.has(data.project), 'Choose a Git project')
@@ -327,6 +328,10 @@ export class Workbench extends Harness {
     if (record) ensure(project.practice && record.base === info.head, 'Practice project revision changed')
     const profiles = list.map(
       (id) =>
+        (imported && {
+          id: 'local-intake',
+          name: 'Git · ' + (imported.source.branch || imported.source.name),
+        }) ||
         record?.variants.find((p) => p.id === id) ||
         sample?.find((p) => p.id === id) ||
         getProfile(this.profiles(), id),
@@ -345,7 +350,16 @@ export class Workbench extends Harness {
       patch = await this.patch(seed, data.hash)
     }
     // Do not yield between the last destination check and registering the active runs.
-    if (!sample && !record) this.checkRoutes(revision)
+    if (imported)
+      ensure(
+        info.head === imported.target.head &&
+          info.root === imported.target.root &&
+          info.dirty === imported.target.dirty &&
+          info.branch === imported.target.branch &&
+          projectStamp(project) === imported.stamp,
+        'Project changed. Preview again. / 项目已变化，请重新预览。',
+      )
+    if (!sample && !record && !imported) this.checkRoutes(revision)
     const lessons = selectedLessons(project, data.lessons)
     ensure(
       this.config.projects.includes(project) && !this.purging.has(project.id),
@@ -371,7 +385,7 @@ export class Workbench extends Harness {
         rounds,
         minutes,
         round: 0,
-        setup: record ? [] : [...project.setup],
+        setup: imported ? imported.setup : record ? [] : [...project.setup],
         verify: [...verify],
         protect: record ? [] : [...project.protect],
         instructions: [project.instructions, skills].filter(Boolean).join('\n\n'),
@@ -390,6 +404,16 @@ export class Workbench extends Harness {
         ...(sample ? { sample: agent } : {}),
       }
       mkdirSync(this.folder(run), { mode: 0o700 })
+      if (imported) {
+        run.intake = {
+          branch: imported.source.branch,
+          name: imported.source.name,
+          hash: imported.hash,
+          count: imported.selected.length,
+        }
+        run.seed = 'intake'
+        atomic(join(this.folder(run), 'seed.patch'), imported.patch)
+      }
       if (record) {
         run.replay = { id: agent.id, task: project.practice }
         if (agent.patch) {
@@ -404,16 +428,16 @@ export class Workbench extends Harness {
         }
         run.messages.push({ role: 'Previous goal', text: seed.goal.slice(0, 1800) })
       }
-      if (info.dirty) this.event(run, 'notice', 'Only the last commit is included')
+      if (info.dirty && !imported) this.event(run, 'notice', 'Only the last commit is included')
       runs.push(run)
     }
     ensure(this.config.projects.includes(project) && !this.purging.has(project.id), 'Project was removed')
     Object.assign(project, info, { name: project.practice ? project.name : info.name })
-    if (!sample && !record) project.defaults = { profiles: list, fallback, rounds, minutes }
+    if (!sample && !record && !imported) project.defaults = { profiles: list, fallback, rounds, minutes }
     this.persist()
     for (const run of runs) {
       this.runs.set(run.id, run)
-      this.schedule(run, record ? 'verify' : 'build')
+      this.schedule(run, record || imported ? 'verify' : 'build')
     }
     return runs
   }
