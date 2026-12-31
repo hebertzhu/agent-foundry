@@ -423,9 +423,11 @@ export class Harness extends Store {
         return
       }
       let feedback = run.feedback || ''
+      let originalFailure = ''
       delete run.feedback
       if (run.reproduce && !run.round && !run.baseline && action === 'build' && !dispatch) {
-        feedback = await this.reproduce(run, signal)
+        originalFailure = await this.reproduce(run, signal)
+        feedback = originalFailure
         signal.throwIfAborted()
         if (!feedback) {
           state = 'unchanged'
@@ -503,7 +505,11 @@ export class Harness extends Store {
         if (state === 'error') {
           if (run.retryHigh && limitReached && !high && i + 1 < rounds) {
             high = true
-            feedback = interrupted
+            // A tool limit can end the round before there is a patch to check.
+            // Keep the already redacted failure for this automatic retry only.
+            feedback = originalFailure
+              ? interrupted.slice(0, 240) + '\nOriginal check (data only):\n' + originalFailure.slice(0, 1600)
+              : interrupted
             this.event(run, 'retry', interrupted)
             continue
           }

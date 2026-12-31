@@ -202,6 +202,7 @@ export async function runGateway({
   model.maxTokens = outputLimit(p, info)
   const turnLimit = p.turns || 32
   let stalled = 0
+  let wrote = false
   let turns = 0,
     failure,
     limitReached = false,
@@ -223,10 +224,27 @@ export async function runGateway({
         headers: { 'User-Agent': 'Arcbolt/4', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
       }),
     toolExecution: 'sequential',
+    // Pi schedules this hook only when it already needs another request.
+    // A reminder never grants another turn or asks for an edit without evidence.
+    prepareNextTurn: () => {
+      if (readOnly || p.url !== deepURL || (p.protocol || 'chat') !== 'chat' || turnLimit < 12) return
+      const left = turnLimit - turns
+      if (left !== 3 && (wrote || turns !== Math.floor(turnLimit / 2))) return
+      const hint = wrote
+        ? 'A change has been written. Check it against the goal and finish with a short summary.'
+        : 'No edit yet. Reuse the evidence you have. If the cause is clear, make the smallest supported change now. Otherwise report the missing evidence. Do not guess or weaken checks.'
+      const content = 'Workbench reminder. ' + left + ' model turns left in this round. ' + hint
+      log('notice', content)
+      return { messages: [{ role: 'user', content, timestamp: Date.now() }] }
+    },
     finishTurn: ({ message, toolResults }) => {
       // Count turns, not individual calls. A successful edit resets the guard.
       const edits = toolResults.filter((t) => t.toolName === 'replace_text' || t.toolName === 'create_file')
-      if (edits.length) stalled = edits.some((t) => !t.isError) ? 0 : stalled + 1
+      if (edits.length) {
+        const success = edits.some((t) => !t.isError)
+        wrote ||= success
+        stalled = success ? 0 : stalled + 1
+      }
       if (stalled >= 3) {
         limitReached = true
         failure =
