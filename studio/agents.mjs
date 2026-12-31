@@ -89,7 +89,7 @@ function figureNotice(job) {
   if (job.state === 'closed' && job.figuresReviewed)
     return '<p class="callout">' + t('Kept after manual review.', '已人工核对并选择保留。') + '</p>'
   if (!notes?.length || job.state !== 'review') return ''
-  if (job.purpose === 'extract') return reviewBlanks(job, last)
+  if (job.purpose === 'extract') return reviewBlanks(last)
   if (job.purpose !== 'brief') return ''
   const format = notes.some((n) => n.criteria?.length)
   const sections = notes.map((n) => n.section).join(', ')
@@ -414,8 +414,8 @@ function scopeReview(s) {
     (extracting && v.recheck
       ? '<p>' +
         t(
-          'On a recheck, send the selected passages again. Keep located fields and ask only for the other values.',
-          '自动修订时会再次发送所选片段。保留已定位的字段，只追问其余值。',
+          'A recheck sends the selected passages again. It keeps located values and explicit blanks, and revisits only skipped or invalid answers.',
+          '自动修订时再次发送所选片段，保留已定位的值和明确的留空项，只追问漏项或定位失败的内容。',
         ) +
         '</p>'
       : '') +

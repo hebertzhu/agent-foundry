@@ -41,6 +41,7 @@ function stateText(row) {
     source: t('Missing or unknown citation', '出处缺失或不在选中范围'),
     partial: t('Only part of a number, date or code', '可能截断了数字、日期或编号'),
   }
+  if (row.retained && row.state === 'blank') return t('Left blank as in the first pass', '沿用首稿留空')
   return row.retained ? t('Kept from the first pass', '沿用首稿原文') : state[row.state]
 }
 function passage(row, sources) {
@@ -108,7 +109,7 @@ export function extractionView(job, node) {
       : '')
   )
 }
-export function reviewBlanks(job, last) {
+export function reviewBlanks(last) {
   return (
     '<div class="callout" id="figure-check"><strong>' +
     t('Some fields need review', '还有字段需要核对') +

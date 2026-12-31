@@ -287,19 +287,20 @@ export class Jobs extends Shelf {
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
         const checked = checkedResult(result.text, job, node === job.nodes.at(-1), checkedDraft)
-        // A figure review is never a routing failure. Reuse this same profile
+        const issues = checked.notes?.filter((n) => !checked.extraction || n.issue !== 'blank')
+        // A content review is never a routing failure. Reuse this same profile
         // once, only when explicitly requested and within the existing limits.
         if (
           job.recheck &&
           index === 0 &&
           node === job.nodes.at(-1) &&
-          checked.notes?.length &&
+          issues?.length &&
           index + 1 < job.attempts &&
           tries.length + 1 < job.cap
         ) {
           correction = checked.extraction
             ? 'Earlier values could not be located uniquely. Re-check literal matches for ' +
-              checked.notes.map((n) => n.field).join(', ') +
+              issues.map((n) => n.field).join(', ') +
               '.'
             : correctionFor(checked.notes)
           attempt.state = 'done'
