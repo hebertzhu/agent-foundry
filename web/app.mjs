@@ -199,6 +199,7 @@ function draw(rebuild = false) {
     const key =
       s.project +
       ':' +
+      s.routeRevision +
       s.profiles.map((p) => p.id + p.name + p.available).join() +
       ':' +
       s.seed?.hash +
@@ -584,15 +585,18 @@ async function handle(button) {
       return profileForm(
         s.profiles.find((p) => p.id === id),
         act === 'clone-profile',
+        s.routeRevision,
       )
     case 'unprofile':
       await api('unprofile', { id })
       await refresh(true)
       return profileList(s)
     case 'models': {
-      const data = dataOf(onDialog())
+      const form = onDialog()
+      const data = dataOf(form)
+      const request = (form.catalogRequest = Symbol())
       const result = await api('models', { ...data, magpie: data.kind === 'magpie' })
-      if (!el('model-list')) return
+      if (form !== onDialog() || form.catalogRequest !== request || !el('model-list')) return
       el('model-list').innerHTML = result.map((id) => `<option value="${esc(id)}"></option>`).join('')
       el('model-state').textContent =
         result.length + ' ' + t('models. Type to filter.', '个模型。输入关键词筛选。')
@@ -945,11 +949,17 @@ document.addEventListener('change', (e) => {
   if (node.name !== 'project') stashDraft(node.form)
 })
 document.addEventListener('input', (e) => {
+  if (
+    e.target.form?.dataset.form === 'profile' &&
+    ['url', 'protocol', 'kind', 'key'].includes(e.target.name)
+  ) {
+    e.target.form.catalogRequest = null
+    el('model-list')?.replaceChildren()
+    if (el('model-state')) el('model-state').textContent = ''
+  }
   if (e.target.form?.dataset.form === 'profile' && ['url', 'protocol'].includes(e.target.name)) {
     const fields = e.target.form.elements
     fields.key.value = ''
-    el('model-list').replaceChildren()
-    el('model-state').textContent = ''
     el('credential-note').textContent = t(
       'Check the new address. Set the appropriate key again.',
       '请核对新地址，重新设置对应的密钥。',
@@ -988,6 +998,22 @@ async function start() {
         t('Open the full local address printed by the launcher.', '请使用启动窗口中打印的完整本地地址。'),
       )
     await refresh(true)
+    if (s.recovered)
+      toast(
+        t(
+          'Could not read settings.json. New settings use settings.recovered.json.',
+          '设置损坏，原件已保留。新设置使用 settings.recovered.json。',
+        ),
+        true,
+      )
+    else if (s.damaged)
+      toast(
+        t(
+          'Some coding records could not be read. Originals were preserved.',
+          '部分编程记录读取失败，原文件已保留。',
+        ),
+        true,
+      )
     listen()
     if (sessionStorage.getItem('open-settings')) {
       sessionStorage.removeItem('open-settings')

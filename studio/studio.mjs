@@ -1,3 +1,5 @@
+import { workingTable } from './adjustments.mjs'
+import { correctionEvents, editCell, refreshEstimate } from './corrections.mjs'
 import { goalPanel, sendGoal, receiveChecks, addChecks } from './bridge.mjs'
 import { needMapping, updateMapping, mappedTemplate } from './remap.mjs'
 import { loadMethods, addMethod, removeMethod } from './methods.mjs'
@@ -163,7 +165,7 @@ async function refresh(redraw = true) {
   s.info = info
   loadMethods(s)
   if (s.page === 'new' || s.page === 'report' || !redraw) paintNav()
-  else if (!(s.page === 'library' && document.activeElement.name === 'filter-work')) draw(true)
+  else if (!['filter-work', 'find-profile'].includes(document.activeElement.name)) draw(true)
   if ($('pending-flows')) $('pending-flows').innerHTML = pendingTasks(s)
   await refreshFlow(s)
 }
@@ -179,6 +181,7 @@ async function save() {
       d.revision = m.revision
       d.updated = m.updated
       if (s.report === d) {
+        s.copyNeeded = false
         if (current === s.editNo) s.dirty = false
         s.saveText = s.dirty ? t('Editing…', '正在编辑…') : noteSaved()
         s.info.documents = [m, ...s.info.documents.filter((x) => x.id !== m.id)]
@@ -186,6 +189,7 @@ async function save() {
       }
     })
     .catch((e) => {
+      s.copyNeeded = /new(er)? version|另存副本/i.test(e.message)
       s.saveText = t('Not saved', '未保存')
       paintNav()
       throw e
@@ -225,6 +229,7 @@ function renew() {
   s.history = new History()
   s.stats = new Map()
   s.report = null
+  s.copyNeeded = false
   s.saveText = ''
   s.showCount = 30
   s.taskFilter = 'all'
@@ -473,9 +478,11 @@ function paletteOpen() {
     { c: 'medium' },
   )
 }
+const corrections = correctionEvents(s, change)
 const agents = agentEvents(s, { change, refresh, navigate, save, showHome, openReport })
 const actions = {
   ...agents.actions,
+  ...corrections.actions,
   rail: () => {
     if (small()) {
       shell.classList.toggle('open')
@@ -631,8 +638,8 @@ const actions = {
       ) +
         '<p class="warning">' +
         t(
-          'This resets analysis for this sheet and clears undo history. Export a copy first to preserve your work.',
-          '修改会重新生成该表的分析并清除撤销历史。需要保留旧内容时请先导出副本。',
+          'This resets analyses and corrections for this sheet and clears undo history. Export a copy first to preserve your work.',
+          '换表头会重置此表的分析和修正，并清除撤销历史。需要保留旧内容时请先导出副本。',
         ) +
         '</p>',
       cancel() + submit(t('Apply', '应用')),
@@ -758,6 +765,7 @@ const actions = {
 }
 const forms = {
   ...agents.forms,
+  ...corrections.forms,
   'to-code': (form) => sendGoal(form, s, save),
   'from-code': (form) => addChecks(form, s, openReport, changed, draw),
   'map-columns': async (form) => {
@@ -768,10 +776,7 @@ const forms = {
   close: () => close(),
   view: (form) => {
     const v = readEditor(s, form)
-    analyze(
-      s.report.sources.find((x) => x.id === v.source),
-      v,
-    )
+    analyze(workingTable(s.report, v.source), v)
     const index = s.report.views.findIndex((x) => x.id === v.id)
     requireThat(
       index >= 0 || s.report.views.length < 12,
@@ -829,6 +834,7 @@ const forms = {
     if (src !== table) {
       const d = s.report
       d.sources.splice(d.sources.indexOf(src), 1, table)
+      d.edits = d.edits.filter((e) => e.source !== src.id)
       d.views = d.views.filter((x) => x.source !== src.id)
       d.views.push(suggest(table))
       for (const item of [
@@ -902,6 +908,10 @@ document.addEventListener('input', (event) => {
     }
     s.report[n.name === 'report-title' ? 'title' : 'body'] = n.value
     changed()
+  } else if (n.name === 'edit-value') {
+    clearTimeout(previewTimer)
+    const form = n.form
+    previewTimer = setTimeout(() => refreshEstimate(s, form), 140)
   } else if (n.name === 'filter-work') {
     const template = document.createElement('template')
     template.innerHTML = library(s, n.value)
@@ -919,6 +929,7 @@ document.addEventListener('focusout', (e) => {
 document.addEventListener('change', async (event) => {
   const n = event.target
   try {
+    if (n.name === 'edit-column') return editCell(s, { src: s.cell.source, line: s.cell.line, col: n.value })
     if (n.name === 'finished') {
       dlg.querySelector('[name=evidence]').disabled = n.checked
       dlg.querySelector('[data-do=print]').disabled = n.checked
@@ -1077,8 +1088,17 @@ async function init() {
         if (s.info.documents.some((d) => d.id === id)) await openReport(id)
       }
     }
-    if (['nature', 'revenue', 'interview', 'launch'].includes(query.get('example')))
-      await openReport(example(query.get('example')), true)
+    if (['nature', 'revenue', 'interview', 'launch'].includes(query.get('example'))) {
+      const demo = example(
+        query.get('example'),
+        local ? '' : new URLSearchParams(location.hash.slice(1)).get('station'),
+      )
+      await openReport(demo, true)
+      query.delete('example')
+      try {
+        history.replaceState(null, '', location.pathname + (query.size ? '?' + query.toString() : ''))
+      } catch {}
+    }
   } catch (e) {
     draw()
     problem(e)

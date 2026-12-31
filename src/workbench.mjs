@@ -3,13 +3,23 @@ import { Library, Methods } from './library.mjs'
 import { sameEndpoint, hasTemporary, forgetSecret, updateSecret } from './connections.mjs'
 import { randomUUID, createHash } from 'node:crypto'
 import { join, isAbsolute, matchesGlob, dirname, basename } from 'node:path'
-import { realpath, readFile, writeFile, rm, mkdir, stat, readdir } from 'node:fs/promises'
+import { realpath, readFile, writeFile, rm, stat, readdir } from 'node:fs/promises'
+import { mkdirSync } from 'node:fs'
 import { selectedSkills } from './context.mjs'
 import { Harness } from './harness.mjs'
 import { active, atomic, now } from './store.mjs'
 import { allowedPath, applyPatch, fileIn, filesIn, git, inside, projectInfo } from './git.mjs'
 import { available, profileData } from './agents.mjs'
 import { clean, commands, ensure, field, integer, program } from './process.mjs'
+
+function shortTitle(goal) {
+  const line = goal.split('\n', 1)[0]
+  if (line.length <= 84) return line
+  const words = line.split(/(?:[.!?]\s|[。！？])/u, 1)[0]
+  if (words.length >= 10 && words.length <= 84) return words
+  const start = [...line].slice(0, 81).join('')
+  return (start.lastIndexOf(' ') >= 55 ? start.slice(0, start.lastIndexOf(' ')) : start) + '…'
+}
 
 function patterns(value) {
   const list = field(value, 1500)
@@ -41,6 +51,15 @@ function getProfile(profiles, id) {
 }
 
 export class Workbench extends Harness {
+  routeRevision = randomUUID()
+
+  checkRoutes(revision) {
+    ensure(
+      revision === this.routeRevision,
+      'Connections changed. Reopen the form and confirm destinations. / 连接已改变，请重新打开表单并核对发送目标。',
+    )
+  }
+
   locks = new Set()
   accepting = new Set()
   purging = new Set()
@@ -57,6 +76,9 @@ export class Workbench extends Harness {
   state() {
     return {
       home: this.home,
+      routeRevision: this.routeRevision,
+      recovered: !!this.settingsError,
+      damaged: this.badRuns,
       parallel: this.config.parallel,
       projects: this.config.projects,
       git: !!program('git'),
@@ -177,6 +199,7 @@ export class Workbench extends Harness {
     else if (data.clearSecret || item.key || !sameEndpoint(current, item)) forgetSecret(item.id)
     if (current) this.config.profiles.splice(this.config.profiles.indexOf(current), 1, item)
     else this.config.profiles.push(item)
+    this.routeRevision = randomUUID()
     this.persist()
     return item
   }
@@ -191,7 +214,19 @@ export class Workbench extends Harness {
     )
     forgetSecret(id)
     this.config.profiles = this.config.profiles.filter((p) => p.id !== id)
+    this.routeRevision = randomUUID()
+    if (this.config.preferred === id) this.config.preferred = ''
     this.persist()
+  }
+
+  prefer(id) {
+    if (id !== '') {
+      const p = getProfile(this.profiles(), id)
+      ensure(p.kind !== 'acp', 'Select a document model')
+    }
+    this.config.preferred = id
+    this.persist()
+    return id
   }
 
   parallel(value) {
@@ -201,6 +236,7 @@ export class Workbench extends Harness {
   }
 
   async create(data, sample = null, record = null) {
+    const revision = this.routeRevision
     const project = this.config.projects.find((p) => p.id === data.project)
     ensure(project && !this.purging.has(data.project), 'Choose a Git project')
     const info = await projectInfo(project.root)
@@ -237,6 +273,8 @@ export class Workbench extends Harness {
       )
       patch = await this.patch(seed, data.hash)
     }
+    // Do not yield between the last destination check and registering the active runs.
+    if (!sample && !record) this.checkRoutes(revision)
     const runs = []
     for (const [index, agent] of profiles.entries()) {
       const run = {
@@ -248,7 +286,7 @@ export class Workbench extends Harness {
         branch: info.branch,
         practice: project.practice,
         focus,
-        title: field(data.title, 100) || goal.split('\n')[0].slice(0, 84),
+        title: field(data.title, 100) || shortTitle(goal),
         goal,
         profile: agent.id,
         agent: agent.name,
@@ -274,7 +312,7 @@ export class Workbench extends Harness {
         lane: index + 1,
         ...(sample ? { sample: agent } : {}),
       }
-      await mkdir(this.folder(run), { mode: 0o700 })
+      mkdirSync(this.folder(run), { mode: 0o700 })
       if (record) {
         run.replay = { id: agent.id, task: project.practice }
         if (agent.patch) {

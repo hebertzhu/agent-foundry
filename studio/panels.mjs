@@ -1,3 +1,4 @@
+import { excerpt } from './planning.mjs'
 import {
   esc,
   t,
@@ -137,7 +138,10 @@ export function exportsPanel(s) {
       '</small>' +
       check(
         'evidence',
-        t('Include original rows and quoted passages in Excel', 'Excel 额外附带原始行及引用段落'),
+        t(
+          'Include original rows, correction details and quoted passages in Excel',
+          'Excel 额外附带原始行、修正明细与引用段落',
+        ),
       ) +
       '<p class="muted">' +
       t(
@@ -272,11 +276,7 @@ export function claim(s, { id, index, k }) {
           c: 'primary',
         })
       : ''
-  dialog(
-    e.key + ' · ' + t('Evidence at the time', '生成时的依据'),
-    '<strong>' + esc(e.where) + '</strong><p class="pre">' + esc(e.text) + '</p>',
-    cancel() + jump,
-  )
+  dialog(e.key + ' · ' + t('Evidence at the time', '生成时的依据'), excerpt(e), cancel() + jump)
 }
 export function morePanel(s) {
   const list = [

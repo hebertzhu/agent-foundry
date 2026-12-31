@@ -8,7 +8,7 @@ export function samples() {
     {
       key: 'revenue',
       name: t('Compare store sales', '做一份门店周报'),
-      type: t('Excel  ·  Weekly report', 'Excel  ·  销售分析'),
+      type: t('CSV  ·  Weekly report', 'CSV  ·  销售分析'),
       out: t('Which region leads?', '哪个区域卖得最好？'),
     },
     {
@@ -31,7 +31,7 @@ export function samples() {
     },
   ]
 }
-export function example(key) {
+export function example(key, station = '') {
   if (key === 'revenue') {
     const s = parseCSV(
       t('Weekly stores.csv', '门店周报.csv'),
@@ -41,12 +41,22 @@ export function example(key) {
       ),
     )
     s.warnings = [t('Fictional stores for practice.', '练习用虚构门店数据。')]
-    return draft(
+    const report = draft(
       [s],
       t('Sum revenue by region. Flag incomplete records.', '按区域汇总销售额，找出缺报的门店。'),
       'table',
       t('Weekly sales review', '门店销售周报'),
     )
+    if (typeof station === 'string' && /^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(station)) {
+      report.edits.push({
+        source: s.id,
+        line: s.rows.at(-1).line,
+        col: 2,
+        value: station,
+        note: t('Late sales entry from the interactive example', '交互示例中的门店补报'),
+      })
+    }
+    return report
   }
   if (key === 'nature') {
     const s = parseCSV('penguins.csv', observations)

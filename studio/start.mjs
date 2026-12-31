@@ -60,7 +60,8 @@ export function topbar(s) {
   }[s.page]
   const report = s.page === 'report'
   return `<div class="crumb">${mini('rail', 'PanelLeft', t('Toggle sidebar', '收起或展开侧栏'), {}, 'quiet rail-switch')}${report ? mini('library', 'ArrowLeft', t('My work', '返回我的成果')) : ''}<span>${page || ''}</span>
-  ${report ? '<span class="save-state" id="saved" role="status">' + esc(s.saveText) + '</span>' : ''}</div>
+  ${report ? '<span class="save-state" id="saved" role="status">' + esc(s.saveText) + '</span>' : ''}
+  ${report && s.copyNeeded ? btn('copy-report', 'Copy', t('Save a copy', '另存副本'), { c: 'soft' }) : ''}</div>
   <div class="toolbar">${
     report
       ? mini('undo', 'Undo2', t('Undo', '撤销')) +
@@ -166,6 +167,7 @@ export function home(s) {
         '放入表格、纪要或文档，整理成能核对、可编辑的成果。',
       )
   return `<section class="home">
+    ${s.info.recovered ? '<div class="warning" role="alert">' + t('Could not read settings.json. The original is untouched. New settings use settings.recovered.json in the same folder.', '无法读取 settings.json，原文件已保留。新配置将使用同目录的 settings.recovered.json。') + '</div>' : ''}
     <div class="home-title"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>
     <div class="composer" id="drop">
       <div id="chips">${chips(s.sources)}</div>

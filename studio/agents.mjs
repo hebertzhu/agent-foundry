@@ -1,3 +1,14 @@
+import {
+  amount,
+  host,
+  directory,
+  connections,
+  ledger,
+  hubDirectory,
+  showRoutes,
+  routeValues,
+  connectionProblem,
+} from './connections.mjs'
 import { addMethod } from './methods.mjs'
 import { id, t, esc, fmt, cut, zh, ranked, timestamp, requireThat } from './common.mjs'
 import { api } from './storage.mjs'
@@ -22,13 +33,14 @@ import {
   localGet,
   localSet,
 } from './ui.mjs'
-import { findPresets, presets, snapshot, apiNames, aliases, exportProfile } from './presets.mjs'
+import { findPresets, presets, snapshot, apiNames, exportProfile } from './presets.mjs'
 import { download } from './delivery.mjs'
 import { makeText, allowSources } from './inputs.mjs'
 import {
   aims,
   availableAims,
   scopeHTML,
+  excerpt,
   plannedHTML,
   previewSettings,
   suggestedGoal,
@@ -63,8 +75,6 @@ const modes = () => ({
   custom: t('Custom assignments', '自定分工'),
 })
 const status = (state) => '<span class="status s-' + state + '">' + esc(badges()[state] || state) + '</span>'
-const amount = (n) => (n == null ? t('Unknown', '未知') : '$' + n.toFixed(5))
-const host = (p) => (p.url ? new URL(p.url).host : t('Signed-in CLI', '已安装命令行'))
 const usable = (s) => s.info.profiles.filter((p) => p.kind !== 'acp' && p.available)
 const choices = (s) =>
   Object.fromEntries(
@@ -77,29 +87,12 @@ const toolHint = () =>
   )
 
 export function providers(s) {
-  const profiles = s.info.profiles,
-    list = s.info.workflows
-  const calls = list.reduce((n, j) => n + j.calls, 0)
-  const known = list.filter((j) => j.cost != null)
-  const total = known.reduce((n, j) => n + j.cost, 0)
   const tools = s.info.tools || []
   return `<section class="pane"><div class="row between wrap"><h1>${t('Models & tools', '模型与工具')}</h1>
   <div class="toolbar">${btn('portable', 'Upload', t('Import', '导入'))}${btn('connection', 'Plus', t('Add connection', '添加连接'), { c: 'primary' })}</div></div>
   <p class="muted">${t('Use a CLI you already have or connect a model. API keys entered here expire when the local server closes.', '可以沿用已安装的命令行，或接入模型。在这里填写的密钥只在本机服务运行期间有效。')}</p>
-  <div class="list">${profiles
-    .map(
-      (
-        p,
-      ) => `<div class="list-row profile"><div class="prefix">${icon(p.kind === 'gateway' ? 'Network' : 'SquareTerminal', 20)}</div>
-    <div class="expand"><strong>${esc(p.name)} <small>${esc(p.kind === 'gateway' ? apiNames[p.protocol || 'chat'] : p.kind)}</small></strong>
-    <small>${esc([p.model, host(p), p.temporary ? t('Session key', '临时密钥') : p.key].filter(Boolean).join(' · '))}</small></div>
-    <span class="status ${p.available ? 's-done' : 's-pending'}">${p.available ? (p.kind === 'gateway' ? t('Configured', '已配置') : t('Installed', '已检测')) : t('Unavailable', '未就绪')}</span>
-    <div class="toolbar">${p.kind === 'gateway' ? mini('edit-connection', 'Pencil', t('Edit or test', '编辑或测试'), { id: p.id }) + mini('export-connection', 'Download', t('Export without key', '导出无密钥设置'), { id: p.id }) : mini('code-settings', 'Settings', t('CLI settings', '命令行配置'))}</div>
-    </div>`,
-    )
-    .join('')}</div>
-  <h2>${t('Document tasks', '文档任务用量')}</h2>
-  <div class="callout"><strong>${fmt(calls)} ${t('attempts', '次尝试')} · ${t('Estimated', '预估花费')} ${known.length ? amount(total) : t('Unknown', '未知')}</strong><p>${t('Cost covers only jobs with complete usage and entered rates. Failed calls may be billed. CLI logins are managed externally.', '费用只含用量完整且已填费率的任务，失败也可能计费。命令行登录由对应客户端管理。')}</p>${btn('flows', 'History', t('Review attempts', '查看各次调用'), { c: 'textual' })}</div>
+  ${directory(s)}
+  ${ledger(s, status)}
   <div class="row between wrap"><h2>MCP ${t('tools', '工具')}</h2>${btn('tool-edit', 'Plus', t('Add server', '添加服务'))}</div>
   <p class="muted">${toolHint()}</p>
   <div class="list">${tools.map((x) => `<div class="list-row"><div class="expand"><strong>${esc(x.name)}</strong><small>${esc(x.url || x.command)}</small></div>${btn('tool-list', 'ListChecks', t('List tools', '列出工具'), { data: { id: x.id } })}${mini('tool-edit', 'Pencil', t('Edit', '编辑'), { id: x.id })}</div>`).join('')}</div>
@@ -118,8 +111,21 @@ export function presetResults(q = '') {
       .join('') || '<p>' + t('No match. Try Custom.', '没有匹配项，请试试自定义地址。') + '</p>'
   )
 }
+const testNotice = () =>
+  t('A live test sends one short request and may cost money.', '连通测试将发送一条极短请求，可能产生费用。')
+function resetProbe(s, resetList = false) {
+  s.lastProbe = null
+  $('probe-result').textContent = testNotice()
+  $('probe-result').classList.remove('test-error', 'test-ok')
+  if (resetList) {
+    s.lastCatalog = null
+    s.models = []
+    $('model-list').replaceChildren()
+  }
+}
 export function connectionForm(s, p) {
   s.profile = p
+  s.editRevision = s.info.routeRevision
   if (!p)
     return dialog(
       t('Add a connection', '添加连接'),
@@ -152,7 +158,7 @@ export function connectionForm(s, p) {
     ${label(t('Coding calls / turn', '每轮编程请求上限'), field('turns', p.turns || 24, 'type="number" min="1" max="100"'))}</div>
     ${label(t('DeepSeek coding effort', 'DeepSeek 编程推理'), select('thinking', { off: t('Off', '关'), low: t('Low', '低'), high: t('High', '高'), max: t('Maximum', '最高') }, p.thinking || 'off'))}
     ${check('magpie', t('Send session ID to local Magpie', '向本机 Magpie 传递会话编号'), p.magpie)}</details>
-    <p class="muted" role="status" id="probe-result">${t('A live test sends one short request and may cost money.', '连通测试将发送一条极短请求，可能产生费用。')}</p></div>`
+    <p class="muted" role="status" id="probe-result">${testNotice()}</p></div>`
   dialog(
     p.id ? t('Edit connection', '编辑连接') : t('Connect model', '连接模型'),
     html,
@@ -170,10 +176,11 @@ function connectionData(s) {
   return {
     ...data,
     id: s.profile.id || '',
+    routeRevision: s.editRevision,
     kind: 'gateway',
     magpie: !!data.magpie,
     clearSecret: !!data.clearSecret || Boolean(data.key) || changed,
-    sessionOnly: !!data.secret || (!data.key && !!s.profile.sessionOnly),
+    sessionOnly: !!data.secret || (!data.key && !!s.profile.sessionOnly && !data.clearSecret && !changed),
   }
 }
 function modelList(s, q = '') {
@@ -211,8 +218,8 @@ export function assignment(s, options = {}) {
     )
   const prefs = localGet('roles-' + d.id, {})
   const opt = s.prompts
-  const front = ids.includes(prefs.primary) ? prefs.primary : ids[0]
-  const second = ids.includes(prefs.reviewer) ? prefs.reviewer : ids[1] || front
+  const front = [prefs.primary, s.info.preferred].find((x) => ids.includes(x)) || ids[0]
+  const second = ids.includes(prefs.reviewer) ? prefs.reviewer : ids.find((x) => x !== front) || front
   const outputs = availableAims(s)
   const purpose = outputs[options.purpose] ? options.purpose : outputs.brief ? 'brief' : 'write'
   s.purpose = purpose
@@ -224,6 +231,7 @@ export function assignment(s, options = {}) {
     )
     .join('')
   const html = `<div class="properties">
+  ${field('routeRevision', s.info.routeRevision, 'type="hidden"')}
   ${label(t('Output', '希望得到什么？'), select('purpose', outputs, purpose))}
   ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || suggestedGoal(purpose), 'rows="3" required maxlength="4000" autofocus'))}
   ${options.previous ? label(t('Earlier draft to include', '一并发送的原草案'), area('previous', options.previous, 'rows="4" maxlength="10000"')) : ''}
@@ -265,6 +273,7 @@ function planValues(s) {
   const stepCount = mode === 'solo' ? 1 : mode === 'review' ? 2 : mode === 'team' ? 4 : parts.length + 2
   return {
     scope: s.report.id,
+    routeRevision: data.routeRevision,
     purpose: data.purpose,
     previous: data.previous || '',
     mode,
@@ -323,7 +332,7 @@ function progressHTML(j, report) {
       (
         n,
       ) => `<div class="step"><div class="row between"><strong>${esc(n.task || roles()[n.role])}</strong>${status(n.state)}</div>
-    <small>${esc(j.profiles[n.profile])}</small>
+    ${!n.attempts.length ? '<small>' + esc(j.profiles[n.profile]) + '</small>' : ''}
     ${n.attempts.map((a) => `<p class="attempt">${esc(a.label)} · ${a.ms == null ? '…' : (a.ms / 1000).toFixed(1) + 's'} · ${a.input == null ? t('Usage unknown', '用量未知') : fmt(a.input) + ' / ' + fmt(a.output) + ' tokens'}${a.error ? ' · ' + esc(a.error) : ''}</p>`).join('')}
     ${
       n.result
@@ -381,14 +390,16 @@ function progressHTML(j, report) {
     actions: t('Check each assignment before adding tasks.', '请逐条核对负责人、日期和原文。'),
     write: t('Written without source files. Review all details.', '本次起草未附带资料，请核对所有内容。'),
   }
-  return `<p class="pre">${esc(j.goal)}</p><div class="row wrap">${status(j.state)}<small>${j.calls} / ${j.cap} ${t('attempts', '次尝试')} · ${t('Estimated', '估算')} ${amount(j.cost)}</small></div>
+  return `<p class="pre">${esc(j.goal)}</p><div class="row wrap">${status(j.state)}<small>${t('Used ' + j.calls + ' of ' + j.cap + ' attempts', '已用 ' + j.calls + ' 次，最多 ' + j.cap + ' 次')} · ${j.cost == null ? t('Cost unavailable', '费用未知') : t('Est. ', '预计花费 ') + esc(amount(j.cost))}</small></div>
   ${j.error ? '<p class="warning">' + esc(j.error) + '</p>' : ''}
   <div id="read-ref"></div>${lines}<p class="muted">${help[j.purpose] || t('Citation IDs were checked. Confirm the meaning and numbers before using the draft.', '系统检查了引用编号。采用前请核对原文、数字和含义。')}</p>`
 }
 export async function viewFlow(s, id, update = false) {
   const job = await api('flow', { id })
   if (update && (!$('dialog').open || s.flow?.id !== id || !$('flow-state'))) return
-  if (update && job.updated === s.flow.updated) return
+  if (update && job.updated <= s.flow.updated && job.state === s.flow.state) return
+  const expanded = update ? [...$('flow-state').querySelectorAll('.step details')].map((d) => d.open) : []
+  const hadFocus = update ? document.activeElement.closest?.('[data-do]')?.dataset.do : null
   s.flow = job
   const active = activeJobs(job),
     waiting = job.state === 'waiting'
@@ -433,11 +444,28 @@ export async function viewFlow(s, id, update = false) {
   const scroll = update ? $('dialog').querySelector('.dlg-body')?.scrollTop || 0 : 0
   dialog(
     aims()[job.purpose] + ' · ' + modes()[job.mode],
-    '<div id="flow-state">' + progressHTML(job, linked) + '</div>' + replace + fields,
+    field('routeRevision', s.info.routeRevision, 'type="hidden"') +
+      '<div id="flow-state">' +
+      progressHTML(job, linked) +
+      '</div>' +
+      replace +
+      fields,
     footer,
     { form: 'resume', c: 'medium' },
   )
-  if (update) $('dialog').querySelector('.dlg-body').scrollTop = scroll
+  if (update) {
+    if (active)
+      $('flow-state')
+        .querySelectorAll('.step details')
+        .forEach((d, i) => {
+          if (expanded[i] !== undefined) d.open = expanded[i]
+        })
+    if (hadFocus)
+      $('dialog')
+        .querySelector('[data-do="' + hadFocus + '"]')
+        ?.focus({ preventScroll: true })
+    $('dialog').querySelector('.dlg-body').scrollTop = scroll
+  }
 }
 export async function refreshFlow(s) {
   if ($('flow-state') && s.flow && activeJobs(s.flow)) return viewFlow(s, s.flow.id, true)
@@ -524,6 +552,22 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
     connection: () => connectionForm(s),
     'edit-connection': ({ id }) => connectionForm(s, profile(id)),
     preset: ({ index }) => connectionForm(s, presets[+index]),
+    'hf-routes': () => hubDirectory(s),
+    'route-use': ({ index }) => connectionForm(s, routeValues(s.routes[+index])),
+    'duplicate-connection': ({ id }) => {
+      const p = exportProfile(profile(id))
+      connectionForm(s, { ...p, name: t('Copy · ', '副本 · ') + p.name.slice(0, 47) })
+    },
+    prefer: async ({ id }) => {
+      const set = s.info.preferred !== id
+      await api('prefer', { id: set ? id : '' })
+      await refresh()
+      toast(
+        set
+          ? t('Default for new reports. Existing choices are kept.', '已设为新成果默认主笔，保留已有选择。')
+          : t('Default cleared', '已取消默认主笔'),
+      )
+    },
     'remove-connection': ({ id }) =>
       confirmAction(
         t('Delete connection?', '删除连接？'),
@@ -543,10 +587,11 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
     models: async () => {
       const values = connectionData(s)
       const target = $('model-list')
+      const token = (s.lastCatalog = Symbol())
       target.textContent = t('Loading…', '正在读取…')
       try {
         const list = await api('models', values)
-        if (target !== $('model-list')) return
+        if (!target.isConnected || token !== s.lastCatalog) return
         s.models = list
         target.innerHTML =
           field(
@@ -564,21 +609,27 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
           '</div>'
         target.querySelector('input').focus()
       } catch (e) {
-        target.textContent = ''
-        throw e
+        if (target.isConnected && token === s.lastCatalog) target.textContent = connectionProblem(e, true)
       }
     },
     'use-model': ({ model }) => {
       $('dialog').querySelector('[name=model]').value = model
-      $('model-list').replaceChildren()
+      resetProbe(s, true)
     },
     probe: async () => {
+      const values = connectionData(s)
+      resetProbe(s)
+      const token = (s.lastProbe = Symbol())
       const target = $('probe-result')
       target.textContent = t('Sending one short request…', '发送一条测试请求…')
       try {
-        const got = await api('probe', connectionData(s))
+        const got = await api('probe', values)
+        if (!target.isConnected || token !== s.lastProbe) return
+        target.classList.add('test-ok')
         target.textContent =
           t('Connected', '已连通') +
+          ' · ' +
+          values.model +
           ' · ' +
           got.ms +
           ' ms · ' +
@@ -587,11 +638,9 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
           (got.usage.output ?? '?') +
           ' tokens'
       } catch (e) {
-        target.textContent = t(
-          'Request failed. Check the endpoint and model.',
-          '请求失败，请核对地址与模型。',
-        )
-        throw e
+        if (!target.isConnected || token !== s.lastProbe) return
+        target.classList.add('test-error')
+        target.textContent = connectionProblem(e)
       }
     },
     ask: () => assignment(s),
@@ -677,12 +726,7 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
     'ref-detail': ({ key }) => {
       const e = s.flow.sources.find((x) => x.key === key)
       const box = $('read-ref')
-      box.innerHTML =
-        '<div class="callout"><strong>' +
-        esc(e.key + ' · ' + e.where) +
-        '</strong><p class="pre">' +
-        esc(e.text) +
-        '</p></div>'
+      box.innerHTML = '<div class="callout">' + excerpt(e) + '</div>'
       box.scrollIntoView({ block: 'nearest' })
     },
     'dismiss-flow': async ({ id }) => {
@@ -854,10 +898,22 @@ export function agentEvents(s, { change, refresh, navigate, save, append, openRe
   function onInput(node) {
     if (node.name === 'preset-query') $('preset-list').innerHTML = presetResults(node.value)
     if (node.name === 'model-query') $('matches').innerHTML = modelList(s, node.value)
-    if (node.form?.dataset.submit === 'connection' && ['url', 'protocol'].includes(node.name)) {
-      node.form.elements.secret.value = ''
-      node.form.elements.key.value = ''
-      $('model-list').replaceChildren()
+    if (node.name === 'find-profile') {
+      s.connectionQuery = node.value
+      $('connection-list').innerHTML = connections(s, node.value)
+    }
+    if (['route-search', 'route-order'].includes(node.name)) showRoutes(s)
+    if (node.form?.dataset.submit === 'connection') {
+      const changed = ['url', 'protocol'].includes(node.name)
+      const creds = ['key', 'secret', 'clearSecret'].includes(node.name)
+      if (node.name === 'clearSecret' && node.checked) node.form.elements.secret.value = ''
+      if (node.name === 'secret' && node.value && node.form.elements.clearSecret)
+        node.form.elements.clearSecret.checked = false
+      if (changed) {
+        node.form.elements.secret.value = ''
+        node.form.elements.key.value = ''
+      }
+      if (changed || creds || ['model', 'output'].includes(node.name)) resetProbe(s, changed || creds)
     }
     if (node.form?.dataset.submit === 'launch' && node.name !== 'consent') {
       node.form.elements.consent.checked = false

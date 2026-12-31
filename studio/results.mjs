@@ -1,3 +1,4 @@
+import { workingTable } from './adjustments.mjs'
 import { palette as dataColors, composition, trend } from './categories.mjs'
 import { groupControls, readGroups } from './group-editor.mjs'
 import {
@@ -44,7 +45,7 @@ import { local } from './storage.mjs'
 import { searchSources } from './organize.mjs'
 
 const toPairs = (items, prefix = {}) => ({ ...prefix, ...Object.fromEntries(items.map((h, i) => [i, h])) })
-const tableOf = (s, v) => s.report.sources.find((x) => x.id === v.source)
+const tableOf = (s, v) => workingTable(s.report, v.source)
 const viewOf = (s, id) => s.report.views.find((x) => x.id === id)
 const shortBtn = (act, ico, title, data) => btn(act, ico, title, { data, c: 'textual compact', size: 15 })
 const titleInput = (d) =>
@@ -96,7 +97,7 @@ function chart(s, view) {
     ${line ? trend(a.groups, view.id, (v) => renderValue(v, a.perc), a.axis) : ''}
     ${a.issues.missingKey ? '<p class="warning">' + fmt(a.issues.missingKey) + ' ' + t('included rows have a blank group.', '行缺少分组信息，已计入空白组。') + '</p>' : ''}
     ${line ? '' : pie ? '<div class="pie-grid">' + composition(a.groups, a.total) + '<div>' + rows + '</div></div>' : groups.length ? '<div class="bars">' + rows + '</div>' : '<p class="warning">' + t('Check the measure, filter and date format.', '请检查数值列、筛选条件和日期格式。') + '</p>'}
-    <div class="row between wrap chart-foot">${shortBtn('evidence', 'Table2', t('Inspect rows', '查看原始行'), { id: view.id })}
+    <div class="row between wrap chart-foot">${shortBtn('evidence', 'Table2', s.report.edits?.some((e) => e.source === view.source) ? t('Inspect adjusted rows', '查看计算明细') : t('Inspect rows', '查看原始行'), { id: view.id })}
     ${line || groups.length !== a.groups.length ? shortBtn('groups', 'ListChecks', t('All ', '全部 ') + fmt(a.groups.length) + t(' groups', ' 组'), { id: view.id }) : ''}
     ${mini('comment', 'MessageCircle', t('Comment on analysis', '批注此分析'), { id: view.id })}</div>
     <p class="method">${esc(a.method)}</p>
@@ -160,6 +161,7 @@ export function result(s) {
     <div class="document-heading">${titleInput(d)}
       <div class="row wrap document-tools">
         ${shortBtn('sources', 'Paperclip', d.sources.length ? fmt(d.sources.length) + t(' sources', ' 份材料') : t('Add sources', '添加材料'))}
+        ${d.edits?.length ? shortBtn('edit-log', 'Pencil', t('Corrections ', '修正记录 ') + fmt(d.edits.length)) : ''}
         ${shortBtn('comments', 'MessageCircle', t('Comments', '批注') + (open ? ' ' + open : ''))}
         ${shortBtn('save-method', 'Bookmark', t('Save template', '保存模板'))}
         ${local ? btn('ask', 'Sparkles', t('Ask AI', '请 AI 协助'), { c: 'soft only-small' }) : ''}
@@ -299,7 +301,7 @@ function pager(total, page) {
 export function evidence(s, info) {
   const { id, index, reason, groups, src, page = 0 } = info
   const view = id && viewOf(s, id)
-  const source = src ? s.report.sources.find((x) => x.id === src) : tableOf(s, view)
+  const source = src ? workingTable(s.report, src) : tableOf(s, view)
   const a = view && s.stats.get(id)
   const g = a && index != null ? a.groups[+index] : null
   const records = a
@@ -324,17 +326,35 @@ export function evidence(s, info) {
       return (
         '<tr><td>' +
         btn('source', '', String(r.row.line), { data: { src: source.id, line: r.row.line }, c: 'textual' }) +
+        mini('fix-row', 'Pencil', t('Correct row ', '修正行 ') + r.row.line, {
+          src: source.id,
+          line: r.row.line,
+          col: view?.metric ?? 0,
+        }) +
         '</td>' +
         (a ? '<td>' + statusNames()[r.reason] + '</td>' : '') +
         r.row.cells
-          .map(
-            (v, k) =>
-              '<td' +
-              (k === view?.metric && view?.op !== 'count' ? ' class="measure"' : '') +
-              '>' +
-              esc(v) +
-              '</td>',
-          )
+          .map((v, k) => {
+            const measure = k === view?.metric && view?.op !== 'count'
+            const edit = r.row.updates?.some((e) => e.col === k)
+            const missing = measure && ['missing', 'invalid'].includes(r.reason)
+            const body =
+              missing || edit
+                ? btn('fix-row', '', edit ? v || t('Cleared', '已清空') : v || t('Fill in', '补录'), {
+                    c: 'cell-update',
+                    tip: t('Correct this value', '修正此值'),
+                    data: { src: source.id, line: r.row.line, col: k },
+                  })
+                : esc(v)
+            return (
+              '<td class="' +
+              (measure ? 'measure ' : '') +
+              (edit ? 'edited-value' : '') +
+              '">' +
+              body +
+              '</td>'
+            )
+          })
           .join('') +
         '</tr>'
       )
@@ -350,6 +370,7 @@ export function evidence(s, info) {
   dialog(
     label,
     `<div class="row between wrap"><span class="muted">${esc(a?.method || displayName(source))}</span>${pager(total, page)}</div>
+    ${groups ? '' : '<small>' + t('Select a row number to see the original. Use the pencil to correct this copy.', '点行号看原值，点铅笔修正当前副本。') + '</small>'}
     <div class="grid-scroll"><table><thead><tr>${header.map((h) => '<th scope="col">' + esc(h) + '</th>').join('')}</tr></thead><tbody>${html}</tbody></table></div>`,
     (g ? btn('groups', 'ArrowLeft', t('All groups', '全部分组'), { data: { id } }) : '') +
       btn('close', 'Check', t('Done', '完成'), { c: 'primary' }),

@@ -5,7 +5,7 @@ import { ensure } from './process.mjs'
 
 const Exact = Decimal.clone({ precision: 32, rounding: Decimal.ROUND_HALF_UP })
 export const mathRequest =
-  'For spreadsheet aggregates, if a numerical difference, share or percentage change is needed, use {{diff(S2,S3)}}, {{share(S2,S1)}} or {{growth(S2,S3)}} in the paragraph. The app will insert the value. These mean left minus right, left divided by right as a percentage, and percentage change from right to left. Use two different cited IDs from the same analysis with numeric value fields. Do not add a percent sign after a placeholder.'
+  'For spreadsheet aggregates use the display string to quote a value in prose. rowsRead includes omitted rows. counts.used is the valid denominator. If a numerical difference, share or percentage change is needed, use {{diff(S2,S3)}}, {{share(S2,S1)}} or {{growth(S2,S3)}} in the paragraph. The app will insert the value. These mean left minus right, left divided by right as a percentage, and percentage change from right to left. Use two different cited IDs from the same analysis with numeric value fields. Do not add a percent sign after a placeholder.'
 const numeric = (n) => Number.isFinite(n) && Math.abs(n) < 1e110
 function readMetric(e) {
   if (!e.view) return

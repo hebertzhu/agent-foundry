@@ -390,7 +390,7 @@ function present(doc) {
   const chart = doc.sections.find((s) => s.headline)
   const summary =
     doc.sections[0]?.items?.[0]?.text ||
-    (chart ? chart.headline + '  /  ' + chart.heads[1] : '') ||
+    (chart ? chart.total + '\n' + chart.headline : '') ||
     doc.sections[0]?.description ||
     doc.goal
   box(cover, short(doc.goal || summary || doc.kind, 132), 0.8, 4.3, 8, 1.28, 19, 'CBDAF5')
@@ -425,9 +425,11 @@ function present(doc) {
           ...rows.map(([label, value]) => [
             label,
             number(value, s.perc),
-            new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 }).format(
-              value / s.totalValue,
-            ),
+            new Intl.NumberFormat('en-US', {
+              style: 'percent',
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }).format(value / s.totalValue),
           ]),
         ]
         const color = (i) => palette[i].toUpperCase()

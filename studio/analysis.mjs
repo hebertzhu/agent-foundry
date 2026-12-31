@@ -342,6 +342,7 @@ export function analyze(table, view) {
     .join(' · ')
   const method = [
     displayName(table),
+    table.amended ? fmt(table.amended) + t(' corrections', ' 处修正') : '',
     mapping ? table.headers[key] + ' → ' + axis : axis,
     view.period === 'raw' ? '' : periods()[view.period],
     label,

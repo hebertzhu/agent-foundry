@@ -1,4 +1,5 @@
 import { t, zh, id, tidy, cut, ranked, requireThat, refLabel, displayName } from './common.mjs'
+import { renderValue } from './analysis.mjs'
 
 const flag =
   /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]|todo\b|action(?: item)?s?\b|follow[- ]up\b|待办|行动项|任务|跟进|下一步|需执行|负责人|安排|请(?=\S))/i
@@ -168,6 +169,8 @@ export function materialIndex(report, aggregates, query = '', max = 50) {
       where: a.method,
       text: JSON.stringify({
         value: a.total,
+        display: renderValue(a.total, a.perc),
+        rowsRead: a.records.length,
         units: a.perc ? 'ratio' : 'number',
         counts: a.reasons,
         totalGroups: a.groups.length,
@@ -183,7 +186,12 @@ export function materialIndex(report, aggregates, query = '', max = 50) {
         view: view.id,
         group: g.key,
         where: a.method,
-        text: JSON.stringify({ group: g.label, value: g.value, n: g.n }),
+        text: JSON.stringify({
+          group: g.label,
+          value: g.value,
+          display: renderValue(g.value, a.perc),
+          n: g.n,
+        }),
       })
   }
   for (const note of [...report.notes, ...report.actions]) {

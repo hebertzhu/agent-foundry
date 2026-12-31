@@ -1,3 +1,4 @@
+import { workingTable, checkedEdits } from './adjustments.mjs'
 import { categorySettings } from './categories.mjs'
 import {
   id,
@@ -168,6 +169,7 @@ function sanitizeData(v, sources) {
   }))
   return {
     kind: v.kind,
+    edits: checkedEdits(v.edits ?? [], sources),
     title,
     goal,
     body,
@@ -229,6 +231,7 @@ export function writeRequest(goal) {
     actions: [],
     comments: [],
     views: [],
+    edits: [],
     drafts: [],
     accepted: [],
   }
@@ -262,6 +265,7 @@ export function draft(sources, goal = '', kind = 'auto', title = '') {
     actions: kind === 'actions' ? extractActions(sources) : [],
     comments: [],
     views,
+    edits: [],
     drafts: [],
     accepted: [],
   }
@@ -278,14 +282,11 @@ export function summarize(report) {
 }
 export function calculate(report) {
   const groups = new Map()
-  for (const view of report.views)
-    groups.set(
-      view.id,
-      analyze(
-        report.sources.find((x) => x.id === view.source),
-        view,
-      ),
-    )
+  const tables = new Map()
+  for (const view of report.views) {
+    if (!tables.has(view.source)) tables.set(view.source, workingTable(report, view.source))
+    groups.set(view.id, analyze(tables.get(view.source), view))
+  }
   return groups
 }
 export function snapshotContent(report) {

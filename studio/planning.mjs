@@ -1,5 +1,6 @@
+import { workingTable } from './adjustments.mjs'
 import { t, id, fmt, tidy, displayName, refLabel, requireThat, ranked, esc } from './common.mjs'
-import { describe, analyze } from './analysis.mjs'
+import { describe, analyze, ops, periods, tests } from './analysis.mjs'
 import { materialIndex } from './organize.mjs'
 import { btn } from './ui.mjs'
 
@@ -90,6 +91,73 @@ export function scopeOptions(s, purpose, q = '') {
   }
   return { total, entries: entries.map((entry, i) => ({ ...entry, key: 'S' + (i + 1) })) }
 }
+function describeEntry(e) {
+  if (!e.view && !e.table) return ''
+  try {
+    const x = JSON.parse(e.text)
+    if (e.table && Array.isArray(x)) {
+      const names = {
+        date: t('date', '日期'),
+        number: t('number', '数值'),
+        text: t('text', '文本'),
+        empty: t('empty', '空列'),
+      }
+      return x.map((c) => c.name + ' (' + (names[c.type] || c.type) + ')').join(' · ')
+    }
+    if (!x.display) return ''
+    if (x.group != null) return x.group + ' · ' + x.display + ' · ' + fmt(x.n) + t(' rows', ' 条')
+    if (!x.counts) return ''
+    const labels = {
+      used: t('Used', '计入'),
+      filtered: t('Filtered out', '已筛除'),
+      missing: t('Missing', '缺少数值'),
+      invalid: t('Invalid', '无法解析'),
+      undated: t('No date', '日期缺失'),
+    }
+    const counts = Object.entries(x.counts)
+      .filter(([k, n]) => n || k === 'used')
+      .map(([k, n]) => (labels[k] || k) + ' ' + fmt(n))
+      .join(' · ')
+    const coverage =
+      x.totalGroups > x.shown
+        ? t(' · Showing ', ' · 已列出 ') + x.shown + '/' + x.totalGroups + t(' groups', ' 组')
+        : ''
+    return (
+      t('Overall ', '总体 ') +
+      x.display +
+      ' · ' +
+      fmt(x.rowsRead) +
+      t(' rows', ' 条记录') +
+      ' · ' +
+      counts +
+      coverage
+    )
+  } catch {
+    return ''
+  }
+}
+export function excerpt(e, checkable = false) {
+  const shown = describeEntry(e)
+  const title = esc(e.key) + ' · ' + esc(e.where)
+  const hint =
+    checkable && e.hint ? ' · ' + esc(e.hint) + t(' (local name only)', '（文件名仅本机显示）') : ''
+  const content = '<small>' + title + hint + '</small><p class="pre">' + esc(shown || e.text) + '</p>'
+  const body = checkable
+    ? '<label><input class="ref-toggle" type="checkbox" name="send-' +
+      esc(e.key) +
+      '" checked><div>' +
+      content +
+      '</div></label>'
+    : content
+  const raw = shown
+    ? '<details><summary>' +
+      t('Exact data', '查看准确数据') +
+      '</summary><pre>' +
+      esc(e.text) +
+      '</pre></details>'
+    : ''
+  return '<div class="source-excerpt">' + body + raw + '</div>'
+}
 export function scopeHTML(s, purpose, q = '') {
   const { entries, total } = scopeOptions(s, purpose, q)
   s.toSend = entries
@@ -114,12 +182,12 @@ export function scopeHTML(s, purpose, q = '') {
     ${canSearch ? '<div class="row wrap filter-scope"><input name="scope-query" type="search" value="' + esc(q) + '" maxlength="120" aria-label="' + t('Filter original excerpts', '过滤原文片段') + '" placeholder="' + t('Find relevant original passages', '检索材料原文') + '">' + btn('filter-scope', 'Search', t('Find', '查找'), { c: 'quiet' }) + '</div>' : ''}
     <div class="row between"><strong>${t('Evidence to send', '将发送的材料')}</strong>${btn('toggle-refs', '', t('Select all / clear', '全选或清空'), { c: 'textual' })}</div>
     ${total > entries.length || (q && entries.length === 60) ? '<p class="warning">' + t('Only the previewed excerpts are included. Additional passages or groups are omitted.', '仅包含下方预览，部分原文或分组未列入。') + '</p>' : ''}
-    <div class="refs">${entries.map((e) => `<label><input class="ref-toggle" type="checkbox" name="send-${e.key}" checked><div><small>${e.key} · ${esc(e.where)} ${esc(e.hint)}</small><p>${esc(e.text)}</p></div></label>`).join('') || '<p>' + t('Nothing matched. Try a different search.', '没有匹配的材料，请换个关键词。') + '</p>'}</div>`
+    <div class="refs">${entries.map((e) => excerpt(e, true)).join('') || '<p>' + t('Nothing matched. Try a different search.', '没有匹配的材料，请换个关键词。') + '</p>'}</div>`
 }
 export function previewSettings(report, result) {
   const planned = []
   for (const proposed of result.views) {
-    const src = report.sources.find((s) => s.id === proposed.table)
+    const src = workingTable(report, proposed.table)
     requireThat(src?.kind === 'table', t('Worksheet missing.', '工作表不可用。'))
     const col = (name) => {
       if (name === null) return -1
@@ -167,27 +235,31 @@ export function plannedHTML(job, n, doc) {
         return '<p class="warning">' + esc(e.message) + '</p>'
       }
     }
+    const orders = {
+      desc: t('Largest first', '从高到低'),
+      asc: t('Smallest first', '从低到高'),
+      order: t('Source order', '按原表顺序'),
+      name: t('By label', '按分组名称'),
+    }
+    const charts = {
+      trend: t('Line chart', '折线图'),
+      pie: t('Pie chart', '饼图'),
+      bar: t('Bar chart', '条形图'),
+    }
     return n.result.views
-      .map(
-        (v) =>
-          '<p>' +
-          esc(
-            [
-              v.sheet,
-              v.title,
-              v.key,
-              v.secondary,
-              v.metric,
-              v.op,
-              v.period,
-              v.sort,
-              ...v.filters.map((f) => [f.column, f.test, f.value].join(' ')),
-            ]
-              .filter(Boolean)
-              .join(' · '),
-          ) +
-          '</p>',
-      )
+      .map((v) => {
+        const by = [v.key, v.secondary].filter(Boolean).join(' / ')
+        const when = v.period !== 'raw' ? periods()[v.period] : ''
+        const group = by ? [by, when].filter(Boolean).join(' · ') : t('All rows', '所有行')
+        const measure = v.op === 'count' ? ops().count : [v.metric, ops()[v.op]].filter(Boolean).join(' ')
+        const filters = v.filters
+          .map((f) => [f.column, tests()[f.test], f.value].filter(Boolean).join(' '))
+          .join(t(' and ', '，'))
+        const order = v.sort === 'name' && when ? t('Chronological', '按时间顺序') : orders[v.sort]
+        return `<div class="plan-output"><strong>${esc(v.title || measure)}</strong>
+      <p>${esc([charts[v.chart], group, measure, order].filter(Boolean).join(' · '))}</p>
+      ${filters ? '<small>' + esc(filters) + '</small>' : ''}</div>`
+      })
       .join('')
   }
   if (n.result?.items) {

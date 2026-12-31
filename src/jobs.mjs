@@ -72,7 +72,30 @@ export class Jobs extends Shelf {
     super(w.home, 'workflows')
     this.work = w
     this.load((value) => {
-      ensure(value?.version === 1 && Array.isArray(value.nodes), 'Unknown workflow')
+      ensure(
+        value?.version === 1 &&
+          typeof value.goal === 'string' &&
+          Array.isArray(value.nodes) &&
+          value.nodes.length > 0 &&
+          Array.isArray(value.sources) &&
+          value.profiles &&
+          value.nodes.every(
+            (n) =>
+              n &&
+              typeof n.id === 'string' &&
+              value.profiles[n.profile] &&
+              Array.isArray(n.deps) &&
+              Array.isArray(n.attempts) &&
+              n.attempts.every(
+                (a) =>
+                  a &&
+                  typeof a.label === 'string' &&
+                  typeof a.profile === 'string' &&
+                  Number.isFinite(a.started),
+              ),
+          ),
+        'Unknown workflow',
+      )
       const was = live(value.state)
       interrupted(value)
       if (was) this.write(value)
@@ -86,6 +109,46 @@ export class Jobs extends Shelf {
   }
   list() {
     return [...this.items.values()].map((job) => publicPlan(job)).sort((a, b) => b.updated - a.updated)
+  }
+  usage() {
+    const rows = new Map()
+    for (const job of this.items.values()) {
+      for (const node of job.nodes) {
+        for (const a of node.attempts) {
+          // A retry can use another connection. Group by what was actually tried.
+          const key = JSON.stringify([a.profile, a.label])
+          const row = rows.get(key) || {
+            id: a.profile,
+            label: a.label,
+            tries: 0,
+            done: 0,
+            failed: 0,
+            input: 0,
+            output: 0,
+            measured: 0,
+            cost: 0,
+            priced: 0,
+            last: 0,
+          }
+          row.tries++
+          if (a.state === 'done') row.done++
+          if (a.state === 'failed') row.failed++
+          if (Number.isFinite(a.input) && Number.isFinite(a.output)) {
+            row.input += a.input
+            row.output += a.output
+            row.measured++
+          }
+          if (Number.isFinite(a.cost)) {
+            row.cost += a.cost
+            row.priced++
+          }
+          if (a.started >= row.last)
+            Object.assign(row, { last: a.started, state: a.state, ms: a.ms, job: job.id })
+          rows.set(key, row)
+        }
+      }
+    }
+    return [...rows.values()].sort((a, b) => b.last - a.last)
   }
   get(id) {
     const job = this.items.get(id)

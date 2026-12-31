@@ -11,7 +11,7 @@ import {
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { ensure, clean } from './process.mjs'
-import { defaults } from './agents.mjs'
+import { defaults, profileData } from './agents.mjs'
 
 export const active = new Set(['queued', 'preparing', 'running', 'checking', 'waiting', 'stopping'])
 export const now = () => Date.now()
@@ -25,6 +25,34 @@ export function atomic(path, value) {
 function read(path, fallback) {
   if (!existsSync(path)) return fallback
   return JSON.parse(readFileSync(path, 'utf8'))
+}
+
+function readSettings(path) {
+  const value = read(path, { projects: [], profiles: [], parallel: 2 })
+  ensure(
+    Array.isArray(value?.profiles) &&
+      Array.isArray(value.projects) &&
+      Number.isInteger(value.parallel) &&
+      value.parallel >= 1 &&
+      value.parallel <= 4 &&
+      (value.tools == null || Array.isArray(value.tools)),
+    'Invalid settings',
+  )
+  for (const p of value.profiles) {
+    ensure(identifier.test(p?.id), 'Invalid connection')
+    profileData(p, p.id)
+  }
+  for (const p of value.projects)
+    ensure(
+      identifier.test(p?.id) &&
+        typeof p.root === 'string' &&
+        typeof p.name === 'string' &&
+        [p.verify, p.setup, p.protect].every(Array.isArray),
+      'Invalid project',
+    )
+  for (const tool of value.tools || [])
+    ensure(identifier.test(tool?.id) && typeof tool.name === 'string', 'Invalid tool')
+  return value
 }
 
 export function homePath() {
@@ -68,14 +96,47 @@ export class Store {
     this.release = lock(this.home)
     this.listeners = new Set()
     this.settings = join(this.home, 'settings.json')
-    this.config = read(this.settings, { projects: [], profiles: [], parallel: 2 })
+    try {
+      this.config = readSettings(this.settings)
+    } catch (e) {
+      // Never save over the unreadable file. Permissions / I/O failures must stay visible.
+      if (e.code) {
+        this.release()
+        throw e
+      }
+      this.settingsError = true
+      this.settings = join(this.home, 'settings.recovered.json')
+      try {
+        this.config = readSettings(this.settings)
+      } catch {
+        this.release()
+        throw Error(
+          'Check settings.json and settings.recovered.json or use a new ARCBOLT_HOME. / 请检查两份设置文件或指定新的 ARCBOLT_HOME。',
+        )
+      }
+    }
+    this.badRuns = 0
     this.runs = new Map()
     this.runRoot = join(this.home, 'runs')
     mkdirSync(this.runRoot, { recursive: true, mode: 0o700 })
     for (const entry of readdirSync(this.runRoot, { withFileTypes: true })) {
       if (!entry.isDirectory() || !identifier.test(entry.name)) continue
-      const run = read(join(this.runRoot, entry.name, 'run.json'))
-      if (!run || run.id !== entry.name) continue
+      let run
+      try {
+        run = read(join(this.runRoot, entry.name, 'run.json'))
+        ensure(
+          run?.id === entry.name &&
+            typeof run.title === 'string' &&
+            typeof run.status === 'string' &&
+            [run.checks, run.events, run.messages, run.history].every(Array.isArray) &&
+            (!run.change || Array.isArray(run.change.files)),
+          'Invalid run',
+        )
+        this.brief(run)
+      } catch {
+        this.badRuns++
+        continue
+      }
       this.runs.set(run.id, run)
       if (active.has(run.status)) {
         run.status = 'interrupted'

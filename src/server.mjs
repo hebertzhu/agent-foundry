@@ -67,6 +67,12 @@ const mime = {
 }
 
 async function route(w, name, data) {
+  if (
+    ['flow-create', 'flow-resume', 'start', 'continue'].includes(name) ||
+    (name === 'enqueue' && !data.cancel) ||
+    (['probe', 'models', 'profile'].includes(name) && data.id)
+  )
+    w.checkRoutes(data.routeRevision)
   switch (name) {
     case 'tool-setup':
       return toolSetup(w, data)
@@ -88,7 +94,9 @@ async function route(w, name, data) {
         tools: w.config.tools || [],
         documents: w.docs.list(),
         workflows: w.workflows.list(),
-        damaged: w.docs.bad + w.workflows.bad + w.methods.bad,
+        usage: w.workflows.usage(),
+        preferred: w.config.preferred || '',
+        damaged: w.badRuns + w.docs.bad + w.workflows.bad + w.methods.bad,
       }
     case 'document':
       return w.docs.read(data.id)
@@ -148,11 +156,17 @@ async function route(w, name, data) {
       return w.profile(data)
     case 'unprofile':
       return w.removeProfile(data.id)
+    case 'prefer':
+      return w.prefer(data.id)
     case 'hub':
       return discover()
     case 'models':
     case 'probe': {
-      const p = profileData({ ...data, kind: 'gateway' }, data.id || '', name === 'models')
+      const p = profileData(
+        { ...data, kind: 'gateway' },
+        data.clearSecret ? '' : data.id || '',
+        name === 'models',
+      )
       const start = Date.now()
       if (name === 'models') return catalog(p, data.secret)
       const r = await generate(

@@ -1,3 +1,4 @@
+import { editLog } from './adjustments.mjs'
 import { t, fmt, tidy, cleanFileName, refLabel, titleFor, displayName, requireThat } from './common.mjs'
 import { statusNames, renderValue } from './analysis.mjs'
 import { calculate, citeParts, serialize } from './report.mjs'
@@ -37,9 +38,11 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     const a = tables.get(v.id)
     const s = report.sources.find((x) => x.id === v.source)
     const heading = a.title || a.axis + '  /  ' + a.label
+    const count = report.edits?.filter((e) => e.source === s.id).length
     const coverage = Object.entries(a.reasons)
       .filter(([k, n]) => n > 0)
       .map(([k, n]) => statusNames()[k] + ' ' + fmt(n))
+      .concat(count ? [t('Corrections ', '修正 ') + fmt(count)] : [])
       .join(' · ')
     const total =
       a.total === null
@@ -75,10 +78,18 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       widths: [42, 28, 18],
     })
     if (sourceRows && !finished) {
-      const workRows = a.records.map((rec) => [rec.row.line, statusNames()[rec.reason], ...rec.row.cells])
+      const workRows = a.records.map((rec, i) => [
+        rec.row.line,
+        statusNames()[rec.reason],
+        ...s.rows[i].cells,
+      ])
       sheets.push({
         name: t('Evidence ', '依据 ') + (index + 1),
-        header: [t('Row', '行号'), t('Status', '计入情况'), ...s.headers],
+        header: [
+          t('Row', '行号'),
+          count ? t('Status after edits', '修正后计入情况') : t('Status', '计入情况'),
+          ...s.headers,
+        ],
         rows: workRows,
         widths: [12, 17],
       })
@@ -178,6 +189,21 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       widths: [46, 20, 16, 64],
     })
   if (sourceRows && !finished) {
+    const log = editLog(report)
+    if (log.length)
+      sheets.push({
+        name: t('Corrections', '修正记录'),
+        header: [
+          t('Source', '来源'),
+          t('Row', '行号'),
+          t('Column', '列名'),
+          t('Original', '原始值'),
+          t('Used', '采用值'),
+          t('Reason', '修正说明'),
+        ],
+        rows: log.map((e) => [displayName(e.sheet), e.line, e.column, e.original, e.value, e.note]),
+        widths: [38, 10, 25, 28, 28, 50],
+      })
     const quotes = citeParts(report)
     if (quotes.length)
       sheets.push({

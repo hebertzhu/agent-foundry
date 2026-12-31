@@ -13,8 +13,14 @@ const area = (name, value = '', placeholder = '', options = '') =>
 const select = (name, list, value, more = '') =>
   `<select name="${name}" ${more}>${options(list, value)}</select>`
 const cancel = () => action('close', '', t('Cancel', '取消'))
+const revision = (s) => `<input type="hidden" name="routeRevision" value="${esc(s.routeRevision)}">`
+const address = (p) => [p.model, p.url ? new URL(p.url).host : ''].filter(Boolean).join(' · ')
 export const agents = (s) =>
-  s.profiles.map((p) => [p.id, p.name + (p.available ? '' : t(' · unavailable', ' · 不可用')), !p.available])
+  s.profiles.map((p) => [
+    p.id,
+    [p.name, address(p)].filter(Boolean).join(' · ') + (p.available ? '' : t(' · unavailable', ' · 不可用')),
+    !p.available,
+  ])
 const preferred = (s, id) =>
   s.profiles.some((p) => p.id === id && p.available) ? id : s.profiles.find((p) => p.available)?.id
 const nextAgent = (s, id) => (s.profiles.some((p) => p.id === id && p.available) ? id : '')
@@ -74,6 +80,7 @@ export function compose(s) {
     <div class="kicker">${icon('git-branch', 14)}${esc(p.branch || 'HEAD')} · ${esc(p.head.slice(0, 8))}</div>
     <h1>${t('New task', '新建任务')}</h1>
     <form class="form" data-form="start">
+      ${revision(s)}
       <div class="row">
         ${label(
           t('Project', '项目'),
@@ -111,7 +118,7 @@ export function compose(s) {
             a,
           ) => `<label class="pick ${a.available ? '' : 'disabled'}"><input name="profiles" type="checkbox" value="${a.id}" ${current.includes(a.id) ? 'checked' : ''} ${a.available ? '' : 'disabled'}>
         ${icon(a.kind === 'gateway' ? 'network' : a.kind === 'acp' ? 'cable' : 'terminal', 17)}
-        <span>${esc(a.name)}<small>${a.available ? esc(a.model || t('Default model', '默认模型')) : t('Unavailable', '不可用')}</small></span>${icon('check', 14)}</label>`,
+        <span title="${esc(address(a))}">${esc(a.name)}<small>${a.available ? esc(address(a) || t('Default model', '默认模型')) : t('Unavailable', '不可用')}</small></span>${icon('check', 14)}</label>`,
         )
         .join('')}</div>
       <p class="note">${usable.length ? t('Choose up to four profiles. Each runs in a separate copy.', '最多同时选择四个配置，每个方案独立执行。') : t('Configure a gateway or install an agent CLI, then relaunch.', '请配置网关，或安装代理命令行后重新启动。')}</p>
@@ -138,6 +145,7 @@ export function followForm(s, r, checkOnly = false, notes = []) {
     checkOnly ? t('Verify the current patch', '验收当前补丁') : t('Continue in this copy', '在当前副本继续'),
     `
     <form data-form="${checkOnly ? 'check' : 'continue'}" class="form">
+      ${revision(s)}
       ${
         checkOnly
           ? ''
@@ -182,7 +190,8 @@ export function profileList(s) {
   )
 }
 
-export function profileForm(p = {}, copy = false) {
+export function profileForm(p = {}, copy = false, routeRevision = '') {
+  if (copy) p = { ...p, key: '', temporary: false, sessionOnly: false }
   const gateway = p.kind === 'gateway'
   const preset =
     p.url === 'https://api.deepseek.com'
@@ -209,6 +218,7 @@ export function profileForm(p = {}, copy = false) {
     p.id && !copy ? t('Edit profile', '编辑配置') : t('New profile', '新建配置'),
     `
   <form data-form="profile" class="form">
+    ${revision({ routeRevision })}
     ${p.id && !copy ? `<input type="hidden" name="id" value="${esc(p.id)}">` : ''}
     <div class="row">${label(t('Name', '名称'), input('name', copy ? p.name + ' 2' : p.name || '', '', 'required autofocus maxlength="56"'))}
       ${label(t('Engine', '执行方式'), select('kind', selection, preset))}</div>
@@ -410,6 +420,7 @@ export function queueForm(s, r) {
     t('After this round', '本轮验收后继续'),
     `
     <form data-form="enqueue" class="form">
+      ${revision(s)}
       ${label(t('Next instruction', '下一条指令'), area('note', r.next?.note || '', t('What should happen next?', '下一步需要做什么？'), 'required autofocus maxlength="8000"'))}
       ${label(t('Agent', '接力代理'), select('profile', agents(s), preferred(s, r.next?.profile || r.profile)))}
       <p class="note">${t('This adds a turn on the same copy, even if this round passes. The next agent receives the changes and any failed check.', '即使本轮通过，也会在当前副本继续一轮。下一位代理将收到已有改动和失败摘要。')}</p>
