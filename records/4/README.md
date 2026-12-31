@@ -2,7 +2,7 @@
 
 [What we tested](../../docs/evidence.md) · [中文结论](../../docs/product/4/15-results.md) · [原始设计与实际偏差](../../docs/product/4/README.md)
 
-Use Python 3.10+ from the repository root. Standard library only. No credentials, model calls, code from the datasets or Git checkout of other projects. Both scripts read saved observations. They cannot recreate the original sampling by the models or verify a gateway’s backend identity.
+Use Python 3.10+ from the repository root. Standard library only. No credentials, model calls, code from the datasets or Git checkout of other projects. The scripts read saved observations. They cannot recreate the original sampling by the models or verify a gateway’s backend identity.
 
 仅检查本地数据可先运行第一条。要核对阅读和财报两组，分别从原作者下载 [SQuAD 2.0 dev](https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json) 和 [TAT-QA dev](https://raw.githubusercontent.com/NExTplusplus/TAT-QA/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw/tatqa_dataset_dev.json)，把命令中的路径改成实际路径。脚本先比对文件摘要，再计算得分。不要用训练集或修改过换行的副本。
 
@@ -10,6 +10,7 @@ Use Python 3.10+ from the repository root. Standard library only. No credentials
 python records/4/recount.py
 python records/4/recount.py path/to/dev-v2.0.json
 python records/4/arithmetic.py path/to/tatqa_dataset_dev.json
+python records/4/dual.py path/to/tatqa_dataset_dev.json
 ```
 
 | Input | What you can check | Boundary |
@@ -18,6 +19,7 @@ python records/4/arithmetic.py path/to/tatqa_dataset_dev.json
 | [Extraction](fields.json) · [rules](../../docs/product/4/17-field-protocol.md) | Matched values, locations, blanks and retries across revisions | Small authored cases. Some batches were reused while changing the prompts |
 | Reading [first](reading.json) · [fresh](reading-new.json) | Reconstruct the [first](reading-set.json) and [second](reading-new-set.json) selection by ID. Score source positions or saved answers against all reference spans | 120 and 160 questions. Separate topics. [Normalization and protocol](../../docs/product/4/18-reading.md) |
 | Tables [first](numbers.json) · [fresh](numbers-fresh.json) | Redraw both [120](numbers-set.json) and [96](numbers-fresh-set.json) disjoint samples, locate operands by UTF-16 offsets, rerun 780 formulas with Decimal, compare values, units and disagreements | Custom score. Use the original [dataset](https://github.com/NExTplusplus/TAT-QA/tree/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw) with its own terms |
+| [Two formulas](numbers-dual.json) · [61 other tables](numbers-dual-set.json) | Check the remaining selection, both formulas, agreement, 505 nonempty computations and paired differences on the same questions | [Protocol and exceptions](../../docs/product/4/23-two-formulas.md). Each route used a different number of calls |
 | [Repairs](repairs.json) · [imports](worktrees.json) | Match bases and final check digests, count reported checks, verify the manual continuation and recorded import outcomes | The scripts read the saved checks. Running a fresh repair requires separate tools and a trusted repository |
 | [Five apps](examples.json) · [Unreal](driftglass.json) | Compare the shipped module hashes with the record, distinguish attempts, transfers, manual diagnosis and engine outcomes | Uses Git’s LF checkout. These are module checks and scripted playthroughs |
 

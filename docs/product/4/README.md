@@ -29,4 +29,4 @@
 | 从要求到完整程序 | [10 交付与分工](10-delivery.md) | [12 应用](12-examples.md) · [16 游戏](16-driftglass.md) · [20 真实修复](20-repairs.md) |
 | 本机工具能否缩小差距 | [14 采购协议](14-order-protocol.md) | [15 对照和拆分实验](15-results.md) |
 | 找原文和保留空缺 | [17 字段](17-field-protocol.md) | [18 首批阅读](18-reading.md) · [19 两次独立阅读](19-cross-read.md) |
-| 从材料找到正确的数 | [21 单人列式](21-numbers.md) | [22 独立试算](22-independent.md) |
+| 从材料找到正确的数 | [21 单人列式](21-numbers.md) | [22 独立试算](22-independent.md) · [23 两份算式](23-two-formulas.md) |
