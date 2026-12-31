@@ -398,7 +398,7 @@ export class Jobs extends Shelf {
     currentVersion(job, ticket)
     ensure(job.state === 'review' && ['accepted', 'dismissed'].includes(result), 'Review has ended')
     const flagged =
-      ['brief', 'extract'].includes(job.purpose || 'brief') &&
+      ['brief', 'extract', 'calculate'].includes(job.purpose || 'brief') &&
       result === 'accepted' &&
       Boolean(job.nodes.at(-1).result?.notes?.length)
     ensure(

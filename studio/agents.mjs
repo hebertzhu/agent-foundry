@@ -1,3 +1,4 @@
+import { checkCalculation, calculationView, saveCalculation, digitsField } from './calculation.mjs'
 import { fieldPicker, fieldSummary, extractionView, reviewBlanks, saveFields } from './extraction.mjs'
 import { ruleFields, criteriaSummary, describeIssue } from './criteria.mjs'
 import { routeName, modelNotice, issueName } from './observations.mjs'
@@ -90,6 +91,7 @@ function figureNotice(job) {
     return '<p class="callout">' + t('Kept after manual review.', '已人工核对并选择保留。') + '</p>'
   if (!notes?.length || job.state !== 'review') return ''
   if (job.purpose === 'extract') return reviewBlanks(last)
+  if (job.purpose === 'calculate') return checkCalculation(last)
   if (job.purpose !== 'brief') return ''
   const format = notes.some((n) => n.criteria?.length)
   const sections = notes.map((n) => n.section).join(', ')
@@ -280,7 +282,7 @@ export function assignment(s, options = {}) {
   const prefs = localGet('roles-' + d.id, {})
   const opt = s.prompts
   const front = [prefs.primary, s.info.preferred].find((x) => ids.includes(x)) || ids[0]
-  const second = ids.includes(prefs.reviewer) ? prefs.reviewer : ids.find((x) => x !== front) || front
+  const second = prefs.primary === front && ids.includes(prefs.reviewer) ? prefs.reviewer : front
   const outputs = availableAims(s)
   const purpose = outputs[options.purpose] ? options.purpose : outputs.brief ? 'brief' : 'write'
   s.focusChange = options.change || ''
@@ -289,13 +291,13 @@ export function assignment(s, options = {}) {
   const parts = [0, 1, 2, 3]
     .map(
       (i) =>
-        `<div class="pair">${label(t('Assignment ', '分工 ') + (i + 1), field('part' + i, '', 'maxlength="550" placeholder="' + (i === 0 ? t('Summarize findings', '归纳发现') : i === 1 ? t('Find conflicting evidence', '找出矛盾证据') : t('Optional', '可选')) + '"'))}${label(t('Connection', '使用连接'), select('role' + i, who, i % 2 ? second : front))}</div>`,
+        `<div class="pair">${label(t('Assignment ', '分工 ') + (i + 1), field('part' + i, '', 'maxlength="550" placeholder="' + (i === 0 ? t('Summarize findings', '归纳发现') : i === 1 ? t('Find conflicting evidence', '找出矛盾证据') : t('Optional', '可选')) + '"'))}${label(t('Connection', '使用连接'), select('role' + i, who, front))}</div>`,
     )
     .join('')
   const html = `<div class="properties">
   ${field('routeRevision', s.info.routeRevision, 'type="hidden"')}
   ${label(t('Output', '希望得到什么？'), select('purpose', outputs, purpose))}
-  ${fieldPicker()}
+  ${fieldPicker()}${digitsField()}
   ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || (d.comparison && purpose === 'brief' ? t('Explain the impact of the changes, separate calculated facts from open questions and suggest a next step.', '用业务语言解释变化的影响，区分已算出的事实和待确认的问题，并建议下一步。') : suggestedGoal(purpose)), 'rows="3" required maxlength="4000" autofocus'))}
   ${options.previous ? label(t('Earlier draft to include', '一并发送的原草案'), area('previous', options.previous, 'rows="4" maxlength="10000"')) : ''}
   <div class="row wrap">${Object.entries(opt)
@@ -325,6 +327,8 @@ export function assignment(s, options = {}) {
     form: 'launch',
     c: 'medium',
   })
+  const fields = $('dialog').querySelector('form').elements
+  if (second !== front) fields.reviewer.dataset.chosen = 'true'
   scopeReview(s)
 }
 function planValues(s) {
@@ -350,6 +354,7 @@ function planValues(s) {
     routeRevision: data.routeRevision,
     purpose: data.purpose,
     previous: data.previous || '',
+    digits: data.purpose === 'calculate' ? +data.digits : undefined,
     fields: data.purpose === 'extract' ? data.fields : undefined,
     mode,
     parts: mode === 'custom' ? parts : [],
@@ -399,6 +404,7 @@ function scopeReview(s) {
   const extracting = v.purpose === 'extract'
   const cross = $('dialog').querySelector('select[name=mode] option[value=cross]')
   cross.disabled = cross.hidden = !extracting
+  $('decimal-picker').hidden = v.purpose !== 'calculate'
   $('extract-picker').hidden = !extracting
   $('extract-picker').querySelector('textarea').disabled = !extracting
   $('delivery-rules').hidden = v.purpose !== 'brief'
@@ -474,23 +480,25 @@ function progressHTML(j, report) {
           t('Read output', '查看内容') +
           '</summary>' +
           plannedHTML(j, n, report) +
-          (n.result.extraction
-            ? extractionView(j, n)
-            : n.result.sections
-                .map(
-                  (x, i) =>
-                    '<p class="pre">' +
-                    esc(x.text) +
-                    '</p>' +
-                    (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
-                    '<div class="row wrap">' +
-                    x.refs
-                      .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
-                      .join('') +
-                    '</div>' +
-                    warnings(n.result.notes, i + 1),
-                )
-                .join('')) +
+          (n.result.calculation
+            ? calculationView(j, n)
+            : n.result.extraction
+              ? extractionView(j, n)
+              : n.result.sections
+                  .map(
+                    (x, i) =>
+                      '<p class="pre">' +
+                      esc(x.text) +
+                      '</p>' +
+                      (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
+                      '<div class="row wrap">' +
+                      x.refs
+                        .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
+                        .join('') +
+                      '</div>' +
+                      warnings(n.result.notes, i + 1),
+                  )
+                  .join('')) +
           '</details>'
         : ''
     }
@@ -514,6 +522,10 @@ function progressHTML(j, report) {
     return [n.task || roles()[n.role], issueName(issue), detail[issue]].filter(Boolean).join(' · ')
   })
   const help = {
+    calculate: t(
+      'The highlighted numbers are from your excerpts. Check what they refer to.',
+      '高亮数字来自所选材料，请核对它们分别代表什么。',
+    ),
     extract: t(
       'Exact matches still need a meaning check. Compare each highlight with its field label.',
       '定位原文不代表含义正确。请对照字段名检查高亮内容和上下文。',
@@ -579,7 +591,7 @@ export async function viewFlow(s, id, update = false) {
   const figureBox = $('dialog').querySelector('[name=checkedFigures]')
   if (figureBox) {
     const accept = $('dialog').querySelector('[data-do=accept-flow]')
-    const save = $('dialog').querySelector('[data-do=save-fields]')
+    const save = $('dialog').querySelector('[data-do=save-fields],[data-do=save-calculation]')
     accept.disabled = true
     if (save) save.disabled = true
     figureBox.addEventListener('change', () => {
@@ -778,10 +790,19 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         target.textContent = connectionProblem(e)
       }
     },
+    'save-calculation': () =>
+      saveCalculation(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
     'save-fields': () =>
       saveFields(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
     'fix-figures': () => {
       const last = s.flow.nodes.at(-1)
+      if (s.flow.purpose === 'calculate')
+        return reviseForm(s, choices(s), last.id, {
+          feedback: t(
+            'Check the period, selected numbers, sign, operation and reporting unit.',
+            '重新核对日期、取数、正负号、运算和单位。',
+          ),
+        })
       if (s.flow.purpose === 'extract')
         return reviseForm(s, choices(s), last.id, {
           feedback: t(
@@ -865,12 +886,14 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       )
       for (const key of ['mode', 'primary', 'reviewer', 'fallback', 'attempts']) fields[key].value = team[key]
       if (!team.reviewer) fields.reviewer.value = team.primary
+      fields.reviewer.dataset.chosen = team.reviewer ? 'true' : ''
       fields.gate.checked = team.gate
       if (fields.attempts.value === '1') fields.recheck.checked = false
       fields.consent.checked = false
       for (let i = 0; i < 4; i++) {
         fields['part' + i].value = team.parts[i]?.task || ''
         fields['role' + i].value = team.parts[i]?.profile || team.primary
+        fields['role' + i].dataset.chosen = team.parts[i]?.profile ? 'true' : ''
       }
       scopeReview(s)
     },
@@ -925,7 +948,9 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       const result = flow.nodes.at(-1).result
       flow.figuresReviewed = $('dialog').querySelector('[name=checkedFigures]')?.checked === true
       requireThat(
-        !['brief', 'extract'].includes(flow.purpose) || !result.notes?.length || flow.figuresReviewed,
+        !['brief', 'extract', 'calculate'].includes(flow.purpose) ||
+          !result.notes?.length ||
+          flow.figuresReviewed,
         t('Review the warnings first.', '请先逐项核对提示。'),
       )
       const last = flow.nodes.at(-1)
@@ -969,7 +994,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
           target = '.actions-block'
         } else {
           const sections = result.sections.map((a) => ({
-            text: a.text,
+            text: result.calculation ? flow.goal + '\n' + a.text : a.text,
             formulas: a.formulas || [],
             evidence: a.refs.map((key) => {
               const e = flow.sources.find((e) => e.key === key)
@@ -1112,8 +1137,13 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
     }
     if (node.form?.dataset.submit === 'launch' && node.name !== 'consent') {
       node.form.elements.consent.checked = false
-      if (node.name === 'mode' && node.value === 'cross')
-        node.form.elements.reviewer.value = node.form.elements.primary.value
+      if (/^(?:reviewer|role[0-3])$/.test(node.name)) node.dataset.chosen = 'true'
+      if (node.name === 'primary') {
+        for (const key of ['reviewer', 'role0', 'role1', 'role2', 'role3']) {
+          const target = node.form.elements[key]
+          if (!target.dataset.chosen) target.value = node.value
+        }
+      }
       if (node.name === 'purpose') {
         if (node.value !== 'extract' && node.form.elements.mode.value === 'cross')
           node.form.elements.mode.value = 'solo'

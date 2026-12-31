@@ -1,6 +1,6 @@
 import { field, ensure } from './process.mjs'
 
-export const outcomes = ['brief', 'write', 'actions', 'analysis', 'extract']
+export const outcomes = ['brief', 'write', 'actions', 'analysis', 'extract', 'calculate']
 export const contractFor = (purpose) => {
   switch (purpose) {
     case 'analysis':

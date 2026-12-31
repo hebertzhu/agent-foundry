@@ -1,3 +1,4 @@
+import { numberIndex, calculationPrompt, readCalculation } from './calculate.mjs'
 import { requestedFields, extractionPrompt, readExtraction } from './extract.mjs'
 import { readCriteria, instructions, validateDelivery } from './criteria.mjs'
 import { checkFigures, mathRequest } from './figures.mjs'
@@ -106,6 +107,7 @@ export function createPlan(w, data) {
   const previous = field(data.previous, 10000)
   ensure(!previous || ['brief', 'write'].includes(purpose), 'Only use prior text for writing.')
   const sources = material(data.sources, purpose)
+  if (purpose === 'calculate') numberIndex(sources)
   const goal = field(data.goal, 4000, true)
   const route = profileFor(w, data.primary)
   const cn = !!data.zh
@@ -181,6 +183,7 @@ export function createPlan(w, data) {
     scope,
     revision,
     purpose,
+    ...(purpose === 'calculate' ? { digits: integer(data.digits, 0, 8, 2) } : {}),
     ...(purpose === 'extract' ? { fields: requestedFields(data.fields) } : {}),
     previous,
     goal,
@@ -228,6 +231,7 @@ export function promptFor(job, node, problem = '', previous = null) {
       findings: n.result?.items || n.result?.views || n.result?.sections,
     }))
   const role = roles[node.role] + (node.task ? ' ' + node.task : '')
+  if (job.purpose === 'calculate') return calculationPrompt(job, node, problem, role)
   if (job.purpose === 'extract')
     return extractionPrompt(job, node, previous, evidence, problem, role, parents)
   return [
@@ -270,6 +274,7 @@ export function checkedResult(text, job, finalStep = true, previous = null) {
   } catch {
     throw Error('Return only valid JSON that follows the required schema.')
   }
+  if (job.purpose === 'calculate') return readCalculation(v, job)
   if (job.purpose === 'extract') return readExtraction(v, job, previous, finalStep)
   if (job.purpose === 'analysis') return readPlan(v, job.sources)
   if (job.purpose === 'actions') return readActions(v, job.sources)
@@ -337,6 +342,7 @@ export function publicPlan(job, detail = false) {
           effort: job.effort || 'off',
           recheck: job.recheck === true,
           fields: job.fields,
+          digits: job.digits,
           criteria: job.criteria || null,
           figuresReviewed: job.figuresReviewed === true,
           timeout: job.timeout,

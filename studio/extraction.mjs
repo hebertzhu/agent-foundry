@@ -53,7 +53,7 @@ function stateText(row) {
   if (row.byLabel && !row.retained) return t('Located by the adjacent field name', '已按相邻字段名定位')
   return row.retained ? t('Kept from the first pass', '沿用首稿原文') : state[row.state]
 }
-function passage(row, sources) {
+export function passage(row, sources) {
   const src = sources.find((s) => s.key === row.ref)
   if (!src) return ''
   const start = row.start,
