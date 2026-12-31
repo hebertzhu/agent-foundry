@@ -1,74 +1,110 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#09090a">
-  <meta name="description" content="Try a ticket return, watch two solutions face the same tests, and see a real DeepSeek to Codex handoff. Arcbolt runs on your machine.">
-  <title>Arcbolt — One task. Multiple coding agents. Verified patches.</title>
-  <link rel="canonical" href="https://hebertzhu.github.io/arcbolt/">
-  <link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/">
-  <link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/">
-  <link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/arcbolt/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Arcbolt — One task. Multiple coding agents. Verified patches.">
-  <meta property="og:url" content="https://hebertzhu.github.io/arcbolt/">
-  <meta property="og:description" content="Try a ticket return, watch two solutions face the same tests, and see a real DeepSeek to Codex handoff. Arcbolt runs on your machine.">
-  <meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
-  <link rel="icon" href="./assets/mark.svg">
-  <link rel="preload" href="./assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./site.css">
-  <script type="module" src="./demo.mjs"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040711">
+<meta name="description" content="Trace a report back to the source rows. Compare coding agents against the same tests. Try your own files in the browser.">
+<title>Arcbolt · Local AI workspace for reports and code</title>
+<link rel="canonical" href="https://hebertzhu.github.io/arcbolt/">
+<link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/">
+<link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/">
+<link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/arcbolt/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arcbolt · Local AI workspace for reports and code">
+<meta property="og:description" content="Trace a report back to the source rows. Compare coding agents against the same tests. Try your own files in the browser.">
+<meta property="og:url" content="https://hebertzhu.github.io/arcbolt/">
+<meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
+<link rel="icon" href="./assets/mark.svg">
+<link rel="stylesheet" href="./site.css">
+<link rel="preload" href="./assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<script src="./landing.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#try">Try the demo</a>
-  <header>
-    <nav class="inner" aria-label="Main">
-      <a class="brand" href="#start"><img width="33" height="33" alt="" src="./assets/mark.svg">Arcbolt</a>
-      <div class="mid">
-        <a href="#try">Interactive demo</a>
-        <a href="#evidence">Real runs</a>
-        <a href="#workspace">Workbench</a>
-      </div>
-      <div class="right">
-        <a id="locale" href="./zh/" lang="zh-CN">中文</a>
-        <a class="outline" href="https://github.com/hebertzhu/arcbolt" aria-label="GitHub"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" />
+<body id="top">
+<a href="#try" class="skip">Skip to the example</a>
+<header class="mast"><nav class="inner flex" aria-label="Main menu">
+  <a href="#top" class="brand"><img width="31" height="30" src="./assets/mark.svg" alt="">Arcbolt</a>
+  <div class="links flex">
+    <a href="#try">Try it</a><a href="#workspace">Workspace</a><a href="#evidence">Real tasks</a><a href="#download">Download</a>
+  </div>
+  <div class="right flex"><a id="locale" href="zh/" lang="zh-CN">中文</a>
+    <a href="https://github.com/hebertzhu/arcbolt" class="git"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" />
   <circle cx="18" cy="6" r="3" />
-  <circle cx="6" cy="18" r="3" /></svg> GitHub <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a>
-      </div>
-    </nav>
-  </header>
+  <circle cx="6" cy="18" r="3" /></svg> GitHub <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+</nav></header>
+<main>
+ <section class="hero">
+  <div class="scene"><picture><source media="(max-width:760px)" srcset="./assets/mobile.webp"><img src="./assets/arcbolt.webp" width="2400" height="1320" fetchpriority="high" alt=""></picture></div>
+  <div class="inner">
+    <div class="intro">
+      <a class="version" href="https://github.com/hebertzhu/arcbolt/releases/tag/v3.0.0"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M6 21V9a9 9 0 0 0 9 9" /></svg> v3.0.0 <span></span> Open source · MIT <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></a>
+      <h1>Arcbolt</h1>
+      <p class="tag">AI work you can check.</p>
+      <p class="lede">Turn spreadsheets into editable reports. Give coding agents the same tests. Check every source and choose what ships.</p>
+      <div class="actions flex"><a class="primary" href="./app/?lang=en">Open in browser<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a class="secondary" href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip">Windows x64<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg></a></div>
+      <div class="try-hints"><a class="hint" href="#try"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></svg> Try without a key</a>
+      <a class="hint watch" href="watch/"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Watch · 28 sec</a></div>
+    </div>
+  </div>
+ </section>
 
-  <main id="start">
-    <section class="hero" aria-labelledby="brand-title">
-      <div class="inner hero-frame">
-        <div class="product-visual"><img src="./assets/arcbolt.webp" width="1560" height="1200" alt="" fetchpriority="high"></div>
-        <div class="intro">
-          <div class="eyebrow"><span class="slash"></span> LOCAL CODING WORKBENCH <em>v2.0</em></div>
-          <h1 id="brand-title">Arcbolt</h1>
-          <h2>One task. Multiple agents.<br>Keep the patch that passes.</h2>
-          <p>Run agents in separate Git copies. Hand off a failed attempt with the changes and test results intact.</p>
-          <div class="buttons">
-            <a class="primary" href="#try"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Try it now</a>
-            <a class="link" href="#download">Download <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
-  <path d="m19 12-7 7-7-7" /></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="try" class="inner demo">
-      <div class="divide"></div>
-      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+ <section id="try" class="light">
+   <div class="inner trial reveal">
+    <div class="lesson"><div class="kicker"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Live example</div>
+      <h2>One missing sale.<br>Who really leads?</h2>
+      <p>East is ahead. One store in the North left its sales blank. Add 19,800 or try a different amount.</p>
+      <div class="field"><label for="station">Station store · sales</label>
+      <div class="entry flex"><input id="station" maxlength="14" inputmode="decimal" placeholder="Missing" aria-describedby="input-warning">
+      <button type="button" id="add-sale">Add 19,800</button><button id="clear-sale" aria-label="Reset example" title="Reset"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></svg></button></div>
+      <small id="input-warning" role="alert" hidden>Use 0–99,999,999.99. Your last valid chart is still shown.</small></div>
+      <a class="jump" href="./app/?lang=en&amp;example=revenue" id="open-example">Open your version and export <svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+      <small>Fictional stores · calculated on this device</small>
+    </div>
+    <div class="live-result">
+      <div class="finding" aria-live="polite" aria-atomic="true"><h3 id="finding">East takes the lead</h3><span id="total"></span></div>
+      <div id="bars" role="group" aria-label="Sales by region"></div>
+      <div class="cutline"><b id="detail-label"></b><small>Pick a region for details</small></div>
+      <ul id="breakdown"></ul>
+    </div>
+    <noscript>Please enable JavaScript to calculate this example.</noscript>
+   </div>
+   <div class="inner try-more">
+    <h3>Try another task</h3>
+    <a class="plain" href="./app/?lang=en&amp;example=nature">Compare 344 penguins<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+    <a class="plain" href="./app/?lang=en&amp;example=launch">Turn minutes into tasks<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+    <a class="plain" href="./app/?lang=en&amp;example=interview">Compare two interviews<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+   </div>
+ </section>
+
+ <section id="workspace" class="showroom"><div class="inner reveal">
+   <div class="kicker"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M9 21V9" /></svg> Local workspace</div>
+   <div class="heading"><h2>From a question<br>to a checked result.</h2>
+    <p>Connect Codex, DeepSeek, Pi or your gateway. Set a fallback, approve intermediate work and resume after a failed step.</p></div>
+   <div class="switches" role="group" aria-label="Choose a workspace view"><button aria-controls="screen-report" aria-pressed="true">Reports</button><button aria-controls="screen-agent-review" aria-pressed="false">Agents</button><button aria-controls="screen-desk" aria-pressed="false">Code</button></div>
+   <figure class="workspace-view" id="screen-report" ><a href="./assets/report.webp"><img loading="lazy" width="1440" height="900" src="./assets/report.webp" alt="A store report with the source rows and one missing amount"></a><figcaption><b>Check the numbers</b><span>Pick a chart to see the source rows, change the filters and export editable Excel, Word or PowerPoint files.</span></figcaption></figure><figure class="workspace-view" id="screen-agent-review" hidden><a href="./assets/agent-review.webp"><img loading="lazy" width="1440" height="900" src="./assets/agent-review.webp" alt="The recorded two-step plan for a public financial workbook"></a><figcaption><b>Ask for a second review</b><span>A two-model run on Microsoft’s public workbook. The models received the request and column descriptions. Arcbolt computed the totals locally.</span></figcaption></figure><figure class="workspace-view" id="screen-desk" hidden><a href="./assets/desk.webp"><img loading="lazy" width="1440" height="900" src="./assets/desk.webp" alt="Local ticket project with two candidate changes and their checks"></a><figcaption><b>Check competing changes</b><span>Each candidate works in its own Git copy. Review a diff, leave a line note, recheck an edit and undo an applied change. This ticket exercise uses scripted edits.</span></figcaption></figure>
+   <details id="tickets"><summary><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
   <path d="M13 5v2" />
   <path d="M13 17v2" />
-  <path d="M13 11v2" /></svg> INTERACTIVE EXAMPLE<span></span>Runs in your browser · No key</div>
-      <div class="title-row"><h2>One ticket comes back.<br>Who gets the seat?</h2>
-        <p>Mia joined the waitlist twice. Noah is next. The first fan should get the ticket once, and everyone else should keep their place.</p></div>
+  <path d="M13 11v2" /></svg> Run the coding example · Who gets the returned ticket? <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary>
+    <p>Mia joined the waitlist twice. Noah is next. The first fan gets the seat once and everyone else keeps their place.</p>
+    
       <div class="stage">
         <div class="illustration">
           <div id="scene"></div>
@@ -100,128 +136,41 @@
   <path d="m6 8-4 4 4 4" />
   <path d="m14.5 4-5 16" /></svg> Inspect the actual demo code <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary>
         <pre id="code"></pre></details>
-      <noscript>Enable JavaScript for the exercise.</noscript>
-    </section>
 
-    <section id="evidence" class="inner evidence">
-      <div class="divide"></div>
-      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3" />
-  <path d="M12 6h5a2 2 0 0 1 2 2v7" />
-  <path d="m15 9-3-3 3-3" />
-  <circle cx="19" cy="18" r="3" />
-  <path d="M12 18H7a2 2 0 0 1-2-2V9" />
-  <path d="m9 15 3 3-3 3" /></svg> RECORDED RUNS <span></span>Windows · Node 24 · Python 3.12</div>
-      <div class="title-row">
-        <h2>What happens when<br>an agent falls short?</h2>
-        <p>Two real runs on public bugs. DeepSeek Flash hit a five-request limit. We checked its partial changes, then asked Codex to continue in the same copy.</p>
-      </div>
-      <div class="relay">
-        <div class="switch" role="group" aria-label="Pick a real bug">
-        <button data-lab="0" type="button" aria-pressed="true">Keep capitals after Chinese text</button><button data-lab="1" type="button" aria-pressed="false">Make short durations unambiguous</button>
-        </div>
-        <div id="relay-card" aria-live="polite"></div>
-      </div>
-      <div class="small-title"><h3>Six direct Codex runs</h3><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md">Method and limits <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+   </details>
+ </div></section>
+
+ <section id="evidence" class="light"><div class="inner reveal">
+   <div class="kicker"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" /></svg> On the record</div>
+   <div class="heading"><h2>Check our work.</h2><p>We checked the output against independent calculations and upstream tests. These are selected cases. No leaderboard score is implied.</p></div>
+   <div class="studies"><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#hours" class="study"><span>Office</span><div><h3>Where did the hours go?</h3><p>Regrouped the GDPval workbook into 12 activities. Checked totals and four editable pie charts.</p></div><small>GDPval</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#penguins" class="study"><span>Research</span><div><h3>Which penguins weigh more?</h3><p>342 valid weights in 344 observations. The Gentoo mean was 5,076.02 g.</p></div><small>Palmer Penguins</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#finance" class="study"><span>Finance</span><div><h3>Which month earned the most?</h3><p>Excluded 93 Montana records. December 2014 led the remaining 607 rows.</p></div><small>Microsoft</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#code" class="study"><span>Code</span><div><h3>Do the fixes pass?</h3><p>8 selected tasks. 530 passed checks and 20 skips across the direct fixes.</p></div><small>GitHub · SWE-bench</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" /></svg></a></div>
-      <div class="proof-list">
-        <a class="proof" href="https://github.com/sindresorhus/camelcase/commit/c02f56b1557506103280d96496b1ff8f96803f8c">
-          <div class="proof-name"><b>camelcase</b><small>GitHub</small></div>
-          <span>Keep capitals after Chinese text</span>
-          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
-  <path d="m16 9-5.5 5.5L8 12" /></svg> 35 passed</span>
-          <small>83s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sindresorhus/pretty-ms/commit/c501a70c1954ca23b0d5407b081e72e6da90ca6f">
-          <div class="proof-name"><b>pretty-ms</b><small>GitHub</small></div>
-          <span>Make short durations unambiguous</span>
-          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
-  <path d="m16 9-5.5 5.5L8 12" /></svg> 58 passed</span>
-          <small>70s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/tj/commander.js/commit/46c6f6b12829496c1bab71ab11fe00f140d4b3ff">
-          <div class="proof-name"><b>commander.js</b><small>GitHub</small></div>
-          <span>Keep help text in the right section</span>
-          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
-  <path d="m16 9-5.5 5.5L8 12" /></svg> 29 passed</span>
-          <small>112s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/python-humanize/humanize/commit/08cf2c3026cfd7c553e397e1d91ea069eb2a4978">
-          <div class="proof-name"><b>humanize</b><small>GitHub</small></div>
-          <span>Round fractions to whole numbers</span>
-          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
-  <path d="m16 9-5.5 5.5L8 12" /></svg> 232 passed</span>
-          <small>80s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sympy/sympy/tree/fdc707f73a65a429935c01532cd3970d3355eab6">
-          <div class="proof-name"><b>sympy</b><small>SWE-bench Verified</small></div>
-          <span>Preserve single-item tuples</span>
-          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
-  <path d="m16 9-5.5 5.5L8 12" /></svg> 97 passed · 20 skipped</span>
-          <small>175s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></small></a><a class="proof" href="https://github.com/sphinx-doc/sphinx/tree/21698c14461d27933864d73e6fba568a154e83b3">
-          <div class="proof-name"><b>sphinx</b><small>SWE-bench Verified</small></div>
-          <span>Render tricky keyboard shortcuts</span>
-          <span class="counts"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
-  <path d="m16 9-5.5 5.5L8 12" /></svg> 35 passed</span>
-          <small>210s <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></small></a>
-      </div>
-      <p class="explain">Each run started from the original commit with no previous patch.
-        486 checks passed across the selected files, 20 skipped. These are selected local runs, not a leaderboard score.</p>
-      <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-evidence.zip" class="text-link"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+   <div class="proof-links flex"><a class="plain" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md">Methods and limitations<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a class="plain" href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-evidence.zip">Download the records<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  <path d="m7 10 5 5 5-5" /></svg> Get the patches and run records</a>
-    </section>
-    <section class="inner workspace" id="workspace">
-      <div class="divide"></div>
-      <div class="overline"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
-  <path d="M3 9h18" />
-  <path d="M9 21V9" /></svg> LOCAL WORKBENCH <span></span>Actual app screenshot</div>
-      <div class="title-row">
-        <h2>Watch the work.<br>Decide what lands.</h2>
-        <p>Connect Codex, Claude Code, Pi or an ACP agent. Review each patch, edit the code, rerun checks, then apply or undo from one window.</p>
-      </div>
-      <figure>
-        <a target="_blank" rel="noopener" href="./assets/desk.webp"><img loading="lazy" width="1440" height="900" src="./assets/desk.webp" alt="Arcbolt showing the competing patches, the activity timeline and both verification rounds. Open full size."></a>
-        <figcaption>The same ticket example runs locally in two separate Git copies.</figcaption>
-      </figure>
-      <div class="features">
-        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3" />
-  <circle cx="6" cy="6" r="3" />
-  <circle cx="18" cy="6" r="3" />
-  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
-  <path d="M12 12v3" /></svg><h3>Start from a real issue</h3>
-          <p>Paste a public GitHub issue or pick one of six reproducible bugs, including two from SWE-bench Verified.</p></article>
-        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4" />
-  <path d="M20 7H4" />
-  <path d="m8 21-4-4 4-4" />
-  <path d="M4 17h16" /></svg><h3>Switch without starting over</h3>
-          <p>Set a fallback agent and a round limit. The next agent inherits the current files and a summary of failures.</p></article>
-        <article><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" />
-  <path d="M17 21v-2" />
-  <path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" />
-  <path d="M21 21v-2" />
-  <path d="M3 5V3" />
-  <path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" />
-  <path d="M7 5V3" /></svg><h3>Bring your own model</h3>
-          <p>Use DeepSeek, browse live Hugging Face routes or connect a compatible local gateway such as Magpie.</p></article>
-      </div>
-    </section>
-    <section id="download" class="inner download">
-      <div>
-        <div class="eyebrow"><span class="slash"></span> Arcbolt <em>v2.0</em></div>
-        <h2>Try it on your machine.</h2>
-        <p>Install Git, unzip the Windows build, then open <b>Start.cmd</b>. The sample needs no API key.</p>
-        <div class="buttons">
-          <a href="https://github.com/hebertzhu/arcbolt/releases/latest/download/Arcbolt-windows-x64.zip" class="primary"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="m7 10 5 5 5-5" /></svg></a></div>
+ </div></section>
+
+ <section id="download"><div class="inner install reveal"><div><div class="kicker"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  <path d="m7 10 5 5 5-5" /></svg> Windows x64</a>
-          <a href="https://github.com/hebertzhu/arcbolt#quick-start" class="link">Run from source <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="m7 10 5 5 5-5" /></svg> Get Arcbolt</div>
+   <h2>Start where<br>your files are.</h2>
+   <p>Reports work offline. Add Git for code and connect the models you choose. Review data before sending it to a provider.</p>
+   <a class="primary" href="./app/?lang=en">Use the browser edition<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" /></svg></a>
-        </div>
-        <small>Source builds require Git and Node.js 22.19+ (24 recommended). External agents may incur charges.</small>
-      </div>
-    </section>
-  </main>
-  <footer class="inner"><a href="#start" class="brand"><img src="./assets/mark.svg" alt="" width="28" height="28"> Arcbolt</a>
-    <div>
-      <a href="https://github.com/hebertzhu/arcbolt">Guide</a><a href="https://github.com/hebertzhu/arcbolt/releases/latest">Releases</a><a href="https://github.com/hebertzhu/arcbolt/issues">Issues</a><a href="https://github.com/hebertzhu/arcbolt/blob/main/LICENSE">MIT</a>
-    </div>
-  </footer>
+ </div><div><div class="files"><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-windows-x64.zip"><span><b>Windows x64</b><small>Includes Node.js. Extract and open Start.cmd.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+  <path d="m6 11 6 6 6-6" />
+  <path d="M19 21H5" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-portable.zip"><span><b>Portable</b><small>Bring Node.js 24 LTS. No npm install.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+  <path d="m6 11 6 6 6-6" />
+  <path d="M19 21H5" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-demo.zip"><span><b>Offline browser</b><small>Unzip and open Arcbolt-en.html. No local agents.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+  <path d="m6 11 6 6 6-6" />
+  <path d="M19 21H5" /></svg></a></div>
+ <div class="flex resources"><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md">User guide</a><a href="https://github.com/hebertzhu/arcbolt/releases/tag/v3.0.0">All files & checksums</a></div></div></div></section>
+</main>
+<footer><div class="inner flex"><a href="#top" class="brand"><img src="./assets/mark.svg" width="26" height="24" alt="">Arcbolt</a><a href="https://github.com/hebertzhu/arcbolt">GitHub</a><a href="./LICENSE">MIT</a><a href="./licenses/Bundled.txt">Credits</a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-press-kit.zip">Press kit</a></div></footer>
 </body></html>

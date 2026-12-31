@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcbolt · AI 改的代码，能放心用吗？</title>
+<meta name="description" content="同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。">
+<link rel="canonical" href="https://hebertzhu.github.io/arcbolt/zh/watch/code/">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="Arcbolt">
+<meta property="og:title" content="Arcbolt · AI 改的代码，能放心用吗？">
+<meta property="og:description" content="同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。">
+<meta property="og:url" content="https://hebertzhu.github.io/arcbolt/zh/watch/code/">
+<meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share-zh.jpg">
+<meta property="og:video" content="https://hebertzhu.github.io/arcbolt/media/Arcbolt-code-cn.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1920">
+<meta property="og:video:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../watch.css">
+<link rel="icon" href="../../../assets/mark.svg">
+<script src="../../../viewer.js" defer></script>
+</head>
+<body class="film landscape">
+<header><nav aria-label="主导航">
+ <a href="../../../zh/" class="brand"><img src="../../../assets/mark.svg" width="29" height="28" alt="">Arcbolt</a>
+ <a href="../../../zh/" class="back"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></svg> 回到首页</a>
+ <a href="../../../watch/" lang="en">English · Demo</a>
+ <a href="https://github.com/hebertzhu/arcbolt">GitHub <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+</nav></header>
+<main>
+  <section class="headline">
+   <p class="film-tag"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> 代码实测 <span>24 秒 · 无声</span></p>
+   <h1>AI 改的代码，<br>能放心用吗？</h1>
+   <p class="summary">同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。</p>
+  </section>
+  <div class="cinema">
+   <video playsinline preload="none" controls muted aria-label="Arcbolt · AI 改的代码，能放心用吗？" aria-describedby="transcript" poster="../../../assets/poster-code-cn.jpg" width="1920" height="1080" src="../../../media/Arcbolt-code-cn.mp4"></video>
+   <button class="play-movie" hidden type="button" aria-label="播放短片"><svg class="icon" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button>
+   <p role="status" id="movie-error" hidden>当前无法播放。 <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-code-cn.mp4">下载 MP4</a></p>
+  </div>
+  <section class="movie-content">
+   <div class="film-actions">
+    <a class="primary" href="../../../zh/#download">下载本机版 <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></a>
+    <a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#code">核对实测记录 <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+   </div>
+   <h2>跳到这一步</h2>
+   <ol id="transcript"><li><button type="button" data-seek="0" aria-label="重现问题"><span>0:00</span><b>重现问题</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>Windows 换行被拆开，原版 15 项检查中有 1 项失败。</p></li><li><button type="button" data-seek="4" aria-label="在独立副本上验收"><span>0:04</span><b>在独立副本上验收</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>Codex 修复后，同一组检查全部通过。本次实际用时 40.5 秒。</p></li><li><button type="button" data-seek="8.5" aria-label="审阅差异"><span>0:08</span><b>审阅差异</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>核对 index.js 里对换行的判断，只有这一个文件发生变化。</p></li><li><button type="button" data-seek="12.5" aria-label="采用后撤回"><span>0:12</span><b>采用后撤回</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>确认后写入工作区。撤回后原文件逐字节一致，Git 工作区干净。</p></li></ol>
+   <p class="film-note">实测上游项目 indent-string · 界面画面经剪辑，时长已压缩。</p>
+  </section>
+</main>
+<footer><a href="../../../zh/watch/">下一支 · 一笔漏报改变周报排名 <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></a>
+   <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.0/Arcbolt-code-cn.mp4"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> 下载 MP4</a></footer>
+</body>
+</html>
