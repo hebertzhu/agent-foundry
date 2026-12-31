@@ -72,7 +72,8 @@ export function revisePlan(w, saved, data) {
   }
   if (data.effort != null) job.effort = effortFor(data.effort)
   if (data.recheck != null)
-    job.recheck = (job.purpose || 'brief') === 'brief' && job.attempts >= 2 && data.recheck === true
+    job.recheck =
+      ['brief', 'extract'].includes(job.purpose || 'brief') && job.attempts >= 2 && data.recheck === true
   const tries = job.nodes.flatMap((n) => n.attempts)
   const extra = integer(data.extra, 0, 12, 0)
   ensure(job.cap + extra <= 48, 'Start another task after 48 attempts. / 单项任务最多允许 48 次尝试。')

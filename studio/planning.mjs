@@ -7,6 +7,7 @@ import { btn } from './ui.mjs'
 
 export const aims = () => ({
   brief: t('Answer with citations', '引用材料回答'),
+  extract: t('Fill a table from original text', '从原文提取字段填表'),
   analysis: t('Plan spreadsheet analyses', '按需求做统计'),
   actions: t('Extract editable tasks', '提取可编辑待办'),
   write: t('Write from a request', '按要求起草'),
@@ -16,6 +17,10 @@ export function suggestedGoal(purpose) {
     brief: t(
       'Summarize the main points. Cite the sources and flag gaps.',
       '提炼关键结论，引用原文并标出信息缺口。',
+    ),
+    extract: t(
+      'Find the requested fields in the current text. Leave unresolved values blank.',
+      '按字段逐项查找，以最新确认的信息为准，未明确的值留空。',
     ),
     analysis: t('Choose a useful grouping and summarize the main metric.', '选择合适的分组，汇总主要指标。'),
     actions: t(
@@ -28,6 +33,7 @@ export function suggestedGoal(purpose) {
 export function availableAims(s) {
   const d = s.report
   const all = aims()
+  if (!d.sources.some((x) => x.kind === 'text')) delete all.extract
   if (!d.sources.some((x) => x.kind === 'table')) delete all.analysis
   if (!d.sources.some((x) => x.kind === 'text') && !d.notes.length && !d.actions.length) delete all.actions
   if (!d.sources.length && !d.notes.length && !d.actions.length) delete all.brief
@@ -75,6 +81,8 @@ export function scopeOptions(s, purpose, q = '') {
     return { entries, total: entries.length }
   }
   const raw = textParts(d, q)
+  if (purpose === 'extract')
+    return { ...raw, entries: raw.entries.map((item, i) => ({ ...item, key: 'S' + (i + 1) })) }
   if (purpose === 'brief' && d.comparison) return scopeForChanges(s, q, raw)
   let entries = raw.entries,
     total = raw.total
@@ -179,17 +187,23 @@ export function scopeHTML(s, purpose, q = '') {
   const changes = purpose === 'brief' && s.report.comparison
   const selected = (e) =>
     e.select ?? (!sheet || active.has(e.table) || (entries.length === 1 && !active.size))
-  const instructions = changes
-    ? t(
-        'Only the local summary starts selected. Check any individual excerpts to include. Row details cover selected columns only.',
-        '默认只选中本机复算摘要。需要附上原文时逐项勾选，单行明细只列出参与对照的字段。',
-      )
-    : sheet
+  const instructions =
+    purpose === 'extract'
       ? t(
-          'Only send column names and inferred types. File names stay here. The model suggests settings. Arcbolt calculates values locally.',
-          '仅发送表头和推测的数据类型，不发送文件名与明细。模型建议分组和筛选，数字由本机计算。',
+          'Only text passages are available here. Check the source names and selected text.',
+          '仅提供正文片段。请检查文件名和选中的原文。',
         )
-      : t('Review source names and the exact excerpts below.', '请检查原文件名和下面的具体片段。')
+      : changes
+        ? t(
+            'Only the local summary starts selected. Check any individual excerpts to include. Row details cover selected columns only.',
+            '默认只选中本机复算摘要。需要附上原文时逐项勾选，单行明细只列出参与对照的字段。',
+          )
+        : sheet
+          ? t(
+              'Only send column names and inferred types. File names stay here. The model suggests settings. Arcbolt calculates values locally.',
+              '仅发送表头和推测的数据类型，不发送文件名与明细。模型建议分组和筛选，数字由本机计算。',
+            )
+          : t('Review source names and the exact excerpts below.', '请检查原文件名和下面的具体片段。')
   const canSearch = changes || (!sheet && s.report.sources.some((x) => x.kind === 'text'))
   return `<p class="muted">${instructions}</p>
     ${canSearch ? '<div class="row wrap filter-scope"><input name="scope-query" type="search" value="' + esc(q) + '" maxlength="120" aria-label="' + t('Filter original excerpts', '过滤原文片段') + '" placeholder="' + t('Find relevant original passages', '检索材料原文') + '">' + btn('filter-scope', 'Search', t('Find', '查找'), { c: 'quiet' }) + '</div>' : ''}

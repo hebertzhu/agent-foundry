@@ -1,3 +1,4 @@
+import { fieldSummary } from './extraction.mjs'
 import { criteriaSummary } from './criteria.mjs'
 import { t, esc, fmt, requireThat } from './common.mjs'
 import { btn, select, area, label, field, dialog, submit, check, formValues } from './ui.mjs'
@@ -42,10 +43,8 @@ export function attemptLog(node, job) {
       a.reported ? t('Reported model · ', '服务自报模型 · ') + a.reported : '',
       a.feedback ? t('Step note · ', '本步要求 · ') + a.feedback : '',
       a.effort ? t('DeepSeek reasoning · ', 'DeepSeek 推理 · ') + levels()[a.effort] : '',
-      a.flagged
-        ? t('The local number check requested a revision.', '本机数字检查发现疑点，已要求修订。')
-        : '',
-      a.recheck ? t('Same connection, checking figures again.', '使用同一个连接复核数字。') : '',
+      a.flagged ? t('A local check requested a revision.', '本机验收发现疑点，已要求修订。') : '',
+      a.recheck ? t('Checked again with the same connection.', '使用同一个连接复核。') : '',
       a.error,
       a.retryAfter
         ? t('Service requested a wait of ', '服务要求等待 ') + Math.ceil(a.retryAfter / 1000) + ' s'
@@ -117,7 +116,7 @@ export function reviseForm(s, choices, step = '', values = {}) {
     ${label(node ? t('Use for this step', '这一步使用') : t('Use for the unfinished steps', '剩余步骤改用'), select('primary', targets, values.primary || ''), node ? t('Currently · ', '原连接 · ') + job.profiles[node.profile] : '')}
     ${job.attempts > 1 ? label(t('Fallback for the task', '任务备用连接'), select('fallback', backups, values.fallback ?? 'keep')) : ''}
     ${s.info.profiles.some((p) => p.available && reasoning(p)) ? label(t('DeepSeek reasoning', 'DeepSeek 推理'), select('effort', levels(), values.effort ?? job.effort ?? 'off'), t('Applies to this task’s official DeepSeek Chat connections only.', '仅作用于这个任务的官方 DeepSeek Chat 连接。')) : ''}
-    ${job.purpose === 'brief' && job.attempts >= 2 ? check('recheck', t('If a check fails, retry the last step once on the same connection', '验收未通过或数字有疑点时，允许原连接自动修订最后一步一次'), values.recheck ?? job.recheck) : ''}
+    ${['brief', 'extract'].includes(job.purpose) && job.attempts >= 2 ? check('recheck', t('If a check fails, retry the last step once on the same connection', '验收未通过或数字有疑点时，允许原连接自动修订最后一步一次'), values.recheck ?? job.recheck) : ''}
     <div class="pair">${label(t('Extra attempts allowed', '允许追加尝试'), field('extra', values.extra ?? extra, 'type="number" min="0" max="' + Math.min(12, 48 - job.cap) + '" required'), t('Used ', '已用 ') + job.calls + ' / ' + job.cap + t(' · at least ', ' · 至少追加 ') + extra)}
     ${job.budget != null ? label(t('Estimated ceiling · USD', '预估上限 · 美元'), field('budget', values.budget ?? job.budget, 'type="number" step="any" min="' + job.budget + '" max="100000" required'), t('Past charges are retained', '已发生用量继续计入')) : ''}</div>
     <small>${t('Unfinished calls may still be billed. Check the destinations on the next screen.', '未完成的请求也可能计费。下一步可核对接收方，暂不请求模型。')}</small>
@@ -178,7 +177,7 @@ export async function checkRevision(s, form) {
    <p>${t('Used ', '已用 ')}${job.calls} / ${job.cap} · ${t('Up to ', '每步最多 ')}${job.attempts}${t(' attempts per step', ' 次尝试')}</p>
    ${[job.fallback, ...affected.map((n) => n.profile)].some((id) => reasoning(job.routes[id])) ? '<p>' + t('DeepSeek reasoning · ', 'DeepSeek 推理 · ') + esc(levels()[job.effort]) + '</p>' : ''}
    ${job.recheck && affected.includes(job.nodes.at(-1)) ? '<p>' + (job.cap - job.calls > affected.length ? t('One optional correction within these limits, using the same connection.', '上述上限内，可由同一个连接自动修订一次。') : t('No spare attempt for an automatic correction.', '没有剩余次数用于自动修订，可返回追加。')) + '</p>' : ''}
-   ${criteriaSummary(job.criteria)}${budget}${shortList(keep, t('Kept · ', '保留 · '))}${shortList(other, t('Still paused · ', '仍暂停 · '))}
+   ${fieldSummary(job.fields)}${criteriaSummary(job.criteria)}${budget}${shortList(keep, t('Kept · ', '保留 · '))}${shortList(other, t('Still paused · ', '仍暂停 · '))}
    </div>
    ${steps}
    ${job.fallback ? '<div class="route-stop"><div>' + t('Fallback', '允许备用') + '</div><div>' + labelFor(job, job.fallback) + '</div></div>' : '<p>' + t('No fallback', '不切换备用连接') + '</p>'}

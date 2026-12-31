@@ -241,7 +241,7 @@ export class Jobs extends Shelf {
       try {
         signal.throwIfAborted()
         p = requireRoute(this.work, job, who)
-        const prompt = promptFor(job, node, correction)
+        const prompt = promptFor(job, node, correction, checkedDraft)
         const tries = job.nodes.flatMap((n) => n.attempts)
         ensure(tries.length < job.cap, 'Request limit reached. / 已达到请求次数上限。')
         const hold = estimate(p, {
@@ -286,7 +286,7 @@ export class Jobs extends Shelf {
         deadline.throwIfAborted()
         phase = 'check'
         ensure(!result.clipped, 'The model reached its output limit.')
-        const checked = checkedResult(result.text, job, node === job.nodes.at(-1))
+        const checked = checkedResult(result.text, job, node === job.nodes.at(-1), checkedDraft)
         // A figure review is never a routing failure. Reuse this same profile
         // once, only when explicitly requested and within the existing limits.
         if (
@@ -297,7 +297,11 @@ export class Jobs extends Shelf {
           index + 1 < job.attempts &&
           tries.length + 1 < job.cap
         ) {
-          correction = correctionFor(checked.notes)
+          correction = checked.extraction
+            ? 'Earlier values could not be located uniquely. Re-check literal matches for ' +
+              checked.notes.map((n) => n.field).join(', ') +
+              '.'
+            : correctionFor(checked.notes)
           attempt.state = 'done'
           attempt.ms = Date.now() - attempt.started
           attempt.previous = checked
@@ -382,12 +386,12 @@ export class Jobs extends Shelf {
     currentVersion(job, ticket)
     ensure(job.state === 'review' && ['accepted', 'dismissed'].includes(result), 'Review has ended')
     const flagged =
-      (job.purpose || 'brief') === 'brief' &&
+      ['brief', 'extract'].includes(job.purpose || 'brief') &&
       result === 'accepted' &&
       Boolean(job.nodes.at(-1).result?.notes?.length)
     ensure(
       !flagged || figuresReviewed === true,
-      'Review the flagged figures before accepting. / 请核对已经标出的数字再采用。',
+      'Review the flagged entries before accepting. / 采用前请核对已标出的内容。',
     )
     return flagged
   }

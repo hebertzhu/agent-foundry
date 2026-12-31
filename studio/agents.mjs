@@ -1,3 +1,4 @@
+import { fieldPicker, fieldSummary, extractionView, reviewBlanks, saveFields } from './extraction.mjs'
 import { ruleFields, criteriaSummary, describeIssue } from './criteria.mjs'
 import { routeName, modelNotice, issueName } from './observations.mjs'
 import { attemptLog, reviseForm, checkRevision, applyRevision } from './revisions.mjs'
@@ -87,7 +88,9 @@ function figureNotice(job) {
   const notes = last.result?.notes
   if (job.state === 'closed' && job.figuresReviewed)
     return '<p class="callout">' + t('Kept after manual review.', '已人工核对并选择保留。') + '</p>'
-  if (job.purpose !== 'brief' || !notes?.length || job.state !== 'review') return ''
+  if (!notes?.length || job.state !== 'review') return ''
+  if (job.purpose === 'extract') return reviewBlanks(job, last)
+  if (job.purpose !== 'brief') return ''
   const format = notes.some((n) => n.criteria?.length)
   const sections = notes.map((n) => n.section).join(', ')
   return `<div class="callout" id="figure-check">
@@ -288,6 +291,7 @@ export function assignment(s, options = {}) {
   const html = `<div class="properties">
   ${field('routeRevision', s.info.routeRevision, 'type="hidden"')}
   ${label(t('Output', '希望得到什么？'), select('purpose', outputs, purpose))}
+  ${fieldPicker()}
   ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || (d.comparison && purpose === 'brief' ? t('Explain the impact of the changes, separate calculated facts from open questions and suggest a next step.', '用业务语言解释变化的影响，区分已算出的事实和待确认的问题，并建议下一步。') : suggestedGoal(purpose)), 'rows="3" required maxlength="4000" autofocus'))}
   ${options.previous ? label(t('Earlier draft to include', '一并发送的原草案'), area('previous', options.previous, 'rows="4" maxlength="10000"')) : ''}
   <div class="row wrap">${Object.entries(opt)
@@ -333,6 +337,7 @@ function planValues(s) {
     routeRevision: data.routeRevision,
     purpose: data.purpose,
     previous: data.previous || '',
+    fields: data.purpose === 'extract' ? data.fields : undefined,
     mode,
     parts: mode === 'custom' ? parts : [],
     goal: data.goal,
@@ -352,7 +357,7 @@ function planValues(s) {
             terms: data.terms,
           }
         : null,
-    recheck: data.purpose === 'brief' && data.attempts > 1 && !!data.recheck,
+    recheck: ['brief', 'extract'].includes(data.purpose) && data.attempts > 1 && !!data.recheck,
     effort: [
       data.primary,
       data.fallback,
@@ -378,9 +383,13 @@ function scopeReview(s) {
     ...new Set([v.primary, v.reviewer, v.fallback, ...v.parts.map((p) => p.profile)].filter(Boolean)),
   ]
   $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
-  $('recheck-group').hidden = v.purpose !== 'brief'
+  const extracting = v.purpose === 'extract'
+  $('extract-picker').hidden = !extracting
+  $('extract-picker').querySelector('textarea').disabled = !extracting
+  $('delivery-rules').hidden = v.purpose !== 'brief'
+  $('recheck-group').hidden = !['brief', 'extract'].includes(v.purpose)
   for (const e of $('recheck-group').querySelectorAll('input,select,textarea'))
-    e.disabled = v.purpose !== 'brief'
+    e.disabled = e.name === 'recheck' ? $('recheck-group').hidden : v.purpose !== 'brief'
   const endpoints = ids.map((i) => {
     const p = usable(s).find((p) => p.id === i)
     return p ? p.name + ' · ' + routeName(p.route) : t('Connection no longer available', '原连接已失效')
@@ -401,6 +410,15 @@ function scopeReview(s) {
     v.cap +
     t(' attempts', ' 次尝试') +
     '</strong>' +
+    fieldSummary(v.fields) +
+    (extracting && v.recheck
+      ? '<p>' +
+        t(
+          'On a recheck, send the selected passages again. Keep located fields and ask only for the other values.',
+          '自动修订时会再次发送所选片段。保留已定位的字段，只追问其余值。',
+        ) +
+        '</p>'
+      : '') +
     criteriaSummary(v.criteria) +
     (v.recheck
       ? '<p>' + t('Includes one optional revision after a local check.', '含一次可选的自动修订。') + '</p>'
@@ -433,21 +451,23 @@ function progressHTML(j, report) {
           t('Read output', '查看内容') +
           '</summary>' +
           plannedHTML(j, n, report) +
-          n.result.sections
-            .map(
-              (x, i) =>
-                '<p class="pre">' +
-                esc(x.text) +
-                '</p>' +
-                (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
-                '<div class="row wrap">' +
-                x.refs
-                  .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
-                  .join('') +
-                '</div>' +
-                warnings(n.result.notes, i + 1),
-            )
-            .join('') +
+          (n.result.extraction
+            ? extractionView(j, n)
+            : n.result.sections
+                .map(
+                  (x, i) =>
+                    '<p class="pre">' +
+                    esc(x.text) +
+                    '</p>' +
+                    (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
+                    '<div class="row wrap">' +
+                    x.refs
+                      .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
+                      .join('') +
+                    '</div>' +
+                    warnings(n.result.notes, i + 1),
+                )
+                .join('')) +
           '</details>'
         : ''
     }
@@ -471,6 +491,10 @@ function progressHTML(j, report) {
     return [n.task || roles()[n.role], issueName(issue), detail[issue]].filter(Boolean).join(' · ')
   })
   const help = {
+    extract: t(
+      'Exact matches still need a meaning check. Compare each highlight with its field label.',
+      '定位原文不代表含义正确。请对照字段名检查高亮内容和上下文。',
+    ),
     analysis: t(
       'Preview calculated locally from the suggested columns. Check the filters before accepting.',
       '按建议的字段在本机复算。采用前请核对指标、单位和筛选条件。',
@@ -532,9 +556,12 @@ export async function viewFlow(s, id, update = false) {
   const figureBox = $('dialog').querySelector('[name=checkedFigures]')
   if (figureBox) {
     const accept = $('dialog').querySelector('[data-do=accept-flow]')
+    const save = $('dialog').querySelector('[data-do=save-fields]')
     accept.disabled = true
+    if (save) save.disabled = true
     figureBox.addEventListener('change', () => {
       accept.disabled = !figureBox.checked
+      if (save) save.disabled = !figureBox.checked
     })
   }
   if (update) {
@@ -728,8 +755,17 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         target.textContent = connectionProblem(e)
       }
     },
+    'save-fields': () =>
+      saveFields(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
     'fix-figures': () => {
       const last = s.flow.nodes.at(-1)
+      if (s.flow.purpose === 'extract')
+        return reviseForm(s, choices(s), last.id, {
+          feedback: t(
+            'Revisit the entire field list. Keep absent information blank and use only exact values in the approved excerpts.',
+            '重新检查全部字段。仅使用所选片段的连续原文，不明确的值仍留空。',
+          ),
+        })
       const ids = last.result.notes.map((n) => n.section).join(', ')
       const issues = last.result.notes.flatMap((n) => n.criteria || [])
       const feedback = issues.length
@@ -862,7 +898,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       const result = flow.nodes.at(-1).result
       flow.figuresReviewed = $('dialog').querySelector('[name=checkedFigures]')?.checked === true
       requireThat(
-        flow.purpose !== 'brief' || !result.notes?.length || flow.figuresReviewed,
+        !['brief', 'extract'].includes(flow.purpose) || !result.notes?.length || flow.figuresReviewed,
         t('Review the warnings first.', '请先逐项核对提示。'),
       )
       const last = flow.nodes.at(-1)
@@ -1051,7 +1087,11 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       node.form.elements.consent.checked = false
       if (node.name === 'purpose') {
         const goal = node.form.elements.goal
-        if (goal.value === suggestedGoal(s.purpose)) goal.value = suggestedGoal(node.value)
+        if (
+          goal.value === suggestedGoal(s.purpose) ||
+          (node.value === 'extract' && goal.value === s.report.goal)
+        )
+          goal.value = suggestedGoal(node.value)
         s.purpose = node.value
         $('send-controls').innerHTML = scopeHTML(s, node.value)
       }

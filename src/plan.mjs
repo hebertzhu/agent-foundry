@@ -1,3 +1,4 @@
+import { requestedFields, extractionPrompt, readExtraction } from './extract.mjs'
 import { readCriteria, instructions, validateDelivery } from './criteria.mjs'
 import { checkFigures, mathRequest } from './figures.mjs'
 import { outcomes, contractFor, readPlan, readActions, namesFrom } from './outcomes.mjs'
@@ -148,7 +149,7 @@ export function createPlan(w, data) {
   }
   const attempts = integer(data.attempts, 1, 3, fallback ? 2 : 1)
   const effort = effortFor(data.effort)
-  const recheck = purpose === 'brief' && data.recheck === true && attempts >= 2
+  const recheck = ['brief', 'extract'].includes(purpose) && data.recheck === true && attempts >= 2
   const budget = readAmount(data.budget)
   if (budget != null)
     ensure(
@@ -173,6 +174,7 @@ export function createPlan(w, data) {
     scope,
     revision,
     purpose,
+    ...(purpose === 'extract' ? { fields: requestedFields(data.fields) } : {}),
     previous,
     goal,
     cn,
@@ -210,7 +212,7 @@ const roles = {
     'Review the proposed deliverable against the evidence. Return a complete corrected final deliverable, not a critique. Remove assumptions that lack support.',
   custom: 'Complete this independent part of the assignment.',
 }
-export function promptFor(job, node, problem = '') {
+export function promptFor(job, node, problem = '', previous = null) {
   const evidence = job.sources.map(({ key, where, text }) => ({ id: key, source: where, text }))
   const parents = job.nodes
     .filter((n) => node.deps.includes(n.id))
@@ -225,9 +227,13 @@ export function promptFor(job, node, problem = '') {
       : 'Use only the supplied evidence to support factual assertions.',
     'Assignment: ' + job.goal,
     roles[node.role] + (node.task ? ' ' + node.task : ''),
-    job.cn ? 'Use Simplified Chinese for all written findings.' : 'Write the findings in English.',
+    job.purpose === 'extract'
+      ? 'Preserve original language in all copied text.'
+      : job.cn
+        ? 'Use Simplified Chinese for all written findings.'
+        : 'Write the findings in English.',
     'Return exactly one JSON object with no Markdown fences or surrounding prose. Follow the requested output schema even when reviewing or comparing drafts.',
-    contractFor(job.purpose),
+    job.purpose === 'extract' ? extractionPrompt(job.fields, previous) : contractFor(job.purpose),
     (job.purpose || 'brief') === 'brief' && job.sources.some((s) => s.view) ? mathRequest : '',
     job.sources.some((e) => e.impact)
       ? 'Budget impact is already calculated in the supplied evidence. Distinguish order quantities after rounding from the number of records. Preserve its currency, direction, rounding and exact values. Do not treat a total or one cost driver as the change. Cite the calculation.'
@@ -246,7 +252,7 @@ export function promptFor(job, node, problem = '') {
     .filter(Boolean)
     .join('\n\n')
 }
-export function checkedResult(text, job, finalStep = true) {
+export function checkedResult(text, job, finalStep = true, previous = null) {
   let v
   try {
     v = JSON.parse(
@@ -258,6 +264,7 @@ export function checkedResult(text, job, finalStep = true) {
   } catch {
     throw Error('Return only valid JSON that follows the required schema.')
   }
+  if (job.purpose === 'extract') return readExtraction(v, job, previous)
   if (job.purpose === 'analysis') return readPlan(v, job.sources)
   if (job.purpose === 'actions') return readActions(v, job.sources)
   ensure(
@@ -323,6 +330,7 @@ export function publicPlan(job, detail = false) {
           attempts: job.attempts,
           effort: job.effort || 'off',
           recheck: job.recheck === true,
+          fields: job.fields,
           criteria: job.criteria || null,
           figuresReviewed: job.figuresReviewed === true,
           timeout: job.timeout,

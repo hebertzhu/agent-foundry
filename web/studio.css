@@ -3430,3 +3430,7 @@ details.obs summary,
     font-size: 23px;
   }
 }
+
+.extracted-field strong { display: block; margin-block: 5px; }
+.extract-proof { margin: 8px 0; border-inline-start: 2px solid var(--line); padding-inline-start: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.extract-proof mark { color: #342600; background: #ffe58c; border-radius: 2px; }
