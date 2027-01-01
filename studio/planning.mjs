@@ -1,3 +1,4 @@
+import { lookupScope } from './table-answer.mjs'
 import { calculationScope } from './calculation.mjs'
 import { scopeForChanges } from './comparison-scope.mjs'
 import { workingTable } from './adjustments.mjs'
@@ -10,6 +11,7 @@ export const aims = () => ({
   brief: t('Answer with citations', '引用材料回答'),
   extract: t('Fill a table from original text', '从原文提取字段填表'),
   calculate: t('Calculate from source numbers', '用材料里的数字列式计算'),
+  lookup: t('Ask about selected rows', '查表回答问题'),
   analysis: t('Plan spreadsheet analyses', '按需求做统计'),
   actions: t('Extract editable tasks', '提取可编辑待办'),
   write: t('Write from a request', '按要求起草'),
@@ -28,6 +30,7 @@ export function suggestedGoal(purpose) {
       'What is the change from the earlier amount to the latest amount?',
       '最新金额比上次变化了多少？',
     ),
+    lookup: t('How many rows match the criteria?', '符合条件的记录有几条？'),
     analysis: t('Choose a useful grouping and summarize the main metric.', '选择合适的分组，汇总主要指标。'),
     actions: t(
       'Identify the action items. Leave unspecified owners and dates blank.',
@@ -41,7 +44,10 @@ export function availableAims(s) {
   const all = aims()
   if (!d.sources.some((x) => x.kind === 'text')) delete all.extract
   if (!d.sources.length) delete all.calculate
-  if (!d.sources.some((x) => x.kind === 'table')) delete all.analysis
+  if (!d.sources.some((x) => x.kind === 'table')) {
+    delete all.analysis
+    delete all.lookup
+  }
   if (!d.sources.some((x) => x.kind === 'text') && !d.notes.length && !d.actions.length) delete all.actions
   if (!d.sources.length && !d.notes.length && !d.actions.length) delete all.brief
   return all
@@ -119,6 +125,7 @@ function describeEntry(e) {
   try {
     const x = JSON.parse(e.text)
     if (e.table && Array.isArray(x)) {
+      if (x.every((c) => typeof c === 'string')) return x.join('  ·  ')
       const names = {
         date: t('date', '日期'),
         number: t('number', '数值'),
@@ -184,6 +191,7 @@ export function excerpt(e, checkable = false, selected = true) {
   return '<div class="source-excerpt">' + body + raw + '</div>'
 }
 export function scopeHTML(s, purpose, q = '') {
+  if (purpose === 'lookup') return lookupScope(s, excerpt)
   const { entries, total, omitted, board, kept } = scopeOptions(s, purpose, q)
   s.toSend = entries
   if (purpose === 'write')

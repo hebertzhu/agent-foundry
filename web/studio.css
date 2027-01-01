@@ -3795,3 +3795,13 @@ details.obs summary,
 .source-summary td .btn { text-align:left; white-space:normal; padding: 2px 5px; overflow-wrap:anywhere; max-width:260px; }
 .source-summary th { background: var(--low); }
 .source-summary small { display:block; margin:7px 0 13px; color:var(--muted); }
+
+.answer-range { margin:10px 0; align-items: end; }
+.answer-range .field { margin:0; max-width:150px; }
+.answer-row { display:grid; grid-template-columns:minmax(105px,1fr) 2fr; margin:10px 0; font-size:14px; line-height:1.55; }
+.answer-row :is(dd,dt) { padding:6px 10px; border-top:1px solid var(--border); margin:0; overflow-wrap:anywhere; }
+.answer-row dt { color:var(--muted); }
+.lookup-result h3 { margin:8px 0 12px; font-size:26px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.lookup-steps { line-height:1.7; }
+.lookup-steps .row { margin-top:9px; }
+.lookup-steps small { overflow-wrap:anywhere; }

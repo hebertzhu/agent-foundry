@@ -156,6 +156,11 @@ async function route(w, name, data) {
         job.state === 'review' && data.doc?.id === job.scope && data.doc?.accepted?.includes(job.id),
         'Open the latest draft and the linked report. / 请打开当前草稿及对应成果。',
       )
+      if (job.purpose === 'lookup')
+        ensure(
+          data.doc.revision === job.revision,
+          'The table has changed. Run the question again. / 表格有改动，请重新查表。',
+        )
       const entry = w.docs.save(data.doc)
       w.workflows.resolve(job.id, 'accepted', data.ticket, data.figuresReviewed)
       return entry

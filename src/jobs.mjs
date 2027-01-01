@@ -374,7 +374,7 @@ export class Jobs extends Shelf {
         if (duration == null) throw cause
         // No raw gateway messages or original credentials go into a retry prompt.
         correction =
-          /^(Unknown (?:citation|sheet|column)|Each section needs|Return only valid JSON|Expected one to eight sections|Copy assigned names|Expected an items array|Return a views array|Unsupported spreadsheet|Invalid calculation)/.test(
+          /^(Unknown (?:citation|sheet|column)|Each section needs|Return only valid JSON|Expected one to eight sections|Copy assigned names|Expected an items array|Return a views array|Unsupported spreadsheet|Invalid calculation|Invalid lookup)/.test(
             problem,
           )
             ? problem
@@ -420,7 +420,7 @@ export class Jobs extends Shelf {
     currentVersion(job, ticket)
     ensure(job.state === 'review' && ['accepted', 'dismissed'].includes(result), 'Review has ended')
     const flagged =
-      ['brief', 'extract', 'calculate'].includes(job.purpose || 'brief') &&
+      ['brief', 'extract', 'calculate', 'lookup'].includes(job.purpose || 'brief') &&
       result === 'accepted' &&
       (job.mode === 'files'
         ? job.nodes.some((n) => n.result?.notes?.length)

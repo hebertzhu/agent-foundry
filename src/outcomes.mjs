@@ -1,7 +1,7 @@
 import { measures, predicates } from './measurements.mjs'
 import { field, ensure } from './process.mjs'
 
-export const outcomes = ['brief', 'write', 'actions', 'analysis', 'extract', 'calculate']
+export const outcomes = ['brief', 'write', 'actions', 'analysis', 'extract', 'calculate', 'lookup']
 export const contractFor = (purpose) => {
   switch (purpose) {
     case 'analysis':

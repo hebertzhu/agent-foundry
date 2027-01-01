@@ -1,3 +1,4 @@
+import { checkSelection, lookupPrompt, readLookup } from './lookup.mjs'
 import { sourceGroups } from './source-groups.mjs'
 import { trialReceipt } from './trial.mjs'
 import { numberIndex, calculationPrompt, readCalculation, readEstimate } from './calculate.mjs'
@@ -68,6 +69,15 @@ export function material(raw, purpose = 'brief') {
     known.add(key)
     const ref = e.ref ? { source: validId(e.ref.source), line: integer(e.ref.line, 1, 10000000) } : null
     const view = e.view ? validId(e.view) : null
+    if (purpose === 'lookup' && e.table) {
+      ensure(!ref && known.size === 1, 'Expected a table heading.')
+      return {
+        key,
+        table: validId(e.table),
+        where: field(e.where, 600, true),
+        text: field(e.text, 2000, true),
+      }
+    }
     if (purpose === 'analysis') {
       const item = {
         key,
@@ -113,6 +123,16 @@ export function createPlan(w, data) {
   ensure(!previous || ['brief', 'write'].includes(purpose), 'Only use prior text for writing.')
   const sources = material(data.sources, purpose)
   if (purpose === 'calculate') numberIndex(sources)
+  let selection
+  if (purpose === 'lookup') {
+    ensure(['solo', 'review', 'team'].includes(mode), 'Use a supported lookup workflow.')
+    const original = w.docs.read(validId(data.scope))
+    ensure(
+      original.revision === data.revision,
+      'The table changed. Review the selection again. / 表格已变化，请重新核对。',
+    )
+    selection = checkSelection(original, sources)
+  }
   const goal = field(data.goal, 4000, true)
   const route = profileFor(w, data.primary)
   const cn = !!data.zh
@@ -201,6 +221,7 @@ export function createPlan(w, data) {
     scope,
     revision,
     purpose,
+    ...(purpose === 'lookup' ? { selection } : {}),
     ...(purpose === 'calculate' ? { digits: integer(data.digits, 0, 8, 2) } : {}),
     ...(purpose === 'extract' ? { fields: requestedFields(data.fields) } : {}),
     previous,
@@ -241,6 +262,7 @@ const roles = {
   custom: 'Complete this independent part of the assignment.',
 }
 export function promptFor(job, node, problem = '', previous = null) {
+  if (job.purpose === 'lookup') return lookupPrompt(job, node, problem)
   const evidence = job.sources.map(({ key, where, text }) => ({ id: key, source: where, text }))
   const parents = job.nodes
     .filter((n) => node.deps.includes(n.id))
@@ -294,6 +316,7 @@ export function checkedResult(text, job, finalStep = true, previous = null, node
   }
   if (job.purpose === 'calculate')
     return node?.role === 'estimate' ? readEstimate(v, job) : readCalculation(v, job)
+  if (job.purpose === 'lookup') return readLookup(v, job)
   if (job.purpose === 'extract') return readExtraction(v, job, previous, finalStep)
   if (job.purpose === 'analysis') return readPlan(v, job.sources)
   if (job.purpose === 'actions') return readActions(v, job.sources)
@@ -362,6 +385,7 @@ export function publicPlan(job, detail = false) {
           effort: job.effort || 'off',
           recheck: job.recheck === true,
           fields: job.fields,
+          selection: job.selection,
           digits: job.digits,
           chosenFormula: job.chosenFormula,
           criteria: job.criteria || null,

@@ -38,6 +38,7 @@ import {
   saveTrial,
   trialName,
 } from './trial.mjs'
+import { lookupView, lookupNotice, inspectLookup, saveLookup } from './table-answer.mjs'
 import { addMethod } from './methods.mjs'
 import { id, t, esc, fmt, cut, zh, ranked, timestamp, requireThat } from './common.mjs'
 import { api } from './storage.mjs'
@@ -114,6 +115,7 @@ function figureNotice(job) {
   if (job.state === 'closed' && job.figuresReviewed)
     return '<p class="callout">' + t('Kept after manual review.', '已人工核对并选择保留。') + '</p>'
   if (!notes?.length || job.state !== 'review') return ''
+  if (job.purpose === 'lookup') return lookupNotice(job)
   if (job.purpose === 'extract') return reviewBlanks(last)
   if (job.purpose === 'calculate') return checkCalculation(chosenStep(job))
   if (job.purpose !== 'brief') return ''
@@ -312,6 +314,8 @@ export function assignment(s, options = {}) {
   const outputs = availableAims(s)
   const purpose = outputs[options.purpose] ? options.purpose : outputs.brief ? 'brief' : 'write'
   s.focusChange = options.change || ''
+  s.lookupFile = ''
+  s.lookupStart = 0
   s.purpose = purpose
   s.firstAsk = options.initial || false
   const parts = [0, 1, 2, 3]
@@ -335,7 +339,7 @@ export function assignment(s, options = {}) {
     .map(([id, o]) => btn('fill-prompt', 'Bookmark', o.name, { data: { id }, c: 'meta' }))
     .join('')}${btn('keep-prompt', 'Plus', t('Save prompt', '保存提示词'), { c: 'textual', size: 14 })}</div>
   ${s.teams.length ? '<div class="row wrap team-presets"><small>' + t('Use a saved team', '使用已存分工') + '</small>' + s.teams.map((team) => btn('use-team', 'Users', team.name, { data: { id: team.id }, c: 'meta' })).join('') + '</div>' : ''}
-  ${label(t('Workflow', '工作方式'), select('mode', modes(), (prefs.mode === 'files' && purpose !== 'extract') || (prefs.mode === 'cross' && !['extract', 'calculate'].includes(purpose)) || (prefs.mode === 'dual' && purpose !== 'calculate') ? 'solo' : prefs.mode || 'solo'))}
+  ${label(t('Workflow', '工作方式'), select('mode', modes(), (purpose === 'lookup' && prefs.mode === 'custom') || (prefs.mode === 'files' && purpose !== 'extract') || (prefs.mode === 'cross' && !['extract', 'calculate'].includes(purpose)) || (prefs.mode === 'dual' && purpose !== 'calculate') ? 'solo' : prefs.mode || 'solo'))}
   <div class="pair">${label(t('Writer', '主笔'), select('primary', who, front))}<div id="reviewer">${label(t('Reviewer', '复核'), select('reviewer', who, second))}</div></div>
   <div id="part-list">${parts}</div>
   <div id="manual">${check('gate', t('Pause for my approval before combining', '整合前等我确认'), true)}</div>
@@ -370,7 +374,7 @@ function planValues(s) {
     task: data['part' + i]?.trim(),
     profile: data['role' + i],
   })).filter((o) => o.task)
-  const sources = s.toSend.filter((e) => data['send-' + e.key])
+  const sources = s.toSend.filter((e) => (data.purpose === 'lookup' && e.table) || data['send-' + e.key])
   const stepCount =
     mode === 'files'
       ? new Set(sources.map((e) => e.ref?.source)).size
@@ -435,6 +439,9 @@ function scopeReview(s) {
     ...new Set([v.primary, v.reviewer, v.fallback, ...v.parts.map((p) => p.profile)].filter(Boolean)),
   ]
   $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
+  const lookup = v.purpose === 'lookup'
+  const custom = $('dialog').querySelector('select[name=mode] option[value=custom]')
+  custom.disabled = custom.hidden = lookup
   const extracting = v.purpose === 'extract'
   const cross = $('dialog').querySelector('select[name=mode] option[value=cross]')
   const byFile = $('dialog').querySelector('select[name=mode] option[value=files]')
@@ -469,7 +476,13 @@ function scopeReview(s) {
     '<strong>' +
     (v.purpose === 'write'
       ? t('Request only · up to ', '起草内容 · 最多 ')
-      : v.sources.length + t(' selected · up to ', ' 份选中 · 最多 ')) +
+      : lookup
+        ? t('Headers and ', '表头和 ') +
+          Math.max(0, v.sources.length - 1) +
+          ' / ' +
+          fmt(s.report.sources.find((x) => x.id === s.lookupFile).rows.length) +
+          t(' rows · up to ', ' 行 · 最多 ')
+        : v.sources.length + t(' selected · up to ', ' 份选中 · 最多 ')) +
     v.cap +
     t(' attempts', ' 次尝试') +
     '</strong>' +
@@ -544,25 +557,29 @@ function progressHTML(j, report) {
           t('Read output', '查看内容') +
           '</summary>' +
           plannedHTML(j, n, report) +
-          (n.result.calculation
-            ? calculationView(j, n)
-            : n.result.extraction
-              ? extractionView(j, n)
-              : n.result.sections
-                  .map(
-                    (x, i) =>
-                      '<p class="pre">' +
-                      esc(x.text) +
-                      '</p>' +
-                      (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
-                      '<div class="row wrap">' +
-                      x.refs
-                        .map((key) => btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }))
-                        .join('') +
-                      '</div>' +
-                      warnings(n.result.notes, i + 1),
-                  )
-                  .join('')) +
+          (n.result.lookup
+            ? lookupView(j, n)
+            : n.result.calculation
+              ? calculationView(j, n)
+              : n.result.extraction
+                ? extractionView(j, n)
+                : n.result.sections
+                    .map(
+                      (x, i) =>
+                        '<p class="pre">' +
+                        esc(x.text) +
+                        '</p>' +
+                        (x.formulas || []).map((f) => '<p class="arithmetic">' + esc(f) + '</p>').join('') +
+                        '<div class="row wrap">' +
+                        x.refs
+                          .map((key) =>
+                            btn('ref-detail', 'Quote', key, { c: 'meta', data: { key }, size: 13 }),
+                          )
+                          .join('') +
+                        '</div>' +
+                        warnings(n.result.notes, i + 1),
+                    )
+                    .join('')) +
           '</details>'
         : ''
     }
@@ -586,6 +603,10 @@ function progressHTML(j, report) {
     return [n.task || roles()[n.role], issueName(issue), detail[issue]].filter(Boolean).join(' · ')
   })
   const help = {
+    lookup: t(
+      'Row references point to the data snapshot used for this request.',
+      '行号对应本次请求使用的数据版本。',
+    ),
     calculate: t(
       'The highlighted numbers are from your excerpts. Check what they refer to.',
       '高亮数字来自所选材料，请核对它们分别代表什么。',
@@ -657,7 +678,9 @@ export async function viewFlow(s, id, update = false) {
   const figureBox = $('dialog').querySelector('[name=checkedFigures]')
   if (figureBox) {
     const accept = $('dialog').querySelector('[data-do=accept-flow]')
-    const save = $('dialog').querySelector('[data-do=save-fields],[data-do=save-calculation]')
+    const save = $('dialog').querySelector(
+      '[data-do=save-fields],[data-do=save-calculation],[data-do=save-lookup]',
+    )
     accept.disabled = true
     if (save) save.disabled = true
     figureBox.addEventListener('change', () => {
@@ -866,6 +889,15 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       await viewFlow(s, id)
       $('formula-compare')?.scrollIntoView({ block: 'start' })
     },
+    'lookup-ref': ({ key }) => {
+      const block = $('read-ref')
+      block.innerHTML = inspectLookup(s.flow, key)
+      block.tabIndex = -1
+      block.focus({ preventScroll: true })
+      block.scrollIntoView({ block: 'nearest' })
+    },
+    'save-lookup': () =>
+      saveLookup(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
     'save-calculation': () =>
       saveCalculation(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
     'field-detail': ({ step, field }) => {
@@ -887,6 +919,13 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
     'fix-figures': () => {
       const last =
         s.flow.mode === 'files' ? s.flow.nodes.find((n) => n.result?.notes?.length) : s.flow.nodes.at(-1)
+      if (s.flow.purpose === 'lookup')
+        return reviseForm(s, choices(s), last.id, {
+          feedback: t(
+            'Recheck the columns, conditions and rows against the question.',
+            '请逐项核对问题中的列、条件和行。',
+          ),
+        })
       if (s.flow.purpose === 'calculate')
         return reviseForm(s, choices(s), last.id, {
           feedback: t(
@@ -932,6 +971,19 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         ),
       }),
     ask: () => assignment(s),
+    'ask-table': () => assignment(s, { purpose: 'lookup' }),
+    'lookup-range': () => {
+      const form = $('dialog').querySelector('form')
+      const entry = form.elements['lookup-from']
+      requireThat(
+        entry.value && entry.checkValidity(),
+        t('Choose a valid record number.', '请选择有效的起始记录。'),
+      )
+      s.lookupStart = Number(entry.value) - 1
+      $('send-controls').innerHTML = scopeHTML(s, 'lookup')
+      form.elements.consent.checked = false
+      scopeReview(s)
+    },
     'filter-scope': () => {
       const form = $('dialog').querySelector('form')
       const q = form.elements['scope-query'].value.trim()
@@ -1046,9 +1098,14 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       }
       const last = flow.mode === 'files' ? groupedExtraction(flow) : chosenStep(flow)
       const result = last.result
+      if (flow.purpose === 'lookup')
+        requireThat(
+          s.report.revision === flow.revision && !s.dirty,
+          t('The table or report has changed. Run the question again.', '表格或成果已有改动，请重新查表。'),
+        )
       flow.figuresReviewed = $('dialog').querySelector('[name=checkedFigures]')?.checked === true
       requireThat(
-        !['brief', 'extract', 'calculate'].includes(flow.purpose) ||
+        !['brief', 'extract', 'calculate', 'lookup'].includes(flow.purpose) ||
           !result.notes?.length ||
           flow.figuresReviewed,
         t('Review the warnings first.', '请先逐项核对提示。'),
@@ -1188,6 +1245,14 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         data.purpose === 'write' || data.sources.length,
         t('Select evidence first.', '请先勾选一份材料。'),
       )
+      if (data.purpose === 'lookup') {
+        requireThat(data.sources.length > 1, t('Select at least one row.', '请至少勾选一行。'))
+        const from = $('dialog').querySelector('[name=lookup-from]')
+        requireThat(
+          !from || Number(from.value) === s.lookupStart + 1,
+          t('Preview the new range before running.', '请先预览新的记录范围。'),
+        )
+      }
       const job = await api('flow-create', { ...data, revision: s.report.revision })
       const { primary, reviewer, fallback, mode, attempts } = data
       localSet('roles-' + s.report.id, { primary, reviewer, fallback, mode, attempts })
@@ -1258,9 +1323,15 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
           if (!target.dataset.chosen) target.value = node.value
         }
       }
+      if (node.name === 'lookup-source') {
+        s.lookupFile = node.value
+        s.lookupStart = 0
+        $('send-controls').innerHTML = scopeHTML(s, 'lookup')
+      }
       if (node.name === 'purpose') {
         if (
           (!['extract', 'calculate'].includes(node.value) && node.form.elements.mode.value === 'cross') ||
+          (node.value === 'lookup' && node.form.elements.mode.value === 'custom') ||
           (node.value !== 'extract' && node.form.elements.mode.value === 'files') ||
           (node.value !== 'calculate' && node.form.elements.mode.value === 'dual')
         )

@@ -248,6 +248,12 @@ const equivalents = [
 ]
 function translateFields(s, headers) {
   const byName = new Map(headers.map((h) => [lower(h), h]))
+  const groups = headers.filter((h) => /^(?:组|小组|组别|分组|团队|group|team)$/i.test(tidy(h)))
+  if (groups.length === 1 && !byName.has('组'))
+    s = s.replace(
+      /(按照?\s*)组(?=\s*(?:求|统|计|比|汇|看|排|分|列|查|算|的|[。？，,]|$))/g,
+      (_, prefix) => prefix + groups[0],
+    )
   for (const set of equivalents) {
     const existing = set.map((a) => byName.get(lower(a))).filter(Boolean)
     if (existing.length !== 1 || existing[0].length > 80) continue
@@ -300,7 +306,11 @@ export function analysisPlan(table, request = '') {
       continue
     const match = cols.find((c) => prefix(name, lower(c.name)))
     if (!match && !/^\d/.test(name)) {
-      gap('group', t('No grouping column matched · ', '没有匹配的分组列 · ') + cut(where[1], 60))
+      gap(
+        'group',
+        t('No grouping column matched · ', '没有匹配的分组列 · ') +
+          cut(where[1].replace(/^(\S{1,25}?)(?:求|统计|汇总|分组|计算|比较|排名).*/u, '$1'), 60),
+      )
       break
     }
   }
