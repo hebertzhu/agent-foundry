@@ -211,7 +211,7 @@ export function result(s) {
   return `<article class="paper">
     <div class="document-heading">${titleInput(d)}
       <div class="row wrap document-tools">
-        ${shortBtn('sources', 'Paperclip', d.sources.length ? fmt(d.sources.length) + t(' sources', ' 份材料') : t('Add sources', '添加材料'))}
+        ${shortBtn('sources', 'Paperclip', d.sources.length ? fmt(d.sources.length) + t(d.sources.length === 1 ? ' source' : ' sources', ' 份材料') : t('Add sources', '添加材料'))}
         ${d.edits?.length ? shortBtn('edit-log', 'Pencil', t('Corrections ', '修正记录 ') + fmt(d.edits.length)) : ''}
         ${shortBtn('comments', 'MessageCircle', t('Comments', '批注') + (open ? ' ' + open : ''))}
         ${!d.comparison && !d.outputTable ? shortBtn('save-method', 'Bookmark', t('Save template', '保存模板')) : ''}

@@ -277,6 +277,7 @@ function step(undo) {
 }
 function renew() {
   findings.reset()
+  ranker.reset()
   editing = null
   s.history = new History()
   s.difference = null
@@ -621,6 +622,8 @@ const requests = requestEvents(s, {
   composeHint,
   showExample: (key) => openReport(example(key), true),
 })
+import { rankEvents } from './rank-panel.mjs'
+const ranker = rankEvents(s, { draw })
 import { boardEvents } from './board-actions.mjs'
 const findings = boardEvents(s, { change, draw })
 const mail = followUpEvents(s, change)
@@ -628,6 +631,7 @@ const actions = {
   ...requests.actions,
   ...mail.actions,
   ...findings.actions,
+  ...ranker.actions,
   ...large.actions,
   ...workbook.actions,
   ...matches.actions,

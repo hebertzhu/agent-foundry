@@ -43,7 +43,8 @@ for (const task of tasks) {
 }
 await mkdir(join(out, 'src'))
 for (const file of await readdir(join(root, 'src')))
-  if (file.endsWith('.mjs') && !['editor.mjs', 'runtime.mjs'].includes(file)) await copy(join('src', file))
+  if (file.endsWith('.mjs') && !['editor.mjs', 'runtime.mjs', 'rank-worker.mjs'].includes(file))
+    await copy(join('src', file))
 await copy('LICENSE')
 await writeFile(join(out, 'Start.cmd'), (await read('Start.cmd')).replace(/\r?\n/g, '\r\n'))
 await chmod(join(out, 'bin', 'arcbolt.mjs'), 0o755)
@@ -65,12 +66,15 @@ await writeFile(
   ) + '\n',
 )
 const packages = await buildStudio(join(out, 'web'), true)
-for (const platform of ['node', 'browser']) {
-  const isNode = platform === 'node'
+for (const asset of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'])
+  await copyFile(join(root, 'node_modules/onnxruntime-web/dist', asset), join(out, 'src', asset))
+for (const entry of ['src/runtime.mjs', 'src/rank-worker.mjs', 'src/editor.mjs']) {
+  const isNode = entry !== 'src/editor.mjs'
+  const platform = isNode ? 'node' : 'browser'
   const result = await build({
     absWorkingDir: root,
-    entryPoints: [isNode ? 'src/runtime.mjs' : 'src/editor.mjs'],
-    outfile: join(out, isNode ? 'src/runtime.mjs' : 'web/editor.mjs'),
+    entryPoints: [entry],
+    outfile: join(out, isNode ? entry : 'web/editor.mjs'),
     format: 'esm',
     platform,
     bundle: true,

@@ -4,6 +4,7 @@ import { pickContext } from './brief.mjs'
 import { findLines, lineNotes, changeNote } from './review.mjs'
 import { toolSetup, useTool } from './tools.mjs'
 import { publicPlan } from './plan.mjs'
+import { LocalRanker } from './local-model.mjs'
 import { maxDocument } from './library.mjs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
@@ -313,6 +314,7 @@ async function receive(req) {
 }
 
 export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
+  const ranker = new LocalRanker(w.home)
   const token = randomBytes(32).toString('base64url')
   let address
   const server = createServer(async (req, res) => {
@@ -366,7 +368,9 @@ export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
       }
       const data = await receive(req)
       if (path === '/api/events') return subscribe(w, res)
-      const result = await route(w, path.slice(5), data)
+      const result = path.startsWith('/api/rank-')
+        ? await ranker.request(path.slice(5), data)
+        : await route(w, path.slice(5), data)
       res
         .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
         .end(JSON.stringify({ result: result ?? null }))
@@ -386,6 +390,7 @@ export async function serve({ port = 0, workbench: w = new Workbench() } = {}) {
   const close = async () => {
     server.close()
     server.closeAllConnections()
+    await ranker.close()
     await w.close()
   }
   return { url: 'http://' + address + '/#' + token, close, workbench: w }

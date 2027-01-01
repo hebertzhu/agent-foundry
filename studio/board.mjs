@@ -1,5 +1,6 @@
 import { t, esc, fmt, cut, displayName, locationLabel } from './common.mjs'
 import { btn, mini, icon } from './ui.mjs'
+import { rankOption } from './rank-panel.mjs'
 import { prepareEvidence } from './evidence.mjs'
 import { candidatesFor, documents, selections } from './findings.mjs'
 
@@ -103,7 +104,9 @@ export function boardView(s) {
     hasMatches.size === cells.length
       ? bySource
         ? t('Matches for all questions', '每个问题都有匹配原文')
-        : t('Matches in all ', '全部 ') + fmt(cells.length) + t(' sources', ' 份材料中找到相关原文')
+        : cells.length === 1
+          ? t('Matching passages found', '找到相关原文')
+          : t('Matches in all ', '全部 ') + fmt(cells.length) + t(' sources', ' 份材料中找到相关原文')
       : fmt(cells.length - hasMatches.size) +
         (bySource
           ? t(' questions without matches', ' 个问题未找到原文')
@@ -130,6 +133,7 @@ export function boardView(s) {
       ${title ? '<h3>' + esc(title) + '</h3>' : ''}
     <span class="row wrap">
     ${bySource ? '' : mini('edit-question', 'Pencil', t('Edit question', '修改问题'), { topic: q.id })}
+    ${rankOption(s)}
     ${bySource ? '' : btn('topic-answer', 'NotebookPen', t('Add assessment', '写下判断'), { c: 'textual', data: { topic: q.id } })}
     </span></div>
     ${!bySource && q.query !== q.title ? '<p class="board-help">' + t('Terms · ', '查找词 · ') + esc(q.query) + '</p>' : ''}

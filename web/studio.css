@@ -3782,3 +3782,7 @@ details.obs summary,
   .board-count { gap: 2px; }
   .topic-title h3 { font-size:18px; }
 }
+
+.rank-details { font-size: 14px; line-height: 1.6; overflow-wrap:anywhere; margin: 16px 0 3px; }
+.rank-details summary { cursor: pointer; font-weight: 600; }
+.rank-details a { color:var(--blue); }
