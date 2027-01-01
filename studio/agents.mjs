@@ -5,7 +5,16 @@ import {
   saveCalculation,
   digitsField,
 } from './calculation.mjs'
-import { fieldPicker, fieldSummary, extractionView, reviewBlanks, saveFields } from './extraction.mjs'
+import {
+  fieldPicker,
+  fieldSummary,
+  extractionView,
+  reviewBlanks,
+  saveFields,
+  groupedExtraction,
+  documentTable,
+  passage as fieldPassage,
+} from './extraction.mjs'
 import { ruleFields, criteriaSummary, describeIssue } from './criteria.mjs'
 import { routeName, modelNotice, issueName } from './observations.mjs'
 import { attemptLog, reviseForm, checkRevision, applyRevision } from './revisions.mjs'
@@ -100,7 +109,7 @@ function warnings(notes, section) {
   return '<div class="warning">' + checks + impact + amounts + hints + '</div>'
 }
 function figureNotice(job) {
-  const last = job.nodes.at(-1)
+  const last = job.mode === 'files' ? groupedExtraction(job) : job.nodes.at(-1)
   const notes = last.result?.notes
   if (job.state === 'closed' && job.figuresReviewed)
     return '<p class="callout">' + t('Kept after manual review.', '已人工核对并选择保留。') + '</p>'
@@ -146,6 +155,7 @@ const roles = () => ({
   review: t('Review & revise', '复核修订'),
 })
 const modes = () => ({
+  files: t('One row per document', '逐份提取，每份一行'),
   solo: t('Draft only', '单模型起草'),
   dual: t('Compare two independent formulas', '独立列两份算式，核对差异'),
   cross: t('Check independently → Resolve differences', '独立核对 → 只复核分歧'),
@@ -313,14 +323,19 @@ export function assignment(s, options = {}) {
   const html = `<div class="properties">
   ${field('routeRevision', s.info.routeRevision, 'type="hidden"')}
   ${label(t('Output', '希望得到什么？'), select('purpose', outputs, purpose))}
-  ${fieldPicker()}${digitsField()}
+  ${fieldPicker(
+    d.board?.items
+      .filter((q) => q.title.length <= 80)
+      .map((q) => q.title)
+      .join('\n'),
+  )}${digitsField()}
   ${label(t('Request', '具体要求'), area('goal', options.goal || d.goal || (d.comparison && purpose === 'brief' ? t('Explain the impact of the changes, separate calculated facts from open questions and suggest a next step.', '用业务语言解释变化的影响，区分已算出的事实和待确认的问题，并建议下一步。') : suggestedGoal(purpose)), 'rows="3" required maxlength="4000" autofocus'))}
   ${options.previous ? label(t('Earlier draft to include', '一并发送的原草案'), area('previous', options.previous, 'rows="4" maxlength="10000"')) : ''}
   <div class="row wrap">${Object.entries(opt)
     .map(([id, o]) => btn('fill-prompt', 'Bookmark', o.name, { data: { id }, c: 'meta' }))
     .join('')}${btn('keep-prompt', 'Plus', t('Save prompt', '保存提示词'), { c: 'textual', size: 14 })}</div>
   ${s.teams.length ? '<div class="row wrap team-presets"><small>' + t('Use a saved team', '使用已存分工') + '</small>' + s.teams.map((team) => btn('use-team', 'Users', team.name, { data: { id: team.id }, c: 'meta' })).join('') + '</div>' : ''}
-  ${label(t('Workflow', '工作方式'), select('mode', modes(), (prefs.mode === 'cross' && !['extract', 'calculate'].includes(purpose)) || (prefs.mode === 'dual' && purpose !== 'calculate') ? 'solo' : prefs.mode || 'solo'))}
+  ${label(t('Workflow', '工作方式'), select('mode', modes(), (prefs.mode === 'files' && purpose !== 'extract') || (prefs.mode === 'cross' && !['extract', 'calculate'].includes(purpose)) || (prefs.mode === 'dual' && purpose !== 'calculate') ? 'solo' : prefs.mode || 'solo'))}
   <div class="pair">${label(t('Writer', '主笔'), select('primary', who, front))}<div id="reviewer">${label(t('Reviewer', '复核'), select('reviewer', who, second))}</div></div>
   <div id="part-list">${parts}</div>
   <div id="manual">${check('gate', t('Pause for my approval before combining', '整合前等我确认'), true)}</div>
@@ -355,16 +370,19 @@ function planValues(s) {
     task: data['part' + i]?.trim(),
     profile: data['role' + i],
   })).filter((o) => o.task)
+  const sources = s.toSend.filter((e) => data['send-' + e.key])
   const stepCount =
-    mode === 'solo'
-      ? 1
-      : mode === 'review'
-        ? 2
-        : ['cross', 'dual'].includes(mode)
-          ? 3
-          : mode === 'team'
-            ? 4
-            : parts.length + 2
+    mode === 'files'
+      ? new Set(sources.map((e) => e.ref?.source)).size
+      : mode === 'solo'
+        ? 1
+        : mode === 'review'
+          ? 2
+          : ['cross', 'dual'].includes(mode)
+            ? 3
+            : mode === 'team'
+              ? 4
+              : parts.length + 2
   return {
     scope: s.report.id,
     routeRevision: data.routeRevision,
@@ -376,7 +394,7 @@ function planValues(s) {
     parts: mode === 'custom' ? parts : [],
     goal: data.goal,
     primary: data.primary,
-    reviewer: mode === 'solo' ? '' : data.reviewer,
+    reviewer: ['files', 'solo'].includes(mode) ? '' : data.reviewer,
     gate: !!data.gate,
     fallback: data.fallback,
     attempts: +data.attempts,
@@ -395,22 +413,22 @@ function planValues(s) {
     effort: [
       data.primary,
       data.fallback,
-      ...(mode === 'solo' ? [] : [data.reviewer]),
+      ...(['files', 'solo'].includes(mode) ? [] : [data.reviewer]),
       ...(mode === 'custom' ? parts.map((n) => n.profile) : []),
     ].some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
       ? data.effort
       : 'off',
-    cap: stepCount * Number(data.attempts),
+    cap: Math.min(40, stepCount * Number(data.attempts)),
     budget: data.budget,
     timeout: data.timeout,
     output: data.output,
     zh,
-    sources: s.toSend.filter((e) => data['send-' + e.key]),
+    sources,
   }
 }
 function scopeReview(s) {
   const v = planValues(s)
-  $('reviewer').hidden = v.mode === 'solo'
+  $('reviewer').hidden = ['files', 'solo'].includes(v.mode)
   $('manual').hidden = !['team', 'custom'].includes(v.mode)
   $('part-list').hidden = v.mode !== 'custom'
   const ids = [
@@ -419,6 +437,8 @@ function scopeReview(s) {
   $('effort-group').hidden = !ids.some((i) => supportsEffort(usable(s).find((p) => p.id === i)))
   const extracting = v.purpose === 'extract'
   const cross = $('dialog').querySelector('select[name=mode] option[value=cross]')
+  const byFile = $('dialog').querySelector('select[name=mode] option[value=files]')
+  byFile.disabled = byFile.hidden = !extracting
   const counting = v.purpose === 'calculate'
   const dual = $('dialog').querySelector('select[name=mode] option[value=dual]')
   dual.disabled = dual.hidden = !counting
@@ -454,28 +474,36 @@ function scopeReview(s) {
     t(' attempts', ' 次尝试') +
     '</strong>' +
     fieldSummary(v.fields) +
-    (v.mode === 'dual'
+    (v.mode === 'files'
       ? '<p>' +
+        new Set(v.sources.map((e) => e.ref?.source)).size +
         t(
-          'Each connection independently supplies a formula. Arcbolt labels table columns for the reviewer and runs both formulas locally. If the formulas, source IDs or units differ, the writer reviews both suggestions with the original evidence. You can then choose any of the checked formulas.',
-          '两路基于同一份材料独立列式，复核者会看到列编号。本机分别计算。算式、取数或单位不同时，将材料和两份方案交回主笔复核。之后可自行选择算式。',
+          ' documents. Each request includes the goal, field labels and selected excerpts from one document. Review results side by side.',
+          ' 份材料。每次只发送任务、字段和一份材料的选中片段，完成后汇总核对。',
         ) +
         '</p>'
-      : v.mode === 'cross' && counting
+      : v.mode === 'dual'
         ? '<p>' +
           t(
-            'The reviewer independently estimates a number using the selected material. Only different rounded results or units trigger another request to the writer with the excerpts and both suggestions. Only locally evaluated formulas can supply a number.',
-            '复核者用所选材料独立试算。舍入后的结果或单位不同时，再把所选材料和两份建议发给主笔。最终数值只取自本机执行的算式。',
+            'Each connection independently supplies a formula. Arcbolt labels table columns for the reviewer and runs both formulas locally. If the formulas, source IDs or units differ, the writer reviews both suggestions with the original evidence. You can then choose any of the checked formulas.',
+            '两路基于同一份材料独立列式，复核者会看到列编号。本机分别计算。算式、取数或单位不同时，将材料和两份方案交回主笔复核。之后可自行选择算式。',
           ) +
           '</p>'
-        : v.mode === 'cross'
+        : v.mode === 'cross' && counting
           ? '<p>' +
             t(
-              'Two independent reads of all selected passages. Both can use the same connection. If they disagree, the writer gets those fields, both suggestions and the passages again. Review all differences before using the table.',
-              '两次独立阅读所选原文，可以用同一个模型。只有分歧项会连同双方建议、所选原文再次发给主笔。采用前需核对分歧。',
+              'The reviewer independently estimates a number using the selected material. Only different rounded results or units trigger another request to the writer with the excerpts and both suggestions. Only locally evaluated formulas can supply a number.',
+              '复核者用所选材料独立试算。舍入后的结果或单位不同时，再把所选材料和两份建议发给主笔。最终数值只取自本机执行的算式。',
             ) +
             '</p>'
-          : '') +
+          : v.mode === 'cross'
+            ? '<p>' +
+              t(
+                'Two independent reads of all selected passages. Both can use the same connection. If they disagree, the writer gets those fields, both suggestions and the passages again. Review all differences before using the table.',
+                '两次独立阅读所选原文，可以用同一个模型。只有分歧项会连同双方建议、所选原文再次发给主笔。采用前需核对分歧。',
+              ) +
+              '</p>'
+            : '') +
     (extracting && v.recheck
       ? '<p>' +
         t(
@@ -485,7 +513,7 @@ function scopeReview(s) {
         '</p>'
       : '') +
     criteriaSummary(v.criteria) +
-    (v.recheck
+    (v.recheck && v.mode !== 'files'
       ? '<p>' + t('Includes one optional revision after a local check.', '含一次可选的自动修订。') + '</p>'
       : '') +
     (previous ? '<p>' + t('Includes an earlier draft.', '含上方的原草稿。') + '</p>' : '') +
@@ -617,6 +645,7 @@ export async function viewFlow(s, id, update = false) {
     aims()[job.purpose] + ' · ' + modes()[job.mode],
     field('routeRevision', s.info.routeRevision, 'type="hidden"') +
       '<div id="flow-state">' +
+      documentTable(job) +
       progressHTML(job, linked) +
       figureNotice(job) +
       '</div>' +
@@ -839,10 +868,25 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
     },
     'save-calculation': () =>
       saveCalculation(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
+    'field-detail': ({ step, field }) => {
+      const node = s.flow.nodes.find((n) => n.id === step)
+      const value = node.result.extraction.find((item) => item.id === field)
+      const block = $('read-ref')
+      block.innerHTML =
+        '<div class="callout"><strong>' +
+        esc(node.task + ' · ' + value.label) +
+        '</strong>' +
+        fieldPassage(value, s.flow.sources) +
+        '</div>'
+      block.tabIndex = -1
+      block.focus({ preventScroll: true })
+      block.scrollIntoView({ block: 'nearest' })
+    },
     'save-fields': () =>
       saveFields(s.flow, $('dialog').querySelector('[name=checkedFigures]')?.checked === true),
     'fix-figures': () => {
-      const last = s.flow.nodes.at(-1)
+      const last =
+        s.flow.mode === 'files' ? s.flow.nodes.find((n) => n.result?.notes?.length) : s.flow.nodes.at(-1)
       if (s.flow.purpose === 'calculate')
         return reviseForm(s, choices(s), last.id, {
           feedback: t(
@@ -928,12 +972,16 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       )
       const fields = $('dialog').querySelector('form').elements
       requireThat(
-        team.mode === 'dual'
-          ? fields.purpose.value === 'calculate'
-          : team.mode !== 'cross' || ['extract', 'calculate'].includes(fields.purpose.value),
-        team.mode === 'dual'
-          ? t('Select calculation first.', '请先选择列式计算。')
-          : t('Select extraction or calculation first.', '请先选择字段提取或列式计算。'),
+        team.mode === 'files'
+          ? fields.purpose.value === 'extract'
+          : team.mode === 'dual'
+            ? fields.purpose.value === 'calculate'
+            : team.mode !== 'cross' || ['extract', 'calculate'].includes(fields.purpose.value),
+        team.mode === 'files'
+          ? t('Select extraction first.', '请先选择字段提取。')
+          : team.mode === 'dual'
+            ? t('Select calculation first.', '请先选择列式计算。')
+            : t('Select extraction or calculation first.', '请先选择字段提取或列式计算。'),
       )
       for (const key of ['mode', 'primary', 'reviewer', 'fallback', 'attempts']) fields[key].value = team[key]
       if (!team.reviewer) fields.reviewer.value = team.primary
@@ -996,7 +1044,8 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
         await openReport(flow.scope)
         return viewFlow(s, jobId)
       }
-      const result = chosenStep(flow).result
+      const last = flow.mode === 'files' ? groupedExtraction(flow) : chosenStep(flow)
+      const result = last.result
       flow.figuresReviewed = $('dialog').querySelector('[name=checkedFigures]')?.checked === true
       requireThat(
         !['brief', 'extract', 'calculate'].includes(flow.purpose) ||
@@ -1004,7 +1053,6 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
           flow.figuresReviewed,
         t('Review the warnings first.', '请先逐项核对提示。'),
       )
-      const last = chosenStep(flow)
       const d = s.report,
         accepted = d.accepted || []
       let target = ''
@@ -1063,13 +1111,16 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
             track(doc)
             doc.drafts.push({
               id: jobId,
-              by: last.result.local
-                ? last.result.calculation
-                  ? flow.mode === 'dual'
-                    ? t('Two independent formulas', '双算式核对')
-                    : t('Formula + independent estimate', '列式计算 + 独立试算')
-                  : t('Two independent reads', '两次独立阅读')
-                : last.attempts.at(-1).label,
+              by:
+                flow.mode === 'files'
+                  ? t('Separate extraction by document', '逐份提取，每份一行')
+                  : last.result.local
+                    ? last.result.calculation
+                      ? flow.mode === 'dual'
+                        ? t('Two independent formulas', '双算式核对')
+                        : t('Formula + independent estimate', '列式计算 + 独立试算')
+                      : t('Two independent reads', '两次独立阅读')
+                    : last.attempts.at(-1).label,
               sections,
               ungrounded: flow.purpose === 'write',
               stale: doc.updated > flow.created,
@@ -1210,6 +1261,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
       if (node.name === 'purpose') {
         if (
           (!['extract', 'calculate'].includes(node.value) && node.form.elements.mode.value === 'cross') ||
+          (node.value !== 'extract' && node.form.elements.mode.value === 'files') ||
           (node.value !== 'calculate' && node.form.elements.mode.value === 'dual')
         )
           node.form.elements.mode.value = 'solo'

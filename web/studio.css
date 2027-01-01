@@ -3786,3 +3786,12 @@ details.obs summary,
 .rank-details { font-size: 14px; line-height: 1.6; overflow-wrap:anywhere; margin: 16px 0 3px; }
 .rank-details summary { cursor: pointer; font-weight: 600; }
 .rank-details a { color:var(--blue); }
+
+.source-summary { margin: 12px 0 20px; }
+.source-summary .grid-scroll { max-height: 340px; margin: 10px 0; overflow: auto; }
+.source-summary h3 { font-size: 16px; }
+.source-summary table { min-width: 100%; font-size: 14px; }
+.source-summary :is(td,th) { white-space: normal; min-width: 120px; overflow-wrap:anywhere; }
+.source-summary td .btn { text-align:left; white-space:normal; padding: 2px 5px; overflow-wrap:anywhere; max-width:260px; }
+.source-summary th { background: var(--low); }
+.source-summary small { display:block; margin:7px 0 13px; color:var(--muted); }

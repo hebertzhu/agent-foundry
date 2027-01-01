@@ -1,3 +1,4 @@
+import { sourceContext } from './source-groups.mjs'
 import { createTrial, armContext } from './trial.mjs'
 import { compareCalculation, selectCalculation } from './calculate.mjs'
 import { localComparison } from './extract.mjs'
@@ -239,7 +240,7 @@ export class Jobs extends Shelf {
   }
   async runNode(job, node, signal) {
     signal.throwIfAborted()
-    const context = armContext(job, node)
+    const context = sourceContext(armContext(job, node), node)
     const finalStep = node === context.nodes.at(-1)
     const local = job.purpose === 'calculate' ? compareCalculation(job, node) : localComparison(job, node)
     if (local) {
@@ -421,7 +422,9 @@ export class Jobs extends Shelf {
     const flagged =
       ['brief', 'extract', 'calculate'].includes(job.purpose || 'brief') &&
       result === 'accepted' &&
-      Boolean(job.nodes.at(-1).result?.notes?.length)
+      (job.mode === 'files'
+        ? job.nodes.some((n) => n.result?.notes?.length)
+        : Boolean(job.nodes.at(-1).result?.notes?.length))
     ensure(
       !flagged || figuresReviewed === true,
       'Review the flagged entries before accepting. / 采用前请核对已标出的内容。',

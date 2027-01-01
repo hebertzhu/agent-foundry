@@ -1,3 +1,4 @@
+import { sourceGroups } from './source-groups.mjs'
 import { trialReceipt } from './trial.mjs'
 import { numberIndex, calculationPrompt, readCalculation, readEstimate } from './calculate.mjs'
 import { requestedFields, extractionPrompt, readExtraction } from './extract.mjs'
@@ -102,6 +103,7 @@ export function createPlan(w, data) {
   ensure(
     ['solo', 'review', 'team', 'custom'].includes(mode) ||
       (mode === 'cross' && ['calculate', 'extract'].includes(data.purpose)) ||
+      (mode === 'files' && data.purpose === 'extract') ||
       (mode === 'dual' && data.purpose === 'calculate'),
     'Unsupported plan',
   )
@@ -121,11 +123,16 @@ export function createPlan(w, data) {
     return p.id
   }
   const lead = register(route)
-  const other = mode === 'solo' ? lead : register(profileFor(w, data.reviewer || lead))
+  const other = ['solo', 'files'].includes(mode) ? lead : register(profileFor(w, data.reviewer || lead))
   const fallback = data.fallback ? register(profileFor(w, data.fallback)) : ''
   const node = (id, role, profile, deps = [], task = '') =>
     nodes.push({ id, role, task, profile, deps, state: 'pending', attempts: [], result: null })
-  if (mode === 'dual') {
+  if (mode === 'files') {
+    for (const [i, doc] of sourceGroups(w, data, sources).entries()) {
+      node('file' + (i + 1), 'read', lead, [], doc.title)
+      nodes.at(-1).file = doc.file
+    }
+  } else if (mode === 'dual') {
     node('formula', 'formula', lead)
     node('second', 'second', other)
     node('resolve', 'resolve', lead, ['formula', 'second'])
@@ -185,7 +192,7 @@ export function createPlan(w, data) {
       revision === data.revision,
       'The report changed. Reopen it before sending. / 成果已变化，请先重新打开。',
     )
-  const cap = integer(data.cap, 1, 40, nodes.length * attempts)
+  const cap = integer(data.cap, 1, 40, Math.min(40, nodes.length * attempts))
   ensure(cap >= nodes.length, 'Allow at least one request per step. / 每步至少需一次请求。')
   return {
     id: randomUUID(),

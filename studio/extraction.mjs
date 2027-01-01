@@ -3,14 +3,14 @@ import { area, btn, label, check } from './ui.mjs'
 import { loadFeature } from './inputs.mjs'
 import { download } from './delivery.mjs'
 
-export function fieldPicker() {
+export function fieldPicker(initial = '') {
   return (
     '<div id="extract-picker" hidden>' +
     label(
       t('Fields to find, one per line', '要找的字段，每行一个'),
       area(
         'fields',
-        '',
+        initial,
         'rows="4" maxlength="1200" required disabled placeholder="' +
           t('Order number&#10;Delivery date&#10;Confirmed price', '订单号&#10;到货日期&#10;确认单价') +
           '"',
@@ -122,7 +122,10 @@ export function extractionView(job, node) {
   const rows = node.result.extraction,
     found = rows.filter((r) => r.state === 'found')
   const final = node === job.nodes.at(-1)
-  const allow = final && (job.state === 'review' || (job.state === 'closed' && job.resolution === 'accepted'))
+  const allow =
+    job.mode !== 'files' &&
+    final &&
+    (job.state === 'review' || (job.state === 'closed' && job.resolution === 'accepted'))
   const cards = rows
     .map(
       (row) =>
@@ -193,7 +196,8 @@ export function reviewBlanks(last) {
 }
 
 export async function saveFields(job, reviewed) {
-  const last = job?.nodes?.at(-1)?.result
+  const grouped = job?.mode === 'files'
+  const last = grouped ? groupedExtraction(job).result : job?.nodes?.at(-1)?.result
   requireThat(
     last?.extraction && (job.state === 'review' || (job.state === 'closed' && job.resolution === 'accepted')),
     t('Open a finished extraction.', '请先打开已完成的字段提取。'),
@@ -209,7 +213,14 @@ export async function saveFields(job, reviewed) {
       r.state !== 'found' || (source && value === r.value),
       t('The evidence changed. Reopen this task.', '依据已变化，请重新打开任务。'),
     )
-    return [r.label, value || '', stateText(r), source?.key || '', source?.where || '']
+    return [
+      ...(grouped ? [r.document] : []),
+      r.label,
+      value || '',
+      stateText(r),
+      source?.key || '',
+      source?.where || '',
+    ]
   })
   const file = {
     language: t('en', 'zh'),
@@ -217,6 +228,7 @@ export async function saveFields(job, reviewed) {
       {
         name: t('Fields', '原文字段'),
         header: [
+          ...(grouped ? [t('Document', '材料')] : []),
           t('Field', '字段'),
           t('Source value', '原文值'),
           t('Check', '定位结果'),
@@ -224,11 +236,93 @@ export async function saveFields(job, reviewed) {
           t('Location', '出处'),
         ],
         rows: data,
-        widths: [26, 45, 29, 13, 40],
+        widths: [...(grouped ? [38] : []), 26, 45, 29, 13, 40],
       },
     ],
   }
+  if (grouped)
+    file.sheets.unshift({
+      name: t('By document', '逐份汇总'),
+      header: [t('Document', '材料'), ...job.fields.map((f) => f.label)],
+      rows: job.nodes.map((n) => [
+        n.task,
+        ...n.result.extraction.map((e) => (e.state === 'found' ? e.value : '')),
+      ]),
+      widths: [38, ...job.fields.map(() => 32)],
+    })
   await loadFeature('publish')
   const out = await globalThis.ArcPublish.create('xlsx', file)
   download(cleanFileName(job.title.slice(0, 60)) + '-fields.xlsx', out)
+}
+
+export function groupedExtraction(job) {
+  const notes = [],
+    extraction = [],
+    sections = []
+  for (const node of job.nodes) {
+    if (!node.result?.extraction) continue
+    for (const item of node.result.extraction) {
+      if (item.state === 'found') {
+        const source = job.sources.find((e) => e.key === item.ref && e.ref?.source === node.file)
+        requireThat(
+          source && source.text.slice(item.start, item.start + item.value.length) === item.value,
+          t('Check the source for this field.', '字段与本份材料不符，请重新核对。'),
+        )
+      }
+      extraction.push({ ...item, document: node.task })
+    }
+    notes.push(...(node.result.notes || []))
+    sections.push({
+      text: [node.task, ...node.result.sections.map((section) => section.text)].join('\n'),
+      refs: [...new Set(node.result.sections.flatMap((section) => section.refs))],
+    })
+  }
+  return {
+    result: { extraction, notes, sections },
+    revisionIssue: job.nodes.some((n) => n.revisionIssue),
+    attempts: job.nodes.flatMap((n) => n.attempts),
+  }
+}
+
+export function documentTable(job) {
+  if (job.mode !== 'files') return ''
+  const finished = job.nodes.filter((n) => n.result?.extraction)
+  if (!finished.length) return ''
+  const done = ['review', 'closed'].includes(job.state) && job.resolution !== 'dismissed'
+  const rows = job.nodes
+    .map((n) => {
+      const cells = n.result?.extraction
+        .map(
+          (row) =>
+            '<td>' +
+            (row.state === 'found'
+              ? btn('field-detail', '', row.value, { c: 'textual', data: { step: n.id, field: row.id } })
+              : '<span class="warning">' + t('Blank', '留空') + '</span>') +
+            '</td>',
+        )
+        .join('')
+      return (
+        '<tr><th scope="row">' +
+        esc(n.task) +
+        '</th>' +
+        (cells ||
+          '<td colspan="' +
+            job.fields.length +
+            '">' +
+            (n.state === 'failed'
+              ? t('Failed, retry available', '失败，可重试')
+              : t('Unfinished', '尚未完成')) +
+            '</td>') +
+        '</tr>'
+      )
+    })
+    .join('')
+  return `<section class="source-summary">
+  <h3>${t('Results by document', '逐份提取结果')} · ${finished.length} / ${job.nodes.length}</h3>
+  <div class="grid-scroll" role="region" tabindex="0" aria-label="${t('Extracted values by document', '各份材料字段表')}">
+  <table><thead><tr><th scope="col">${t('Document', '材料')}</th>${job.fields.map((f) => '<th scope="col">' + esc(f.label) + '</th>').join('')}</tr></thead>
+  <tbody>${rows}</tbody></table></div>
+  <small>${t('Select a value to check the original passage. Each file is processed separately.', '点击数值或文字核对出处。每份材料分别处理。')}</small>
+  ${done ? btn('save-fields', 'Download', t('Save table and field evidence', '下载汇总表与字段出处'), { c: 'outline' }) : ''}
+  </section>`
 }

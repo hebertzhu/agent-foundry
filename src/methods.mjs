@@ -26,7 +26,7 @@ export function cleanMethod(raw) {
       check(v === '' || /^(?:codex|pi|claude|[a-f0-9-]{36})$/.test(v))
       return v
     }
-    const mode = choice(raw.mode, ['solo', 'review', 'team', 'custom', 'cross', 'dual'])
+    const mode = choice(raw.mode, ['solo', 'review', 'team', 'custom', 'cross', 'dual', 'files'])
     const parts = list(raw.parts || [], 4).map((o) => ({
       task: string(o.task, 550),
       profile: target(o.profile),

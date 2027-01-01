@@ -164,6 +164,10 @@ export async function checkRevision(s, form) {
   s.reviseRequest = request
   s.reviseValues = values
   const affected = job.nodes.filter((n) => job.affected.includes(n.id))
+  const relevant =
+    job.mode === 'files'
+      ? job.sources.filter((s) => affected.some((n) => n.file === s.ref?.source))
+      : job.sources
   const keep = job.nodes.filter((n) => !job.affected.includes(n.id) && n.state === 'done')
   const other = job.nodes.filter((n) => !job.affected.includes(n.id) && n.state !== 'done')
   const waiting = job.gate && !job.approved && affected.some((n) => n.id === 'combine')
@@ -198,10 +202,10 @@ export async function checkRevision(s, form) {
       : ''
   const body = `<p class="pre">${esc(job.goal)}</p>
    <div class="callout">
-   <strong>${job.sources.length ? t(job.sources.length + ' excerpts and relevant drafts', job.sources.length + ' 份片段与有关草稿') : t('Request and relevant drafts', '要求与有关草稿')}</strong>
+   <strong>${relevant.length ? t(relevant.length + ' excerpts and relevant drafts', relevant.length + ' 份片段与有关草稿') : t('Request and relevant drafts', '要求与有关草稿')}</strong>
    <p>${t('Used ', '已用 ')}${job.calls} / ${job.cap} · ${t('Up to ', '每步最多 ')}${job.attempts}${t(' attempts per step', ' 次尝试')}</p>
    ${[job.fallback, ...affected.map((n) => n.profile)].some((id) => reasoning(job.routes[id])) ? '<p>' + t('DeepSeek reasoning · ', 'DeepSeek 推理 · ') + esc(levels()[job.effort]) + '</p>' : ''}
-   ${job.recheck && affected.includes(job.nodes.at(-1)) ? '<p>' + (job.cap - job.calls > affected.length ? t('One optional correction within these limits, using the same connection.', '上述上限内，可由同一个连接自动修订一次。') : t('No spare attempt for an automatic correction.', '没有剩余次数用于自动修订，可返回追加。')) + '</p>' : ''}
+   ${job.recheck && (job.mode === 'files' || affected.includes(job.nodes.at(-1))) ? '<p>' + (job.cap - job.calls > affected.length ? t('One optional correction per final step within these limits, using the same connection.', '上述上限内，每个最终步骤可由相同连接自动修订一次。') : t('No spare attempt for an automatic correction.', '没有剩余次数用于自动修订，可返回追加。')) + '</p>' : ''}
    ${fieldSummary(job.fields)}${criteriaSummary(job.criteria)}${budget}${shortList(keep, t('Kept · ', '保留 · '))}${shortList(other, t('Still paused · ', '仍暂停 · '))}
    </div>
    ${['dual', 'cross'].includes(job.mode) && job.step === 'resolve' ? '<p>' + (job.purpose === 'calculate' ? t('Redoing the comparison sends both suggestions and the excerpts, even when they agree.', '主动重做比对会重新发送材料和双方建议，包括一致的结果。') : t('Redoing the comparison asks for every field, including agreements.', '主动重做比对会重新询问全部字段，包括双方一致的项。')) + '</p>' : ''}
@@ -209,7 +213,7 @@ export async function checkRevision(s, form) {
    ${job.fallback ? '<div class="route-stop"><div>' + t('Fallback', '允许备用') + '</div><div>' + labelFor(job, job.fallback) + '</div></div>' : '<p>' + t('No fallback', '不切换备用连接') + '</p>'}
    ${job.feedback ? '<p class="pre">' + t('Notes · ', '补充说明 · ') + esc(job.feedback) + '</p>' : ''}
    <details><summary>${t('Original request material and earlier drafts', '原请求材料和已有草稿')}</summary>
-   ${job.previous ? '<p class="pre">' + esc(job.previous) + '</p>' : ''}${job.sources.map((x) => excerpt(x)).join('')}
+   ${job.previous ? '<p class="pre">' + esc(job.previous) + '</p>' : ''}${relevant.map((x) => excerpt(x)).join('')}
    ${
      keep
        .filter((n) => affected.some((a) => a.deps.includes(n.id)))
@@ -221,8 +225,7 @@ export async function checkRevision(s, form) {
            esc(JSON.stringify(n.result.items || n.result.views || n.result.sections, null, 2)) +
            '</pre>',
        )
-       .join('') ||
-     (!job.sources.length && !job.previous ? '<p>' + t('No attachments', '无附件') + '</p>' : '')
+       .join('') || (!relevant.length && !job.previous ? '<p>' + t('No attachments', '无附件') + '</p>' : '')
    }</details>
    <p class="muted">${modelNotice()}</p>
    ${check('consent', t('Allow these connections to receive the selected material, instructions and dependent results.', '允许上述连接处理指定材料、要求和依赖步骤的结果。'), false, 'required')}`
