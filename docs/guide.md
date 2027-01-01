@@ -1,14 +1,22 @@
 # Arcbolt handbook
 
-[Home](../README.md) · [简体中文](guide.zh-CN.md) · [Try it](https://hebertzhu.github.io/arcbolt/#try) · [What we ran](evidence.md)
+[Home](../README.md) · [简体中文](guide.zh-CN.md) · [Try it](https://hebertzhu.github.io/arcbolt/#channels) · [What we ran](evidence.md)
 
 ## Launch
 
-**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
+**Try the browser edition.** [Open the workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) or extract the [offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-demo.zip) and open `Arcbolt-en.html`. Both can read your own files, prepare a report and export it without an account. Model calls, tools and Git projects require the local app.
 
-**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
+**Run the local app.** On Windows x64, extract the entire [Windows build](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-windows-x64.zip) and open **Start.cmd**. Node.js is included. On other systems install Node.js 24 and run `node bin/arcbolt.mjs` in the extracted [portable bundle](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-portable.zip), or [install from source](../README.md#quick-start). Add [Git](https://git-scm.com/downloads) for code projects. Windows is the tested platform.
 
 The launcher opens a private loopback URL. If your browser does not open, use the entire printed link. Keep the terminal open. Press Ctrl+C to stop. Find language, theme and help in the sidebar. Use Ctrl / ⌘ + K to search.
+
+## Deliver a first version, then change it
+
+Try the [five orders](https://hebertzhu.github.io/arcbolt/#channels). Subtract the refund, change the first amount to 280 and check that both channels show 400. Open the report and choose a number to see its orders. The five demo amounts can appear in the URL fragment. Import private orders directly in the [workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en).
+
+- **Replace the inputs.** Open the saved report and choose **Update sources → Select files**. Match renamed columns. If the old “Refunded” label became “Returned,” select its new value. Keep an unmatched condition only after confirming that the status really is absent. Review the changes. Manual corrections, writing and approvals stay in the original.
+- **Change the question.** Choose **Change request** to start a separate report on the same material. For an exact copy before checking off a task, choose **Update sources → Copy current work**. In the [meeting](https://hebertzhu.github.io/arcbolt/#minutes), mark the budget done. The follow-up still has open work and an unassigned item. You send the draft yourself.
+- **Hand it over.** A template carries the method. A handoff also carries the inputs. Use a sharing copy for results alone. [Download five two-round tasks](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-tryout.zip) and start with `en/1-sales/A/1-first`. [How to run a tryout](../examples/tryout/START-HERE.md)
 
 ## From two lists to a budget
 
@@ -27,7 +35,7 @@ The launcher opens a private loopback URL. If your browser does not open, use th
 - **Combine rows or look up values.** Append tables by field name, or bring a field across using a key. Check unmatched records and duplicates. To preserve unrelated sheets, select the workbook copy option, supply the original XLSX or a template with suitable destination sheets, check the target area and save a new file. Verify complex formulas and formatting in your spreadsheet app.
 - **Compare large CSV files.** Choose two CSV or TSV files with headers on the first line. Each accepts up to 16 MiB, 350,000 rows, 256 columns and 1.5 million cells. Download the changes before closing the tab. This comparison stays in memory and is separate from ordinary reports.
 
-[Retail allocation example](../examples/retail/) · [Download the fictional workbook](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-retail-demo.xlsx)
+[Retail allocation example](../examples/retail/) · [Download the fictional workbook](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-retail-demo.xlsx)
 
 ## Make a report you can verify
 
@@ -36,6 +44,12 @@ The launcher opens a private loopback URL. If your browser does not open, use th
 3. Verify filters and groupings. Check that months use the intended year and missing values use the intended denominator. Use the mouse or keyboard to explore the chart. Check category mappings before combining labels.
 4. Save your method as a template and apply it to a new file. It can carry titles, column names, filters and grouping rules. Map renamed columns before applying. Corrections belong to the original report.
 5. Edit the summary, tasks and notes. Use undo and redo to compare. Decide how much background your reader needs before exporting.
+
+### Compare averages, variation and missing measurements
+
+[Open the penguin observations](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=nature). Of 344 records, 342 have a weight. Open the missing count to see the other two. Select the overall median for the observations used. Sample standard deviation uses n − 1 and requires at least two values. Overall statistics use the underlying observations. For conversion rates, divide total customers by total visitors. Investigate groups with a zero denominator.
+
+In **Settings → Decimal places**, choose Auto or zero through six per measure. You can also write “Show three decimal places.” as its own sentence. Counts stay integral. Sorting and calculations use the stored values. Excel retains numbers and display formats. CSV contains values alone. [Statistical checks](product/5/10-statistics.md)
 
 ### Pick the right worksheet
 
@@ -47,19 +61,25 @@ In a workbook exported by Arcbolt, **Analysis** sheets contain one row per group
 
 ### Choose what leaves the workspace
 
+Open **Export → Check contents**. Inspect the worksheets and Markdown before saving. The ZIP contains Word, Excel, PowerPoint and Markdown. It includes TXT for an enabled follow-up and CSV on request. The combined uncompressed limit is 64 MiB. You can also save one file at a time.
+
+**For sharing** omits source lists and row details by default. For a refund audit, expand **Choose rows and fields**, select the revenue analysis, pick **Filtered out** and check only the order ID. Excel adds a details sheet. The optional CSV now contains that sheet. The values include corrections. All imported rows includes excluded records. When sharing a merged table, each selected column includes every row. Quotes, decisions and tasks can optionally include file names and locations. Switching modes clears sharing choices. Review titles, groups, quotations and prose for sensitive information.
+
 | Need | Export |
 | --- | --- |
-| A client copy | **Final copy** keeps the title, summary, analyses and tasks. Check for anything sensitive you wrote in the summary itself. |
+| A client copy | **For sharing** keeps the public title, text, selected quotations, analyses and tasks. Check for anything sensitive you wrote in the summary itself. |
 | A workbook | Excel. Enable the extra evidence option to include original rows, quoted passages and correction notes for an internal review. |
 | A presentation or memo | PowerPoint or Word with editable content. Check line breaks and fonts in the receiving application. |
-| Lightweight text | Markdown includes text and tables. CSV takes the first analysis, actions or notes. |
+| Lightweight text | Markdown includes text and tables. CSV contains the sheet named in the export panel. |
 | A working copy | The `.arcbolt.json` handoff includes parsed material, corrections, drafts and comments. Choose **My work → Open** to load it as an independent copy. Opening a handoff does not run an agent or command. |
 
 ### Inputs and limits
 
 Paste text or import CSV, TSV, XLSX, JSON records, JSONL, plain text, Markdown, SRT, VTT, DOCX, PPTX and PDFs with a text layer. Paragraphs, page numbers and slide numbers help locate passages. OCR scanned pages first. Save a calculated workbook before import. The reader uses available values and does not recalculate formulas, run macros or reproduce source formatting.
 
-Each file is limited to 16 MiB. Each table must fit within 50,000 rows, 256 columns and 400,000 cells. A report accepts up to 20 sources and about 23 MiB of parsed material. Multiple tabs may contribute multiple sources. [Archive and text limits](../studio/common.mjs) also apply. Split larger inputs by period, sheet or team.
+Ordinary imports allow up to 16 MiB per file. Each table must fit within 50,000 rows, 256 columns and 400,000 cells. A report accepts up to 20 sources and about 23 MiB of parsed material. Multiple tabs may contribute multiple sources. [Archive and text limits](../studio/common.mjs) also apply. Split larger inputs by period, sheet or team.
+
+For larger XLSX workbooks, row selection accepts files up to 64 MiB. Choose a sheet, the header row and the first and last Excel row numbers to include. The last row and hidden rows are included. Choose up to 50,000 rows and 400,000 cells. Only the selected range is saved and calculated. State the range and dates when sharing a subset. Archive and expansion limits still apply.
 
 ## Models and tools
 
@@ -96,6 +116,12 @@ The [CLI example](#cli) with `trial` sends a real order and can incur charges. I
 
 ## Find and check evidence
 
+[Compare two interviews](https://hebertzhu.github.io/arcbolt/#voices). Inspect the surrounding text for each passage. Keep both supporting and conflicting quotes. Flag gaps when a document has no direct support. Replacing sources keeps the questions and requires a fresh choice of evidence and judgments.
+
+In the local app, switch to the question view and choose **Rank English text**. A separate action downloads and verifies about 23.9 MB of MiniLM files from Hugging Face. Run the local ranking step to reorder up to six passages per source. The download site receives a file request. The question and passages stay on this computer during ranking. You can remove the files. The default term search runs without this download. [Evidence retrieval](product/5/13-retrieval.md)
+
+In a local spreadsheet report, choose **Ask about rows**. Inspect the filters, source rows and answer. An extra attempt costs another request. With multiple documents, select **One row per document** for field extraction. Check destinations and request limits first, then verify blanks, units and source locations. [Table questions](product/5/17-table-results.md) · [Receipt fields](product/5/16-cord-results.md)
+
 Open **Ask AI** in a report. Review the selected passages, destinations, attempts and output limits. Each extra request may add cost. Choose the simplest method that makes the answer checkable.
 
 | Goal | What to inspect |
@@ -111,6 +137,8 @@ Open **Ask AI** in a report. Review the selected passages, destinations, attempt
 
 ## Code projects
 
+**Project overview** shows two tasks side by side, including recent progress, checks, usage and changes. They can belong to different projects. An acceptance command can print a separate line like `ARCBOLT_METRIC {"name":"Peak","value":224,"unit":"B"}`. The command must still exit with an error if a limit is exceeded. Compare the same command, inputs and units. [Measured example](product/5/21-coding-results.md)
+
 Open **Code projects** in the local sidebar or turn a report requirement into a task draft. Review the goal and target project first. Bring the check summary back into a new or existing report, without automatically including code, command output or private comments.
 
 - **Run a guided example** creates a throwaway Git project with scripted ticket fixes. Verification and undo run locally. The [browser exercise](https://hebertzhu.github.io/arcbolt/#tickets) runs the same example functions in memory.
@@ -123,7 +151,7 @@ Open **Code projects** in the local sidebar or turn a report requirement into a 
 2. Add setup commands for a fresh copy, such as `npm ci --ignore-scripts`. Uncommitted changes, ignored files and existing dependencies stay in the original directory. Submodules are not initialized.
 3. Set a repeatable verification command, such as `npm test`. A failing command must exit nonzero. With checks blank you can review or export changes, but cannot apply them directly. Add relative protection patterns such as `tests/**` or `**/*.test.ts` to reject changes to those files.
 4. Write a task, or import a public GitHub issue. Inspect imported text. Issue import uses the anonymous API, so you can paste the text manually when rate limited. You can attach up to three tracked skills from `skills/<name>/SKILL.md` or the equivalent under `.agents/skills`, `.claude/skills` or `.pi/skills`.
-5. Select one to four profiles. The default parallel limit is two. Change it in **Agents & models**. Use **Plan first** to ask for a plan before editing. The plan must leave no Git changes.
+5. Select one to four profiles. The default task limit is two. Built-in API calls have a separate queue with one slot by default. Change it in **Agents & models**. Use **Plan first** to ask for a plan before editing. The plan must leave no Git changes.
 6. Compare candidates from the top bar. Pick two to view their edits relative to the same original file. Expand the review panel for the patch, command output and activity. Search candidate files, jump to a line and add a note. Choose which notes to include in a follow-up. Recheck a note if the file has changed. Open the candidate files to edit an idle, unapplied implementation. Saving invalidates the last verification.
 7. Review the exact patch. **Apply** writes it to a clean original checkout at the same commit. Nothing is staged, committed or pushed. **Undo** is available while affected files still match, before staging or committing. Archive a committed change from the task menu.
 
@@ -223,10 +251,10 @@ If the original project, index or candidate changed, preserve the work first. A 
 
 ## Share an example
 
-The [media kit](https://hebertzhu.github.io/arcbolt/press/) has English and Chinese captions, three QR posters in each language, brand artwork and the walkthroughs. Edit the caption, decide whether to include the demo link, then copy it. Changes are kept only on the open page. Reloading or changing languages resets them. You choose where to publish. [Rebuild the posters](../site/art/README.md).
+The [media kit](https://hebertzhu.github.io/arcbolt/press/) has English and Chinese captions, four QR posters in each language, brand artwork and the walkthroughs. Edit the caption, decide whether to include the demo link, then copy it. Changes are kept only on the open page. Reloading or changing languages resets them. You choose where to publish. [Rebuild the posters](../site/art/README.md).
 
 ## Build
 
 From source, run `npm ci --ignore-scripts` and `npm run build:portable`. The build writes a new `dist/Arcbolt` folder and license notices for the bundled dependencies. It intentionally refuses to overwrite an existing directory. `npm run site` emits the static English and Chinese pages to `dist/site`. `npm run site:offline` emits the offline folder at `dist/Arcbolt-demo`. Keep the full output tree. For web hosting include `.nojekyll`. Package and site builds require development dependencies.
 
-To include the [showcase](../examples/), run `npm ci --prefix examples --ignore-scripts` and `npm --prefix examples run build` first. To host the [order](https://hebertzhu.github.io/arcbolt/watch/), [game](https://hebertzhu.github.io/arcbolt/watch/code/) and [budget](https://hebertzhu.github.io/arcbolt/watch/budget/) clips on your own site, put all six MP4 files from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-press-kit.zip) in one folder. Set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits video pages and the showcase.
+To include the [showcase](../examples/), run `npm ci --prefix examples --ignore-scripts` and `npm --prefix examples run build` first. To host the [refund](https://hebertzhu.github.io/arcbolt/watch/refund/), [order](https://hebertzhu.github.io/arcbolt/watch/), [game](https://hebertzhu.github.io/arcbolt/watch/code/) and [budget](https://hebertzhu.github.io/arcbolt/watch/budget/) clips on your own site, put all eight MP4 files from the [press kit](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-press-kit.zip) in one folder. Set `ARCBOLT_MEDIA_DIR` to that folder before `npm run site`. The offline edition omits video pages and the showcase.

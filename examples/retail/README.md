@@ -1,6 +1,6 @@
 # 五月销售计划 · May sales plan
 
-[实测条件](../../docs/product/4/13-deliverables.md) · [模型输出和复测](../../records/4/retail.json) · [虚构练习表](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-retail-demo.xlsx)
+[实测条件](../../docs/product/4/13-deliverables.md) · [模型输出和复测](../../records/4/retail.json) · [虚构练习表](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-retail-demo.xlsx)
 
 给模型 10 条用别名替代店号的经营备注。模型只交一份 JSON，说明各店应该按什么规则分配。原始表格、店号对照、验收和输出过程留在本机，检查器不会运行模型生成的脚本。
 

@@ -1,4 +1,27 @@
-# Arcbolt 4 · What actually ran
+# Arcbolt 5 · What actually ran
+
+[中文首页](../README.zh-CN.md) · [English](../README.md) · [复算说明](../records/5/) · [Download evidence](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-evidence.zip)
+
+**先问任务是什么。** 表格题看答对多少、为此多发几次请求。阅读看能不能找回有依据的原文。编程看验收能否复现、保护文件有没有改变、采用后还能不能撤回。平台偏好需要真人使用后另测。
+
+| Task | Observations | Records |
+| --- | --- | --- |
+| [WikiTableQuestions](product/5/17-table-results.md) | DeepSeek Flash answered 58 of 96 directly and 65 after revision. The assisted path gained 21, lost 14 and took 115 calls versus 96. Across 70 four-way responses, assisted Flash scored 47 and the direct gateway 60. The gateway left 22 questions unattempted. | [Selection](../records/5/table-selection.json) · [Attempts](../records/5/table-answers.json) |
+| [CORD receipts](product/5/16-cord-results.md) | Values plus locations. On 92 receipts with responses on all four paths, Flash went from 414 to 427 of 456 fields. The gateway went from 430 to 432. The full batch retains eight authentication failures. | [Fields and attempts](../records/5/cord.json) |
+| [QASPER](product/5/13-retrieval.md) | 831 eligible English questions from 261 papers. The top three passages contained labeled evidence 99 times in v4, 423 with term search and 455 with optional local MiniLM. The last path still missed 376. | [Passage IDs](../records/5/qasper.json) |
+| [Statistics](product/5/10-statistics.md) | Local calculations. Seven runs on public datasets passed 516 independent numeric checks. A 10,000-row retail slice and a separate 1,000-row range were compared with a second workbook reader. The full 541,909-row dataset was never loaded as one report. | [Files and groups](../records/5/measures.json) |
+| [Two Python projects](product/5/21-coding-results.md) | Flash and local Codex passed the original functional checks in four independent copies. A later memory limit rejected one pagination fix. The same Flash connection revised it. Separate adoption and undo checks passed. | [Checks and memory](../records/5/coding.json) |
+
+Run `node records/5/recount.mjs` at the repository root. This recomputes counts from saved observations without calling models. The external gateway’s model identity was unverified. Local Codex does not expose all service requests. Models, tool permissions, retries and input budgets varied. Results are task-specific.
+
+### Use and delivery
+
+- [Ten first inputs](product/5/22-first-use.md) · Seven reached a result directly, one needed confirmation and two surfaced missing information. These are browser checks on fixed inputs. [Previous](../records/5/first-use-v4.json) · [Current](../records/5/first-use-v5.json)
+- [Export and replace sources](product/5/18-delivery.md) · Checked output structure, WPS rendering for selected files and preservation of the earlier report. [Tryouts](product/5/26-tryout.md) exercised 32 further document packages in English and Chinese. The new code exercises used simulated model edits and real Git and Node checks.
+- [Request limits](product/5/27-pausing.md) · Loopback and simulated responses covered shared slots, manual stops, authentication failures, service delays, cancellation and restart. The queue is local to one process. External clients and MCP manage their own requests.
+- [Web examples](product/5/23-browser.md) · [Videos and projects](product/5/24-launch.md) · [Two-round task pack](../examples/tryout/). No human preference or retention score has been collected.
+
+## Arcbolt 4 · Earlier runs
 
 [中文首页](../README.zh-CN.md) · [English](../README.md) · [Recount the records](../records/4/) · [下载版本](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0)
 

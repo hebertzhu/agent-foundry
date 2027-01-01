@@ -1,66 +1,71 @@
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt 4 · Check the work behind an AI answer"></a>
+  <a href="https://hebertzhu.github.io/arcbolt/"><img src=".github/cover.jpg" width="100%" alt="Arcbolt 5 · AI work you can verify"></a>
 </p>
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/#try"><strong>Try it live</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
-  <a href="https://hebertzhu.github.io/arcbolt/watch/code/"><strong>Watch 32 seconds of gameplay</strong></a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/#channels"><strong>Edit a live example</strong></a> &nbsp;·&nbsp;
+  <a href="https://hebertzhu.github.io/arcbolt/watch/refund/">Watch 28 seconds</a> &nbsp;·&nbsp;
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
   <a href="docs/guide.md">Guide</a> &nbsp;·&nbsp;
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 # Arcbolt
 
-**Give an agent a task and a way to check its work.** Run coding agents in separate Git copies, trace an answer back to a sentence, or recalculate a budget down to the cent. When a step fails, pick up from there with the same model or a different one.
+**Run last week’s report on this week’s files.** Arcbolt is an open-source, local-first AI workspace. Trace a number to a row, a quote to a passage or a code change to a test. Keep the first draft, replace the inputs and review what changed.
 
-[Open the browser workspace](https://hebertzhu.github.io/arcbolt/app/?lang=en) without a login or key. Use the [local app](#quick-start) for model connections, tools and Git.
+[Open the browser app](https://hebertzhu.github.io/arcbolt/app/?lang=en) to work with your files without an account or API key. Use the [local app](#quick-start) for models and Git.
 
-## The game passed 24 checks. What broke the other two?
+## Five orders. Where did $900 go?
 
-A player starts a boost and collects a pickup on the same frame. Which happens first? DeepSeek Flash missed two timing cases in the flight module. Arcbolt sent the failures back to the same agent in the same copy. **All 26 checks passed on the second run.** The tower defense module passed 28 on its first run.
+[Open the worksheet](https://hebertzhu.github.io/arcbolt/#channels) and subtract the refund on order 002. Revenue drops from $1,640 to **$740**. Online leads the store by $400 to $340. Change the first order from $220 to $280 and the two tie. Download the workbook to check your changes.
 
-[![Three independent agents and the two rounds it took to fix flight timing](site/assets/desk.webp)](https://hebertzhu.github.io/arcbolt/watch/code/)
+[![Open the editable report to inspect revenue, order counts and each channel’s share](site/assets/reports.webp)](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=channels)
 
-[![Watch the packaged game fly through 48 rings at sunset](examples/ue/sunrail.webp)](https://hebertzhu.github.io/arcbolt/watch/code/)
+Next week the columns move and “Refunded” becomes “Returned.” Start from the saved report, match renamed columns and review any filters that no longer match. Keep both versions. Share just the excluded order IDs with your client and keep the full ledger for review. [Try two weeks of files](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-tryout.zip) · [Export guide](docs/guide.md#choose-what-leaves-the-workspace)
 
-The agents wrote gameplay modules. The maintainer built the scenes, integrated the code, tested and packaged the game. [Unreal 5.9 source](examples/ue/) · [Engine runs](docs/product/4/16-driftglass.md) · [Five apps to try in a browser](https://hebertzhu.github.io/arcbolt/lab/?lang=en)
+## Pick a task
 
-## How much can tools change the answer?
+| Try it | What to check |
+| --- | --- |
+| [Follow up after a meeting](https://hebertzhu.github.io/arcbolt/#minutes) | Mark the budget done. Check that the draft still lists open and unassigned work. You decide when to send it. |
+| [Compare two interviews](https://hebertzhu.github.io/arcbolt/#voices) | Select passages side by side. Add your judgment. Replace one interview and check which claims still have support. |
+| [Explore 344 penguin observations](https://hebertzhu.github.io/arcbolt/app/?lang=en&example=nature) | Compare median body mass and sample standard deviation by species. Find the two missing weights. |
+| [Recalculate a purchase](https://hebertzhu.github.io/arcbolt/#try) | Separate the effect of quantity from price. Move the quote from $45 to $48 and the increase goes from $1,420 to $1,768. |
+| [Fix a duplicate waitlist entry](https://hebertzhu.github.io/arcbolt/#code) | Run two downloadable implementations and see which passes all checks. This browser example uses prewritten code. |
 
-**Try the quote.** [Move the price from $45 to $48](https://hebertzhu.github.io/arcbolt/#try). The extra budget changes from $1,420 to $1,768. Check which stores joined the order, then download an editable Excel workbook.
+**Choose what to hand over.** Download editable Word, Excel, PowerPoint and Markdown in one ZIP. Save the follow-up as text. Add supporting rows and corrections for internal review. To resume editing, keep the `.arcbolt.json` handoff private. It includes imported material.
 
-[![Two store lists and a supplier quote. See why 95 sets became 116.](site/assets/budget.webp)](https://hebertzhu.github.io/arcbolt/#try)
+## The tests pass. What happens if we add a memory limit?
 
-**Try your model.** In the local app, open **Models & tools → Try my model**. Give it an order to calculate on its own. See how the same model handles the order with the local calculation and formatting rules. Compare seven values, citations, attempts and time. [Replay the recorded runs](https://hebertzhu.github.io/arcbolt/#runs) · [Run your own](docs/guide.md#try-my-model)
+A pagination fix returned 20 items by copying a million. We added the same memory check to two working patches. DeepSeek Flash’s first patch failed. With the new requirement and failure log in the same working copy, it cut peak allocation from **8,000,280 to 416 bytes**. Local Codex used 224 bytes on its first try. [Method, runs and limits](docs/product/5/21-coding-results.md)
 
-**[Can DeepSeek catch up?](https://hebertzhu.github.io/arcbolt/#compare)** Compare gains, losses, calls and time on four sets of tasks. Save a chart with a QR code back to that comparison. On 61 tables, Flash on high reasoning scored one more than local Codex with the same two-formula workflow. On [96 other tables](docs/product/4/22-independent.md), the independent Flash estimate scored 84. The reviewed result scored 82.
+[![Compare Git copies, memory measurements, verification results and a diff](site/assets/projects.webp)](docs/product/5/21-coding-results.md)
 
-| Task | What we observed |
-|---|---|
-| [24 new orders](docs/product/4/15-results.md) | With reasoning off, assisted Flash delivered all 24 rows ready to import. High reasoning alone and a local template also passed all 24. Fixed rules need no model. |
-| [61 financial tables](docs/product/4/23-two-formulas.md) | High-reasoning Flash went from 46 correct direct answers to 52 with two independent formulas. Both formulas agreed and still missed the reference on six questions. |
-| [160 reading questions](docs/product/4/19-cross-read.md) | High-reasoning Flash went from 119 to 129 correct. The Astra route on a third-party gateway got 140 with the same two-read workflow. |
-| [Five repository fixes](docs/product/4/20-repairs.md) | High-reasoning Flash, local Codex and the Astra gateway each completed all five fixes with 428 tests passed and 20 skipped. |
-| [Seven new Sphinx issues](https://hebertzhu.github.io/arcbolt/#repairs) | Flash passed 2 with reasoning off, 6 after seeing the original failure with optional escalation, and 6 starting on high. Local Codex and the Astra gateway each passed 7. The one escalation failed. [Method](docs/product/4/26-sphinx.md) |
-| [Eleven new xarray issues](https://hebertzhu.github.io/arcbolt/?issue=300#repairs) | With reasoning off, Flash passed 9 without reproduction and 10 after seeing the original failure. Two of those ten patches left extra files. Local Codex and the gateway each passed all 11. [Where all four Flash routes failed](https://hebertzhu.github.io/arcbolt/?issue=317#repairs) · [Records](docs/product/4/27-xarray.md) |
+- **Code projects** · Use Codex, Claude Code, Pi, ACP or a compatible API. Reproduce a failure, work in separate Git copies, protect tests and inspect the patch. Apply, hand off or undo when ready. [Code guide](docs/guide.md#code-projects)
+- **Models and tools** · Connect DeepSeek, Hugging Face routes, Magpie or CC Switch gateways. Confirm MCP calls yourself. Built-in API calls share one slot by default. Add a 15-second gap after replies or pause sending. External CLIs and MCP servers control their own traffic. [Request limits](docs/guide.md#control-model-traffic)
+- **Working examples** · [Play five browser projects](https://hebertzhu.github.io/arcbolt/lab/?lang=en) · [Watch an Unreal Engine 5.9 build](https://hebertzhu.github.io/arcbolt/watch/code/) · [Read the source](examples/). A model wrote two gameplay modules. Maintainers built the scenes, integrated the modules and verified the game.
 
-Request budgets differ. A gateway's underlying model cannot be independently verified. These observations apply to the tasks shown. [Recalculate the scores](records/4/) · [Evidence and failures](docs/evidence.md)
+## When did the workflow help?
 
-## Bring your agents
+| Task | Observed result |
+| --- | --- |
+| [96 table questions](docs/product/5/17-table-results.md) | Flash went from 58 correct to 65 after validation and revision. It gained 21 answers and lost 14 at the cost of 19 extra requests. |
+| [92 receipts](docs/product/5/16-cord-results.md) | Across 456 fields with responses on all four paths, Flash improved from 414 to 427. A third-party gateway went from 430 to 432. |
+| [831 questions about English papers](docs/product/5/13-retrieval.md) | A labeled passage appeared in the top three for 99 questions in v4, 423 in v5 and 455 with optional local reranking. This measures retrieval only. |
 
-- **Code** · Start up to four candidates at one commit. [Reproduce the bug](docs/guide.md#reproduce-before-fixing), [retry with higher reasoning](docs/product/4/25-reproduce.md) or [pick up another tool's worktree](docs/product/4/11-peer-results.md). Restrict edits to existing files and opt into [early verification](docs/guide.md#reproduce-before-fixing) when the checks cover the whole task. Review the diff, add line notes and hand off a failing check. Apply a verified patch and undo it while the affected files still match.
-- **Documents** · Match rows across sheets, look up missing fields, review changes and extract text with exact source positions. Have the model propose a formula, compute it locally and export editable Excel, Word and PowerPoint files. [Real workbooks](docs/product/4/13-deliverables.md)
-- **Connections** · Use Codex, Claude Code, Pi, ACP or a compatible API. Connect DeepSeek, a Hugging Face route, Magpie or CC Switch. Confirm individual MCP tool calls. [Connection guide](docs/guide.md#models-and-tools)
+On the 70 table questions with responses on all four paths, assisted Flash got 47 right and the gateway’s direct answers scored 60. Gateway identity was unverified and request budgets differed. These runs do not establish a general model or product ranking.
+
+[Evidence and limitations](docs/evidence.md) · [Tool comparisons](docs/product/4/11-peer-results.md) · [Design](docs/design.md) · [Research and architecture](docs/product/5/) · [Two-round tryout](examples/tryout/)
 
 ## Quick start
 
 | Edition | How to start |
-|---|---|
-| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Export a handoff before switching devices. |
-| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
-| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip) | Use Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
+| --- | --- |
+| [Browser](https://hebertzhu.github.io/arcbolt/app/?lang=en) · [Offline ZIP](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-demo.zip) | Open the app, or extract the ZIP and open `Arcbolt-en.html`. Save a handoff before switching devices. |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-windows-x64.zip) | Extract everything and open `Start.cmd`. Keep the terminal open. Node.js is included. |
+| [Portable](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-portable.zip) | Use Node.js 24 and run `node bin/arcbolt.mjs` in the extracted folder. No npm install required. |
 
-To run from source, use Git and Node.js 22.19+ (24 recommended).
+From source, use Git and Node.js 22.19 or later. We recommend Node.js 24.
 
 ```sh
 git clone https://github.com/hebertzhu/arcbolt.git
@@ -69,6 +74,6 @@ npm ci --ignore-scripts
 npm start
 ```
 
-Tested primarily on Windows x64 and Chrome. Review the destination before sending material. Providers may charge for requests. External commands run with local permissions. A Git copy does not sandbox a process. [Trust and data](docs/guide.md#trust-and-data)
+Tested primarily on Windows x64 and Chrome. Model calls may incur charges. Review the destination and content before sending. Git copies share your machine’s permissions. Only run trusted projects and commands. [Trust and data](docs/guide.md#trust-and-data)
 
-[Downloads and checksums](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0) · [Media kit](https://hebertzhu.github.io/arcbolt/press/) · [Design](docs/design.md) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)
+[Downloads and checksums](https://github.com/hebertzhu/arcbolt/releases/tag/v5.0.0) · [Posters, videos and editable sources](https://hebertzhu.github.io/arcbolt/press/) · [Issues](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [Third-party notices](licenses/)

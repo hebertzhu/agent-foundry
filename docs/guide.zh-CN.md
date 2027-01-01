@@ -1,14 +1,22 @@
 # Arcbolt 使用指南
 
-[返回首页](../README.zh-CN.md) · [English](guide.md) · [在线体验](https://hebertzhu.github.io/arcbolt/zh/#try) · [公开实测](evidence.md)
+[返回首页](../README.zh-CN.md) · [English](guide.md) · [在线体验](https://hebertzhu.github.io/arcbolt/zh/#channels) · [公开实测](evidence.md)
 
 ## 第一次打开
 
-**想先处理文件**　直接打开[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。也可解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip)，打开 `Arcbolt.html`。两种方式都能导入自己的材料，整理、修正和导出。网页不提供本机代理、远程模型调用和 Git 操作。
+**想先处理文件**　直接打开[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)。也可解压[离线演示](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-demo.zip)，打开 `Arcbolt.html`。两种方式都能导入自己的材料，整理、修正和导出。网页不提供本机代理、远程模型调用和 Git 操作。
 
-**想让 AI 分工或修改代码**　Windows x64 用户解压[本机版](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip)，双击 `Start.cmd`。不要在压缩包里直接运行。已包含 Node.js。其他系统请自备 Node.js 24，在[通用包](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip)解压目录运行 `node bin/arcbolt.mjs`，或按[源码启动步骤](../README.zh-CN.md#快速开始)安装依赖。只有代码项目需要另装 [Git](https://git-scm.com/downloads)。当前实测平台为 Windows。
+**想让 AI 分工或修改代码**　Windows x64 用户解压[本机版](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-windows-x64.zip)，双击 `Start.cmd`。不要在压缩包里直接运行。已包含 Node.js。其他系统请自备 Node.js 24，在[通用包](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-portable.zip)解压目录运行 `node bin/arcbolt.mjs`，或按[源码启动步骤](../README.zh-CN.md#快速开始)安装依赖。只有代码项目需要另装 [Git](https://git-scm.com/downloads)。当前实测平台为 Windows。
 
 保持启动终端打开，按 Ctrl+C 退出。如果浏览器没有自动打开，请复制终端里的完整网址。它含本机访问令牌，不要公开或截图分享。切换语言、主题和帮助在侧栏下方。Ctrl / ⌘ + K 可查找任务和操作。
+
+## 先交付，再改第二版
+
+用[五笔订单](https://hebertzhu.github.io/arcbolt/zh/#channels)练习。先扣掉退款，再把第一笔改为 280，线上和门店都应为 400。点「打开周报」，点数字检查对应的订单。分享演示时，网址片段可能带上这五个数字。真实订单请直接在[工作台](https://hebertzhu.github.io/arcbolt/app/?lang=zh)导入。
+
+- **换材料**　保存后点「更新材料 → 选择新版文件」。对齐列名，确认上期的筛选条件在新表里仍有对应值。旧表的“退款”变成“已退款”时，选中对应的新值。确实没有此状态时也可明确保留原条件。看完差异再标记复核。旧稿的手写段落、单元格修正和批准记录留在旧稿。
+- **换要求**　原材料不变时点「换个要求」，以独立副本作答。只想保留当前会议纪要再勾完成，选「更新材料 → 另存当前副本」。在[例会](https://hebertzhu.github.io/arcbolt/zh/#minutes)中，完成预算后，提醒仍有未落实的事项与未分配的工作。跟进邮件只生成草稿。
+- **下次交给同事做**　「保存模板」只带做法，交接文件会带材料。如果对方只接收结果，请用交付版。可[下载五种双轮练习](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-tryout.zip)，从 `zh/1-sales/A/1-first` 开始。[评阅说明](product/5/26-tryout.md)
 
 ## 从两份名单算到一份预算
 
@@ -27,7 +35,7 @@
 - **合并与补列**　同类记录按列名追加，也可用标识查找另一张表里的值。看清重复、未匹配和空值，再做统计。需要保留其他工作表时，选择写入 Excel 副本，重新选取原始 XLSX 或含目标工作表的模板，核对写入区域再下载。只支持指定场景，复杂公式、宏和版式需用对应办公软件检查。
 - **大表比较**　两份 CSV 或 TSV 的首行都应是表头。每个文件不超过 16 MiB、35 万行、256 列和 150 万格。只在本页内存中对照，关闭前导出变化明细。普通成果的上限见下文。
 
-[原始表格实测](product/4/13-deliverables.md) · [可编辑的门店月度练习](../examples/retail/) · [下载虚构练习表](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-retail-demo.xlsx)
+[原始表格实测](product/4/13-deliverables.md) · [可编辑的门店月度练习](../examples/retail/) · [下载虚构练习表](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-retail-demo.xlsx)
 
 ## 做一份可核对的周报
 
@@ -36,6 +44,12 @@
 3. 保留有用的分析。核对按月统计是否使用了年月，百分比和平均值是否用了正确分母。图表可用鼠标和键盘选择。需要合并类别时，先核对每一类原值的映射，再看合并结果。
 4. 把做法保存为模板，下周换一份新表。模板保留列名、标题、筛选和分组等配置。列名变更时先匹配新列。不要把上周的补报照抄到本周。
 5. 编辑正文或清单，撤销或重做后再次核对，点「导出」。需要给同事继续处理时，分别考虑对方是否需要原始材料、修正说明和内部批注。
+
+### 比较均值、波动与缺失
+
+[打开真实企鹅观测](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=nature)。344 行里 342 条有体重，2 条缺失。点击缺失数可查两条记录，点击总体中位数可查参与计算的记录。样本标准差按 n − 1，只有一个有效值时无法计算。总体按原始观测计算。地区转化率用付款人数之和除以访客数之和，分母为零时请查原因。
+
+「调整分析 → 显示小数位数」可分别设置 0 至 6 位或自动。在需求里单独写一句“保留三位小数。”也可以。数值按保存的精度计算和排序，计数仍为整数。Excel 同时保留数字与显示格式。CSV 不保存格式。[统计验证](product/5/10-statistics.md)
 
 ### 一个文件里有多张表
 
@@ -47,19 +61,25 @@
 
 ### 如何选导出格式
 
+先点「导出 → 查看内容」，切换工作表，查看 Markdown 全文。一个 ZIP 中有 Word、Excel、PowerPoint 与 Markdown。使用跟进稿时另有 TXT，CSV 需主动勾选。也可以单独下载一个格式。单个包内文件压缩前合计不超过 64 MiB。
+
+交付版默认隐藏来源目录和行明细。要提供退款依据，点「选行选列交付」，选实收、已筛除、订单号。Excel 新增独立明细表，勾选另附 CSV 时 CSV 只含这张表。明细使用当前修正值。选「全部导入行」会包括筛除行。合并表会带出勾选列的全部行。引文、决定和事项可以另外勾选文件名与位置。切换导出类型须重新勾选。标题、分组、选中的原话和正文都需自行检查。[复核方法](product/5/18-delivery.md)
+
 | 需要 | 选择 |
 | --- | --- |
-| 对外成品 | 选「交付版」，只留标题、正文、分析与待办。正文里手动写入的姓名和数字仍会保留 |
+| 对外成品 | 选「交付版」，保留对外标题、正文、分析、选用引文和事项。正文里手动写入的姓名和数字仍会保留 |
 | 可继续计算的表格 | Excel。默认不附原始明细，复核时可主动勾选附带原始行、修正明细与引用段落 |
 | 汇报或书面文件 | PowerPoint 或 Word。导出后可在兼容软件中继续编辑。不同客户端的字体与分页可能有差异 |
-| 轻量复制 | Markdown 保留文本和表格。CSV 取首张分析表、清单或笔记 |
+| 轻量复制 | Markdown 保留文本和表格。CSV 取导出面板标明的那一张表 |
 | 继续同一项工作 | `.arcbolt.json` 交接文件包含已读取的材料、单元格修正记录、草稿和批注。在「我的成果 → 打开」导入独立副本。导入不会运行模型或命令 |
 
 ### 支持的材料
 
 可以粘贴多段文字，导入 CSV、TSV、XLSX、JSON 记录数组、JSONL、TXT、Markdown、SRT、VTT、DOCX、PPTX 和有文字层的 PDF。文档按段、页或幻灯片提取文字。扫描件需先 OCR。工作簿使用已有值，公式需先在表格软件中计算并保存。不会还原原件排版、运行宏或执行公式。
 
-每个文件最多 16 MiB，单张表同时受 5 万行、256 列和 40 万个单元格限制。每份成果最多 20 份材料，解析后的材料合计约 23 MiB，多工作表文件也会占用多个名额。压缩文件和过长文本还受[展开与内容上限](../studio/common.mjs)限制。超限可先按时间、部门或工作表拆分。
+常规导入每个文件最多 16 MiB，单张表同时受 5 万行、256 列和 40 万个单元格限制。每份成果最多 20 份材料，解析后的材料合计约 23 MiB，多工作表文件也会占用多个名额。压缩文件和过长文本还受[展开与内容上限](../studio/common.mjs)限制。超限可先按时间、部门或工作表拆分。
+
+较大的 XLSX 支持按行选取，文件最大 64 MiB。选择工作表、表头行和起止行，按 Excel 左侧行号填写，包含结束行和隐藏行。一次最多选 5 万行、40 万格。只保存和计算选区。报告中请标明时间范围和选区，避免当成全表。压缩包结构和展开大小仍有限制。
 
 ## 模型与工具
 
@@ -92,6 +112,12 @@ MCP 支持本机 stdio 和 Streamable HTTP。先核对启动命令或地址，�
 
 ## 从原文找证据和计算
 
+[试一次访谈对照](https://hebertzhu.github.io/arcbolt/zh/#voices)。按问题查看每份材料的候选原文，查上下文，选取支持和反对的引文。没有直接证据时写明缺口。替换资料后只沿用问题，请重新取证和判断。
+
+本机版按问题查看时可点「英语排序」。按需从 Hugging Face 下载约 23.9 MB 的 MiniLM 文件并校验。再点一次才在本机对每份材料至多六段英文原文重排。下载站点会收到文件请求，不会在此步骤收到问题和原文。可以移除。默认按词检索无需下载。[检索命中与漏检](product/5/13-retrieval.md)
+
+本机表格成果可用「查表提问」。核对筛选条件、行号和结果，允许再试时会增加请求。多份单据可在字段提取里选择「逐份提取，每份一行」。先确认接收者、材料和调用预算。提取后要检查空值、单位及原文位置。[查表实测](product/5/17-table-results.md) · [逐份提取实测](product/5/16-cord-results.md)
+
 在成果里点「请 AI 协助」。先核对材料范围、接收方、尝试次数和输出上限。官方 DeepSeek Chat 的文档任务可选择推理强度。多一次复核就可能多一次计费，优先选择能验证答案的最简单方式。
 
 | 想完成什么 | 选择和检查 |
@@ -106,6 +132,8 @@ MCP 支持本机 stdio 和 Streamable HTTP。先核对启动命令或地址，�
 ![查看取数位置与算式](../site/assets/calculation-zh.webp)
 
 ## 进入代码项目
+
+「项目总览」可以并排放两条任务，比较最近进展、验收结果、用量和改动，支持两个不同项目。验收命令可以在标准输出单独打印一行 `ARCBOLT_METRIC {"name":"Peak","value":224,"unit":"B"}`。数值用于对照，超过阈值时仍需由验收程序主动返回失败。先核对相同命令、输入和单位再比较。[真实案例](product/5/21-coding-results.md)
 
 从侧栏点「代码项目」。也可将成果里的需求转为代码任务，先核对草稿和目标仓库再开始。完成后可把验收摘要加入已有成果或新建报告，默认不带代码、命令输出和私人批注。
 
@@ -126,7 +154,7 @@ MCP 支持本机 stdio 和 Streamable HTTP。先核对启动命令或地址，�
 | 准备 | 每个新副本单独运行准备命令，例如 `npm ci --ignore-scripts`。依赖、未跟踪文件和本地修改不会从原项目复制。 |
 | 验收 | 每行一条命令，例如 `npm test` 和 `npm run build`。验证应可重复、会退出，失败时应返回非零退出码。留空时可审阅和导出，不能直接采用。 |
 | 保护 | 每行一个相对路径匹配规则，例如 `tests/**` 或 `**/*.test.ts`。代理改到匹配文件会导致验收失败。 |
-| 分配 | 填写任务目标，选一至四个配置。可先制定计划。工作台默认并发两个，可在「代理与模型」中改为一至四个。 |
+| 分配 | 填写任务目标，选一至四个配置。可先制定计划。默认最多同时运行两项任务，可在「代理与模型」中改为一至四项。内置 API 另按「请求上限」排队，默认单路。 |
 | 接力 | 在「重试与限制」里选备用代理，设置至少两轮。也可在运行时「追加要求」，或结束后点「继续或接力」。 |
 | 审阅 | 对比两个候选，从「差异」定位改动。搜索副本内容并跳到行，可留下批注，自选哪些带入下一轮。文件内容有变时重新检查批注。空闲、未采用的普通执行副本支持编辑。保存后必须重新验收。 |
 | 采用 | 只有校验通过的同一份补丁才能写回，要求原项目提交未变且工作区干净。写回后不自动暂存、提交或推送。 |
@@ -238,10 +266,10 @@ node bin/arcbolt.mjs patch --id RUN_ID
 
 ## 分享演示
 
-打开[推广素材](https://hebertzhu.github.io/arcbolt/zh/press/)，可按订单试跑、游戏实录和报价变更选择海报、短片与配文。编辑文案，勾选是否附上体验链接，再复制到发布工具。页面不会代发。编辑内容只在本页保留，刷新或切换语言会还原。也可以[修改海报源文件](../site/art/README.md)。
+打开[推广素材](https://hebertzhu.github.io/arcbolt/zh/press/)，可按退款周报、订单试跑、游戏实录和报价变更选择海报、短片与配文。编辑文案，勾选是否附上体验链接，再复制到发布工具。页面不会代发。编辑内容只在本页保留，刷新或切换语言会还原。也可以[修改海报源文件](../site/art/README.md)。
 
 ## 自行构建
 
 源码目录运行 `npm ci --ignore-scripts`，再执行 `npm run build:portable`、`npm run site` 或 `npm run site:offline`。对应输出为 `dist/Arcbolt`、`dist/site`、`dist/Arcbolt-demo`。便携包构建使用新的输出目录。静态站发布需保留 `.nojekyll` 和完整的 `app`、`assets` 与 `licenses` 目录。
 
-需要同时发布[作品集](../examples/)时，先运行 `npm ci --prefix examples --ignore-scripts` 和 `npm --prefix examples run build`。要在自己的站点同时托管中英[订单](https://hebertzhu.github.io/arcbolt/zh/watch/)、[游戏](https://hebertzhu.github.io/arcbolt/zh/watch/code/)和[预算](https://hebertzhu.github.io/arcbolt/zh/watch/budget/)短片，将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-press-kit.zip)的六支 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页和作品集。
+需要同时发布[作品集](../examples/)时，先运行 `npm ci --prefix examples --ignore-scripts` 和 `npm --prefix examples run build`。要在自己的站点同时托管中英[退款](https://hebertzhu.github.io/arcbolt/zh/watch/refund/)、[订单](https://hebertzhu.github.io/arcbolt/zh/watch/)、[游戏](https://hebertzhu.github.io/arcbolt/zh/watch/code/)和[预算](https://hebertzhu.github.io/arcbolt/zh/watch/budget/)短片，将[推广包](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-press-kit.zip)的八条 MP4 放进同一目录，把 `ARCBOLT_MEDIA_DIR` 设为该目录，再运行 `npm run site`。离线网页版不包含短片页和作品集。

@@ -2,6 +2,16 @@
 
 [English](../README.md) · [简体中文](../README.zh-CN.md) · [What ran](evidence.md)
 
+## A second delivery on different inputs
+
+The [v5 design record](product/5/) begins with the jobs people already do. A weekly report has to survive a renamed column. A quote can lose its source. A passing patch can miss a new constraint. The first result stays available while a new version is checked.
+
+- **Reports** · [Local analysis](../studio/analysis.mjs) builds the group values, per-row reasons and a separate overall result. An [overview](../studio/overview.mjs) links those numbers to contributing rows. [Source replacement](../studio/versions.mjs) checks columns and conditions before reapplying a method. [Sharing](../studio/delivery.mjs) uses one snapshot for all files. Row and column choices apply to one export.
+- **Evidence** · [Passage retrieval](../studio/evidence.mjs) keeps locations with the text. A local user can download a pinned English MiniLM model to reorder candidates. The user decides which quotes to keep. [Evaluation](product/5/13-retrieval.md) counts labeled passages in the top three.
+- **Execution** · The [project overview](../web/project-board.mjs) compares separate tasks, usage and check output. [API slots](../src/request-queue.mjs) are shared across documents, coding, connection tests and model lists in the same process. One call at a time is the default. The [pause journal](../src/request-pauses.mjs) carries service waits across restarts. External tools have independent network access.
+
+[Product requirements](product/5/03-product.md) · [Interaction](product/5/04-design.md) · [Architecture](product/5/05-architecture.md) · [Reuse and licensing](product/5/06-reuse.md)
+
 ## The shortest useful path
 
 A visitor can open the [browser edition](https://hebertzhu.github.io/arcbolt/app/?lang=en), drop a workbook, check a total and export a file. That flow uses the same [analysis engine](../studio/analysis.mjs) as the local app. No account or model configuration stands in front of it.

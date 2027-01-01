@@ -1,66 +1,71 @@
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/zh/"><img src=".github/cover-zh.jpg" width="100%" alt="Arcbolt 4 · AI 做完了。做对了吗？"></a>
+  <a href="https://hebertzhu.github.io/arcbolt/zh/"><img src=".github/cover-zh.jpg" width="100%" alt="Arcbolt 5 · 报表能复算，代码能验收"></a>
 </p>
 <p align="center">
-  <a href="https://hebertzhu.github.io/arcbolt/zh/#try"><strong>在线试一次</strong></a>　·　
-  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a>　·　
-  <a href="https://hebertzhu.github.io/arcbolt/zh/watch/code/"><strong>看 32 秒游戏实录</strong></a>　·　
+  <a href="https://hebertzhu.github.io/arcbolt/zh/#channels"><strong>动手改一笔订单</strong></a>　·　
+  <a href="https://hebertzhu.github.io/arcbolt/zh/watch/refund/">看 28 秒操作</a>　·　
+  <a href="https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-windows-x64.zip"><strong>下载 Windows 版</strong></a>　·　
   <a href="docs/guide.zh-CN.md">指南</a>　·　
   <a href="README.md">English</a>
 </p>
 
-# Arcbolt
+# Arcbolt 电弧
 
-**让 AI 做事，让结果经得起检查。** 在一个本机工作台里切换模型、核对原文、复算金额、验收代码。卡住时能从失败的那一步继续，原文件和未采用的方案各自保留。
+**一份周报，下周换张表就能再做。** Arcbolt 是一款开源、本地优先的 AI 工作台。点数字看原表，点引文找出处，点一条失败记录看代码改了什么。保存第一版，换材料或追加要求，确认变化后再交付。
 
-[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)不用注册或填密钥。接入模型、调用工具和操作 Git 项目请用[本机版](#快速开始)。
+[网页版](https://hebertzhu.github.io/arcbolt/app/?lang=zh)免注册，处理文件不需要密钥。接入自己的模型和 Git 项目请用[本机版](#快速开始)。
 
-## 飞行游戏过了 24 项测试，还差哪两项？
+## 五笔订单，为什么实收少了 900 元？
 
-玩家按下加速，正好在同一帧捡到道具。两件事该先处理哪个？DeepSeek Flash 交来的飞行逻辑第一次漏了两个边界情况。Arcbolt 把失败信息送回原副本，第二轮 **26 项全过**。守塔玩法第一轮通过 28 项。
+[打开这张表](https://hebertzhu.github.io/arcbolt/zh/#channels)，扣掉第 002 笔退款。合计从 1,640 元变成 **740 元**，线上 400 元，门店 340 元。把第一笔从 220 改成 280，两个渠道就打平了。下载 Excel，核对你刚改过的数字。
 
-[![三条执行路线和两轮检查。点击查看游戏实录](site/assets/desk-zh.webp)](https://hebertzhu.github.io/arcbolt/zh/watch/code/)
+[![打开可编辑周报，查看两条渠道的实收、订单数和占比](site/assets/reports-zh.webp)](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=channels)
 
-[![Driftglass 实机画面。穿越日落下的 48 道光环](examples/ue/sunrail.webp)](https://hebertzhu.github.io/arcbolt/zh/watch/code/)
+下周，表头换了位置，“退款”改叫“已退款”。打开旧报告，换入新表，核对列名和没有匹配的条件。旧稿还在。交给客户时，可以只附上筛掉的订单号，复核用的原表和笔记自己留着。[试用两周的材料](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-tryout.zip) · [交付与复核](docs/product/5/18-delivery.md)
 
-模型负责两个玩法模块。维护者负责场景、集成、验收和打包。[UE 5.9 源码](examples/ue/) · [实机记录](docs/product/4/16-driftglass.md) · [直接玩五件浏览器作品](https://hebertzhu.github.io/arcbolt/lab/?lang=zh)
+## 选一件手头的工作
 
-## 同一个模型，加上工具能差多少？
+| 你想做什么 | 试一试 |
+| --- | --- |
+| [例会后催进度](https://hebertzhu.github.io/arcbolt/zh/#minutes) | 把已经更新的预算勾掉，提醒里只留下未完成和待认领的事项。下载草稿，自己决定何时发。 |
+| [核对两份访谈](https://hebertzhu.github.io/arcbolt/zh/#voices) | 对照双方原话，选用引文，写下判断。换掉一份访谈后，重新核对哪些话还有依据。 |
+| [研究 344 条企鹅观测](https://hebertzhu.github.io/arcbolt/app/?lang=zh&example=nature) | 按物种比较体重中位数与样本标准差，查看哪两条缺少体重。 |
+| [复算采购预算](https://hebertzhu.github.io/arcbolt/zh/#try) | 拆开看数量和单价的影响。把报价从 45 改成 48，增量从 1,420 元变为 1,768 元。 |
+| [修复重复候补](https://hebertzhu.github.io/arcbolt/zh/#code) | 比较两份可下载的程序，找出哪一份能通过全部检查。网页演示使用预写代码。 |
 
-**先自己试。** 在[报价演示](https://hebertzhu.github.io/arcbolt/zh/#try)里把单价从 45 调到 48。预算增量会从 1,420 元变成 1,768 元。点开门店明细，查是哪几家变了，再导出 Excel。
+**交付给不同的人。** 一次打包可编辑的 Word、Excel、PowerPoint 和 Markdown。跟进稿可另存为文本。内部复核版可以带上依据和修正。要继续编辑，保存 `.arcbolt.json` 交接文件，其中包含已导入的材料。
 
-[![两张门店名单和一封供应商邮件。查看 95 套变成 116 套的原因](site/assets/budget-zh.webp)](https://hebertzhu.github.io/arcbolt/zh/#try)
+## 代码通过了测试，再加一个条件呢？
 
-**再试你的模型。** 本机版进入「模型与工具 → 用我的模型试跑」。同一笔公开订单，先看模型自己算的交付，再看它拿到本机计算和格式要求后的交付。七个数、格式、引用、调用次数和耗时都能核对。[看历史实测](https://hebertzhu.github.io/arcbolt/zh/#runs) · [试跑说明](docs/product/4/24-try.md)
+分页功能修好了，却为取 20 项复制了整个百万项列表。给两个候选加上同一条内存检查，DeepSeek Flash 的初稿没通过。把报错和新要求交回原副本，复验峰值从 **8,000,280 降到 416 字节**。同题本机 Codex 最初就是 224 字节。[检查命令、范围与限制](docs/product/5/21-coding-results.md)
 
-**[DeepSeek 能追上吗？](https://hebertzhu.github.io/arcbolt/zh/#compare)** 切换四组真实任务，看同题得失、调用和耗时，也可保存带二维码的对照图。61 张表上高推理 Flash 的两份算式比本机 Codex 同流程多对 1 题。换成 [96 张表](docs/product/4/22-independent.md)，Flash 独立试算答对 84 题，合并复核后只对 82 题。
+[![并排查看 Git 副本的验收结果、内存峰值和改动](site/assets/projects-zh.webp)](docs/product/5/21-coding-results.md)
 
-| 实测任务 | 观察到的结果 |
-|---|---|
-| [24 笔新订单](docs/product/4/15-results.md) | Flash 关推理时，辅助后 24 笔都能直接入表。高推理直答和本机模板也全部合格。固定规则交给模板即可。 |
-| [61 张财报表格](docs/product/4/23-two-formulas.md) | 高推理 Flash 直问答对 46 题，两份算式独立复算后答对 52 题。仍有 6 题双方一致却失分。 |
-| [160 道原文问答](docs/product/4/19-cross-read.md) | 高推理 Flash 从 119 提升到 129。同样独立读两遍，第三方网关请求的 Astra 答对 140 题。 |
-| [5 个代码仓库](docs/product/4/20-repairs.md) | 高推理 Flash、本机 Codex、网关 Astra 各完成 5 个修复，每条路线 428 项通过、20 项跳过。 |
-| [7 道 Sphinx 新题](https://hebertzhu.github.io/arcbolt/zh/#repairs) | Flash 普通关推理通过 2 题，先复现再按需升档通过 6 题，始终高推理也通过 6 题。唯一一次升档没有救回失分。本机 Codex 和网关 Astra 各通过 7 题。[方法与限制](docs/product/4/26-sphinx.md) |
-| [11 道 xarray 新题](https://hebertzhu.github.io/arcbolt/zh/?issue=300#repairs) | Flash 关推理直接修好 9 道，先复现后通过 10 道，其中 2 份补丁留下了临时文件。本机 Codex 和第三方网关各通过 11 道。[四种 Flash 都没修好的问题](https://hebertzhu.github.io/arcbolt/zh/?issue=317#repairs) · [逐题记录](docs/product/4/27-xarray.md) |
+- **代码项目**　连接 Codex、Claude Code、Pi、ACP 或兼容 API。先复现，再在独立 Git 副本里修改。保护测试文件，审阅差异，决定采用、接手或撤回。[操作指南](docs/guide.zh-CN.md#进入代码项目)
+- **模型与工具**　支持 DeepSeek、Hugging Face 路由、Magpie 与 CC Switch 网关和手动确认的 MCP 调用。一个工作台的内置 API 默认逐条发送，可设回复后等待 15 秒，也能暂停。外部 CLI 和 MCP 自行控制流量。[请求上限](docs/guide.zh-CN.md#控制模型请求)
+- **想看实际作品**　[玩五个浏览器项目](https://hebertzhu.github.io/arcbolt/lab/?lang=zh) · [看 UE 5.9 游戏实录](https://hebertzhu.github.io/arcbolt/zh/watch/code/) · [打开源码](examples/)。游戏的两个玩法模块由模型编写，场景、集成和验收由维护者完成。
 
-调用预算不同。网关的底层型号无法独立确认。结果仅限这些题目。[数据与独立复算](records/4/) · [实测范围与失败记录](docs/evidence.md)
+## 工作台帮了多少忙？
 
-## 放进自己的工作流
+| 实际任务 | 结果与代价 |
+| --- | --- |
+| [96 道查表题](docs/product/5/17-table-results.md) | Flash 直答 58 题正确，校验后 65 题正确。多做对 21 题，丢掉原本正确的 14 题，多用 19 次请求。 |
+| [92 张收据](docs/product/5/16-cord-results.md) | 共同响应的 456 个字段里，Flash 从 414 到 427，第三方服务从 430 到 432。 |
+| [831 道英文论文题](docs/product/5/13-retrieval.md) | 前三段找到标注证据的题数从 4.0 的 99 提到 423。启用可选本机排序后为 455。只测定位，未测答案。 |
 
-- **开发**　最多四个代理从同一提交分别开工。可[先复现，失败后再开高推理](docs/product/4/25-reproduce.md)，或[接手其他工具的工作树](docs/product/4/11-peer-results.md)。可勾选「只改已有文件」。验收覆盖整个目标时，还可让单一网关[提前验收](docs/product/4/28-early-check.md)。看差异、写批注、换人接力。通过验收再决定是否采用，也能撤回。
-- **办公与研究**　跨表对账、筛选、补列、提取原文字段。让模型列式，本机取数计算。保留异议和版本，导出可编辑的 Excel、Word 或 PowerPoint。[真实文件](docs/product/4/13-deliverables.md)
-- **连接**　沿用 Codex、Claude Code、Pi、ACP 或自己的兼容 API。支持 DeepSeek、Hugging Face 路由、Magpie 和 CC Switch 网关，以及手动确认的 MCP 工具调用。[连接指南](docs/guide.zh-CN.md#模型与工具)
+四路都收到回复的 70 道查表题里，Flash 辅助后答对 47 题，第三方直答为 60。网关实际型号未经独立确认，调用预算也不同。现有结果支持按任务选择工具，无法据此给模型或平台排名。
+
+[逐题记录与局限](docs/evidence.md) · [工具实测](docs/product/4/11-peer-results.md) · [需求、设计与架构](docs/product/5/) · [用自己的材料做两轮](docs/product/5/26-tryout.md)
 
 ## 快速开始
 
 | 版本 | 打开方式 |
-|---|---|
-| [在线](https://hebertzhu.github.io/arcbolt/app/?lang=zh) · [离线包](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip) | 直接用浏览器，或解压打开 `Arcbolt.html`。换设备前导出交接文件。 |
-| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip) | 完整解压，双击 `Start.cmd`。已包含 Node.js，使用时保持终端打开。 |
-| [通用包](https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip) | 准备 Node.js 24，解压后运行 `node bin/arcbolt.mjs`。无需 npm 安装。 |
+| --- | --- |
+| [在线](https://hebertzhu.github.io/arcbolt/app/?lang=zh) · [离线包](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-demo.zip) | 浏览器直接使用，或解压打开 `Arcbolt.html`。换设备前导出交接文件。 |
+| [Windows x64](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-windows-x64.zip) | 完整解压，双击 `Start.cmd`。已包含 Node.js，使用时保持终端打开。 |
+| [通用包](https://github.com/hebertzhu/arcbolt/releases/download/v5.0.0/Arcbolt-portable.zip) | 准备 Node.js 24，解压后运行 `node bin/arcbolt.mjs`。无需 npm 安装。 |
 
-从源码启动需要 Git 和 Node.js 22.19 以上版本，推荐 24。
+从源码启动需要 Git 和 Node.js 22.19 或更高版本，推荐 24。
 
 ```sh
 git clone https://github.com/hebertzhu/arcbolt.git
@@ -69,6 +74,6 @@ npm ci --ignore-scripts
 npm start
 ```
 
-主要在 Windows x64 和 Chrome 实测。模型可能计费。运行前核对接收方与材料。独立 Git 副本不隔离本机进程，请只运行可信项目和命令。[数据与权限](docs/guide.zh-CN.md#数据与权限)
+主要在 Windows x64 和 Chrome 实测。模型可能计费，发送前请核对接收方和材料。独立 Git 副本不隔离本机进程，请只运行可信项目和命令。[数据与权限](docs/guide.zh-CN.md#数据与权限)
 
-[下载与校验值](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0) · [海报、短片与源文件](https://hebertzhu.github.io/arcbolt/zh/press/) · [设计与取舍](docs/product/4/) · [反馈问题](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方声明](licenses/)
+[下载与校验值](https://github.com/hebertzhu/arcbolt/releases/tag/v5.0.0) · [海报、短片与可编辑源文件](https://hebertzhu.github.io/arcbolt/zh/press/) · [反馈](https://github.com/hebertzhu/arcbolt/issues) · [MIT](LICENSE) · [第三方声明](licenses/)
