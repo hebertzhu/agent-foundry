@@ -27,6 +27,8 @@
 - [CORD 逐文件测试约定](14-cord-plan.md)
 - [受限查表与问题清单](15-table-questions.md)
 - [逐文件提取对照](16-cord-results.md)
+- [表格问答、代价和失败题](17-table-results.md)
 - [交付、复核与更换材料](18-delivery.md)
+- [跨项目操作与请求上限](19-orchestration.md)
 
 [上一轮产品实测](../4/README.md)　[现有的跨工具试验](../4/11-peer-results.md)　[跨模型对照](../4/23-two-formulas.md)
