@@ -1,6 +1,6 @@
 import { t, zh, id, tidy, cut, ranked, requireThat, refLabel, displayName } from './common.mjs'
 import { chooseTable, sheetRole } from './sheets.mjs'
-import { renderValue } from './analysis.mjs'
+import { showMeasure, showFraction } from './analysis.mjs'
 
 const flag =
   /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]|todo\b|action(?: item)?s?\b|follow[- ]up\b|待办|行动项|任务|跟进|下一步|需执行|负责人|安排|请(?=\S))/i
@@ -179,7 +179,9 @@ export function materialIndex(report, aggregates, query = '', max = 50) {
       where: a.method,
       text: JSON.stringify({
         value: a.total,
-        display: renderValue(a.total, a.perc),
+        display: showMeasure(a.overall, a.perc),
+        calculation: showFraction(a.overall) || undefined,
+        excludedFromRanking: a.unavailable || undefined,
         rowsRead: a.records.length,
         units: a.perc ? 'ratio' : 'number',
         counts: a.reasons,
@@ -199,7 +201,8 @@ export function materialIndex(report, aggregates, query = '', max = 50) {
         text: JSON.stringify({
           group: g.label,
           value: g.value,
-          display: renderValue(g.value, a.perc),
+          display: showMeasure(g, a.perc),
+          calculation: showFraction(g) || undefined,
           n: g.n,
         }),
       })

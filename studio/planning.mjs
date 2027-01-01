@@ -255,9 +255,17 @@ export function previewSettings(report, result) {
       key: col(proposed.key),
       secondary: col(proposed.secondary),
       metric: op === 'count' ? 0 : col(proposed.metric),
+      ...(op === 'ratio' ? { denominator: col(proposed.denominator) } : {}),
       filters: proposed.filters.map((f) => ({ col: col(f.column), test: f.test, value: f.value })),
     }
     const stat = analyze(src, v)
+    requireThat(
+      !stat.issues.unmatched,
+      t(
+        'The suggested exclusion did not match any rows. Review it first. ',
+        '建议排除的条件没有命中任何行，请先复核。',
+      ) + stat.filters,
+    )
     planned.push({ v, stat })
   }
   return planned
@@ -299,7 +307,10 @@ export function plannedHTML(job, n, doc) {
         const by = [v.key, v.secondary].filter(Boolean).join(' / ')
         const when = v.period !== 'raw' ? periods()[v.period] : ''
         const group = by ? [by, when].filter(Boolean).join(' · ') : t('All rows', '所有行')
-        const measure = v.op === 'count' ? ops().count : [v.metric, ops()[v.op]].filter(Boolean).join(' ')
+        const measure =
+          v.op === 'count'
+            ? ops().count
+            : [v.metric, v.denominator && '÷ ' + v.denominator, ops()[v.op]].filter(Boolean).join(' ')
         const filters = v.filters
           .map((f) => [f.column, tests()[f.test], f.value].filter(Boolean).join(' '))
           .join(t(' and ', '，'))

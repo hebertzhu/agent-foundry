@@ -1,7 +1,18 @@
 import { newSheets } from './review-export.mjs'
 import { editLog } from './adjustments.mjs'
-import { t, fmt, tidy, cleanFileName, refLabel, titleFor, displayName, requireThat } from './common.mjs'
-import { statusNames, renderValue } from './analysis.mjs'
+import {
+  rangeInfo,
+  t,
+  fmt,
+  tidy,
+  cleanFileName,
+  refLabel,
+  titleFor,
+  displayName,
+  requireThat,
+} from './common.mjs'
+import { combined } from './combined.mjs'
+import { statusNames, renderValue, showMeasure, showFraction } from './analysis.mjs'
 import { calculate, citeParts, serialize } from './report.mjs'
 import { loadFeature } from './inputs.mjs'
 
@@ -19,6 +30,7 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     kind: titleFor(report.kind),
     sourceRows,
   }
+  const percentRows = []
   const summary = [
     [t('Title', '标题'), copy.title],
     [t('Type', '类型'), copy.kind],
@@ -27,6 +39,26 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
   newSheets(report, copy, summary, sourceRows, finished)
   const prose = (heading, items) => {
     if (items.length) sections.push({ kind: 'text', heading, items })
+  }
+  const caveats = [...(report.caveats || []), ...report.sources.map(rangeInfo).filter(Boolean)]
+  if (caveats.length) {
+    const heading = t('Calculation limits', '计算限制')
+    prose(
+      heading,
+      caveats.map((text) => ({ text })),
+    )
+    for (const text of caveats) summary.push([heading, text])
+  }
+  const joint = combined(report.views, tables)
+  if (joint) {
+    const { stats, first, groups } = joint
+    sheets.push({
+      name: t('Overview', '汇总'),
+      header: [first.axis, ...stats.map((a) => a.title || a.label)],
+      rows: first.groups.map((g) => [g.label, ...groups(g.key).map((r) => r?.problem ?? r?.value ?? '')]),
+      percents: stats.flatMap((a, j) => (a.perc ? [j + 1] : [])),
+      widths: [34, ...stats.map(() => 28)],
+    })
   }
   if (report.body) {
     const body = report.body.split('\n').filter((v) => v.trim())
@@ -46,13 +78,30 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       .map(([k, n]) => statusNames()[k] + ' ' + fmt(n))
       .concat(count ? [t('Corrections ', '修正 ') + fmt(count)] : [])
       .join(' · ')
-    const total =
-      a.total === null
-        ? t('No matching records', '没有匹配的记录')
-        : a.label + '  ' + renderValue(a.total, a.perc)
-    const rows = a.groups.map((g) => [g.label, g.value, g.n])
-    const heads = [a.axis, a.label, t('Rows', '记录数')]
-    const source = finished ? [a.axis, a.label, a.filters].filter(Boolean).join(' / ') : a.method
+    const total = [a.label, showMeasure(a.overall, a.perc), showFraction(a.overall)]
+      .filter(Boolean)
+      .join('  ')
+    const fraction = ['share', 'ratio'].includes(v.op)
+    const rows = a.groups.map((g) => [
+      g.label,
+      g.problem ?? g.value,
+      g.n,
+      ...(fraction ? [g.numerator ?? '', g.denominator ?? ''] : []),
+    ])
+    const heads = [
+      a.axis,
+      a.label,
+      t('Rows', '记录数'),
+      ...(fraction ? [t('Numerator', '分子'), t('Denominator', '分母')] : []),
+    ]
+    const source = [
+      finished ? [a.axis, a.label, a.filters].filter(Boolean).join(' / ') : a.method,
+      a.definition,
+      rangeInfo(s),
+      a.unavailable ? fmt(a.unavailable) + t(' groups omitted from ranking.', ' 组不参与排名。') : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
     sections.push({
       kind: 'groups',
       chart: a.chart,
@@ -66,9 +115,11 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       perc: a.perc,
       totalValue: a.total,
     })
+    if (a.perc) percentRows.push(summary.length + 1)
     summary.push(
       [heading, a.headline],
-      [t('Overall', '总体'), a.total],
+      [t('Overall', '总体'), a.overall.problem ?? a.total],
+      ...(fraction ? [[t('Division', '合计相除'), showFraction(a.overall)]] : []),
       [t('Method', '统计口径'), source],
       [t('Coverage', '范围'), coverage],
     )
@@ -77,7 +128,7 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       header: heads,
       rows,
       percent: a.perc ? 1 : -1,
-      widths: [42, 28, 18],
+      widths: [42, 28, 18, 20, 20],
     })
     if (sourceRows && !finished) {
       const workRows = a.records.map((rec, i) => [
@@ -181,6 +232,7 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     name: t('Report', '报告'),
     header: [t('Field', '项目'), t('Details', '内容')],
     rows: summary,
+    percentRows,
     widths: [34, 90],
   })
   if (!finished)
@@ -256,7 +308,8 @@ export function markdown(doc) {
     else {
       const row = (values) => '| ' + values.map((x) => md(x).replace(/\r?\n/g, ' ')).join(' | ') + ' |'
       out.push(row(s.heads), row(s.heads.map(() => '---')))
-      for (const [key, value, n] of s.rows) out.push(row([key, s.perc ? renderValue(value, true) : value, n]))
+      for (const [key, value, ...rest] of s.rows)
+        out.push(row([key, s.perc && typeof value === 'number' ? renderValue(value, true) : value, ...rest]))
     }
     out.push('')
   }

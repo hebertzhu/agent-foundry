@@ -1,3 +1,5 @@
+import { readSelection } from './range-panel.mjs'
+import { reviewCalculation, acceptCalculation, refreshCondition } from './calculation-review.mjs'
 import { attention, inbox, promptAttention, toggleLater } from './attention.mjs'
 import { largeEvents } from './large-panel.mjs'
 import { workbookEvents } from './workbook-panel.mjs'
@@ -47,7 +49,7 @@ import {
   select,
 } from './ui.mjs'
 import { example } from './examples.mjs'
-import { allowSources, formats, makeText, parseFile, pasted, reheader } from './inputs.mjs'
+import { allowSources, formats, makeText, pasted, reheader } from './inputs.mjs'
 import {
   history as jobs,
   providers,
@@ -403,7 +405,8 @@ async function parseFiles(files, toReport = false) {
   for (const item of files) {
     if (pending) pending.textContent = t('Reading ', '正在读取 ') + item.name
     try {
-      const incoming = await parseFile(item)
+      const incoming = await readSelection(item)
+      if (!incoming) continue
       allowSources([...startSources, ...next, ...incoming])
       next.push(...incoming)
     } catch (e) {
@@ -476,11 +479,13 @@ async function start(useAI = false, intent = '') {
   if (!s.template && inferComparison(materials, goal, kind) && !promptOnly)
     return setupMatch(s, { sources: materials, goal, ai: useAI })
   if (s.template && needMapping(s, materials, goal)) return
+  const review = {}
   const d = promptOnly
     ? writeRequest(goal)
     : s.template
       ? applyRecipe(s.template, materials, goal)
-      : draft(materials, goal, kind, '', ['auto', 'table'].includes(kind) ? s.sheetId : '')
+      : draft(materials, goal, kind, '', ['auto', 'table'].includes(kind) ? s.sheetId : '', review)
+  if (review.gaps) return reviewCalculation(s, d, review.gaps, useAI)
   return finishNew(d, useAI, promptOnly)
 }
 async function updateFromFiles(files) {
@@ -490,7 +495,11 @@ async function updateFromFiles(files) {
   reading = true
   try {
     const docs = []
-    for (const file of files) docs.push(...(await parseFile(file)))
+    for (const file of files) {
+      const entries = await readSelection(file)
+      if (!entries) return
+      docs.push(...entries)
+    }
     requireThat(s.report === d, t('Project changed. Try again.', '成果已切换，请重新选择。'))
     const materials = allowSources(docs)
     if (d.comparison) {
@@ -520,6 +529,7 @@ async function finishNew(d, useAI = false, promptOnly = false, previous = null) 
     linkVersion(previous, s.stats, d)
   }
   s.mapping = null
+  s.checkPlan = null
   s.reviewMapping = false
   const aim = promptOnly
     ? 'write'
@@ -578,7 +588,7 @@ async function portable(file) {
       kind: 'gateway',
     })
   }
-  if (data.schema === 'arcbolt.recipe/1') {
+  if (['arcbolt.recipe/1', 'arcbolt.recipe/2'].includes(data.schema)) {
     await addMethod(s, data)
     return navigate('methods')
   }
@@ -980,6 +990,10 @@ const forms = {
   ...corrections.forms,
   'to-code': (form) => sendGoal(form, s, save),
   'from-code': (form) => addChecks(form, s, openReport, changed, draw),
+  'check-plan': async (form) => {
+    const { d, ai } = acceptCalculation(s, form)
+    await finishNew(d, ai)
+  },
   'map-columns': async (form) => {
     const template = mappedTemplate(s, form)
     const d = applyRecipe(template, s.mapping.materials, s.mapping.goal)
@@ -999,7 +1013,10 @@ const forms = {
       else d.views[index] = v
     }, true)
     close()
-    $('v-' + v.id)?.scrollIntoView({ block: 'nearest' })
+    const target = $('v-' + v.id)
+    const detail = target?.closest('details')
+    if (detail) detail.open = true
+    target?.scrollIntoView({ block: 'nearest' })
   },
   item: (form) => {
     const v = formValues(form)
@@ -1110,6 +1127,7 @@ let previewTimer
 document.addEventListener('input', (event) => {
   const n = event.target
   if (n.type === 'file') return
+  if (n.form?.dataset.submit === 'check-plan') return refreshCondition(s, n.form, n)
   if (n.id === 'prompt') {
     s.prompt = n.value
     composeHint()

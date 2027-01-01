@@ -3661,3 +3661,55 @@ details.obs summary,
   margin: 5px 0;
   white-space: pre-wrap;
 }
+
+/* A result can have several measures with different rankings. */
+.answer-block h2 { font-size: clamp(20px, 2.2vw, 26px); letter-spacing: -0.03em; }
+.answer-block .grid-scroll { margin: 18px 0 10px; max-height: none; }
+.measure-grid { width: 100%; font-variant-numeric: tabular-nums; }
+.measure-grid :is(td, th) { padding: 8px 11px; vertical-align: middle; }
+.measure-grid :is(th, td):not(:first-child) { text-align: right; }
+.measure-grid tbody th, .measure-grid tfoot th {
+  color: var(--text);
+  white-space: normal;
+  background: var(--bg);
+  text-align: left;
+  font-weight: 560;
+  position: static;
+  max-width: 220px;
+}
+.measure-grid th .btn.textual { margin-left: auto; display: inline-flex; white-space: normal; text-align: right; justify-content: flex-end; padding: 0; }
+.measure-grid tfoot :is(td,th) { border-top: 1px solid var(--edge); font-weight: 650; background: var(--low); }
+.measure-grid .drill-number {
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--blue);
+  padding: 5px 6px;
+  margin-right: -6px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+.drill-number:hover { background: var(--accentbg); }
+.drill-number small, .chart-row .value small, .grid-scroll td small {
+  font-size: 12px; display: block; color: var(--muted); font-weight: 400;
+}
+.chart-row .no-result { color: var(--muted); font-size: 13px; }
+.metric-detail { border-top: 1px solid var(--border); }
+.metric-detail > summary { padding: 17px 0; cursor: pointer; font-size: 15px; font-weight: 550; }
+.metric-detail > summary small { margin-left: 12px; font-weight: 400; }
+.metric-detail > summary:hover, .metric-info > summary:hover { color: var(--blue); }
+.metric-detail .analysis { padding: 3px 0 26px; }
+.metric-info { margin: 12px 0; color: var(--muted); font-size: 13px; }
+.metric-info summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--muted); }
+.metric-info summary .ico { flex: 0 0 auto; display: inline; }
+.metric-info p, .metric-explainer { color: var(--muted); line-height: 1.65; font-size: 13px; }
+.plan-gap { padding: 12px 0 6px; border-bottom: 1px solid var(--border); }
+.plan-gap .field { margin-bottom: 8px; }
+.plan-gap p { margin: 4px 0 12px; }
+.plan-gap [role=status] { color: var(--blue); }
+@media (max-width: 600px) {
+  .measure-grid :is(td,th) { padding: 6px 8px; }
+  .metric-detail > summary small { display: block; margin: 4px 0 0 18px; }
+  .answer-block .grid-scroll { max-width: 100%; }
+}

@@ -96,6 +96,7 @@ export function reheader(src, line) {
     line,
   )
   changed.id = src.id
+  if (src.range) changed.range = { ...src.range, header: line, from: line + 1 }
   return changed
 }
 export function makeText(name, input, unit = 'line', warnings = []) {

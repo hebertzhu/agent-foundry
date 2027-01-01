@@ -1,3 +1,4 @@
+import { measures, predicates } from './measurements.mjs'
 import { field, ensure } from './process.mjs'
 
 export const outcomes = ['brief', 'write', 'actions', 'analysis', 'extract', 'calculate']
@@ -7,7 +8,7 @@ export const contractFor = (purpose) => {
       return [
         'Plan spreadsheet aggregations. Only header names and inferred types are provided. Do not calculate or guess values. No formulas, code or tools.',
         'Return {"views":[{"sheet":"S1","title":"Revenue by month","key":"Date","secondary":null,"period":"month","op":"sum","metric":"Revenue","filters":[{"column":"Product","test":"ne","value":"Montana"}],"sort":"name","chart":"trend"}]}. Replace examples with actual requested columns and criteria. Use the supplied sheet ID and literal column names with exact case.',
-        'Provide 1–6 views. key and secondary are grouping column names or null. period is raw, day, month, quarter, year. Time buckets only on the first grouping. Values for op: sum, avg, count (rows), distinct, min, max. Use a column name for metric, null only for count. sort: asc, desc, name (chronological for dates), order. chart: bar or trend. Use up to six AND filters using eq, ne, contains, notContains, gt, ge, lt, le, empty, present. Use strings for filter values. Only use explicitly requested conditions. No implicit filters. Multiple aggregations should be separate views. If impossible return {"reason":"brief explanation of missing fields"}.',
+        'Provide 1–6 views. key and secondary are grouping column names or null. period is raw, day, month, quarter, year. Time buckets only on the first grouping. Values for op: sum, avg, count (rows), distinct, min, max, median, q1, q3, stdev (sample), valid (numeric), missing, share (group sum / filtered total), ratio (sum of metric / sum of denominator on complete rows only). Use a column name for metric, null only for count. Only ratio also needs a different denominator column name. Never average rates, invent an ID, drop a condition, or substitute sum for an unsupported operation. sort: asc, desc, name (chronological for dates), order. chart: bar or trend. Use up to six AND filters using eq, ne, contains, notContains, startsWith, notStartsWith, gt, ge, lt, le, empty, present. Use strings for filter values. Only use explicitly requested conditions. No implicit filters. Multiple aggregations should be separate views. If impossible return {"reason":"brief explanation of missing fields"}.',
       ].join('\n')
     case 'actions':
       return [
@@ -56,7 +57,8 @@ export function readPlan(raw, sources) {
       ensure(names.includes(name), 'Unknown column. Use exact column names.')
       return name
     }
-    const op = pick(v.op, ['sum', 'avg', 'count', 'distinct', 'min', 'max'])
+    const op = pick(v.op, measures)
+    if (op === 'ratio') ensure(v.denominator !== v.metric, 'Select a different denominator.')
     const key = column(v.key, true),
       secondary = column(v.secondary, true)
     ensure(!secondary || (key && key !== secondary), 'A second grouping needs a different first grouping.')
@@ -73,21 +75,11 @@ export function readPlan(raw, sources) {
       op,
       title: field(v.title, 120),
       metric: op === 'count' ? null : column(v.metric),
+      ...(op === 'ratio' ? { denominator: column(v.denominator) } : {}),
       chart: pick(v.chart ?? 'bar', ['bar', 'trend']),
       sort: pick(v.sort ?? 'desc', ['desc', 'asc', 'name', 'order']),
       filters: filters.map((f) => {
-        const test = pick(f.test, [
-          'ne',
-          'eq',
-          'contains',
-          'notContains',
-          'gt',
-          'ge',
-          'lt',
-          'le',
-          'present',
-          'empty',
-        ])
+        const test = pick(f.test, predicates)
         const value = ['empty', 'present'].includes(test)
           ? ''
           : field(Number.isFinite(f.value) ? String(f.value) : f.value, 300, true)

@@ -71,9 +71,9 @@ export class Shelf {
 
 function metadata(d) {
   ensure(
-    ['arcbolt.work/1', 'arcbolt.work/2'].includes(d?.schema) &&
+    ['arcbolt.work/1', 'arcbolt.work/2', 'arcbolt.work/3'].includes(d?.schema) &&
       (['brief', 'actions', 'table'].includes(d.kind) ||
-        (d.kind === 'compare' && d.schema === 'arcbolt.work/2')) &&
+        (d.kind === 'compare' && d.schema !== 'arcbolt.work/1')) &&
       Array.isArray(d.sources),
     'Unknown project format',
   )

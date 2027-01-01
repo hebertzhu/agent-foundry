@@ -39,7 +39,10 @@ const short = (s, n) => {
   return out + '…'
 }
 const number = (x, pct) =>
-  new Intl.NumberFormat('en-US', { maximumFractionDigits: 5, ...(pct ? { style: 'percent' } : {}) }).format(x)
+  new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: pct ? 2 : 5,
+    ...(pct ? { style: 'percent' } : {}),
+  }).format(x)
 const text = (v) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
 const local = (doc, en, cn) => (doc.language === 'zh' ? cn : en)
 const fonts = (cn) => (cn ? 'Microsoft YaHei' : 'Aptos')
@@ -112,7 +115,7 @@ async function workbook(doc) {
               ? {
                   align: 'right',
                   format:
-                    sheet.percent === j || sheet.percentRows?.includes(i)
+                    sheet.percent === j || sheet.percents?.includes(j) || sheet.percentRows?.includes(i)
                       ? '0.00%'
                       : sheet.moneyRows?.includes(i)
                         ? '#,##0.00##'
@@ -274,7 +277,13 @@ function word(doc) {
       children.push(
         grid(
           s.heads,
-          s.kind === 'groups' ? s.rows.map(([k, v, n]) => [k, s.perc ? number(v, true) : v, n]) : s.rows,
+          s.kind === 'groups'
+            ? s.rows.map(([k, v, ...rest]) => [
+                k,
+                s.perc && typeof v === 'number' ? number(v, true) : v,
+                ...rest,
+              ])
+            : s.rows,
         ),
       )
     }
@@ -429,7 +438,46 @@ function present(doc) {
       box(slide, s.total, 0.7, 1.79, 6.8, 0.46, 16, blue, true)
       box(slide, s.description, 7.6, 1.8, 5, 0.43, 12, muted, false, 'right')
       const rows = pie || linear ? s.rows : s.rows.slice(0, 8)
-      if (pie && rows.length) {
+      if (rows.some((r) => typeof r[1] !== 'number') || (s.heads.length > 3 && !linear)) {
+        // A chart would turn an unavailable value into a bar of height zero.
+        const table = [
+          s.heads,
+          ...rows.map(([group, value, ...rest]) => [
+            group,
+            typeof value === 'number' ? number(value, s.perc) : value,
+            ...rest,
+          ]),
+        ]
+        slide.addTable(
+          table.map((row, i) =>
+            row.map((v, j) => ({
+              text: short(v, j === 0 ? 35 : j === 1 ? 32 : 18),
+              options: {
+                bold: !i || j === 1,
+                align: j ? 'right' : 'left',
+                color: !i ? 'FFFFFF' : j === 1 ? blue : navy,
+                fill: { color: !i ? navy : i % 2 ? 'FFFFFF' : paper },
+              },
+            })),
+          ),
+          {
+            x: 0.7,
+            y: 2.4,
+            w: 11.93,
+            h: Math.min(3.8, table.length * 0.58),
+            colW: s.heads.length === 5 ? [3.35, 3.12, 1.46, 2, 2] : [4.9, 4.6, 2.43],
+            rowH: Math.min(0.58, 3.8 / table.length),
+            autoPage: false,
+            margin: [0.02, 0.1, 0.02, 0.1],
+            border: { type: 'none', pt: 0, color: 'FFFFFF' },
+            valign: 'middle',
+            fontFace: font,
+            fontSize: 12,
+            paraSpaceAfter: 0,
+            paraSpaceBefore: 0,
+          },
+        )
+      } else if (pie && rows.length) {
         const data = [s.heads[0], s.heads[1], local(doc, 'Share', '占比')]
         const table = [
           data,
@@ -526,9 +574,9 @@ function present(doc) {
             valGridLine: { color: line, size: 0.5 },
             valAxisLabelFontSize: 10,
             valAxisLabelColor: muted,
-            valAxisLabelFormatCode: s.perc ? '0.0%' : '#,##0.##',
+            valAxisLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
             dataLabelPosition: 't',
-            dataLabelFormatCode: s.perc ? '0.0%' : '#,##0.##',
+            dataLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
             catAxisLineShow: false,
             valAxisLineShow: false,
           },
@@ -557,8 +605,8 @@ function present(doc) {
             valAxisLabelColor: muted,
             dataLabelPosition: 'outEnd',
             dataLabelColor: navy,
-            dataLabelFormatCode: s.perc ? '0.0%' : '#,##0.##',
-            valAxisLabelFormatCode: s.perc ? '0.0%' : '#,##0.##',
+            dataLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
+            valAxisLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
             showCatAxisTitle: false,
             showValAxisTitle: false,
             valGridLine: { color: line, size: 0.5 },

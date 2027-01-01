@@ -16,7 +16,7 @@ function browserMethods() {
   })
 }
 export function loadMethods(s, rows = local ? s.info.methods || [] : browserMethods()) {
-  s.recipes = rows.filter((item) => item.schema === 'arcbolt.recipe/1')
+  s.recipes = rows.filter((item) => ['arcbolt.recipe/1', 'arcbolt.recipe/2'].includes(item.schema))
   s.prompts = Object.fromEntries(rows.filter((x) => x.schema === 'arcbolt.prompt/1').map((p) => [p.id, p]))
   s.teams = rows.filter((x) => x.schema === 'arcbolt.team/1')
 }

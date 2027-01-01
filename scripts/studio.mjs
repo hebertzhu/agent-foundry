@@ -67,6 +67,7 @@ export async function notices(packages) {
     )
     if (!entries.length) {
       if (pkg.name.startsWith('@earendil-works/pi-')) all += await read('licenses/Pi.txt')
+      else if (pkg.name === 'saxes') all += await read('licenses/Saxes.txt')
       else if (pkg.name === 'isarray') {
         const text = await read(join(dir, 'README.md'))
         const license = text.split('## License')[1]

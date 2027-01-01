@@ -1,5 +1,6 @@
 // Read text and cell values only. Never resolve a reference outside the selected ZIP.
 import { unzipSync, strFromU8, strToU8, zipSync } from 'fflate'
+import { rowsInRange } from './range-xml.mjs'
 import { limits, requireThat } from './common.mjs'
 
 const elements = (doc, tag) => (doc ? [...doc.getElementsByTagNameNS('*', tag)] : [])
@@ -11,7 +12,7 @@ const textOf = (node) =>
 const relId = (node) => [...node.attributes].find((a) => a.localName === 'id' && a.prefix)?.value
 const xmlPath =
   /^(?:xl\/(?:workbook|_rels\/workbook\.xml|sharedStrings|styles|worksheets\/sheet\d+)|word\/document|ppt\/(?:presentation|_rels\/presentation\.xml|slides\/slide\d+))\.(?:xml|rels)$/
-function reader(bytes, t) {
+function reader(bytes, t, metadataOnly = false) {
   let total = 0,
     count = 0
   let docs
@@ -23,7 +24,11 @@ function reader(bytes, t) {
     docs = unzipSync(bytes, {
       filter: ({ name, originalSize }) => {
         requireThat(++count <= 6000, over)
-        if (!xmlPath.test(name)) return false
+        if (
+          !xmlPath.test(name) ||
+          (metadataOnly && (!name.startsWith('xl/') || name.startsWith('xl/worksheets/')))
+        )
+          return false
         total += originalSize
         requireThat(total <= limits.archive, over)
         return true
@@ -96,6 +101,42 @@ function columnIndex(ref) {
   for (const s of ref.match(/^[A-Z]+/)?.[0] || '') k = k * 26 + (s.charCodeAt(0) - 64)
   return k - 1
 }
+function cellValue({ kind, raw, inline, format }, context, issues) {
+  if (kind === 'inlineStr') return inline
+  if (raw == null || raw === '') return undefined
+  if (kind === 's') {
+    const value = context.shared[Number(raw)]
+    if (value == null) issues.errors++
+    return value ?? ''
+  }
+  if (kind === 'b') return raw === '1' ? 'TRUE' : 'FALSE'
+  if (kind === 'e') {
+    issues.errors++
+    return ''
+  }
+  if (kind === 'str' || kind === 'd') return raw
+  const n = Number(raw),
+    style = context.styles[format]
+  if (!Number.isFinite(n)) return raw
+  if (style === 'date') return excelDate(n, context.base1904)
+  return style === 'percent' ? Number((n * 100).toPrecision(14)) + '%' : n
+}
+function warningsFor({ missing, calculated, errors, hidden }, t) {
+  const warnings = []
+  if (missing)
+    warnings.push(
+      t('Formulas without a saved result, treated as blank', '公式缺少缓存结果，按空白处理') +
+        ' × ' +
+        missing,
+    )
+  if (calculated)
+    warnings.push(
+      t('Saved formula values, not recalculated', '使用已保存的公式值，未重新计算') + ' × ' + calculated,
+    )
+  if (hidden) warnings.push(t('Hidden or filtered rows included', '含隐藏或被筛选的行') + ' × ' + hidden)
+  if (errors) warnings.push(t('Invalid cells treated as blank', '错误单元格按空白处理') + ' × ' + errors)
+  return warnings
+}
 function workbook(name, read, { t, makeTable }) {
   const book = read('xl/workbook.xml')
   const base1904 = ['1', 'true'].includes(first(book, 'workbookPr')?.getAttribute('date1904'))
@@ -116,10 +157,8 @@ function workbook(name, read, { t, makeTable }) {
     }
     const doc = read(file)
     const records = []
-    let missing = 0,
-      calculated = 0,
-      hidden = 0,
-      errors = 0
+    const issues = { missing: 0, calculated: 0, hidden: 0, errors: 0 }
+    const context = { shared, base1904, styles }
     const sheetData = first(doc, 'sheetData')
     for (const node of elements(sheetData, 'row')) {
       const cells = []
@@ -131,39 +170,31 @@ function workbook(name, read, { t, makeTable }) {
         const raw = first(cell, 'v')?.textContent
         if (first(cell, 'f')) {
           if (raw == null || raw === '') {
-            missing++
+            issues.missing++
             col++
             continue
           }
-          calculated++
+          issues.calculated++
         }
-        let v
-        if (kind === 'inlineStr') v = textOf(cell)
-        else if (raw == null || raw === '') {
+        const v = cellValue(
+          {
+            kind,
+            raw,
+            inline: kind === 'inlineStr' ? textOf(cell) : '',
+            format: +cell.getAttribute('s'),
+          },
+          context,
+          issues,
+        )
+        if (v == null) {
           col++
           continue
-        } else if (kind === 's') v = shared[Number(raw)] ?? ''
-        else if (kind === 'b') v = raw === '1' ? 'TRUE' : 'FALSE'
-        else if (kind === 'e') {
-          v = ''
-          errors++
-        } else if (kind === 'str' || kind === 'd') v = raw
-        else {
-          const n = Number(raw),
-            style = styles[+cell.getAttribute('s')]
-          v = !Number.isFinite(n)
-            ? raw
-            : style === 'date'
-              ? excelDate(n, base1904)
-              : style === 'percent'
-                ? Number((n * 100).toPrecision(14)) + '%'
-                : n
         }
         requireThat(col >= 0 && col < limits.cols, t('Sheet exceeds 256 columns.', '工作表超过 256 列。'))
         cells[col++] = v
       }
       if (!cells.length) continue
-      if (['true', '1'].includes(node.getAttribute('hidden'))) hidden++
+      if (['true', '1'].includes(node.getAttribute('hidden'))) issues.hidden++
       const line = Number(node.getAttribute('r')) || records.length + 1
       requireThat(
         Number.isInteger(line) && line > (records.at(-1)?.line || 0),
@@ -175,20 +206,7 @@ function workbook(name, read, { t, makeTable }) {
       skipped++
       continue
     }
-    const warnings = []
-    if (missing)
-      warnings.push(
-        t('Formulas without a saved result, treated as blank', '公式缺少缓存结果，按空白处理') +
-          ' × ' +
-          missing,
-      )
-    if (calculated)
-      warnings.push(
-        t('Saved formula values, not recalculated', '使用已保存的公式值，未重新计算') + ' × ' + calculated,
-      )
-    if (hidden) warnings.push(t('Hidden or filtered rows included', '含隐藏或被筛选的行') + ' × ' + hidden)
-    if (errors)
-      warnings.push(t('Excel error values treated as blank', '错误单元格按空白处理') + ' × ' + errors)
+    const warnings = warningsFor(issues, t)
     if (first(doc, 'mergeCell'))
       warnings.push(t('Merged cells keep only the first value.', '合并单元格只保留首格值。'))
     result.push(makeTable(name, records, tab, warnings))
@@ -201,6 +219,34 @@ function workbook(name, read, { t, makeTable }) {
   if (skipped)
     result[0].warnings.push(t('Skipped hidden or empty sheets', '已跳过隐藏或空白工作表') + ' × ' + skipped)
   return result
+}
+export function openRange(name, bytes, { t, makeTable }) {
+  const read = reader(bytes, t, true)
+  const book = read('xl/workbook.xml')
+  const links = related(read, 'xl', 'workbook')
+  const sheets = elements(book, 'sheet')
+    .filter((s) => !['hidden', 'veryHidden'].includes(s.getAttribute('state')))
+    .map((s) => ({ tab: s.getAttribute('name'), file: links.get(relId(s)) }))
+    .filter((s) => /^xl\/worksheets\/sheet\d+\.xml$/.test(s.file))
+  requireThat(sheets.length, t('No visible worksheets.', '没有可见的工作表。'))
+  const context = {
+    base1904: ['1', 'true'].includes(first(book, 'workbookPr')?.getAttribute('date1904')),
+    shared: elements(read('xl/sharedStrings.xml', true), 'si').map(textOf),
+    styles: dates(read),
+  }
+  return {
+    sheets: sheets.map((s) => s.tab),
+    async take(i, range, status, signal) {
+      const { tab, file } = sheets[i]
+      const issues = { missing: 0, calculated: 0, errors: 0, hidden: 0 }
+      const decode = (cell) => cellValue(cell, context, issues)
+      const rows = await rowsInRange(bytes, file, range, { t, columnIndex, decode, issues, status, signal })
+      const warnings = warningsFor(issues, t)
+      const table = makeTable(name, rows, tab, warnings, range.header)
+      table.range = { ...range }
+      return table
+    },
+  }
 }
 function paragraphs(doc) {
   return elements(doc, 'p').map((p) =>

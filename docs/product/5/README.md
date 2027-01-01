@@ -17,4 +17,9 @@
 7. [发布前的独立验收](07-verification.md)
 8. [用户体验评估、推广与回退](08-rollout.md)
 
+## 实施与核对
+
+- [QASPER 证据定位协议](09-qasper-plan.md)
+- [数据口径、大表与独立复算](10-statistics.md)
+
 [上一轮产品实测](../4/README.md)　[现有的跨工具试验](../4/11-peer-results.md)　[跨模型对照](../4/23-two-formulas.md)

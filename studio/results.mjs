@@ -1,3 +1,4 @@
+import { tableSummary } from './overview.mjs'
 import { workingTable } from './adjustments.mjs'
 import { palette as dataColors, composition, trend } from './categories.mjs'
 import { groupControls, readGroups } from './group-editor.mjs'
@@ -9,6 +10,7 @@ import {
   cut,
   displayName,
   refLabel,
+  rangeInfo,
   original,
   locationLabel,
   requireThat,
@@ -32,6 +34,9 @@ import {
 } from './ui.mjs'
 import {
   renderValue,
+  showMeasure,
+  showFraction,
+  definition,
   ops,
   periods,
   tests,
@@ -70,19 +75,33 @@ function chart(s, view) {
   const max = Math.max(0, ...groups.map((g) => g.value))
   const span = max - min || 1
   const zero = (-min / span) * 100
-  const percent = renderValue(a.total, a.perc)
+  const percent = showMeasure(a.overall, a.perc)
   const terms = Object.entries(a.reasons).filter(([, n]) => n > 0)
   const rows = groups
     .map((g, index) => {
       if (pie)
         return `<button type="button" data-do="evidence" data-id="${view.id}" data-index="${index}" class="pie-row"><svg width="11" height="11" aria-hidden="true"><circle cx="5.5" cy="5.5" r="5.5" fill="#${dataColors[index]}"/></svg><span>${esc(g.label)}</span><b>${esc(renderValue(g.value, a.perc))}</b><span>${fmt((g.value / a.total) * 100, 2)}%</span></button>`
+      if (g.value === null)
+        return (
+          '<button type="button" data-do="evidence" data-id="' +
+          view.id +
+          '" data-index="' +
+          index +
+          '" class="chart-row"><span class="cat">' +
+          esc(g.label) +
+          '</span><span class="no-result">' +
+          esc(g.problem) +
+          '</span><span class="value">—</span>' +
+          icon('ChevronRight', 15) +
+          '</button>'
+        )
       const pos = Math.max(0, ((g.value - min) / span) * 100)
       return `<button type="button" data-do="evidence" data-id="${view.id}" data-index="${index}" class="chart-row" title="${esc(t('Inspect contributing rows', '查看计入的原始行'))}">
       <span class="cat">${esc(g.label)}</span>
       <svg viewBox="0 0 100 14" preserveAspectRatio="none" role="presentation"><rect class="base-bar" x="0" y="1" width="100" height="12"/>
-        <rect class="${g.value < 0 ? 'bar neg' : g.value === highlight.value ? 'bar peak' : 'bar'}" x="${Math.min(zero, pos)}" y="1" width="${Math.abs(pos - zero)}" height="12"/>
+        <rect class="${g.value < 0 ? 'bar neg' : g.value === highlight?.value ? 'bar peak' : 'bar'}" x="${Math.min(zero, pos)}" y="1" width="${Math.abs(pos - zero)}" height="12"/>
         ${min < 0 ? '<path class="baseline" d="M' + zero + ' 0v14" vector-effect="non-scaling-stroke"/>' : ''}</svg>
-      <span class="value">${esc(renderValue(g.value, a.perc))}</span>${icon('ChevronRight', 15)}</button>`
+      <span class="value">${esc(showMeasure(g, a.perc))}${showFraction(g) ? '<small>' + esc(showFraction(g)) + '</small>' : ''}</span>${icon('ChevronRight', 15)}</button>`
     })
     .join('')
   return `<section class="analysis" id="v-${view.id}">
@@ -90,11 +109,22 @@ function chart(s, view) {
       <div class="toolbar">${shortBtn('view', 'SlidersHorizontal', t('Settings', '调整分析'), { id: view.id })}${mini('view-copy', 'Copy', t('Duplicate analysis', '复制分析'), { id: view.id })}${s.report.views.length > 1 ? mini('remove-view', 'Trash2', t('Remove analysis', '移除分析'), { id: view.id }) : ''}</div></div>
     <h2>${esc(a.headline)}</h2>
     <div class="chart-meta">
-      <span>${esc(a.label)} <b>${esc(percent)}</b></span>
+      <span>${esc(a.label)} <b>${esc(percent)}</b> ${showFraction(a.overall) ? ' · ' + esc(showFraction(a.overall)) : ''}</span>
       ${terms.map(([reason, n]) => btn('evidence', '', statusNames()[reason] + ' ' + fmt(n), { c: 'fact ' + (reason === 'used' ? '' : 'amber'), data: { id: view.id, reason } })).join('')}
     </div>
     ${a.filters ? '<div class="filters">' + icon('Filter', 14) + esc(a.filters) + '</div>' : ''}
-    ${a.perc ? '<p class="muted">' + t('Percentages are treated as fractions. Verify the column is consistent.', '百分比按比例处理，请确认整列单位一致。') + '</p>' : ''}
+    ${
+      a.unavailable
+        ? '<p class="warning">' +
+          fmt(a.unavailable) +
+          t(' groups excluded from ranking.', ' 组无法计算，不参与排名。') +
+          (a.requestedChart === 'trend'
+            ? t(' Trend hidden because of gaps.', '有缺口，改用明细展示。')
+            : '') +
+          '</p>'
+        : ''
+    }
+    ${a.definition ? '<p class="metric-explainer">' + esc(a.definition) + '</p>' : a.perc ? '<p class="muted">' + t('Percentages are treated as fractions. Verify the column is consistent.', '百分比按比例处理，请确认整列单位一致。') + '</p>' : ''}
     ${line ? trend(a.groups, view.id, (v) => renderValue(v, a.perc), a.axis) : ''}
     ${a.issues.missingKey ? '<p class="warning">' + fmt(a.issues.missingKey) + ' ' + t('included rows have a blank group.', '行缺少分组信息，已计入空白组。') + '</p>' : ''}
     ${line ? '' : pie ? '<div class="pie-grid">' + composition(a.groups, a.total) + '<div>' + rows + '</div></div>' : groups.length ? '<div class="bars">' + rows + '</div>' : '<p class="warning">' + t('Check the measure, filter and date format.', '请检查数值列、筛选条件和日期格式。') + '</p>'}
@@ -158,7 +188,14 @@ import { changesView, versionBanner, dataView } from './review-pane.mjs'
 export function result(s) {
   const d = s.report
   const open = d.comments.filter((c) => !c.done).length
-  const warnings = [...new Set(d.sources.flatMap((x) => x.warnings))]
+  const summaryTable = tableSummary(s)
+  const warnings = [
+    ...new Set([
+      ...(d.caveats || []),
+      ...d.sources.map(rangeInfo).filter(Boolean),
+      ...d.sources.flatMap((x) => x.warnings),
+    ]),
+  ]
   return `<article class="paper">
     <div class="document-heading">${titleInput(d)}
       <div class="row wrap document-tools">
@@ -175,7 +212,8 @@ export function result(s) {
       ${s.templateHint ? '<div class="hint">' + esc(s.templateHint) + '</div>' : ''}
     </div>
     ${versionBanner(s)}${changesView(s)}${dataView(s)}
-    ${d.views.map((v) => chart(s, v)).join('')}
+    ${summaryTable}
+    ${d.views.map((v) => (summaryTable ? '<details class="metric-detail"><summary>' + esc(s.stats.get(v.id).label) + '<small>' + esc(s.stats.get(v.id).headline) + '</small></summary>' + chart(s, v) + '</details>' : chart(s, v))).join('')}
     ${d.sources.some((x) => x.kind === 'table') ? btn('add-view', 'Plus', t('Add analysis', '增加分析'), { c: 'outline add-view' }) : ''}
     ${d.kind === 'actions' || d.actions.length ? tasks(s) : ''}
     ${(!d.comparison && d.kind !== 'table' && d.sources.length) || d.notes.length ? notes(s) : ''}
@@ -206,6 +244,8 @@ export function viewEditor(s, v) {
     ${label(t('Order', '排序'), select('sort', { desc: t('Largest first', '从大到小'), asc: t('Smallest first', '从小到大'), name: t('Group name', '分组名称'), order: t('Source order', '原始顺序') }, v.sort))}</div>
     <div class="pair">${label(t('Measure', '数值列'), select('metric', cols, v.metric, v.op === 'count' ? 'disabled' : ''))}
     ${label(t('Calculation', '计算方式'), select('op', ops(), v.op))}</div>
+    <div id="ratio-input" ${v.op === 'ratio' ? '' : 'hidden'}>${label(t('Divide by the sum of', '分母列（分别求和后相除）'), select('denominator', { '': t('Select…', '请选择…'), ...cols }, v.denominator ?? '', v.op === 'ratio' ? 'required' : 'disabled'))}</div>
+    <small id="metric-definition">${esc(definition(v.op))}</small>
     <div class="pair">${label(t('Chart', '图表'), select('chart', { bar: t('Bars', '条形图'), pie: t('Share · pie & table', '占比 · 饼图和表格'), trend: t('Trend · line', '趋势 · 折线图') }, v.chart || 'bar'))}
       ${label(t('Heading (optional)', '标题（可选）'), field('view-title', v.title || '', 'maxlength="120"'))}</div>
     <div id="group-controls">${groupControls(tbl, v)}</div>
@@ -230,6 +270,7 @@ export function readEditor(s, form) {
     secondary: Number(vals.secondary),
     op: vals.op,
     metric: Number(vals.metric ?? v.metric),
+    denominator: vals.op === 'ratio' ? (vals.denominator ? Number(vals.denominator) : -1) : undefined,
     period: vals.period || 'raw',
     sort: vals.sort,
     filters: v.filters.map((_, i) => ({
@@ -276,7 +317,13 @@ export function fixEditor(s, node) {
     $('group-controls').innerHTML = groupControls(tbl, { ...v, mapping: null })
   }
   if (node.name === 'chart' && node.value === 'trend') node.form.elements.sort.value = 'name'
-  if (node.name === 'op') node.form.elements.metric.disabled = v.op === 'count'
+  if (node.name === 'op') {
+    node.form.elements.metric.disabled = v.op === 'count'
+    $('ratio-input').hidden = v.op !== 'ratio'
+    node.form.elements.denominator.disabled = v.op !== 'ratio'
+    node.form.elements.denominator.required = v.op === 'ratio'
+    $('metric-definition').textContent = definition(v.op)
+  }
   if (node.name.startsWith('filter-test-')) {
     const val = node.parentNode.querySelector('input')
     val.disabled = ['present', 'empty'].includes(node.value)
@@ -326,7 +373,7 @@ export function evidence(s, info) {
     .slice(lo, lo + pageSize)
     .map((r, i) => {
       if (groups)
-        return `<tr><td>${btn('evidence', '', r.label, { data: { id, index: lo + i }, c: 'textual' })}</td><td>${esc(renderValue(r.value, a.perc))}</td><td>${r.n}</td></tr>`
+        return `<tr><td>${btn('evidence', '', r.label, { data: { id, index: lo + i }, c: 'textual' })}</td><td>${esc(showMeasure(r, a.perc))}${showFraction(r) ? '<small>' + esc(showFraction(r)) + '</small>' : ''}</td><td>${r.n}</td></tr>`
       return (
         '<tr><td>' +
         btn('source', '', String(r.row.line), { data: { src: source.id, line: r.row.line }, c: 'textual' }) +
@@ -339,16 +386,21 @@ export function evidence(s, info) {
         (a ? '<td>' + statusNames()[r.reason] + '</td>' : '') +
         r.row.cells
           .map((v, k) => {
-            const measure = k === view?.metric && view?.op !== 'count'
+            const measure = (k === view?.metric || k === view?.denominator) && view?.op !== 'count'
             const edit = r.row.updates?.some((e) => e.col === k)
             const missing = measure && ['missing', 'invalid'].includes(r.reason)
             const body =
               missing || edit
-                ? btn('fix-row', '', edit ? v || t('Cleared', '已清空') : v || t('Fill in', '补录'), {
-                    c: 'cell-update',
-                    tip: t('Correct this value', '修正此值'),
-                    data: { src: source.id, line: r.row.line, col: k },
-                  })
+                ? btn(
+                    'fix-row',
+                    '',
+                    v === 0 ? '0' : edit ? v || t('Cleared', '已清空') : v || t('Fill in', '补录'),
+                    {
+                      c: 'cell-update',
+                      tip: t('Correct this value', '修正此值'),
+                      data: { src: source.id, line: r.row.line, col: k },
+                    },
+                  )
                 : esc(v)
             return (
               '<td class="' +
@@ -367,7 +419,7 @@ export function evidence(s, info) {
   const label = groups
     ? t('All groups', '全部分组')
     : g
-      ? g.label + ' · ' + renderValue(g.value, a.perc)
+      ? [g.label, showMeasure(g, a.perc), showFraction(g)].filter(Boolean).join(' · ')
       : reason
         ? statusNames()[reason]
         : t('Source rows', '原始行')

@@ -154,7 +154,7 @@ export function chips(sources) {
   return sources
     .map(
       (src) =>
-        `<div class="chip">${icon(src.kind === 'table' ? 'FileSpreadsheet' : 'FileText')}<span title="${esc(displayName(src))}">${esc(cut(displayName(src), 36))}</span><small>· ${fmt((src.rows || src.units).length)} ${src.kind === 'table' ? t('rows', '行') : t('blocks', '段')}</small>${mini('remove-input', 'X', t('Remove', '移除'), { id: src.id })}</div>`,
+        `<div class="chip">${icon(src.kind === 'table' ? 'FileSpreadsheet' : 'FileText')}<span title="${esc(displayName(src))}">${esc(cut(displayName(src), 36))}</span><small>· ${fmt((src.rows || src.units).length)} ${src.kind === 'table' ? t('rows', '行') : t('blocks', '段')}${src.range ? t(' · selection', ' · 仅选区') : ''}</small>${mini('remove-input', 'X', t('Remove', '移除'), { id: src.id })}</div>`,
     )
     .join('')
 }

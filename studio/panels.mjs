@@ -318,7 +318,7 @@ export function methods(s) {
     .map(
       (
         o,
-      ) => `<div class="list-row"><button class="fill" data-do="apply-recipe" data-id="${o.id}">${icon('Bookmark', 20)}<div><strong>${esc(o.name)}</strong><small>${esc(titleFor(o.kind))} · ${o.views.length ? esc(o.views.map((v) => [v.key, v.metric].filter(Boolean).join(' / ')).join(' · ')) : t('Use with new materials', '替换新材料即可使用')}</small></div></button>
+      ) => `<div class="list-row"><button class="fill" data-do="apply-recipe" data-id="${o.id}">${icon('Bookmark', 20)}<div><strong>${esc(o.name)}</strong><small>${esc(titleFor(o.kind))} · ${o.views.length ? esc(o.views.map((v) => [v.key, v.metric, v.denominator && '÷ ' + v.denominator].filter(Boolean).join(' / ')).join(' · ')) : t('Use with new materials', '替换新材料即可使用')}</small></div></button>
   ${mini('download-recipe', 'Download', t('Export template', '导出模板'), { id: o.id })}${mini('remove-recipe', 'Trash2', t('Delete', '删除'), { id: o.id })}</div>`,
     )
     .join('')

@@ -1,4 +1,5 @@
 import { settingsForCalculation, chartIssue } from './categories.mjs'
+import { median, quantile, deviation } from 'd3-array'
 import Decimal from 'decimal.js-light'
 import { id, t, zh, fmt, requireThat, integer, tidy, displayName } from './common.mjs'
 
@@ -12,6 +13,14 @@ export const ops = () => ({
   distinct: t('Distinct values', '去重计数'),
   min: t('Minimum', '最小值'),
   max: t('Maximum', '最大值'),
+  ratio: t('Ratio of sums', '合计相除'),
+  share: t('Share of total', '占总量比例'),
+  median: t('Median', '中位数'),
+  q1: t('First quartile', '下四分位数'),
+  q3: t('Third quartile', '上四分位数'),
+  stdev: t('Sample standard deviation', '样本标准差'),
+  valid: t('Numeric count', '有效样本量'),
+  missing: t('Missing count', '缺失数'),
 })
 export const periods = () => ({
   raw: t('As recorded', '原值'),
@@ -25,6 +34,8 @@ export const tests = () => ({
   eq: t('is', '等于'),
   contains: t('contains', '包含'),
   notContains: t('excludes text', '不包含'),
+  startsWith: t('starts with', '开头为'),
+  notStartsWith: t('does not start with', '排除开头为'),
   gt: t('greater than', '大于'),
   ge: t('at least', '不小于'),
   lt: t('less than', '小于'),
@@ -118,7 +129,7 @@ export function suggest(table, goal = '') {
     words = goal.toLowerCase()
   const series = exportedSeries(table, goal)
   if (series) {
-    return filterSuggestion(table, cols, goal, {
+    return {
       id: id(),
       source: table.id,
       key: 0,
@@ -128,7 +139,7 @@ export function suggest(table, goal = '') {
       period: 'raw',
       filters: [],
       sort: series === 'min' ? 'asc' : 'desc',
-    })
+    }
   }
   // Row counts have no numeric target. A numeric field such as a magnitude
   // or store number remains a valid grouping column.
@@ -215,21 +226,6 @@ export function suggest(table, goal = '') {
     filters: [],
     sort: op === 'min' ? 'asc' : 'desc',
   }
-  return filterSuggestion(table, cols, goal, view)
-}
-
-function filterSuggestion(table, cols, goal, view) {
-  // Only suggest a filter when the requested exclusion exactly names an existing category.
-  for (const match of goal.matchAll(
-    /(?:排除|剔除|不含|exclude|excluding|without)\s*["“']?([\p{L}\d._-]+)/giu,
-  )) {
-    const token = match[1].toLowerCase()
-    const hits = cols.filter(
-      (c) => !c.number && table.rows.some((r) => tidy(r.cells[c.col]).toLowerCase() === token),
-    )
-    if (hits.length === 1 && view.filters.length < 6)
-      view.filters.push({ col: hits[0].col, test: 'ne', value: match[1] })
-  }
   return view
 }
 
@@ -247,6 +243,10 @@ export function matchFilter(f, cell) {
       return a.includes(b)
     case 'notContains':
       return !a.includes(b)
+    case 'startsWith':
+      return a.startsWith(b)
+    case 'notStartsWith':
+      return !a.startsWith(b)
     case 'present':
       return !blank(v)
     case 'empty':
@@ -280,6 +280,11 @@ export function checkView(table, view) {
       view.filters.length <= 6,
     t('Unsupported analysis settings.', '统计设置不受支持。'),
   )
+  if (view.op === 'ratio')
+    requireThat(
+      good(view.denominator) && view.denominator !== view.metric,
+      t('Choose a different denominator column.', '请选择另一列作为分母。'),
+    )
   for (const f of view.filters) {
     requireThat(
       good(f.col) && Object.hasOwn(tests(), f.test) && typeof f.value === 'string' && f.value.length <= 300,
@@ -292,38 +297,94 @@ export function checkView(table, view) {
   }
 }
 function emptyGroup() {
-  return { n: 0, sum: new Value(0), min: null, max: null, unique: null }
+  return { n: 0, eligible: 0, sum: new Value(0), min: null, max: null }
 }
-function add(g, op, value) {
+const sampled = new Set(['median', 'q1', 'q3', 'stdev'])
+function add(g, op, value, base) {
   g.n++
-  if (op === 'count') return
+  if (op === 'count' || op === 'valid' || op === 'missing') return
   if (op === 'distinct') {
     ;(g.unique ??= new Set()).add(value)
     return
   }
-  if (g.min === null || value.lt(g.min)) g.min = value
-  if (g.max === null || value.gt(g.max)) g.max = value
+  if (sampled.has(op)) {
+    // Center before converting to doubles. This preserves small differences in
+    // measurements with a large common offset, in particular for deviation.
+    g.origin ??= op === 'stdev' ? value : new Value(0)
+    ;(g.sample ??= []).push(value.sub(g.origin).toNumber())
+    return
+  }
+  if (op === 'min' && (g.min === null || value.lt(g.min))) g.min = value
+  if (op === 'max' && (g.max === null || value.gt(g.max))) g.max = value
   g.sum = g.sum.add(value)
+  if (op === 'ratio') g.base = (g.base || new Value(0)).add(base)
+  if (op === 'share' && value.lt(0)) g.negative = true
 }
-function finish(g, op) {
-  if (!g.n) return null
-  const v =
-    op === 'count'
-      ? g.n
-      : op === 'distinct'
-        ? g.unique.size
-        : op === 'avg'
-          ? g.sum.div(g.n)
-          : op === 'sum'
-            ? g.sum
-            : g[op]
-  return typeof v === 'number' ? v : v.toSignificantDigits(15).toNumber()
+const toNumber = (v) => v.toSignificantDigits(15).toNumber()
+function finish(g, op, all) {
+  const unvalued = (problem) => ({ value: null, problem })
+  if (!g.eligible) return unvalued(t('No matching rows', '没有匹配的记录'))
+  if (op === 'count' || op === 'valid' || op === 'missing') return { value: g.n }
+  if (op === 'distinct') return { value: g.unique?.size || 0 }
+  if (!g.n) return unvalued(t('No usable numbers', '没有有效数字'))
+  if (op === 'stdev') {
+    if (g.n < 2) return unvalued(t('Needs two observations', '样本不足 2 个'))
+    return { value: deviation(g.sample) }
+  }
+  if (sampled.has(op)) {
+    const v = op === 'median' ? median(g.sample) : quantile(g.sample, op === 'q1' ? 0.25 : 0.75)
+    return { value: toNumber(g.origin.add(v)) }
+  }
+  if (op === 'ratio' || op === 'share') {
+    const base = op === 'ratio' ? g.base : all.sum
+    const parts = { numerator: toNumber(g.sum), denominator: toNumber(base) }
+    if (op === 'share' && all.negative)
+      return { ...parts, ...unvalued(t('Negative amounts in the total', '计入金额含负值')) }
+    if (base.isZero()) return { ...parts, ...unvalued(t('Zero denominator', '分母为零')) }
+    return { ...parts, value: toNumber(g.sum.div(base)) }
+  }
+  return { value: toNumber(op === 'avg' ? g.sum.div(g.n) : g[op]) }
 }
+
+export function definition(op) {
+  return (
+    {
+      ratio: t(
+        'Sum both columns on the same complete rows, then divide.',
+        '只用两列都有效的记录，分别求和后相除。',
+      ),
+      share: t(
+        'Group sum divided by the filtered total. Requires non-negative values.',
+        '组内合计除以筛选后的总额。计入的数值需非负。',
+      ),
+      q1: t('25th percentile, linear interpolation.', '第 25 百分位数，线性插值。'),
+      q3: t('75th percentile, linear interpolation.', '第 75 百分位数，线性插值。'),
+      stdev: t(
+        'Sample deviation uses n − 1 and needs at least two numbers.',
+        '样本标准差以 n − 1 为分母，至少需要两个有效数。',
+      ),
+      valid: t('Only numeric observations count. Zero counts.', '仅统计有效数字，零也计入。'),
+      missing: t(
+        'Count blanks and missing markers such as NA. Text errors are listed separately.',
+        '仅统计空白及 NA 等缺失标记。非数字另列。',
+      ),
+      distinct: t(
+        'Count different non-blank values. Repeated IDs count once.',
+        '同一个非空值只计一次，空值不计。',
+      ),
+    }[op] || ''
+  )
+}
+export const showMeasure = (g, perc) => g.problem || renderValue(g.value, perc)
+export const showFraction = (g) =>
+  g.denominator == null ? '' : renderValue(g.numerator) + ' ÷ ' + renderValue(g.denominator)
+
 export const statusNames = () => ({
   used: t('Included', '已计入'),
   filtered: t('Filtered out', '已筛除'),
   missing: t('No value', '缺少数值'),
   invalid: t('Not numeric', '非数字'),
+  present: t('Not missing', '非缺失'),
   undated: t('Unrecognized date', '日期无法识别'),
 })
 export function analyze(table, view) {
@@ -331,28 +392,28 @@ export function analyze(table, view) {
   const { chart, title, map: translateCategory, mapping } = settingsForCalculation(view)
   const map = new Map(),
     all = emptyGroup()
-  const reasons = { used: 0, filtered: 0, missing: 0, invalid: 0, undated: 0 }
+  const reasons = { used: 0, filtered: 0, missing: 0, invalid: 0, undated: 0, present: 0 }
   const { metric, key, secondary, op } = view
-  const issues = { missingKey: 0 },
+  const unmatched = view.filters.filter(
+    (f) =>
+      ['ne', 'notContains', 'notStartsWith'].includes(f.test) &&
+      !table.rows.some((r) => !matchFilter(f, r.cells[f.col])),
+  )
+  const issues = { missingKey: 0, unmatched: unmatched.length },
     records = []
   const perc =
-    op !== 'distinct' &&
-    op !== 'count' &&
-    table.rows.slice(0, 40).some((r) => String(r.cells[metric]).trim().endsWith('%'))
+    op === 'share' ||
+    op === 'ratio' ||
+    (!['distinct', 'count', 'valid', 'missing'].includes(op) &&
+      table.rows.slice(0, 40).some((r) => String(r.cells[metric]).trim().endsWith('%')))
   for (const row of table.rows) {
-    const cells = row.cells,
-      raw = cells[metric]
+    const { cells } = row
+    const raw = cells[metric]
+    const parts = []
     let reason = 'used',
-      v,
       group
     if (!view.filters.every((f) => matchFilter(f, cells[f.col]))) reason = 'filtered'
-    else if (op !== 'count' && blank(raw)) reason = 'missing'
     else {
-      v = op === 'distinct' ? tidy(raw) : op === 'count' ? 1 : numeric(raw)
-      if (v === null) reason = 'invalid'
-    }
-    if (reason === 'used') {
-      const parts = []
       for (const col of [key, secondary]) {
         if (col === -1) continue
         const cell = cells[col]
@@ -363,14 +424,30 @@ export function analyze(table, view) {
         }
         parts.push(col === key ? translateCategory(part) : part)
       }
+    }
+    if (reason === 'used') {
+      group = JSON.stringify(parts)
+      if (!map.has(group)) map.set(group, { ...emptyGroup(), key: group, parts, lines: [] })
+      const g = map.get(group)
+      g.eligible++
+      all.eligible++
+      let v = 1,
+        base
+      if (op === 'missing') {
+        if (!blank(raw)) reason = numeric(raw) === null ? 'invalid' : 'present'
+      } else if (op !== 'count') {
+        if (blank(raw) || (op === 'ratio' && blank(cells[view.denominator]))) reason = 'missing'
+        else {
+          v = op === 'distinct' ? tidy(raw) : numeric(raw)
+          if (op === 'ratio') base = numeric(cells[view.denominator])
+          if (v === null || base === null) reason = 'invalid'
+        }
+      }
       if (reason === 'used') {
         if (parts.includes('')) issues.missingKey++
-        group = JSON.stringify(parts)
-        if (!map.has(group)) map.set(group, { ...emptyGroup(), key: group, parts, lines: [] })
-        const g = map.get(group)
         g.lines.push(row.line)
-        add(g, op, v)
-        add(all, op, v)
+        add(g, op, v, base)
+        add(all, op, v, base)
       }
     }
     reasons[reason]++
@@ -381,27 +458,35 @@ export function analyze(table, view) {
     parts: g.parts,
     label: g.parts.map((p) => p || t('(Blank)', '（空白）')).join(' · ') || t('All rows', '全部记录'),
     n: g.n,
+    eligible: g.eligible,
     lines: g.lines,
-    value: finish(g, op),
+    ...finish(g, op, all),
   }))
   const byName = (a, b) => a.label.localeCompare(b.label, zh ? 'zh' : 'en', { numeric: true })
   if (view.sort !== 'order')
     groups.sort(
       view.sort === 'name'
         ? byName
-        : (a, b) => (view.sort === 'asc' ? 1 : -1) * (a.value - b.value) || byName(a, b),
+        : (a, b) =>
+            Number(a.value === null) - Number(b.value === null) ||
+            (view.sort === 'asc' ? 1 : -1) * (a.value - b.value) ||
+            byName(a, b),
     )
-  const highest = groups.reduce((a, b) => (!a || b.value > a.value ? b : a), null)
-  const lowest = groups.reduce((a, b) => (!a || b.value < a.value ? b : a), null)
-  const labels = groups.filter((x) => x.value === highest?.value)
-  const total = finish(all, op)
+  const ranked = groups.filter((g) => g.value !== null)
+  const highest = ranked.reduce((a, b) => (!a || b.value > a.value ? b : a), null)
+  const lowest = ranked.reduce((a, b) => (!a || b.value < a.value ? b : a), null)
+  const labels = ranked.filter((x) => x.value === highest?.value)
+  const overall = finish(all, op, all)
+  const total = overall.value
   const imported = metric === 1 && exportedSeries(table)
   const label =
     op === 'count'
       ? ops().count
-      : imported === op && (op === 'sum' || table.headers[metric].endsWith(' · ' + ops()[op]))
-        ? table.headers[metric]
-        : table.headers[metric] + ' · ' + ops()[op]
+      : op === 'ratio'
+        ? table.headers[metric] + ' ÷ ' + table.headers[view.denominator]
+        : imported === op && (op === 'sum' || table.headers[metric].endsWith(' · ' + ops()[op]))
+          ? table.headers[metric]
+          : table.headers[metric] + ' · ' + ops()[op]
   const axis =
     [key, secondary]
       .filter((k) => k >= 0)
@@ -409,7 +494,12 @@ export function analyze(table, view) {
       .join(' / ') || t('All rows', '全部记录')
   const filters = view.filters
     .map((f) =>
-      [table.headers[f.col], tests()[f.test], ['empty', 'present'].includes(f.test) ? '' : f.value]
+      [
+        table.headers[f.col],
+        tests()[f.test],
+        ['empty', 'present'].includes(f.test) ? '' : f.value,
+        ...(unmatched.includes(f) ? [t('(no such value)', '（未找到此值）')] : []),
+      ]
         .join(' ')
         .trim(),
     )
@@ -451,7 +541,11 @@ export function analyze(table, view) {
   }
   const headline =
     highest === null
-      ? t('No matching records', '没有可统计的记录')
+      ? groups.length && groups.every((g) => g.problem === groups[0].problem)
+        ? groups[0].problem
+        : groups.length
+          ? t('No groups can be ranked', '没有可排名的分组')
+          : t('No matching records', '没有可统计的记录')
       : groups.length === 1
         ? (key < 0 ? '' : highest.label + ' · ') + label + ' ' + show(total)
         : op === 'min'
@@ -465,11 +559,18 @@ export function analyze(table, view) {
               : labels.length > 1
                 ? labels.length + ' groups tie at ' + show(highest.value)
                 : highest.label + ' leads at ' + show(highest.value)
-  const issue = chartIssue(chart, op, groups, total)
+  const unavailable = groups.length - ranked.length
+  // Keep missing observations visible. Never plot them as zeros or span a gap.
+  const safeChart = chart === 'trend' && unavailable ? 'bar' : chart
+  const issue = chartIssue(safeChart, op, groups, total)
   requireThat(!issue, issue)
   return {
     groups,
-    chart,
+    chart: safeChart,
+    requestedChart: chart,
+    unavailable,
+    overall,
+    definition: definition(op),
     title,
     mapping,
     total,
@@ -489,7 +590,7 @@ export function analyze(table, view) {
 }
 export function renderValue(v, percent = false) {
   if (v === null || v === undefined) return '—'
-  if (percent) return fmt(v * 100, 4) + '%'
+  if (percent) return (v && Math.abs(v) < 0.00005 ? (v * 100).toPrecision(4) : fmt(v * 100)) + '%'
   return v !== 0 && Math.abs(v) < 0.0001
     ? v.toPrecision(5)
     : fmt(v, Math.abs(v) < 1 ? 5 : Math.abs(v) < 1000 ? 4 : Math.abs(v) < 100000 ? 3 : 2)

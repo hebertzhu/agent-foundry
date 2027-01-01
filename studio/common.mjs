@@ -76,6 +76,19 @@ export function locationLabel(source, line) {
     }[source.unit] || t('Line', '行')
   return zh ? '第 ' + line + ' ' + key : key + ' ' + line
 }
+export function rangeInfo(src) {
+  if (!src?.range) return ''
+  const { from, to } = src.range
+  return (
+    t('Selection only · rows ', '仅选区 · 第 ') +
+    fmt(from) +
+    '–' +
+    fmt(to) +
+    t(' · ', ' 行 · ') +
+    fmt(src.rows.length) +
+    t(' nonempty rows', ' 条非空记录')
+  )
+}
 export const displayName = (src) => src.name + (src.tab ? ' · ' + src.tab : '')
 export const titleFor = (kind) =>
   ({

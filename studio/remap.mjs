@@ -5,7 +5,13 @@ function columns(template) {
   const sets = new Map()
   for (const v of template.views) {
     const needed = sets.get(v.sheet) || new Set()
-    for (const field of [v.key, v.metric, v.secondary, ...v.filters.map((f) => f.col)]) {
+    for (const field of [
+      v.key,
+      v.metric,
+      v.denominator ?? null,
+      v.secondary,
+      ...v.filters.map((f) => f.col),
+    ]) {
       if (field !== null) needed.add(field)
     }
     sets.set(v.sheet, needed)
@@ -110,6 +116,7 @@ export function mappedTemplate(s, form) {
         key: resolve(v.key),
         secondary: resolve(v.secondary),
         metric: resolve(v.metric),
+        ...(v.op === 'ratio' ? { denominator: resolve(v.denominator) } : {}),
         filters: v.filters.map((f) => ({ ...f, col: resolve(f.col) })),
       }
     }),

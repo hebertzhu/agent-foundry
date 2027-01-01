@@ -1,3 +1,5 @@
+import { measures, predicates, extendedView } from './measurements.mjs'
+
 // Project-independent, portable settings. Project files, source excerpts, results,
 // account configuration and credentials are deliberately absent from this schema.
 export function cleanMethod(raw) {
@@ -42,12 +44,13 @@ export function cleanMethod(raw) {
       gate: !!raw.gate,
     }
   }
-  check(schema === 'arcbolt.recipe/1')
+  check(['arcbolt.recipe/1', 'arcbolt.recipe/2'].includes(schema))
   const kind = choice(raw.kind, ['table', 'actions', 'brief'])
   const column = (v) => (v === null ? null : string(v, 30000))
   const views = list(raw.views, 12).map((v) => {
     check(Number.isInteger(v.sheet) && v.sheet >= 0 && v.sheet < 20)
-    const op = choice(v.op, ['sum', 'avg', 'count', 'min', 'max', 'distinct'])
+    const op = choice(v.op, measures)
+    if (op === 'ratio') check(v.denominator != null && v.denominator !== v.metric)
     if (op !== 'count') check(v.metric != null)
     const seen = new Set()
     const mapping = v.mapping
@@ -65,6 +68,7 @@ export function cleanMethod(raw) {
       sheet: v.sheet,
       key: column(v.key),
       metric: column(v.metric),
+      ...(op === 'ratio' ? { denominator: column(v.denominator) } : {}),
       secondary: column(v.secondary),
       op,
       period: choice(v.period, ['raw', 'day', 'month', 'quarter', 'year']),
@@ -74,22 +78,12 @@ export function cleanMethod(raw) {
       mapping,
       filters: list(v.filters, 6).map((f) => ({
         col: string(f.col, 30000),
-        test: choice(f.test, [
-          'ne',
-          'eq',
-          'contains',
-          'notContains',
-          'gt',
-          'ge',
-          'lt',
-          'le',
-          'present',
-          'empty',
-        ]),
+        test: choice(f.test, predicates),
         value: string(f.value, 300, false),
       })),
     }
   })
+  if (views.some(extendedView)) check(schema === 'arcbolt.recipe/2')
   check(kind !== 'table' || views.length)
   const result = { schema, name, kind, views }
   check(JSON.stringify(result).length <= 250000)

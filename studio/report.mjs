@@ -13,13 +13,16 @@ import {
   displayName,
   original,
 } from './common.mjs'
-import { checkView, analyze, suggest } from './analysis.mjs'
+import { checkView, analyze } from './analysis.mjs'
+import { analysisPlan } from './table-plan.mjs'
+import { extendedView } from '../src/measurements.mjs'
 import { inferKind, extractActions, clips } from './organize.mjs'
 import { chooseTable, importedTitle } from './sheets.mjs'
 import { allowSources } from './inputs.mjs'
 
 import { comparison, checkComparison, checkedPrice, rowId } from './compare.mjs'
 import { checkPrevious, previousVersion } from './versions.mjs'
+const latest = 'arcbolt.work/3'
 const enhanced = 'arcbolt.work/2'
 const schema = 'arcbolt.work/1'
 const kinds = ['actions', 'brief', 'table']
@@ -80,6 +83,17 @@ function cleanSources(values) {
             cells: r.cells.map((v) => (Number.isFinite(v) ? v : str(v, limits.field))),
           }
         })
+        if (src.range) {
+          const { header, from, to } = src.range
+          ok(
+            integer(header, 1, 1048575) &&
+              header === out.headerLine &&
+              integer(from, header + 1, 1048576) &&
+              integer(to, from, Math.min(1048576, from + limits.rows - 1)),
+          )
+          ok(out.rows[0].line >= from && last <= to)
+          out.range = { header, from, to }
+        }
       } else {
         ok(src.kind === 'text' && src.units?.length)
         out.units = list(src.units, limits.records).map((r) => ({
@@ -101,6 +115,7 @@ export function cleanView(v, sources) {
     op: str(v.op, 20),
     key: v.key,
     metric: v.metric,
+    ...(v.op === 'ratio' ? { denominator: v.denominator } : {}),
     secondary: v.secondary,
     period: str(v.period, 15),
     filters: list(v.filters, 6).map((f) => ({ col: f.col, test: str(f.test, 20), value: str(f.value, 300) })),
@@ -110,7 +125,7 @@ export function cleanView(v, sources) {
   return data
 }
 function sanitizeData(v, sources) {
-  ok(kinds.includes(v.kind) || (v.kind === 'compare' && v.schema === enhanced))
+  ok(kinds.includes(v.kind) || (v.kind === 'compare' && v.schema !== schema))
   const title = str(v.title, 250),
     goal = str(v.goal, 4000),
     body = str(v.body, 50000)
@@ -130,6 +145,7 @@ function sanitizeData(v, sources) {
     rid(w.id)
     return cleanView(w, sources)
   })
+  if (views.some(extendedView) || v.caveats?.length) ok(v.schema === latest)
   const notes = list(v.notes, 500).map((n) => ({
     id: rid(n.id),
     ref: ref(n.ref),
@@ -179,6 +195,7 @@ function sanitizeData(v, sources) {
   return {
     ...(compare ? { comparison: rule, price, reviewed: read } : {}),
     kind: v.kind,
+    caveats: list(v.caveats || [], 20).map((v) => str(v, 320)),
     edits: checkedEdits(v.edits ?? [], sources),
     title,
     goal,
@@ -200,13 +217,14 @@ export function readSnapshot(data, copy = true) {
       throw Error(invalid())
     }
   }
-  ok(data?.schema === schema || data?.schema === enhanced)
+  ok([schema, enhanced, latest].includes(data?.schema))
   const sources = cleanSources(data.sources)
+  if (sources.some((src) => src.range)) ok(data.schema === latest)
   const report = {
     ...sanitizeData(data, sources),
     sources,
     schema: data.schema,
-    ...(data.schema === enhanced
+    ...(data.schema !== schema
       ? {
           previous: checkPrevious(data.previous, copy),
           outputTable: data.outputTable ? uid(data.outputTable) : null,
@@ -254,12 +272,14 @@ export function outputReport(table) {
   return { ...d, schema: enhanced, kind: 'table', outputTable: table.id, views: [], notes: [] }
 }
 export function linkVersion(old, stats, next) {
-  next.schema = enhanced
+  if (next.schema !== latest) next.schema = enhanced
   next.previous = previousVersion(old, stats, next)
   serialize(next)
   return next
 }
 export function serialize(doc) {
+  if (doc.views.some(extendedView) || doc.caveats?.length || doc.sources.some((s) => s.range))
+    doc.schema = latest
   const raw = JSON.stringify(doc)
   requireThat(
     size(raw) <= limits.export,
@@ -292,7 +312,7 @@ export function writeRequest(goal) {
     accepted: [],
   }
 }
-export function draft(sources, goal = '', kind = 'auto', title = '', preferred = '') {
+export function draft(sources, goal = '', kind = 'auto', title = '', preferred = '', review = null) {
   requireThat(sources.length, t('Add materials or paste text first.', '请先添加文件或粘贴原文。'))
   allowSources(sources)
   const table = chooseTable(sources, goal, preferred)
@@ -314,9 +334,15 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
     title ||
     (kind !== 'brief' && importedTitle(table, sources)) ||
     (!label || label.length > 36 || /^\[.|^待办|^action:/i.test(label) ? titleFor(kind) : label)
-  const views = kind === 'table' ? [suggest(table, goal)] : []
+  const { views, gaps } =
+    kind === 'table' && !review?.template ? analysisPlan(table, goal) : { views: [], gaps: [] }
+  if (gaps.length) {
+    requireThat(review, t('Check this calculation first · ', '请先确认统计口径 · ') + gaps[0].text)
+    review.gaps = gaps
+  }
   return {
-    schema,
+    schema: views.some(extendedView) || sources.some((s) => s.range) ? latest : schema,
+    caveats: [],
     id: id(),
     revision: 0,
     updated: Date.now(),
@@ -391,7 +417,7 @@ export class History {
 export function recipe(report, name) {
   const tt = tables(report.sources)
   return {
-    schema: 'arcbolt.recipe/1',
+    schema: report.views.some(extendedView) ? 'arcbolt.recipe/2' : 'arcbolt.recipe/1',
     name: tidy(name).slice(0, 120) || titleFor(report.kind),
     kind: report.kind,
     views: report.views.map((v) => {
@@ -403,6 +429,7 @@ export function recipe(report, name) {
         key: column(v.key),
         secondary: column(v.secondary),
         metric: v.op === 'count' ? null : column(v.metric),
+        ...(v.op === 'ratio' ? { denominator: column(v.denominator) } : {}),
         op: v.op,
         period: v.period,
         sort: v.sort,
@@ -412,8 +439,8 @@ export function recipe(report, name) {
   }
 }
 export function applyRecipe(template, sources, goal = '') {
-  ok(template?.schema === 'arcbolt.recipe/1' && kinds.includes(template.kind))
-  const doc = draft(sources, goal, template.kind)
+  ok(['arcbolt.recipe/1', 'arcbolt.recipe/2'].includes(template?.schema) && kinds.includes(template.kind))
+  const doc = draft(sources, goal, template.kind, '', '', { template: true })
   const tt = tables(sources)
   doc.views = list(template.views, 12).map((v) => {
     const sheet = integer(v.sheet, 0, limits.sources - 1) && tt[v.sheet]
@@ -434,6 +461,7 @@ export function applyRecipe(template, sources, goal = '') {
         source: sheet.id,
         key: column(v.key),
         metric: v.op === 'count' ? 0 : column(v.metric),
+        ...(v.op === 'ratio' ? { denominator: column(v.denominator) } : {}),
         secondary: column(v.secondary),
         sort: v.sort,
         period: v.period,
@@ -443,6 +471,7 @@ export function applyRecipe(template, sources, goal = '') {
       sources,
     )
   })
+  if (doc.views.some(extendedView)) doc.schema = latest
   calculate(doc)
   return doc
 }
