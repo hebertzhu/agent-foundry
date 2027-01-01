@@ -361,7 +361,7 @@ export class Workbench extends Harness {
   }
 
   parallel(value, requests) {
-    const options = requestOptions(requests || this.config.requests)
+    const options = requestOptions({ ...this.config.requests, ...requests })
     this.settingsUpdate({ parallel: integer(value, 1, 4, this.config.parallel), requests: options }, () =>
       this.requests.change(options),
     )

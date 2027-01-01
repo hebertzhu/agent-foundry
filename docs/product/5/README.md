@@ -36,5 +36,6 @@
 - [首页、工作台和导出的同一份结果](23-browser.md)
 - [推广材料和五件作品的本机校验](24-launch.md)
 - [请求暂停、关闭和重启的回归验证](25-request-pauses.md)
+- [手动暂停、服务要求等待和下调并发](27-pausing.md)
 
 [上一轮产品实测](../4/README.md)　[现有的跨工具试验](../4/11-peer-results.md)　[跨模型对照](../4/23-two-formulas.md)

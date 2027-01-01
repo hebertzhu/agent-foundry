@@ -74,6 +74,16 @@ Use **Models & tools** for report workflows. Open **Code projects → Agents & m
 
 MCP tools support stdio and Streamable HTTP. Review the command or address before listing tools. Inspect each tool and its arguments before approving a call. Attach its result as new material if useful. Only connect services you trust.
 
+### Control model traffic
+
+Save your choices in **Models & tools → Request limits** or **Agents & models** in Code. Both workspaces use the same settings.
+
+- **One at a time.** By default there is one shared API slot. A response, including a stream, must finish before the next call. Choose the 15-second preset or set your own delay. Parallel tasks have a separate limit. Follow your provider’s rules.
+- **Pause built-in API requests.** Save to cancel queued API requests and stop new ones. Replies already in progress can finish. The choice survives restart. Clearing the checkbox and saving does not replay cancelled calls. To end an entire task, stop it on its own page.
+- **Service pauses.** A 429 or a valid wait instruction on an error pauses models on the same origin. Check credentials and retest or update the connection after a 401 or 403. Restarting and lifting a manual pause preserve these restrictions.
+
+The limit covers direct model calls, built-in Pi, connection tests and model directories in this instance. Other processes, external CLIs, MCP and user commands manage their own traffic. Local calculations and export still work while paused. [Verification notes in Chinese](product/5/27-pausing.md)
+
 ## Try my model
 
 In **Models & tools**, choose **Try my model**. Pick a public order. Read the assignment, order data and local calculations, then check the destination. Arcbolt submits the order to the same connection in two ways. The first receives the parameters alone, once. The second also receives the seven locally computed figures and delivery rules. It has at most two attempts. A single CLI launch may include several internal calls. Arcbolt attaches no user files.

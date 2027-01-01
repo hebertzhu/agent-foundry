@@ -518,7 +518,7 @@ export class Harness extends Store {
             signal.throwIfAborted()
             if (e.handoffConflict) throw e
             limitReached = e.limitReached === true
-            refuseRetry = [401, 403, 429].includes(e.status)
+            refuseRetry = [401, 403, 429].includes(e.status) || e.retryAfter > 0 || e.notSent === true
             interrupted = clean(e.message, 1200)
             this.event(run, 'warning', interrupted)
             const current = await this.capture(run)

@@ -376,7 +376,7 @@ export class Jobs extends Shelf {
           return
         }
         this.touch(job)
-        if (signal.aborted || !attempt || index + 1 >= context.attempts) throw cause
+        if (signal.aborted || !attempt || e?.notSent || index + 1 >= context.attempts) throw cause
         const next = requireRoute(this.work, job, job.fallback || node.profile)
         duration = retryDecision(attempt, p, next, index)
         if (duration == null) throw cause

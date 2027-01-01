@@ -8,6 +8,11 @@ export function apiState(info, t) {
       'API paused. Check request-pauses.json and restart.',
       'API 已暂停。请检查 request-pauses.json，再重启。',
     )
+  if (q.paused)
+    return (
+      t('Built-in API paused', '内置 API 已暂停') +
+      (q.active ? t(' · ' + q.active + ' finishing', ' · 仍有 ' + q.active + ' 条等待回复') : '')
+    )
   return [
     q.active || q.pending
       ? t(q.active + ' sending · ' + q.pending + ' queued', q.active + ' 条发送中 · ' + q.pending + ' 条等候')
@@ -34,16 +39,18 @@ export function waiting(info, id, t) {
   return ''
 }
 export function blocked(p, t) {
-  if ([401, 403].includes(p.restriction?.status))
-    return t('Paused · check credentials and retest', '已暂停，请检查凭证并重新测试')
   const end = p.restriction?.until
   if (end > Date.now()) {
     const date = new Date(end)
     return (
-      t('Rate limited until ', '限流至 ') +
+      (p.restriction.status === 429
+        ? t('Rate limited until ', '限流至 ')
+        : t('Service paused until ', '服务暂停至 ')) +
       (Number.isFinite(date.getTime()) ? date.toLocaleString() : t('provider reset', '服务恢复'))
     )
   }
+  if ([401, 403].includes(p.restriction?.status))
+    return t('Paused · check credentials and retest', '已暂停，请检查凭证并重新测试')
   return ''
 }
 export function limitsFields(info, t) {
@@ -51,6 +58,8 @@ export function limitsFields(info, t) {
   const list = (name, value) =>
     `<select name="${name}">${[1, 2, 3, 4].map((n) => '<option value="' + n + '" ' + (Number(value) === n ? 'selected' : '') + '>' + n + '</option>').join('')}</select>`
   return `<div class="api-fields">
+    <label class="pause-api">${t('Pause built-in API requests', '暂停内置 API')}<input type="checkbox" name="paused" ${q.paused ? 'checked' : ''}></label>
+    <p class="note">${t('On save, cancel queued API requests and block new ones. Replies in progress can finish. Cancelled requests won’t restart when you resume.', '保存后停止排队的 API 请求，阻止新请求。已发出的可以接收完，解除暂停后不会补发已取消的请求。')}</p>
     <label>${t('Parallel tasks per workspace', '每个工作区的任务并发')}${list('value', info.parallel)}</label>
     <label>${t('Shared API slots', '共用 API 并发')}${list('limit', q.limit)}</label>
     <label>${t('Pause after a response (seconds)', '收到回复后间隔（秒）')}<input type="number" min="0" max="600" name="interval" value="${q.interval}" required></label>
@@ -66,5 +75,14 @@ export function slowRequests(button) {
 }
 export function requestValues(form) {
   const v = Object.fromEntries(new FormData(form))
-  return { value: Number(v.value), requests: { limit: Number(v.limit), interval: Number(v.interval) } }
+  // Post only the changed settings. An older tab must not silently undo
+  // another tab's pause, longer spacing or lower parallelism.
+  const fields = form.elements
+  const changed = (name) => !fields.namedItem(name).selectedOptions[0]?.defaultSelected
+  const requests = {}
+  if (changed('limit')) requests.limit = Number(v.limit)
+  if (fields.namedItem('interval').defaultValue !== v.interval) requests.interval = Number(v.interval)
+  const pause = fields.namedItem('paused')
+  if (pause && pause.checked !== pause.defaultChecked) requests.paused = pause.checked
+  return { ...(changed('value') ? { value: Number(v.value) } : {}), requests }
 }

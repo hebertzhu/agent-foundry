@@ -46,13 +46,13 @@ export function classify(e, phase = 'request') {
 }
 
 export function retryDecision(attempt, p, next, index) {
-  if (['auth', 'limit'].includes(attempt.issue)) return null
+  if (['auth', 'limit'].includes(attempt.issue) || attempt.retryAfter > 0) return null
   const other = service(p) !== service(next)
   // A prior explicit fallback may take over. A duplicate alias is still the same destination.
   if (other) return 0
   if (!['timeout', 'service', 'capacity', 'network', 'output'].includes(attempt.issue)) return null
   if (attempt.issue === 'output') return 0
-  const ms = Math.max(attempt.retryAfter || 0, 1000 * 2 ** index)
+  const ms = 1000 * 2 ** index
   return ms <= 30000 ? ms : null
 }
 

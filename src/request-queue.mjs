@@ -7,8 +7,16 @@ export function requestOptions(raw = {}) {
   const limit = integer(raw.limit, 1, 4, 1)
   const interval = integer(raw.interval, 0, 600, 0)
   ensure(!interval || limit === 1, 'Use one API slot for spaced requests. / 设置请求间隔时请选择单路。')
-  return { limit, interval }
+  ensure(raw.paused === undefined || typeof raw.paused === 'boolean', 'Invalid API pause setting')
+  return { limit, interval, paused: raw.paused === true }
 }
+const paused = () =>
+  Object.assign(
+    Error(
+      'Built-in API paused. Check Request limits. No request sent. / 内置 API 已暂停。请检查请求上限，本次未发送。',
+    ),
+    { notSent: true },
+  )
 const tag = (value) => createHash('sha256').update(value).digest('hex')
 const origin = (p) => tag(new URL(p.url).origin)
 const connection = (p) => (p.id ? tag(JSON.stringify([p.url, p.id, p.binding || ''])) : null)
@@ -23,8 +31,10 @@ const instant = (time) => Number.isSafeInteger(time) && time >= 0
 const held = (status, ms = 0) =>
   Object.assign(
     Error(
-      status === 429
-        ? 'HTTP 429 · Waiting for the service limit to reset. No request sent. / 限流等待中，本次未发送。'
+      ms > 0
+        ? 'HTTP ' +
+            status +
+            ' · Waiting for the service to resume. No request sent. / 服务要求等待，本次未发送。'
         : 'HTTP ' +
             status +
             ' · Check this connection before continuing. No request sent. / 请先检查并测试连接，本次未发送。',
@@ -41,6 +51,7 @@ export class RequestQueue {
   suspended = new Map()
   auth = new Map()
   lifetime = new AbortController()
+  admission = new AbortController()
   storageError = false
   constructor(options, notify = () => {}, journal) {
     this.options = requestOptions(options)
@@ -55,13 +66,20 @@ export class RequestQueue {
           instant(data.end) &&
           Array.isArray(data.rates) &&
           data.rates.every((row) => valid(row, instant)) &&
+          (data.causes === undefined ||
+            (Array.isArray(data.causes) &&
+              data.causes.every((row) => valid(row, (n) => Number.isInteger(n) && n >= 400 && n <= 599)))) &&
           Array.isArray(data.auth) &&
           data.auth.every((row) => valid(row, (n) => n === 401 || n === 403)),
         damaged,
       )
       const now = Date.now()
       this.lastEnd = Math.min(now, data.end)
-      this.suspended = new Map(data.rates.filter(([, until]) => until > now))
+      // Earlier journals only had 429 holds. Keep every expiry in the same
+      // list so readers without cause information still observe the pause.
+      const causes = new Map(data.causes)
+      for (const [key, until] of data.rates)
+        if (until > now) this.suspended.set(key, { until, status: causes.get(key) ?? 429 })
       this.auth = new Map(data.auth.map(([key, status]) => [key, { status }]))
     } catch {
       this.storageError = true
@@ -70,12 +88,16 @@ export class RequestQueue {
   save() {
     if (!this.journal || this.storageError) return
     const now = Date.now()
-    for (const [key, until] of this.suspended) if (until <= now) this.suspended.delete(key)
+    for (const [key, hold] of this.suspended) if (hold.until <= now) this.suspended.delete(key)
+    const causes = [...this.suspended].flatMap(([key, hold]) =>
+      hold.status === 429 ? [] : [[key, hold.status]],
+    )
     try {
       this.journal.write({
         version: 1,
         end: this.lastEnd,
-        rates: [...this.suspended],
+        rates: [...this.suspended].map(([key, hold]) => [key, hold.until]),
+        ...(causes.length ? { causes } : {}),
         auth: [...this.auth].map(([key, value]) => [key, value.status]),
       })
     } catch {
@@ -97,25 +119,31 @@ export class RequestQueue {
     this.journal = null
   }
   change(options) {
-    this.options = requestOptions(options)
+    this.options = requestOptions({ paused: this.options.paused, ...options })
+    if (this.options.paused) {
+      this.admission.abort(paused())
+      this.admission = new AbortController()
+    }
     this.pool.resize(this.options.limit)
     this.notify()
   }
   check(p, permit) {
     this.lifetime.signal.throwIfAborted()
     if (this.storageError) throw Object.assign(Error(damaged), { notSent: true })
-    const ms = this.until(p) - Date.now()
-    if (ms > 0) throw held(429, ms)
+    if (this.options.paused) throw paused()
+    const hold = this.suspended.get(origin(p))
+    const ms = hold && hold.until - Date.now()
+    if (ms > 0) throw held(hold.status, ms)
     const refusal = this.auth.get(connection(p))
     if (refusal && refusal !== permit) throw held(refusal.status)
   }
   until(p) {
-    return this.suspended.get(origin(p)) || 0
+    return this.suspended.get(origin(p))?.until || 0
   }
   restriction(p) {
     if (p.kind !== 'gateway') return
-    const until = this.until(p)
-    if (until > Date.now()) return { status: 429, until }
+    const hold = this.suspended.get(origin(p))
+    if (hold?.until > Date.now()) return { ...hold }
     const refusal = this.auth.get(connection(p))
     if (refusal) return { status: refusal.status }
   }
@@ -137,21 +165,29 @@ export class RequestQueue {
     // Only an explicit test started after a refusal can release that exact pause.
     const permit = probe && this.auth.get(key)
     this.check(p, permit)
+    // A manual pause cancels unsent work but never truncates a stream that
+    // the provider has already started. Shutdown still cancels both.
+    const admission = AbortSignal.any([signal, this.admission.signal])
     const row = { scope }
     this.waiting.add(row)
     this.notify()
     let free
     try {
-      free = await this.pool.acquire(0, signal)
-      signal?.throwIfAborted()
-      this.check(p, permit)
-      while (this.options.interval) {
+      for (;;) {
+        free ??= await this.pool.acquire(0, admission)
+        admission.throwIfAborted()
+        this.check(p, permit)
+        // Resize may have happened between granting and observing a permit.
+        // Yield the extra slots before accepting any new work.
+        if (this.current.size >= this.options.limit) {
+          free()
+          free = undefined
+          continue
+        }
         const remain = this.lastEnd + this.options.interval * 1000 - Date.now()
-        if (remain <= 0) break
-        await delayUnlessAborted(Math.min(500, remain), signal)
-        signal.throwIfAborted()
+        if (!this.options.interval || remain <= 0) break
+        await delayUnlessAborted(Math.min(500, remain), admission)
       }
-      this.check(p, permit)
       this.waiting.delete(row)
       this.current.add(row)
       this.notify()
@@ -164,19 +200,21 @@ export class RequestQueue {
     let sent = false
     const observe = (error) => {
       if (error?.notSent) return
-      if (error?.status === 429) {
+      const status = error?.status
+      if (status === 429 || (status >= 400 && status <= 599 && error.retryAfter > 0)) {
         const until = Math.min(
           Number.MAX_SAFE_INTEGER,
           Date.now() + Math.max(1000, error.retryAfter || 60000),
         )
-        this.suspended.set(origin(p), Math.max(until, this.until(p)))
-      } else if (key && [401, 403].includes(error?.status)) this.auth.set(key, { status: error.status })
+        if (until > this.until(p)) this.suspended.set(origin(p), { until, status })
+      }
+      if (key && [401, 403].includes(status)) this.auth.set(key, { status })
       else if (permit && !error && this.auth.get(key) === permit) this.auth.delete(key)
     }
     return {
       signal,
       sent: () => {
-        signal.throwIfAborted()
+        admission.throwIfAborted()
         this.check(p, permit)
         sent = true
       },
