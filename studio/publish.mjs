@@ -1,4 +1,5 @@
 import { palette } from './categories.mjs'
+import { fixedPattern, fixedValue, sheetFormat } from './precision.mjs'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import writeXlsxFile from 'write-excel-file/universal-single-thread'
 import {
@@ -38,11 +39,13 @@ const short = (s, n) => {
   }
   return out + '…'
 }
-const number = (x, pct) =>
-  new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: pct ? 2 : 5,
-    ...(pct ? { style: 'percent' } : {}),
-  }).format(x)
+const number = (x, pct, decimals) =>
+  decimals != null
+    ? fixedValue(x, pct, decimals)
+    : new Intl.NumberFormat('en-US', {
+        maximumFractionDigits: pct ? 2 : 5,
+        ...(pct ? { style: 'percent' } : {}),
+      }).format(x)
 const text = (v) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
 const local = (doc, en, cn) => (doc.language === 'zh' ? cn : en)
 const fonts = (cn) => (cn ? 'Microsoft YaHei' : 'Aptos')
@@ -100,6 +103,7 @@ async function workbook(doc) {
               ),
             )
           const formula = sheet.formula?.[String.fromCharCode(65 + j) + (i + 2)]
+          const { percent, places } = sheetFormat(sheet, i, j)
           return {
             value,
             ...(formula ? { formula } : {}),
@@ -115,13 +119,15 @@ async function workbook(doc) {
               ? {
                   align: 'right',
                   format:
-                    sheet.percent === j || sheet.percents?.includes(j) || sheet.percentRows?.includes(i)
-                      ? '0.00%'
-                      : sheet.moneyRows?.includes(i)
-                        ? '#,##0.00##'
-                        : Number.isInteger(v)
-                          ? '#,##0'
-                          : '#,##0.00####',
+                    places != null
+                      ? fixedPattern(percent, places)
+                      : percent
+                        ? '0.00%'
+                        : sheet.moneyRows?.includes(i)
+                          ? '#,##0.00##'
+                          : Number.isInteger(v)
+                            ? '#,##0'
+                            : '#,##0.00####',
                 }
               : { wrap: true }),
           }
@@ -281,7 +287,7 @@ function word(doc) {
           s.kind === 'groups'
             ? s.rows.map(([k, v, ...rest]) => [
                 k,
-                s.perc && typeof v === 'number' ? number(v, true) : v,
+                (s.perc || s.decimals != null) && typeof v === 'number' ? number(v, s.perc, s.decimals) : v,
                 ...rest,
               ])
             : s.rows,
@@ -384,7 +390,8 @@ function flowPages(chunks, mail) {
   }
   return pages
 }
-function chartFormat(rows, percent) {
+function chartFormat(rows, percent, decimals) {
+  if (decimals != null) return fixedPattern(percent, decimals)
   const values = rows.map((r) => r[1]).filter(Number.isFinite)
   if (percent) return values.some((v) => v !== 0 && Math.abs(v) < 0.00005) ? '0.00E+00' : '0.00%'
   if (values.every(Number.isInteger)) return '#,##0'
@@ -497,14 +504,14 @@ function present(doc) {
       box(slide, s.total, 0.7, 1.79, 6.8, 0.46, 16, blue, true)
       box(slide, s.description, 7.6, 1.8, 5, 0.43, 12, muted, false, 'right')
       const rows = pie || linear ? s.rows : s.rows.slice(0, 8)
-      const format = chartFormat(rows, s.perc)
+      const format = chartFormat(rows, s.perc, s.decimals)
       if (rows.some((r) => typeof r[1] !== 'number') || (s.heads.length > 3 && !linear)) {
         // A chart would turn an unavailable value into a bar of height zero.
         const table = [
           s.heads,
           ...rows.map(([group, value, ...rest]) => [
             group,
-            typeof value === 'number' ? number(value, s.perc) : value,
+            typeof value === 'number' ? number(value, s.perc, s.decimals) : value,
             ...rest,
           ]),
         ]
@@ -543,7 +550,7 @@ function present(doc) {
           data,
           ...rows.map(([label, value]) => [
             label,
-            number(value, s.perc),
+            number(value, s.perc, s.decimals),
             new Intl.NumberFormat('en-US', {
               style: 'percent',
               minimumFractionDigits: 2,

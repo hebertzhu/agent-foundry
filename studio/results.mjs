@@ -1,3 +1,5 @@
+import { scopeNote } from './table-plan.mjs'
+import { countMeasure } from '../src/measurements.mjs'
 import { mailButton, mailView, decisionStrip } from './follow-up.mjs'
 import { decisionNotes } from './meeting.mjs'
 import { revisitHint, canRevisit } from './revisit.mjs'
@@ -56,6 +58,13 @@ const toPairs = (items, prefix = {}) => ({ ...prefix, ...Object.fromEntries(item
 const tableOf = (s, v) => workingTable(s.report, v.source)
 const viewOf = (s, id) => s.report.views.find((x) => x.id === id)
 const shortBtn = (act, ico, title, data) => btn(act, ico, title, { data, c: 'textual compact', size: 15 })
+function objective(goal) {
+  if (!goal) return ''
+  const text = '<p class="objective">' + esc(goal) + '</p>'
+  if (goal.length <= 86 && !goal.includes('\n')) return text
+  const first = cut(goal.split('\n')[0].trim(), zh ? 46 : 96)
+  return `<details class="request-detail"><summary><span>${esc(first)}</span><b>${t('Full request', '完整要求')}</b></summary>${text}</details>`
+}
 const titleInput = (d) =>
   `<input class="report-name" type="text" value="${esc(d.title)}" name="report-title" maxlength="180" aria-label="${t('Report title', '成果标题')}" placeholder="${t('Untitled', '未命名成果')}">`
 function reference(d, ref) {
@@ -83,7 +92,7 @@ function chart(s, view) {
   const rows = groups
     .map((g, index) => {
       if (pie)
-        return `<button type="button" data-do="evidence" data-id="${view.id}" data-index="${index}" class="pie-row"><svg width="11" height="11" aria-hidden="true"><circle cx="5.5" cy="5.5" r="5.5" fill="#${dataColors[index]}"/></svg><span>${esc(g.label)}</span><b>${esc(renderValue(g.value, a.perc))}</b><span>${fmt((g.value / a.total) * 100, 2)}%</span></button>`
+        return `<button type="button" data-do="evidence" data-id="${view.id}" data-index="${index}" class="pie-row"><svg width="11" height="11" aria-hidden="true"><circle cx="5.5" cy="5.5" r="5.5" fill="#${dataColors[index]}"/></svg><span>${esc(g.label)}</span><b>${esc(showMeasure(g, a.perc))}</b><span>${fmt((g.value / a.total) * 100, 2)}%</span></button>`
       if (g.value === null)
         return (
           '<button type="button" data-do="evidence" data-id="' +
@@ -128,7 +137,7 @@ function chart(s, view) {
         : ''
     }
     ${a.definition ? '<p class="metric-explainer">' + esc(a.definition) + '</p>' : a.perc ? '<p class="muted">' + t('Percentages are treated as fractions. Verify the column is consistent.', '百分比按比例处理，请确认整列单位一致。') + '</p>' : ''}
-    ${line ? trend(a.groups, view.id, (v) => renderValue(v, a.perc), a.axis) : ''}
+    ${line ? trend(a.groups, view.id, (v) => renderValue(v, a.perc, a.decimals), a.axis) : ''}
     ${a.issues.missingKey ? '<p class="warning">' + fmt(a.issues.missingKey) + ' ' + t('included rows have a blank group.', '行缺少分组信息，已计入空白组。') + '</p>' : ''}
     ${line ? '' : pie ? '<div class="pie-grid">' + composition(a.groups, a.total) + '<div>' + rows + '</div></div>' : groups.length ? '<div class="bars">' + rows + '</div>' : '<p class="warning">' + t('Check the measure, filter and date format.', '请检查数值列、筛选条件和日期格式。') + '</p>'}
     <div class="row between wrap chart-foot">${shortBtn('evidence', 'Table2', s.report.edits?.some((e) => e.source === view.source) ? t('Inspect adjusted rows', '查看计算明细') : t('Inspect rows', '查看原始行'), { id: view.id })}
@@ -206,6 +215,7 @@ export function result(s) {
   const warnings = [
     ...new Set([
       ...(d.caveats || []),
+      ...[scopeNote(d)].filter(Boolean),
       ...d.sources.map(rangeInfo).filter(Boolean),
       ...d.sources.flatMap((x) => x.warnings),
     ]),
@@ -222,7 +232,7 @@ export function result(s) {
         ${local ? btn('ask', 'Sparkles', t('Ask AI', '请 AI 协助'), { c: 'soft only-small' }) : ''}
         <span id="pending-flows" class="row wrap">${pendingTasks(s)}</span>
       </div>
-      <div class="goal-line">${d.goal ? '<p class="objective">' + esc(d.goal) + '</p>' : ''}${canRevisit(d) && !note ? shortBtn('revisit', 'SquarePen', t('Change request', '换个要求')) : ''}</div>
+      <div class="goal-line">${objective(d.goal)}${canRevisit(d) && !note ? shortBtn('revisit', 'SquarePen', t('Change request', '换个要求')) : ''}</div>
       ${note}
       ${warnings.length ? '<div class="hint">' + icon('Info', 15) + '<div>' + warnings.map(esc).join('<br>') + '</div></div>' : ''}
       ${s.templateHint ? '<div class="hint">' + esc(s.templateHint) + '</div>' : ''}
@@ -266,7 +276,8 @@ export function viewEditor(s, v) {
     <div id="ratio-input" ${v.op === 'ratio' ? '' : 'hidden'}>${label(t('Divide by the sum of', '分母列（分别求和后相除）'), select('denominator', { '': t('Select…', '请选择…'), ...cols }, v.denominator ?? '', v.op === 'ratio' ? 'required' : 'disabled'))}</div>
     <small id="metric-definition">${esc(definition(v.op))}</small>
     <div class="pair">${label(t('Chart', '图表'), select('chart', { bar: t('Bars', '条形图'), pie: t('Share · pie & table', '占比 · 饼图和表格'), trend: t('Trend · line', '趋势 · 折线图') }, v.chart || 'bar'))}
-      ${label(t('Heading (optional)', '标题（可选）'), field('view-title', v.title || '', 'maxlength="120"'))}</div>
+      ${label(t('Decimal places', '显示小数位数'), select('decimals', Object.fromEntries([['', t('Auto', '自动')], ...Array.from({ length: 7 }, (_, i) => ['d' + i, i])]), v.decimals == null ? '' : 'd' + v.decimals, countMeasure(v.op) ? 'disabled' : ''))}</div>
+    ${label(t('Heading (optional)', '标题（可选）'), field('view-title', v.title || '', 'maxlength="120"'))}
     <div id="group-controls">${groupControls(tbl, v)}</div>
     <div class="row between"><strong>${t('Match all conditions', '满足以下全部条件')}</strong>${v.filters.length < 6 ? shortBtn('add-filter', 'Plus', t('Filter', '筛选条件')) : ''}</div>
     ${v.filters.map(filter).join('')}
@@ -283,6 +294,7 @@ export function readEditor(s, form) {
   return {
     ...v,
     chart: vals.chart,
+    decimals: !countMeasure(vals.op) && vals.decimals ? Number(vals.decimals.slice(1)) : undefined,
     title: vals['view-title'],
     mapping: readGroups(form),
     key: Number(vals.key),
@@ -338,6 +350,7 @@ export function fixEditor(s, node) {
   if (node.name === 'chart' && node.value === 'trend') node.form.elements.sort.value = 'name'
   if (node.name === 'op') {
     node.form.elements.metric.disabled = v.op === 'count'
+    node.form.elements.decimals.disabled = countMeasure(v.op)
     $('ratio-input').hidden = v.op !== 'ratio'
     node.form.elements.denominator.disabled = v.op !== 'ratio'
     node.form.elements.denominator.required = v.op === 'ratio'

@@ -354,7 +354,9 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
     (kind !== 'brief' && importedTitle(table, sources)) ||
     (!label || label.length > 36 || /^\[.|^待办|^action:/i.test(label) ? titleFor(kind) : label)
   const { views, gaps } =
-    kind === 'table' && !review?.template ? analysisPlan(table, goal) : { views: [], gaps: [] }
+    kind === 'table' && !review?.template
+      ? analysisPlan(table, goal, tables(sources).length === 1)
+      : { views: [], gaps: [] }
   if (gaps.length) {
     requireThat(review, t('Check this calculation first · ', '请先确认统计口径 · ') + gaps[0].text)
     review.gaps = gaps

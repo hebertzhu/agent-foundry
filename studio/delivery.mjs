@@ -1,3 +1,5 @@
+import { attachedRows } from './row-attachment.mjs'
+import { scopeNote } from './table-plan.mjs'
 import { zipSync } from 'fflate'
 import { newSheets } from './review-export.mjs'
 import { editLog } from './adjustments.mjs'
@@ -20,10 +22,27 @@ import { statusNames, renderValue, showMeasure, showFraction } from './analysis.
 import { calculate, citeParts, serialize, readSnapshot } from './report.mjs'
 import { loadFeature } from './inputs.mjs'
 
-export function makeDelivery(report, sourceRows = false, finished = true, title = '', selected = []) {
+export function citedNames(report) {
+  const ids = new Set([
+    ...report.actions.map((a) => a.ref?.source),
+    ...(report.kind === 'actions' ? decisionNotes(report).map((n) => n.ref?.source) : []),
+    ...(report.board?.items.flatMap((q) => q.kept.map((item) => item.ref.source)) || []),
+  ])
+  return report.sources.filter((s) => ids.has(s.id)).map(displayName)
+}
+
+export function makeDelivery(
+  report,
+  sourceRows = false,
+  finished = true,
+  title = '',
+  selected = [],
+  nameCitations = false,
+) {
   // Never derive the public title or file name from a private request or source.
   // Treat a stale UI choice as untrusted even if its checkbox is disabled.
   sourceRows = !finished && !!sourceRows
+  const named = !finished || nameCitations === true
   const tables = calculate(report)
   const sections = [],
     sheets = []
@@ -38,12 +57,21 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
     sourceRows,
   }
   const percentRows = []
+  const decimalRows = {}
   const summary = [
     [t('Title', '标题'), copy.title],
     [t('Type', '类型'), copy.kind],
   ]
   if (copy.goal) summary.push([t('Request', '需求'), report.goal])
-  newSheets(report, copy, summary, sourceRows, finished, selected)
+  const attachment = finished && !Array.isArray(selected) && attachedRows(report, tables, selected)
+  if (attachment) {
+    sheets.push(attachment)
+    summary.push([
+      attachment.name,
+      fmt(attachment.rows.length) + t(' rows · ', ' 行 · ') + attachment.header.join(t(', ', '、')),
+    ])
+  }
+  newSheets(report, copy, summary, sourceRows, finished, Array.isArray(selected) ? selected : [])
   const prose = (heading, items) => {
     if (items.length) sections.push({ kind: 'text', heading, items })
   }
@@ -58,6 +86,7 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
             ),
         ]
       : skipped),
+    ...[scopeNote(report)].filter(Boolean),
     ...report.sources.map(rangeInfo).filter(Boolean),
   ]
   if (caveats.length) {
@@ -78,6 +107,7 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
       header: [first.axis, ...stats.map((a) => a.title || a.label)],
       rows: first.groups.map((g) => [g.label, ...groups(g.key).map((r) => r?.problem ?? r?.value ?? '')]),
       percents: stats.flatMap((a, j) => (a.perc ? [j + 1] : [])),
+      decimalColumns: [null, ...stats.map((a) => a.decimals)],
       widths: [34, ...stats.map(() => 28)],
     })
   }
@@ -140,9 +170,11 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
       heads,
       rows,
       perc: a.perc,
+      decimals: a.decimals,
       totalValue: a.total,
     })
     if (a.perc) percentRows.push(summary.length + 1)
+    if (a.decimals != null) decimalRows[summary.length + 1] = a.decimals
     summary.push(
       [heading, a.headline],
       [t('Overall', '总体'), a.overall.problem ?? a.total],
@@ -155,6 +187,7 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
       header: heads,
       rows,
       percent: a.perc ? 1 : -1,
+      decimalColumns: [null, a.decimals],
       widths: [42, 28, 18, 20, 20],
     })
     if (sourceRows && !finished) {
@@ -189,10 +222,13 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
       heading,
       decisions.map((n) => ({
         text: n.text,
-        ...(finished ? {} : { source: refLabel(report.sources, n.ref) }),
+        ...(named ? { source: refLabel(report.sources, n.ref) } : {}),
       })),
     )
-    for (const n of decisions) summary.push([heading, n.text])
+    for (const n of decisions) {
+      summary.push([heading, n.text])
+      if (named && n.ref) summary.push([t('Source', '来源'), refLabel(report.sources, n.ref)])
+    }
   }
   if (report.actions.length) {
     const heads = [
@@ -216,7 +252,7 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
       report.actions.filter((x) => x.done).length +
       ' / ' +
       report.actions.length
-    if (finished) {
+    if (!named) {
       heads.pop()
       for (const row of rows) row.pop()
     }
@@ -257,7 +293,7 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
           t('Source changed. Check the original.', '原文已变更，请重新核对。'),
         )
         const loc = locationLabel(docs[i], item.ref.line)
-        const source = finished ? t('Source ', '材料 ') + (i + 1) + ' · ' + loc : refLabel(docs, item.ref)
+        const source = named ? refLabel(docs, item.ref) : t('Source ', '材料 ') + (i + 1) + ' · ' + loc
         items.push({ text: item.text, source })
         rows.push([q.title, t('Quotation', '原文'), item.text, source])
       }
@@ -325,6 +361,7 @@ export function makeDelivery(report, sourceRows = false, finished = true, title 
     header: [t('Field', '项目'), t('Details', '内容')],
     rows: summary,
     percentRows,
+    decimalRows,
     widths: [34, 90],
   })
   if (!finished)
@@ -402,7 +439,15 @@ export function markdown(doc) {
       const row = (values) => '| ' + values.map((x) => md(x).replace(/\r?\n/g, ' ')).join(' | ') + ' |'
       out.push(row(s.heads), row(s.heads.map(() => '---')))
       for (const [key, value, ...rest] of s.rows)
-        out.push(row([key, s.perc && typeof value === 'number' ? renderValue(value, true) : value, ...rest]))
+        out.push(
+          row([
+            key,
+            (s.perc || s.decimals != null) && typeof value === 'number'
+              ? renderValue(value, s.perc, s.decimals)
+              : value,
+            ...rest,
+          ]),
+        )
     }
     out.push('')
   }

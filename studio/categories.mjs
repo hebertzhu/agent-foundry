@@ -1,4 +1,5 @@
 import { t, tidy, requireThat, cut, esc, fmt } from './common.mjs'
+import { countMeasure, validDecimals } from '../src/measurements.mjs'
 
 // Keep the mapping explicit. No fuzzy matches or jumps to unrelated categories.
 export function categorySettings(view) {
@@ -35,7 +36,10 @@ export function categorySettings(view) {
       }),
     }
   }
-  return { chart, mapping, title }
+  const { decimals } = view
+  if (decimals != null)
+    requireThat(validDecimals(decimals), t('Choose zero to six decimal places.', '小数位数请选 0 至 6。'))
+  return { chart, mapping, title, ...(decimals != null && !countMeasure(view.op) ? { decimals } : {}) }
 }
 export function settingsForCalculation(v) {
   const settings = categorySettings(v)

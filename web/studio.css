@@ -1014,6 +1014,23 @@ textarea {
 .goal-line .objective { min-width:0; overflow-wrap:anywhere; }
 .goal-line .btn { flex-shrink:0; font-size:13px; }
 .goal-line .btn:only-child { margin:10px 0 0 -6px }
+.goal-line:has(.request-detail) { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:12px }
+.goal-line .request-detail { min-width:0;align-self:center;grid-area:1 / 1; }
+.request-detail summary { font-size:14px;color:var(--muted);line-height:1.65;overflow-wrap:anywhere;cursor:pointer }
+.request-detail summary b { margin-left:8px;font-size:13px;font-weight:500;color:var(--blue);white-space:nowrap }
+.request-detail[open] summary span { display:none }
+.request-detail[open] summary b { margin-left:0 }
+.goal-line .request-detail .objective {margin-top:4px}
+.goal-line .request-detail~.btn { grid-area:1 / 2 }
+@media print {
+  .request-detail summary {display:none}
+  .request-detail::details-content {display:block;content-visibility:visible}
+}
+@media(max-width:600px) {
+  .goal-line:not(:empty),.goal-line:has(.request-detail) {display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+  .goal-line .request-detail {align-self:stretch}
+  .goal-line .btn {margin-left:-6px}
+}
 @media print { .goal-line .btn, .revisit-hint .btn {display:none} }
 .objective {
   font-size: 15px;
@@ -1183,6 +1200,7 @@ textarea {
 .action-item > div:nth-child(2),
 .note-inner {
   flex: 1;
+  min-width: 0;
 }
 .action-item > input {
   margin-top: 6px;
@@ -1565,6 +1583,9 @@ pre {
 :is(.export-preview,.export-fields)[open] > summary::after,.export-preview details[open]>summary::after {transform:rotate(225deg);margin-top:4px}
 .export-fields>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;max-height:215px;overflow:auto;padding:8px 3px;overflow-wrap:anywhere}
 .export-fields>div .tick{min-height:38px}
+.export-fields>.field {margin-top:10px;min-width:0}
+.export-fields>.field :is(select,small) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.export-fields summary {overflow-wrap:anywhere}
 .export-preview summary .ico {flex:none}
 .export-preview .field {margin-top:6px}
 .export-pager {display:flex;align-items:center;justify-content:flex-end;gap:5px}
@@ -3717,7 +3738,10 @@ details.obs summary,
   margin: 10px 0;
   border-left: 3px solid var(--bright);
 }
-.decision-line p { margin: 0; color: var(--text); font-weight: 500; }
+.decision-line > div:first-child { min-width: 0; }
+.decision-line p { margin: 0; color: var(--text); font-weight: 500; overflow-wrap:anywhere; }
+:is(.decision-line,.action-item) .toolbar {flex:none}
+:is(.decision-line,.action-item) :is(.source-ref,.meta) span {white-space:normal;overflow-wrap:anywhere;text-align:left}
 .meeting-notes { padding: 12px 0; }
 .letter { scroll-margin-top: 22px; }
 .letter h2 { display: inline-flex; gap: 8px; align-items: center; }
@@ -3728,6 +3752,8 @@ details.obs summary,
 .letter-body p { margin: 0; padding: 17px 20px; white-space: pre-wrap; line-height: 1.75; overflow-wrap: anywhere; }
 .letter > .btn { margin-top: 8px; }
 @media (max-width: 600px) {
+  .meeting-decisions .decision-line {gap:8px;padding-left:10px}
+  .decision-line .toolbar {flex-direction:column}
   .measure-grid :is(td,th) { padding: 6px 8px; }
   .metric-detail > summary small { display: block; margin: 4px 0 0 18px; }
   .answer-block .grid-scroll { max-width: 100%; }

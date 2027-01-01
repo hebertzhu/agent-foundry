@@ -1,5 +1,6 @@
 import { suggest, describe, matchFilter, exportedSeries, numeric } from './analysis.mjs'
 import { id, t, tidy, cut } from './common.mjs'
+import { displayRequest, withPrecision } from './precision.mjs'
 
 // Local, finite grammar. A mentioned condition has to be bound to one column
 // and to actual data. A rejected condition travels to the review screen.
@@ -29,12 +30,32 @@ function occurrences(s, cols) {
   for (const h of hits) if (!visible.length || h.at >= visible.at(-1).end) visible.push(h)
   return visible
 }
+// "Use this week's file only" declares which input was supplied. It does
+// not identify a value in a status column. Only accept a complete clause.
+const clauseBreak = /([，,。；;？！?!\n]|(?<!\d)\.(?:\s|$))/u
+const filePeriod =
+  /^(?:(?:请)?(?:只|仅)(?:用|使用|看|读取)(?:这|本|上|下)(?:周|月|季度)的(?:文件|工作簿|表格)|(?:please )?(?:use|read) (?:only (?:this|last|next) (?:week|month|quarter)['’]s (?:file|workbook|spreadsheet)|(?:this|last|next) (?:week|month|quarter)['’]s (?:file|workbook|spreadsheet) only))$/i
+const inputScope = (goal) =>
+  goal
+    .split(clauseBreak)
+    .filter((s) => !filePeriod.test(s.trim()))
+    .join('')
+export function scopeNote(report) {
+  if (report.kind !== 'table' || !report.goal || inputScope(report.goal) === report.goal) return ''
+  return t(
+    'The file defines the period. Check its dates. No relative date filter was applied.',
+    '统计期以文件为准。请核对文件日期，未按相对日期自动筛行。',
+  )
+}
+const requestedList =
+  /^(?:请|并|另|再|同时|还|并且)*(?:列出|给出|附上|附带|显示|导出|标注|注明|写明|提供)(?:所|被|已)?(?:排除|筛除|剔除|过滤掉)(?:掉)?的(?:订单号|订单编号|编号|发票号|行号|记录|明细|数据行)(?:清单|列表)?$/
 function conditionParts(goal) {
   const requests = []
   const words =
     /排除|去掉|剔除|不包?含|忽略|只(?:统计|保留|计算|看|含)|仅(?:统计|保留|计算|看|含)|\b(?:exclud(?:e|ing)|ignore|omit|without|(?:keep|include|count|show|use)\s+only)\b/gi
   const negative = /^(?:排除|去掉|剔除|不|忽略|exclud|ignore|omit|without)/i
   for (const clause of goal.split(/[，,。；;？！?!\n]|(?<!\d)\.(?:\s|$)/u)) {
+    if (requestedList.test(clause.trim()) || filePeriod.test(clause.trim())) continue
     const all = [...clause.matchAll(words)]
     for (let i = 0; i < all.length; i++) {
       const m = all[i]
@@ -268,7 +289,7 @@ function translateFields(s, headers) {
   }
   return s
 }
-export function analysisPlan(table, request = '') {
+export function analysisPlan(table, request = '', single = true) {
   const goal = translateFields(tidy(request).slice(0, 4000), table.headers)
   const initial = suggest(table, goal)
   const gaps = []
@@ -288,6 +309,12 @@ export function analysisPlan(table, request = '') {
     cols.find((c) => usable(c) && c.number && !idField.test(c.name))
   const filters = []
   const gap = (kind, text, extra = {}) => gaps.push({ kind, text: cut(text, 170), ...extra })
+  const { ambiguous, decimals } = displayRequest(request)
+  if (ambiguous)
+    gap(
+      'unsupported',
+      t('Set zero to six decimal places for each measure.', '请在各项分析中分别设置 0 至 6 位小数。'),
+    )
   for (const where of goal.matchAll(
     /(?:按照?|\b(?:by|per|for each)\b)\s*["“‘'「【]?([^,，。；;?!？！\n]+)/gi,
   )) {
@@ -314,9 +341,15 @@ export function analysisPlan(table, request = '') {
       break
     }
   }
+  // A dated table or a choice between files still needs confirmation.
+  const timeRequest =
+    single &&
+    !cols.some((c) => c.date || /日期|时间|月份|年月|星期|\b(?:date|time|month|week|year)\b/i.test(c.name))
+      ? inputScope(goal)
+      : goal
   if (
     /(?:过去|最近|近|前)\s*\d+\s*(?:天|周|个月)|(?:上|本|这|下)(?:周|星期|个?月|季度|一年|年度)(?!报)|(?:今天|昨日|昨天|今年|去年)|\b(?:last|this|past|next) (?:\d+ )?(?:week|month|quarter|year|day)s?\b|\b(?:yesterday|today)\b/i.test(
-      goal,
+      timeRequest,
     )
   )
     gap(
@@ -368,7 +401,7 @@ export function analysisPlan(table, request = '') {
       sort: grouped.period !== 'raw' ? 'name' : op === 'min' ? 'asc' : 'desc',
     })
   }
-  if (exportedSeries(table, goal)) return { views: [{ ...initial, filters }], gaps }
+  if (exportedSeries(table, goal)) return { views: [withPrecision({ ...initial, filters }, decimals)], gaps }
   const pair = fraction(goal, mentions.filter(usable))
   const needsRatio =
     pair ||
@@ -462,5 +495,5 @@ export function analysisPlan(table, request = '') {
   if (!views.length) views.push({ ...initial, ...grouped, filters })
   if (views.length > 12)
     gap('unsupported', t('At most twelve calculations per report', '一份报告最多保留十二项计算'))
-  return { views: views.slice(0, 12), gaps }
+  return { views: views.slice(0, 12).map((v) => withPrecision(v, decimals)), gaps }
 }

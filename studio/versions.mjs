@@ -41,6 +41,7 @@ export function checkPrevious(p, copy) {
       n: count(x.n),
       groups,
       perc: x.perc === true,
+      ...(x.decimals != null ? { decimals: count(x.decimals, 6) } : {}),
     }
   })
   return {
@@ -88,6 +89,7 @@ export function previousVersion(old, stats, next) {
         n: s.groups.length,
         groups,
         perc: s.perc,
+        ...(s.decimals != null ? { decimals: s.decimals } : {}),
       }
     }),
   }

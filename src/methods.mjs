@@ -1,4 +1,4 @@
-import { measures, predicates, extendedView } from './measurements.mjs'
+import { measures, predicates, extendedView, countMeasure, validDecimals } from './measurements.mjs'
 
 // Project-independent, portable settings. Project files, source excerpts, results,
 // account configuration and credentials are deliberately absent from this schema.
@@ -52,6 +52,7 @@ export function cleanMethod(raw) {
     const op = choice(v.op, measures)
     if (op === 'ratio') check(v.denominator != null && v.denominator !== v.metric)
     if (op !== 'count') check(v.metric != null)
+    if (v.decimals != null) check(validDecimals(v.decimals) && !countMeasure(op))
     const seen = new Set()
     const mapping = v.mapping
       ? {
@@ -75,6 +76,7 @@ export function cleanMethod(raw) {
       sort: choice(v.sort, ['asc', 'desc', 'name', 'order']),
       title: string(v.title ?? '', 120, false),
       chart: choice(v.chart ?? 'bar', ['bar', 'trend', 'pie']),
+      ...(v.decimals != null ? { decimals: v.decimals } : {}),
       mapping,
       filters: list(v.filters, 6).map((f) => ({
         col: string(f.col, 30000),

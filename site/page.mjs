@@ -122,6 +122,11 @@ export function render(cn, offline, hasLab = false) {
       t('Open a local HTML file. No agents or Git.', '解压后打开 Arcbolt.html，不调用模型和 Git。'),
       asset('demo.zip'),
     ],
+    [
+      t('Try with a colleague', '和同事一起试'),
+      t('Two rounds, five tasks and a blank scorecard.', '五种工作，两轮材料和一份空白评分表。'),
+      asset('tryout.zip'),
+    ],
   ]
   const brand = `<a href="#top" class="brand"><img src="${base}assets/mark.svg" alt="" width="32" height="30">Arcbolt</a>`
   return `<!doctype html>

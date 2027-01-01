@@ -1,6 +1,7 @@
 import { settingsForCalculation, chartIssue } from './categories.mjs'
 import { median, quantile, deviation } from 'd3-array'
 import Decimal from 'decimal.js-light'
+import { fixedValue } from './precision.mjs'
 import { id, t, zh, fmt, requireThat, integer, tidy, displayName } from './common.mjs'
 
 const Value = Decimal.clone({ precision: 32, rounding: Decimal.ROUND_HALF_UP })
@@ -376,7 +377,7 @@ export function definition(op) {
     }[op] || ''
   )
 }
-export const showMeasure = (g, perc) => g.problem || renderValue(g.value, perc)
+export const showMeasure = (g, perc) => g.problem || renderValue(g.value, perc, g.decimals)
 export const showFraction = (g) =>
   g.denominator == null ? '' : renderValue(g.numerator) + ' ÷ ' + renderValue(g.denominator)
 
@@ -390,7 +391,7 @@ export const statusNames = () => ({
 })
 export function analyze(table, view) {
   checkView(table, view)
-  const { chart, title, map: translateCategory, mapping } = settingsForCalculation(view)
+  const { chart, title, map: translateCategory, mapping, decimals } = settingsForCalculation(view)
   const map = new Map(),
     all = emptyGroup()
   const reasons = { used: 0, filtered: 0, missing: 0, invalid: 0, undated: 0, present: 0 }
@@ -453,6 +454,7 @@ export function analyze(table, view) {
     records.push({ row, reason, group })
   }
   const groups = [...map.values()].map((g) => ({
+    decimals,
     key: g.key,
     parts: g.parts,
     label: g.parts.map((p) => p || t('(Blank)', '（空白）')).join(' · ') || t('All rows', '全部记录'),
@@ -475,7 +477,7 @@ export function analyze(table, view) {
   const highest = ranked.reduce((a, b) => (!a || b.value > a.value ? b : a), null)
   const lowest = ranked.reduce((a, b) => (!a || b.value < a.value ? b : a), null)
   const labels = ranked.filter((x) => x.value === highest?.value)
-  const overall = finish(all, op, all)
+  const overall = { ...finish(all, op, all), decimals }
   const total = overall.value
   const imported = metric === 1 && exportedSeries(table)
   const label =
@@ -513,7 +515,7 @@ export function analyze(table, view) {
   ]
     .filter(Boolean)
     .join('  /  ')
-  const show = (value) => renderValue(value, perc)
+  const show = (value) => renderValue(value, perc, decimals)
   function describeCount() {
     const amount = show(highest.value)
     if (labels.length === groups.length && highest.value === 1)
@@ -569,7 +571,21 @@ export function analyze(table, view) {
     requestedChart: chart,
     unavailable,
     overall,
-    definition: definition(op),
+    decimals,
+    definition: [
+      definition(op),
+      decimals == null
+        ? ''
+        : t(
+            'Display to ' +
+              decimals +
+              (decimals === 1 ? ' decimal place' : ' decimal places') +
+              '. Calculations use unrounded values.',
+            '显示 ' + decimals + ' 位小数，按未舍入的值计算。',
+          ),
+    ]
+      .filter(Boolean)
+      .join(' '),
     title,
     mapping,
     total,
@@ -587,8 +603,9 @@ export function analyze(table, view) {
     perc,
   }
 }
-export function renderValue(v, percent = false) {
+export function renderValue(v, percent = false, decimals) {
   if (v === null || v === undefined) return '—'
+  if (decimals != null) return fixedValue(v, percent, decimals)
   if (percent) return (v && Math.abs(v) < 0.00005 ? (v * 100).toPrecision(4) : fmt(v * 100)) + '%'
   return v !== 0 && Math.abs(v) < 0.0001
     ? v.toPrecision(5)

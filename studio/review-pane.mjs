@@ -407,12 +407,13 @@ export function versionBanner(s) {
       const delta = viewDelta(a, b)
       const item = `<p>${esc(a.headline)} ${icon('ArrowRight', 13)} ${esc(b?.headline || t('Analysis removed', '分析已移除'))}</p>`
       if (!b) return item
-      const format = (g, percent) => (g ? renderValue(g.value, percent) + ' (' + fmt(g.n) + ')' : '—')
+      const format = (g, stat) =>
+        g ? renderValue(g.value, stat.perc, stat.decimals) + ' (' + fmt(g.n) + ')' : '—'
       const changes = delta.changes
         .slice(0, 80)
         .map(
           (row) =>
-            `<tr><td>${esc(row.label)}</td><td>${format(row.before, a.perc)}</td><td>${format(row.after, b.perc)}</td></tr>`,
+            `<tr><td>${esc(row.label)}</td><td>${format(row.before, a)}</td><td>${format(row.after, b)}</td></tr>`,
         )
         .join('')
       const status =
@@ -421,7 +422,7 @@ export function versionBanner(s) {
           : delta.incomplete
             ? t('Partial comparison', '仅比较部分分组')
             : t('Same figures', '数值一致')
-      return `<details ${!v.reviewed && (delta.total || delta.used || delta.changes.length) && v.stats.length === 1 ? 'open' : ''}><summary>${esc(a.label)} · ${status} · ${renderValue(a.total, a.perc)} → ${renderValue(b.total, b.perc)}</summary>
+      return `<details ${!v.reviewed && (delta.total || delta.used || delta.changes.length) && v.stats.length === 1 ? 'open' : ''}><summary>${esc(a.label)} · ${status} · ${renderValue(a.total, a.perc, a.decimals)} → ${renderValue(b.total, b.perc, b.decimals)}</summary>
       ${item}<small>${t('Included rows', '计入行数')} ${fmt(a.used)} → ${fmt(b.reasons.used)}</small>
       ${changes ? `<div class="few-lines"><table><thead><tr><th>${t('Group', '分组')}</th><th>${t('Before (rows)', '原值（行）')}</th><th>${t('After (rows)', '新值（行）')}</th></tr></thead><tbody>${changes}</tbody></table></div>` : ''}
       ${delta.incomplete || delta.changes.length > 80 ? '<small>' + t('First 80 differences shown. Old data covers ', '最多显示前 80 项差异，原版已保留 ') + fmt(a.groups.length) + ' / ' + fmt(a.n) + t(' groups. Check the original.', ' 个分组，请对照原版。') + '</small>' : ''}

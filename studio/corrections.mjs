@@ -118,7 +118,7 @@ export function refreshEstimate(s, form) {
           const after = b.records.find((r) => r.row.line === s.cell.line)
           const use = after?.reason === 'used' ? t('Included', '已计入') : t('Excluded', '未计入')
           return `<p>${esc(a.title || a.label)} · ${use}</p>
-       <strong>${a.total === b.total && a.perc === b.perc ? t('Current · ', '当前 · ') : esc(renderValue(a.total, a.perc)) + ' → '}${esc(renderValue(b.total, b.perc))}</strong>
+       <strong>${a.total === b.total && a.perc === b.perc ? t('Current · ', '当前 · ') : esc(renderValue(a.total, a.perc, a.decimals)) + ' → '}${esc(renderValue(b.total, b.perc, b.decimals))}</strong>
        <p>${esc(b.headline)}</p>`
         })
         .join('') || t('This sheet has no analysis yet.', '该工作表暂无分析。')

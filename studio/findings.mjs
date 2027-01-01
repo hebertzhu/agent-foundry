@@ -93,6 +93,27 @@ function questions(docs, goal) {
     return { terms: [text], auto: false }
   const quoted = [...text.matchAll(/[“「"]([^“”「」"]{2,160})[”」"]/g)].map((m) => m[1])
   if (quoted.length > 1) return { terms: quoted, auto: false }
+  // Keep formatting instructions ("include line numbers") out of an
+  // explicit interview topic, especially when reusing it with fewer sources.
+  if (docs.length > 1) {
+    const intro = text
+      .split(/[。！？!?，,\n]|\.\s/)[0]
+      .trim()
+      .replace(/\.$/, '')
+    const subject =
+      /^(?:请)?(?:对照|比较|汇总|整理|分析)[^。]{0,28}(?:访谈|采访|反馈|评论)(?:中|里)?(?:关于|有关)(.{2,48}?)的(?:想法|看法|观点|意见|需求|要求|反馈)$/.exec(
+        intro,
+      )?.[1] ||
+      /^(?:please )?(?:compare|summarize|review|contrast) (?:\w+ ){0,4}(?:interviews|reviews|comments|feedback) (?:about|regarding|on) (.{2,70})$/i.exec(
+        intro,
+      )?.[1]
+    if (
+      subject &&
+      !/[和与或、]|(?:^|\s)(?:and|or|including|using|with|in|for)\b/i.test(subject) &&
+      !/[？?]/.test(text)
+    )
+      return { terms: [intro], topic: subject.trim(), auto: false }
+  }
   const parts = text.split(/\n+|(?<=[?？])\s*(?=\S)/).filter((v) => /[?？]$/.test(v))
   if (parts.length > 1) return { terms: parts, auto: false }
   const dims = text.match(
@@ -122,12 +143,12 @@ export function suggestBoard(sources, goal) {
     )
   )
     return null
-  const { terms, auto } = questions(docs, goal)
+  const { terms, auto, topic } = questions(docs, goal)
   const list = [...new Set(terms.map(tidy).filter(Boolean))]
   return {
     auto,
     limited: list.length > 12 || list.some((s) => s.length > 900),
-    items: list.slice(0, 12).map((v) => newTopic(v)),
+    items: list.slice(0, 12).map((v) => newTopic(v, topic || v)),
   }
 }
 

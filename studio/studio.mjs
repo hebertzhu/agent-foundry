@@ -686,7 +686,9 @@ const actions = {
               '请选择替换材料。重新计算前可以确认列名。',
             )) +
         '</p>',
-      cancel() + btn('fresh-files', 'FileUp', t('Select files', '选择新版文件'), { c: 'primary' }),
+      cancel() +
+        btn('copy-report', 'Copy', t('Copy current work', '另存当前副本'), { c: 'soft' }) +
+        btn('fresh-files', 'FileUp', t('Select files', '选择新版文件'), { c: 'primary' }),
     ),
   'fresh-files': () => {
     close()
@@ -850,6 +852,9 @@ const actions = {
     )
   },
   'copy-report': async () => {
+    // An explicit duplicate preserves the original, including any pending edit.
+    // A conflict copy must keep the newer version in storage untouched.
+    if (!s.copyNeeded) await save()
     const d = readSnapshot(serialize(s.report))
     d.title = cut(d.title + t(' · copy', ' · 副本'), 180)
     clearTimeout(timer)

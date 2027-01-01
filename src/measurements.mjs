@@ -25,5 +25,9 @@ export const predicates = Object.freeze([
   'present',
   'empty',
 ])
+export const countMeasure = (op) => ['count', 'distinct', 'valid', 'missing'].includes(op)
+export const validDecimals = (n) => Number.isInteger(n) && n >= 0 && n <= 6
 export const extendedView = (v) =>
-  !classicMeasures.includes(v.op) || v.filters.some((f) => ['startsWith', 'notStartsWith'].includes(f.test))
+  v.decimals != null ||
+  !classicMeasures.includes(v.op) ||
+  v.filters.some((f) => ['startsWith', 'notStartsWith'].includes(f.test))

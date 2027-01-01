@@ -1,8 +1,10 @@
 import { t, titleFor, esc, fmt, cut, tidy, displayName, requireThat } from './common.mjs'
 import { btn, dialog, $, label, field, check, select, icon, close, toast } from './ui.mjs'
-import { handoff, makeDelivery, firstSheet, formats, markdown, deliver } from './delivery.mjs'
+import { handoff, makeDelivery, firstSheet, formats, markdown, deliver, citedNames } from './delivery.mjs'
+import { canAttach, columnChoices, rowChoices } from './row-attachment.mjs'
 import { difference } from './revisit.mjs'
 import { renderValue } from './analysis.mjs'
+import { sheetFormat } from './precision.mjs'
 
 const fileTypes = () => ({
   xlsx: ['FileSpreadsheet', 'Excel'],
@@ -29,11 +31,11 @@ function previewTable(doc, idx = 0, offset = 0) {
   const end = Math.min(sheet.rows.length, offset + limit)
   const go = (count, ico, text, disabled) =>
     btn('sheet-page', ico, text, { data: { offset: count }, hidden: true, disabled, c: 'quiet' })
-  const val = (v, i, j) =>
-    (sheet.percent === j || sheet.percents?.includes(j) || sheet.percentRows?.includes(i)) &&
-    typeof v === 'number'
-      ? renderValue(v, true)
-      : v
+  const val = (v, i, j) => {
+    if (typeof v !== 'number') return v
+    const { percent, places } = sheetFormat(sheet, i, j)
+    return percent || places != null ? renderValue(v, percent, places) : v
+  }
   return `<div class="export-pager"><span>${sheet.rows.length ? fmt(offset + 1) + '–' + fmt(end) + ' / ' + fmt(sheet.rows.length) : t('Empty', '空表')}</span>
     ${go(offset - limit, 'ChevronLeft', t('Previous rows', '上一组'), offset === 0)}${go(offset + limit, 'ChevronRight', t('Next rows', '下一组'), end === sheet.rows.length)}</div>
     <div tabindex="0" class="export-table" role="region" aria-label="${esc(sheet.name)}"><table>
@@ -67,9 +69,51 @@ function workPanel(d) {
     ${d.sources.map((s) => '<div class="export-source">' + icon('File', 16) + esc(displayName(s)) + '</div>').join('')}
     <p class="muted">${t('Contains the text and cells Arcbolt read, not the original file layout.', '交接内容为已读取的文字和单元格，原文件排版请另行保留。')}</p>`
 }
+function analysisFields(s, selection) {
+  const d = s.report
+  const pick = Array.isArray(selection) ? null : selection
+  const view = d.views.find((v) => v.id === pick?.view) ?? d.views[0]
+  const stats = s.stats.get(view.id)
+  const source = d.sources.find((x) => x.id === view.source)
+  const names = Object.fromEntries(
+    d.views.map((v, i) => {
+      const a = s.stats.get(v.id)
+      const name = i + 1 + ' · ' + (a.title || a.label) + ' · ' + a.axis
+      return [v.id, name]
+    }),
+  )
+  const reason = pick?.reason || ''
+  const choices = rowChoices(stats)
+  const columns = pick?.columns || []
+  const legend = columns.length
+    ? choices[reason] + t(' rows · ', ' 行 · ') + columns.length + t(' fields', ' 列')
+    : t('Summary only', '仅摘要')
+  return `<details class="export-fields" ${pick ? 'open' : ''}><summary>${t('Choose rows and fields', '选行选列交付')} · ${esc(legend)}</summary>
+   <p class="muted">${t('Selected fields go into an extra Excel sheet and the optional CSV. Values include corrections. Check the preview before sharing.', '勾选的列会单独放在 Excel 明细表中，也可另附 CSV。使用修正后的值，请预览后再分享。')}</p>
+   ${label(t('Use rows from', '按哪项分析选行'), select('attach-view', names, view.id), displayName(source))}
+   ${label(t('Rows to share', '附带哪些行'), select('attach-rows', choices, reason))}
+   ${
+     reason
+       ? `<div>${columnChoices(source)
+           .map(({ index, title }) =>
+             check('attach-column', title, columns.includes(index), 'value="' + index + '"'),
+           )
+           .join('')}</div>`
+       : ''
+   }
+  </details>`
+}
+
 const archiveButton = () =>
   btn('download', 'Download', t('Download ZIP', '打包下载 ZIP'), { data: { ext: 'zip' }, c: 'primary' })
-export function exportsPanel(s, mode = 'final', extra = false, publicTitle = '', selected = []) {
+export function exportsPanel(
+  s,
+  mode = 'final',
+  extra = false,
+  publicTitle = '',
+  selected = [],
+  named = false,
+) {
   const d = s.report,
     finished = mode === 'final',
     work = mode === 'work'
@@ -78,7 +122,7 @@ export function exportsPanel(s, mode = 'final', extra = false, publicTitle = '',
     warning = ''
   if (!work)
     try {
-      doc = makeDelivery(d, extra, finished, title, selected)
+      doc = makeDelivery(d, extra, finished, title, selected, named)
     } catch (e) {
       warning = e.message
     }
@@ -104,10 +148,28 @@ export function exportsPanel(s, mode = 'final', extra = false, publicTitle = '',
       <p class="muted">${t('Review names, selected quotes, task owners and values in your results before sharing.', '正文、分组、选用引文和负责人会保留，请核对其中的敏感信息。')}</p>`
       : `<div class="export-privacy">${t('Includes the request, file names, private notes, AI drafts and their supporting excerpts. Keep this copy internal.', '包含需求、原文件名、私人笔记、AI 草稿及其依据。仅供内部复核。')}</div>
       ${check('evidence', t('Add row details, corrections and cited passages to Excel', '在 Excel 附带明细行、修正记录和引用原文'), extra)}`
+    const names = finished ? citedNames(d) : []
+    if (names.length)
+      body +=
+        check(
+          'citation-names',
+          t(
+            'Show file names and locations beside quotes, decisions and tasks',
+            '在引文、决定和事项中标明文件名与位置',
+          ),
+          named,
+        ) +
+        '<p class="' +
+        (named ? 'export-privacy' : 'muted') +
+        '">' +
+        t('Check these names before sharing · ', '分享前请核对文件名 · ') +
+        esc(names.join(t(', ', '、'))) +
+        '</p>'
+    if (finished && canAttach(d)) body += analysisFields(s, selected)
     if (d.outputTable && finished) {
       const result = d.sources.find((x) => x.id === d.outputTable)
       body += `<details class="export-fields" ${selected.length ? 'open' : ''}><summary>${t('Choose columns to share', '选列交付')} · ${selected.length ? t('All rows, ', '全部行，已选 ') + fmt(selected.length) + t(' of ', ' / ') + fmt(result.headers.length) + t(' columns', ' 列') : t('Summary only', '仅摘要')}</summary>
-      <p class="muted">${t('Excel and CSV include all rows of checked columns. Leave sensitive fields unchecked.', 'Excel 和 CSV 将包含勾选列的全部行。请跳过不应分享的列。')}</p>
+      <p class="muted">${t('Excel and the optional CSV include all rows of checked columns. Leave sensitive fields unchecked.', 'Excel 和选配的 CSV 将包含勾选列的全部行。请跳过不应分享的列。')}</p>
       <div>${result.headers.map((name, i) => check('export-field', name, selected.includes(i), 'value="' + i + '"')).join('')}</div></details>`
     }
     if ((d.outputTable && !finished) || d.comparison)
@@ -180,6 +242,10 @@ export function exportsPanel(s, mode = 'final', extra = false, publicTitle = '',
     const i = +form.elements['export-sheet'].value
     $('export-table').innerHTML = previewTable(doc, i, offset)
   }
+  if (doc && finished && !Array.isArray(selected) && selected?.columns?.length) {
+    form.elements['export-sheet'].value = '1'
+    focusSheet(0)
+  }
   if (doc)
     $('export-markdown').parentElement.ontoggle = (e) => {
       if (e.currentTarget.open) $('export-markdown').textContent = markdown(doc)
@@ -190,15 +256,39 @@ export function exportsPanel(s, mode = 'final', extra = false, publicTitle = '',
   form.onchange = (e) => {
     if (e.target.name === 'evidence') choose(mode, e.target.checked)
     if (e.target.name === 'export-sheet') focusSheet(0)
-    if (e.target.name === 'export-field') {
-      const cols = [...form.querySelectorAll('[name=export-field]:checked')].map((c) => Number(c.value))
-      const csv = form.elements['bundle-csv'].checked
-      exportsPanel(s, mode, false, form.elements['public-title'].value, cols)
-      $('dialog').querySelector('[name=bundle-csv]').checked = csv
-      $('dialog').querySelector('.export-fields').open = true
-      $('dialog')
-        .querySelector('[name=export-field][value="' + e.target.value + '"]')
-        .focus()
+    if (e.target.name === 'citation-names') {
+      const saved = form.elements['bundle-csv']?.checked || false
+      exportsPanel(s, mode, false, form.elements['public-title'].value, selected, e.target.checked)
+      const panel = $('dialog')
+      const box = panel.querySelector('[name=bundle-csv]')
+      if (box) box.checked = saved
+      panel.querySelector('[name=citation-names]')?.focus()
+    }
+    if (['attach-view', 'attach-rows', 'attach-column', 'export-field'].includes(e.target.name)) {
+      const changed = e.target
+      const saved = form.elements['bundle-csv']?.checked || false
+      const pickColumns = (name) =>
+        [...form.querySelectorAll('[name=' + name + ']:checked')].map((c) => Number(c.value))
+      // Changing a metric or subset invalidates permission for every field.
+      const next =
+        changed.name === 'export-field'
+          ? pickColumns('export-field')
+          : {
+              view: form.elements['attach-view'].value,
+              reason: changed.name === 'attach-view' ? '' : form.elements['attach-rows'].value,
+              columns: changed.name === 'attach-column' ? pickColumns('attach-column') : [],
+            }
+      exportsPanel(s, mode, false, form.elements['public-title'].value, next, named)
+      const panel = $('dialog')
+      const box = panel.querySelector('[name=bundle-csv]')
+      if (box) box.checked = saved
+      panel.querySelector('.export-fields').open = true
+      const selector =
+        '[name="' +
+        changed.name +
+        '"]' +
+        (changed.type === 'checkbox' ? '[value="' + changed.value + '"]' : '')
+      panel.querySelector(selector)?.focus()
     }
   }
   form.onclick = async (e) => {

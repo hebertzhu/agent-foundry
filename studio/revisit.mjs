@@ -12,10 +12,14 @@ import { reviewCalculation } from './calculation-review.mjs'
 // saved deliverable. Surface a concrete difference and offer a separate copy.
 const plans = new WeakMap()
 function requested(d, source) {
-  const signature = JSON.stringify([zh, d.goal, d.edits])
+  const signature = JSON.stringify([zh, d.goal, d.edits, d.sources.length])
   const last = plans.get(source)
   if (last?.signature === signature) return last.plan
-  const plan = analysisPlan(workingTable(d, source.id), d.goal)
+  const plan = analysisPlan(
+    workingTable(d, source.id),
+    d.goal,
+    d.sources.filter((s) => s.kind === 'table').length === 1,
+  )
   plans.set(source, { signature, plan })
   return plan
 }
