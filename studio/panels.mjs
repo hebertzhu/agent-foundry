@@ -93,82 +93,6 @@ export function help(s) {
       btn('close', 'Check', t('Done', '完成'), { c: 'primary' }),
   )
 }
-export function exportsPanel(s) {
-  const options = [
-    ['docx', 'FileText', 'Word', t('Editable text, tables and references', '可编辑文稿、表格和引用')],
-    [
-      'xlsx',
-      'FileSpreadsheet',
-      'Excel',
-      t('All analyses, tasks and source register', '全部分析、清单和来源目录'),
-    ],
-    [
-      'pptx',
-      'Presentation',
-      'PowerPoint',
-      t('Editable bars, trends and pie charts with tables', '可编辑条形图、趋势图、饼图和表格'),
-    ],
-    ['md', 'Braces', 'Markdown', t('Text and tables with source locations', '含来源位置的文本和表格')],
-    ['csv', 'Table2', 'CSV', t('First analysis, action list or notes', '首张分析表、行动清单或笔记')],
-    [
-      'arcbolt',
-      'Boxes',
-      t('Handoff file', '交接文件'),
-      t('Includes extracted source material, drafts and comments', '包含提取的原材料、草稿与批注'),
-    ],
-  ]
-  dialog(
-    t('Export', '导出成果'),
-    (s.report.comparison
-      ? '<p class="muted">' +
-        t(
-          'Summary by default. For the change log and both lists in Excel, include the original rows. You can also use the CSV and budget buttons on the comparison.',
-          '默认导出变化摘要。需要 Excel 变化明细与两边清单时，请勾选附带原始行。也可使用对照页的 CSV 和预算按钮。',
-        ) +
-        '</p>'
-      : s.report.outputTable
-        ? '<p class="muted">' +
-          t(
-            'Excel and CSV include the combined table. Final copy excludes it.',
-            'Excel、CSV 含处理后的明细表。勾选交付版会省略这张表。',
-          ) +
-          '</p>'
-        : '') +
-      '<div class="exports">' +
-      options
-        .map(
-          ([ext, ico, name, hint]) =>
-            `<button type="button" data-do="download" data-ext="${ext}">${icon(ico, 21)}<span><b>${name}</b><small>${hint}</small></span>${icon('Download', 16)}</button>`,
-        )
-        .join('') +
-      '</div>' +
-      check(
-        'finished',
-        t('Final copy · selected results and follow-up', '交付版 · 正文、分析、清单和已选成品'),
-      ) +
-      '<small class="muted">' +
-      t(
-        'Final copies leave out the request, source list, private notes, AI drafts and comments. Decisions and any visible follow-up are included. Handoff files include the original materials.',
-        '交付版省略需求、来源目录、私人笔记、AI 草稿和批注。保留会议决定和已展示的跟进稿。交接文件包含原始材料。',
-      ) +
-      '</small>' +
-      check(
-        'evidence',
-        t(
-          'Include original rows, correction details and quoted passages in Excel',
-          'Excel 额外附带原始行、修正明细与引用段落',
-        ),
-      ) +
-      '<p class="muted">' +
-      t(
-        'Review the contents before sharing. Source names may be visible. An export never sends your files.',
-        '分享前请核对内容和原文件名。导出只保存文件，不会对外发送。',
-      ) +
-      '</p>',
-    btn('copy', 'Copy', t('Copy Markdown', '复制 Markdown')) +
-      btn('print', 'FileText', t('Print current view', '打印当前视图')),
-  )
-}
 export function sources(s) {
   const html = s.report.sources
     .map(
@@ -309,8 +233,8 @@ export function morePanel(s) {
       : []),
     ['sources', 'Paperclip', t('Source material', '原始材料')],
     ['comments', 'MessageCircle', t('Comments', '批注')],
-    ['copy', 'Clipboard', t('Copy Markdown', '复制 Markdown')],
-    ['print', 'FileText', t('Print or save PDF', '打印或存为 PDF')],
+    ['copy', 'Clipboard', t('Copy final Markdown', '复制交付版 Markdown')],
+    ['print', 'FileText', t('Print workspace with notes', '打印含笔记的工作页')],
     ['delete', 'Trash2', t('Delete this project', '删除这份成果')],
   ]
   dialog(

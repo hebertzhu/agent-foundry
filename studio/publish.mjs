@@ -241,6 +241,7 @@ function word(doc) {
       keep: true,
     }),
   ]
+  if (doc.headline) children.push(p(doc.headline, { size: 25, color: blue, bold: true, keep: true }))
   if (doc.goal) children.push(p(doc.goal, { size: 22, color: muted, after: 260 }))
   for (const s of doc.sections) {
     if (s.heading) children.push(h(s.heading))
@@ -333,6 +334,63 @@ function word(doc) {
   })
   return Packer.toBlob(instance)
 }
+// Estimate CJK and Latin line widths separately from the Office font renderer.
+// Preserve full text in notes and avoid stranding a last item on its own page.
+function chunksForSlide(items, columns = 71, cap = 4) {
+  const chunks = []
+  for (const item of items) {
+    let part = '',
+      line = 0,
+      lines = 1
+    for (const c of text(item.text)) {
+      const w = width(c)
+      if (c === '\n' || line + w > columns) {
+        if (lines >= cap) {
+          chunks.push({ ...item, text: part, lines })
+          part = ''
+          lines = 1
+        } else lines++
+        line = 0
+      }
+      if (c === '\n' && !part) continue
+      part += c
+      if (c !== '\n') line += w
+    }
+    if (part) chunks.push({ ...item, text: part, lines })
+  }
+  return chunks
+}
+function flowPages(chunks, mail) {
+  const pages = []
+  for (const entry of chunks) {
+    const height = (mail ? 0.21 : 0.43) + entry.lines * (mail ? 0.316 : 0.326) + (entry.source ? 0.32 : 0)
+    let prev = pages.at(-1)
+    if (!prev || prev.height + height > 4.62) {
+      prev = { height: 0, items: [] }
+      pages.push(prev)
+    }
+    prev.items.push({ ...entry, height })
+    prev.height += height
+  }
+  for (let i = 1; i < pages.length; i++) {
+    const page = pages[i],
+      before = pages[i - 1],
+      candidate = before.items.at(-1)
+    if (page.items.length === 1 && before.items.length >= 3 && page.height + candidate.height <= 4.62) {
+      page.items.unshift(before.items.pop())
+      page.height += candidate.height
+      before.height -= candidate.height
+    }
+  }
+  return pages
+}
+function chartFormat(rows, percent) {
+  const values = rows.map((r) => r[1]).filter(Number.isFinite)
+  if (percent) return values.some((v) => v !== 0 && Math.abs(v) < 0.00005) ? '0.00E+00' : '0.00%'
+  if (values.every(Number.isInteger)) return '#,##0'
+  if (values.some((v) => v !== 0 && Math.abs(v) < 0.00001)) return '0.00E+00'
+  return values.some((v) => Math.abs(v * 100 - Math.round(v * 100)) > 1e-7) ? '#,##0.00###' : '#,##0.00'
+}
 function present(doc) {
   const deck = new PptxGenJS(),
     cn = doc.language === 'zh',
@@ -409,6 +467,7 @@ function present(doc) {
   box(cover, doc.title, 0.77, 1.92, 8.2, 2.1, 40, 'FFFFFF', true)
   const chart = doc.sections.find((s) => s.headline)
   const summary =
+    doc.headline ||
     doc.sections[0]?.items?.[0]?.text ||
     (chart ? chart.total + '\n' + chart.headline : '') ||
     doc.sections[0]?.description ||
@@ -438,6 +497,7 @@ function present(doc) {
       box(slide, s.total, 0.7, 1.79, 6.8, 0.46, 16, blue, true)
       box(slide, s.description, 7.6, 1.8, 5, 0.43, 12, muted, false, 'right')
       const rows = pie || linear ? s.rows : s.rows.slice(0, 8)
+      const format = chartFormat(rows, s.perc)
       if (rows.some((r) => typeof r[1] !== 'number') || (s.heads.length > 3 && !linear)) {
         // A chart would turn an unavailable value into a bar of height zero.
         const table = [
@@ -574,9 +634,9 @@ function present(doc) {
             valGridLine: { color: line, size: 0.5 },
             valAxisLabelFontSize: 10,
             valAxisLabelColor: muted,
-            valAxisLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
+            valAxisLabelFormatCode: format,
             dataLabelPosition: 't',
-            dataLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
+            dataLabelFormatCode: format,
             catAxisLineShow: false,
             valAxisLineShow: false,
           },
@@ -592,6 +652,9 @@ function present(doc) {
             h: 3.86,
             barDir: 'bar',
             barGrouping: 'clustered',
+            catAxisLabelPos: 'low',
+            ...(rows.every((r) => r[1] >= 0) ? { valAxisMinVal: 0 } : {}),
+            ...(rows.every((r) => r[1] <= 0) && rows.some((r) => r[1] < 0) ? { valAxisMaxVal: 0 } : {}),
             catAxisOrientation: 'maxMin',
             showValue: true,
             chartColors: [blue],
@@ -605,8 +668,8 @@ function present(doc) {
             valAxisLabelColor: muted,
             dataLabelPosition: 'outEnd',
             dataLabelColor: navy,
-            dataLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
-            valAxisLabelFormatCode: s.perc ? '0.00%' : '#,##0.##',
+            dataLabelFormatCode: format,
+            valAxisLabelFormatCode: format,
             showCatAxisTitle: false,
             showValAxisTitle: false,
             valGridLine: { color: line, size: 0.5 },
@@ -648,31 +711,33 @@ function present(doc) {
         slide.addNotes(rows.map((r) => r.join('  /  ')))
       }
     } else {
-      const chunks = []
-      for (const item of s.items) {
-        let part = '',
-          len = 0
-        for (const c of item.text) {
-          const n = width(c)
-          if (len + n > 204 || part.split('\n').length > 3) {
-            chunks.push({ ...item, text: part })
-            part = ''
-            len = 0
-          }
-          part += c
-          len += n
-        }
-        if (part) chunks.push({ ...item, text: part })
-      }
-      for (let i = 0; i < chunks.length; i += 3) {
+      const mail = !!s.mail
+      const chunks = chunksForSlide(s.items, mail ? 85 : 70)
+      let n = 0
+      for (const page of flowPages(chunks, mail)) {
         const slide = newSlide(s.heading || doc.title, doc.kind)
-        const items = chunks.slice(i, i + 3)
+        const { items } = page
+        let y = 1.95
+        const extra = mail ? 0 : Math.min(0.4, (4.6 - page.height) / items.length)
         items.forEach((item, k) => {
-          const y = 1.93 + k * 1.55
-          box(slide, String(k + i + 1).padStart(2, '0'), 0.7, y + 0.08, 0.6, 0.52, 17, blue, true)
-          box(slide, item.text, 1.56, y, 10.9, 1.02, 18, navy)
-          if (item.source) box(slide, short(item.source, 118), 1.56, y + 1.04, 10.9, 0.29, 10, muted)
-          if (k !== items.length - 1) rect(slide, 1.56, y + 1.44, 10.9, 0.012, line)
+          const h = item.height + extra
+          const x = mail ? 0.78 : 1.54
+          if (!mail) box(slide, String(++n).padStart(2, '0'), 0.7, y + 0.02, 0.6, 0.43, 15, blue, true)
+          const bodyH = h - (mail ? 0.08 : 0.22) - (item.source ? 0.32 : 0)
+          box(
+            slide,
+            item.text,
+            x,
+            y,
+            12.47 - x,
+            bodyH,
+            mail ? 16 : 18,
+            mail && k === 0 ? blue : navy,
+            mail && k === 0,
+          )
+          if (item.source) box(slide, short(item.source, 120), x, y + bodyH, 12.47 - x, 0.27, 10, muted)
+          if (!mail && k !== items.length - 1) rect(slide, x, y + h - 0.096, 12.47 - x, 0.012, line)
+          y += h
         })
         slide.addNotes(items.map((m) => [m.text, m.source].filter(Boolean).join('\n')))
       }

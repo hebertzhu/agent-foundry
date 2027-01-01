@@ -21,5 +21,12 @@
 
 - [QASPER 证据定位协议](09-qasper-plan.md)
 - [数据口径、大表与独立复算](10-statistics.md)
+- [本机英语排序选择](11-local-ranking.md)
+- [检索方法冻结](12-freeze.md)
+- [原句定位的实测收益和损失](13-retrieval.md)
+- [CORD 逐文件测试约定](14-cord-plan.md)
+- [受限查表与问题清单](15-table-questions.md)
+- [逐文件提取对照](16-cord-results.md)
+- [交付、复核与更换材料](18-delivery.md)
 
 [上一轮产品实测](../4/README.md)　[现有的跨工具试验](../4/11-peer-results.md)　[跨模型对照](../4/23-two-formulas.md)

@@ -1,3 +1,4 @@
+import { zipSync } from 'fflate'
 import { newSheets } from './review-export.mjs'
 import { editLog } from './adjustments.mjs'
 import {
@@ -14,17 +15,20 @@ import {
 } from './common.mjs'
 import { documents } from './findings.mjs'
 import { decisionNotes, followUp } from './meeting.mjs'
-import { combined } from './combined.mjs'
+import { combined, combinedHeadline } from './combined.mjs'
 import { statusNames, renderValue, showMeasure, showFraction } from './analysis.mjs'
-import { calculate, citeParts, serialize } from './report.mjs'
+import { calculate, citeParts, serialize, readSnapshot } from './report.mjs'
 import { loadFeature } from './inputs.mjs'
 
-export function makeDelivery(report, sourceRows = false, finished = false) {
+export function makeDelivery(report, sourceRows = false, finished = true, title = '', selected = []) {
+  // Never derive the public title or file name from a private request or source.
+  // Treat a stale UI choice as untrusted even if its checkbox is disabled.
+  sourceRows = !finished && !!sourceRows
   const tables = calculate(report)
   const sections = [],
     sheets = []
   const copy = {
-    title: report.title || titleFor(report.kind),
+    title: (finished ? tidy(title).slice(0, 130) : report.title) || titleFor(report.kind),
     goal: finished ? '' : report.goal,
     finished,
     sections,
@@ -39,11 +43,23 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     [t('Type', '类型'), copy.kind],
   ]
   if (copy.goal) summary.push([t('Request', '需求'), report.goal])
-  newSheets(report, copy, summary, sourceRows, finished)
+  newSheets(report, copy, summary, sourceRows, finished, selected)
   const prose = (heading, items) => {
     if (items.length) sections.push({ kind: 'text', heading, items })
   }
-  const caveats = [...(report.caveats || []), ...report.sources.map(rangeInfo).filter(Boolean)]
+  const skipped = report.caveats || []
+  const caveats = [
+    ...(finished && skipped.length
+      ? [
+          fmt(skipped.length) +
+            t(
+              ' requested steps were skipped. Only the methods listed here were applied.',
+              ' 项要求未执行。本次仅按下列口径统计。',
+            ),
+        ]
+      : skipped),
+    ...report.sources.map(rangeInfo).filter(Boolean),
+  ]
   if (caveats.length) {
     const heading = t('Calculation limits', '计算限制')
     prose(
@@ -55,6 +71,8 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
   const joint = combined(report.views, tables)
   if (joint) {
     const { stats, first, groups } = joint
+    copy.headline = combinedHeadline(report, joint)
+    summary.push([t('Overview', '汇总'), copy.headline])
     sheets.push({
       name: t('Overview', '汇总'),
       header: [first.axis, ...stats.map((a) => a.title || a.label)],
@@ -101,7 +119,13 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       finished ? [a.axis, a.label, a.filters].filter(Boolean).join(' / ') : a.method,
       a.definition,
       rangeInfo(s),
-      a.unavailable ? fmt(a.unavailable) + t(' groups omitted from ranking.', ' 组不参与排名。') : '',
+      a.unavailable
+        ? fmt(a.unavailable) +
+          t(
+            a.unavailable === 1 ? ' group omitted from ranking.' : ' groups omitted from ranking.',
+            ' 组不参与排名。',
+          )
+        : '',
     ]
       .filter(Boolean)
       .join(' · ')
@@ -150,7 +174,7 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
         widths: [12, 17],
       })
     }
-    if (a.mapping && !finished)
+    if (a.mapping && sourceRows)
       sheets.push({
         name: t('Category key ', '分类对照 ') + (index + 1),
         header: [s.headers[v.key], a.mapping.name],
@@ -205,7 +229,7 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     const mail = followUp(report)
     copy.mail = mail
     const items = [mail.subject, ...mail.body.split('\n').filter(Boolean)].map((text) => ({ text }))
-    prose(heading, items)
+    sections.push({ kind: 'text', heading, items, mail: true })
     sheets.push({
       name: heading,
       header: [t('Message', '邮件内容')],
@@ -279,8 +303,11 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       for (const item of items) summary.push([heading, item.text], [t('Evidence', '依据'), item.source])
     }
   requireThat(
-    !finished || sections.length,
-    t('Write a summary or promote an AI draft first.', '请先写好正文或把 AI 草案转入正文。'),
+    !finished || sections.length > (caveats.length ? 1 : 0),
+    t(
+      'Select a quotation, add a result or write a summary. Review copies can include notes.',
+      '请先选择引文、添加结果或填写正文。仅有笔记时可导出复核版。',
+    ),
   )
   const sources = finished
     ? []
@@ -350,6 +377,7 @@ const md = (v) =>
     .replace(/\r?\n/g, '  \n')
 export function markdown(doc) {
   const out = ['# ' + md(doc.title), '', md(doc.goal), '']
+  if (doc.headline) out.push('**' + md(doc.headline) + '**', '')
   for (const s of doc.sections) {
     if (s.heading) out.push('## ' + md(s.heading), '')
     if (s.source) out.push(md(s.source), '')
@@ -393,24 +421,73 @@ export function download(name, blob) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
-export async function deliver(report, ext, extra = false, finished = false) {
-  const name = cleanFileName(report.title)
-  if (ext === 'arcbolt')
-    return download(name + '.arcbolt.json', new Blob([serialize(report)], { type: 'application/json' }))
-  const doc = makeDelivery(report, extra, finished)
-  if (ext === 'md')
-    return download(name + '.md', new Blob([markdown(doc)], { type: 'text/markdown;charset=utf-8' }))
-  if (ext === 'csv')
-    return download(
-      name + '.csv',
-      new Blob(
-        [csv(doc.sheets[1]?.name === t('Sources', '来源') ? doc.sheets[0] : doc.sheets[1] || doc.sheets[0])],
-        { type: 'text/csv;charset=utf-8' },
-      ),
-    )
-  requireThat(['docx', 'pptx', 'xlsx'].includes(ext), 'Unsupported format')
+export const firstSheet = (doc) =>
+  doc.sheets[1]?.name === t('Sources', '来源') ? doc.sheets[0] : doc.sheets[1] || doc.sheets[0]
+export const formats = (doc, includeCSV = false) => [
+  'docx',
+  'xlsx',
+  'pptx',
+  'md',
+  ...(doc.mail ? ['txt'] : []),
+  ...(includeCSV ? ['csv'] : []),
+]
+const textFiles = {
+  md: (doc) => new Blob([markdown(doc)], { type: 'text/markdown;charset=utf-8' }),
+  csv: (doc) => new Blob([csv(firstSheet(doc))], { type: 'text/csv;charset=utf-8' }),
+  txt: (doc) => new Blob([doc.mail.text], { type: 'text/plain;charset=utf-8' }),
+}
+export async function createOutput(doc, ext) {
+  requireThat(formats(doc, true).includes(ext), t('Unsupported format.', '无法导出此格式。'))
+  if (Object.hasOwn(textFiles, ext)) return textFiles[ext](doc)
   await loadFeature('publish')
   const out = await globalThis.ArcPublish.create(ext, doc)
   requireThat(out.size > 100, t('Empty export.', '未能生成文件。'))
-  download(name + '.' + ext, out)
+  return out
+}
+export async function bundle(doc, includeCSV = false, progress = () => {}) {
+  const archive = Object.create(null)
+  const list = formats(doc, includeCSV)
+  let size = 0
+  for (const [i, ext] of list.entries()) {
+    progress(ext, i + 1, list.length)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    let file
+    try {
+      file = await createOutput(doc, ext)
+    } catch (error) {
+      throw Error(
+        ext.toUpperCase() +
+          ' · ' +
+          error.message +
+          t(
+            ' No archive was saved. Download individual files below.',
+            ' 未生成压缩包。可以单独下载其他格式。',
+          ),
+      )
+    }
+    size += file.size
+    requireThat(
+      size <= 64 * 1024 * 1024,
+      t('Files exceed 64 MiB. Download them separately.', '合计超过 64 MiB，请单独下载。'),
+    )
+    const name = (ext === 'txt' ? 'Follow-up' : ext === 'csv' ? 'Table' : 'Report') + '.' + ext
+    archive[name] = [
+      new Uint8Array(await file.arrayBuffer()),
+      { level: Object.hasOwn(textFiles, ext) ? 5 : 0 },
+    ]
+  }
+  return new Blob([zipSync(archive)], { type: 'application/zip' })
+}
+export function handoff(report) {
+  const raw = serialize(readSnapshot(serialize(structuredClone(report)), false))
+  return download(
+    cleanFileName(report.title) + '.arcbolt.json',
+    new Blob([raw], { type: 'application/json' }),
+  )
+}
+export async function deliver(doc, ext, includeCSV = false, progress, active = () => true) {
+  const file = ext === 'zip' ? await bundle(doc, includeCSV, progress) : await createOutput(doc, ext)
+  if (!active()) return
+  const suffix = doc.finished ? '' : t('-review', '-内部复核')
+  download(cleanFileName(doc.title) + suffix + '.' + ext, file)
 }

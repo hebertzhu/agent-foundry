@@ -2,14 +2,13 @@ import { esc, fmt, t } from './common.mjs'
 import { btn, icon } from './ui.mjs'
 import { showMeasure, showFraction, statusNames } from './analysis.mjs'
 
-import { combined } from './combined.mjs'
+import { combined, combinedHeadline } from './combined.mjs'
 
 export function tableSummary(s) {
   const views = s.report.views
   const set = combined(views, s.stats)
   if (!set) return ''
   const { first, index, groups, stats } = set
-  const top = first.highest
   const excluded = first.reasons.filtered
   const numeric = (g, j) => esc(showMeasure(g, stats[j].perc))
   const headers = stats
@@ -42,19 +41,7 @@ export function tableSummary(s) {
     })
     .join('')
   const totals = stats.map((a, j) => '<td>' + numeric(a.overall, j) + '</td>').join('')
-  const share = views.findIndex((v) => v.op === 'share' && v.metric === views[0].metric)
-  const part = top && share >= 0 && groups(top.key)[share]
-  const headline =
-    top && first.ties === 1 && views[0].op === 'sum' && part?.value != null
-      ? top.label +
-        ' · ' +
-        s.report.sources.find((d) => d.id === views[0].source).headers[views[0].metric] +
-        ' ' +
-        showMeasure(top, first.perc) +
-        t(' · ', '，占 ') +
-        showMeasure(part, true) +
-        t(' of total', '')
-      : (first.title || first.label) + ' · ' + first.headline
+  const headline = combinedHeadline(s.report, set)
   const filters = first.filters
     ? btn('evidence', 'Filter', first.filters + ' · ' + statusNames().filtered + ' ' + fmt(excluded), {
         c: 'fact amber',

@@ -1,4 +1,4 @@
-import { analyze, matchFilter, tests } from './analysis.mjs'
+import { analyze, matchFilter, tests, excludes } from './analysis.mjs'
 import { t, requireThat, tidy, esc, id, fmt } from './common.mjs'
 import { dialog, label, select, field, submit, btn, check } from './ui.mjs'
 
@@ -136,7 +136,7 @@ export function acceptCalculation(s, form) {
       const f = { col, test: vals.get('test-' + i), value: tidy(vals.get('value-' + i)) }
       if (!['present', 'empty'].includes(f.test))
         requireThat(f.value, t('Enter the filter value.', '请填写匹配值。'))
-      const hits = table.rows.some((r) => matchFilter(f, r.cells[col]) !== g.exclude)
+      const hits = table.rows.some((r) => matchFilter(f, r.cells[col]) !== excludes(f.test))
       requireThat(
         hits,
         t(

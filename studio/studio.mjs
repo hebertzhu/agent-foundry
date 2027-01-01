@@ -14,6 +14,7 @@ import { linkVersion } from './report.mjs'
 import { workingTable } from './adjustments.mjs'
 import { correctionEvents, editCell, refreshEstimate } from './corrections.mjs'
 import { goalPanel, sendGoal, receiveChecks, addChecks } from './bridge.mjs'
+import { reviewReuse, resolveFilters, extraValue } from './reuse-filters.mjs'
 import { needMapping, updateMapping, mappedTemplate } from './remap.mjs'
 import { loadMethods, addMethod, removeMethod } from './methods.mjs'
 import { fillGroups } from './group-editor.mjs'
@@ -75,7 +76,8 @@ import {
   applyRecipe,
   serialize,
 } from './report.mjs'
-import { deliver, download, markdown, makeDelivery } from './delivery.mjs'
+import { download, markdown, makeDelivery } from './delivery.mjs'
+import { exportsPanel } from './export-panel.mjs'
 import {
   result,
   pendingTasks,
@@ -91,7 +93,6 @@ import {
 import { suggest, analyze } from './analysis.mjs'
 import {
   help,
-  exportsPanel,
   sources,
   commentPanel,
   editItem,
@@ -291,6 +292,7 @@ function renew() {
   s.saveText = ''
   s.showCount = 30
   s.taskFilter = 'all'
+  s.filterReview = null
   s.templateHint = ''
   s.flow = null
 }
@@ -510,7 +512,9 @@ async function updateFromFiles(files) {
     reading = false
   }
 }
-async function finishNew(d, useAI = false, promptOnly = false, previous = null) {
+async function finishNew(d, useAI = false, promptOnly = false, previous = null, reviewed = false) {
+  if (!reviewed && (previous || s.template) && reviewReuse(s, d, previous, useAI)) return
+  s.filterReview = null
   if (previous && previous === s.report) {
     d.title = cut(previous.title + t(' · updated', ' · 新版'), 200)
     linkVersion(previous, s.stats, d)
@@ -739,7 +743,7 @@ const actions = {
     paintNav()
   },
   help: () => help(s),
-  close: close,
+  close,
   search: paletteOpen,
   collapse: () => {
     s.fold = !s.fold
@@ -778,20 +782,12 @@ const actions = {
   export: () => exportsPanel(s),
   more: () => morePanel(s),
   sources: () => sources(s),
-  download: async ({ ext }) => {
-    const add = dlg.querySelector('[name=evidence]')?.checked
-    await deliver(s.report, ext, add, dlg.querySelector('[name=finished]')?.checked)
-    close()
-    toast(t('Download started', '已开始下载'))
-  },
   print: () => {
     close()
     window.print()
   },
   copy: async () => {
-    await navigator.clipboard.writeText(
-      markdown(makeDelivery(s.report, false, dlg.querySelector('[name=finished]')?.checked)),
-    )
+    await navigator.clipboard.writeText(markdown(makeDelivery(s.report)))
     close()
     toast(t('Copied', '已复制'))
   },
@@ -1008,6 +1004,10 @@ const forms = {
     const { d, ai } = acceptCalculation(s, form)
     await finishNew(d, ai)
   },
+  'confirm-reuse': (form) => {
+    const { doc, previous, ai } = resolveFilters(s.filterReview, form)
+    return finishNew(doc, ai, false, previous, true)
+  },
   'map-columns': async (form) => {
     const template = mappedTemplate(s, form)
     const d = applyRecipe(template, s.mapping.materials, s.mapping.goal)
@@ -1186,17 +1186,14 @@ document.addEventListener('change', async (event) => {
   const n = event.target
   try {
     if (n.id === 'big-files' && n.files.length) return await large.begin([...n.files])
+    if (n.name?.startsWith('reuse-')) return extraValue(n)
     if (n.name === 'large-tab') return n.form.requestSubmit()
     if (n.id === 'template-file') return await workbook.choose(n.files[0])
     if (n.name === 'target-sheet') return workbook.target(n)
     if (n.id === 'fresh') return await updateFromFiles([...n.files])
     if (['match', 'stack'].includes(n.form?.dataset.submit)) return matches.onChange(n)
     if (n.name === 'edit-column') return editCell(s, { src: s.cell.source, line: s.cell.line, col: n.value })
-    if (n.name === 'finished') {
-      dlg.querySelector('[name=evidence]').disabled = n.checked
-      dlg.querySelector('[data-do=print]').disabled = n.checked
-      if (n.checked) dlg.querySelector('[name=evidence]').checked = false
-    } else if (n.id === 'files') await addFiles([...n.files], s.fileTarget)
+    if (n.id === 'files') await addFiles([...n.files], s.fileTarget)
     else if (n.id === 'portable') await portable(n.files[0])
     else if (n.name === 'match-columns') s.reviewMapping = n.checked
     else if (n.name?.startsWith('map-sheet-')) updateMapping(s, n)

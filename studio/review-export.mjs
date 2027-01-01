@@ -5,10 +5,23 @@ import { workingTable } from './adjustments.mjs'
 
 import { priceMethod, matchMethod, coverage, impactLines } from './order-summary.mjs'
 export { money, priceTitle, priceMethod, matchMethod } from './order-summary.mjs'
-export function describeComparison(d) {
+function matchDescription(r, finished) {
+  if (!finished || !r.rule.keys) return matchMethod(r)
+  const { keys, values, digits, trim, fold } = r.rule
+  return [
+    t('Matching fields · ', '匹配列数 · ') + keys.length,
+    t('Compared fields · ', '比较列数 · ') + values.length,
+    digits ? t('Ignoring leading zeros', '忽略编号前导零') : '',
+    trim ? t('Ignoring outer spaces', '忽略编号首尾空格') : '',
+    fold ? t('Ignoring case', '不区分大小写') : '',
+  ]
+    .filter(Boolean)
+    .join(' / ')
+}
+export function describeComparison(d, finished = false) {
   const r = comparison(d),
     c = costs(r, d.price)
-  return [comparisonTitle(r), coverage(r), matchMethod(r), ...(c ? impactLines(c) : [])]
+  return [comparisonTitle(r), coverage(r), matchDescription(r, finished), ...(c ? impactLines(c) : [])]
 }
 export function emailCopy(d) {
   const r = comparison(d),
@@ -136,7 +149,7 @@ function statusSheet(r, side) {
     widths: [20, 15, ...source.headers.map(() => 24)],
   }
 }
-export function amountSheet(c, r) {
+export function amountSheet(c, r, finished = false) {
   const p = c.price,
     a = c.before,
     b = c.after
@@ -151,7 +164,7 @@ export function amountSheet(c, r) {
     [t('Volume at original price', '原价下的数量影响'), '', '', +c.volume],
     [t('Price at new volume', '新数量下的单价影响'), '', '', +c.rate],
     [t('Calculation', '计算方法'), priceMethod(p), '', ''],
-    [t('Identification', '核对方式'), matchMethod(r), '', ''],
+    [t('Identification', '核对方式'), matchDescription(r, finished), '', ''],
     [t('Unresolved rows excluded', '已排除的待核对行'), c.excluded, '', ''],
     [t('Changes', '清单调整'), comparisonTitle(r), '', ''],
   ]
@@ -183,23 +196,39 @@ export function amountSheet(c, r) {
     moneyRows: [4, 5, 6, 7],
   }
 }
-export function newSheets(d, copy, summary, extra, finished) {
+export function newSheets(d, copy, summary, extra, finished, selected = []) {
   if (d.outputTable) {
     const a = workingTable(d, d.outputTable)
-    const detail = { name: t('Result', '处理结果'), header: a.headers, rows: a.rows.map((r) => r.cells) }
-    const info = fmt(a.rows.length) + t(' rows · ', ' 行 · ') + fmt(a.headers.length) + t(' fields', ' 列')
-    summary.push([detail.name, info])
-    copy.sections.push({ kind: 'text', heading: detail.name, items: [{ text: info }] })
-    if (!finished || extra) copy.sheets.push(detail)
+    const name = t('Result', '处理结果')
+    const fields = finished
+      ? a.headers.flatMap((_, i) => (selected.includes(i) ? [i] : []))
+      : extra
+        ? a.headers.map((_, i) => i)
+        : []
+    const info = [
+      fmt(a.rows.length) + t(' rows · ', ' 行 · ') + fmt(a.headers.length) + t(' fields', ' 列'),
+      fields.length
+        ? t('Columns in Excel / CSV · ', 'Excel 和 CSV 附带的列 · ') +
+          fields.map((i) => a.headers[i]).join(t(', ', '、'))
+        : t('No detailed rows attached', '未附带明细行'),
+    ]
+    for (const line of info) summary.push([name, line])
+    copy.sections.push({ kind: 'text', heading: name, items: info.map((text) => ({ text })) })
+    if (fields.length)
+      copy.sheets.push({
+        name,
+        header: fields.map((i) => a.headers[i]),
+        rows: a.rows.map((r) => fields.map((i) => r.cells[i])),
+      })
   }
   if (!d.comparison) return
   const r = comparison(d),
     c = costs(r, d.price)
-  const lines = describeComparison(d),
+  const lines = describeComparison(d, finished),
     heading = t('What changed', '变化摘要')
   copy.sections.push({ kind: 'text', heading, items: lines.map((text) => ({ text })) })
   for (const line of lines) summary.push([heading, line])
-  if (c) copy.sheets.push(amountSheet(c, r))
+  if (c) copy.sheets.push(amountSheet(c, r, finished))
   if (extra && !finished) {
     copy.sheets.push(differenceSheet(d))
     if (r.rule.keys) copy.sheets.push(statusSheet(r, 0), statusSheet(r, 1))

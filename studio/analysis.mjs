@@ -229,6 +229,7 @@ export function suggest(table, goal = '') {
   return view
 }
 
+export const excludes = (test) => ['ne', 'notContains', 'notStartsWith'].includes(test)
 export function matchFilter(f, cell) {
   const v = tidy(cell),
     s = tidy(f.value)
@@ -395,9 +396,7 @@ export function analyze(table, view) {
   const reasons = { used: 0, filtered: 0, missing: 0, invalid: 0, undated: 0, present: 0 }
   const { metric, key, secondary, op } = view
   const unmatched = view.filters.filter(
-    (f) =>
-      ['ne', 'notContains', 'notStartsWith'].includes(f.test) &&
-      !table.rows.some((r) => !matchFilter(f, r.cells[f.col])),
+    (f) => excludes(f.test) && !table.rows.some((r) => !matchFilter(f, r.cells[f.col])),
   )
   const issues = { missingKey: 0, unmatched: unmatched.length },
     records = []
