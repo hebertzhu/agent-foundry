@@ -1,3 +1,4 @@
+import { measurements } from './check-metrics.mjs'
 import { quotedData } from './quoted-text.mjs'
 import { newMeter, recordUsage } from './code-usage.mjs'
 import { join } from 'node:path'
@@ -148,6 +149,8 @@ export class Harness extends Store {
       ...(early ? { early: true } : {}),
     }
     if (kind === 'check' || kind === 'baseline') {
+      const metrics = measurements(clean(result.stdout, 32000))
+      if (metrics.length) record.metrics = metrics
       const { counts, rejection, remove } = testSummary(name, args, result)
       if (counts) record.counts = counts
       if (rejection) record.rejection = rejection

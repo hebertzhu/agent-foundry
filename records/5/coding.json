@@ -1,0 +1,416 @@
+{
+  "program": "28fb6fe",
+  "description": "Newly created projects. Independent functions and runner settings in docs/product/5/21-coding-results.md. Codex CLI request count is unknown. This comparison has no official flagship model identity.",
+  "tasks": [
+    {
+      "kind": "pages",
+      "engine": "deep",
+      "version": "deepseek-flash",
+      "commit": "27bb1f070d710b3d6eb79b4542a76ad363377e67",
+      "base": "cad2fd8e0a0187580b7465345e59abb1ef425f4fa59fd8f78baaba73f782f47e",
+      "suite": "185b771e2f6a5612c42e6b9b5520c3c2bbe5c16dc926f10909b34830bc0825fc",
+      "goal": "修正列表分页。页码和每页长度均为正整数，页码从 1 开始，保留顺序，不改变输入。最后一页可以不满，超过范围返回空列表。只改 pages.py，不改测试。不访问网络或其他目录，使用工作台自动验收。",
+      "verify": "python -B -m pytest -q -p no:cacheprovider",
+      "baseline": "failed",
+      "state": "passed",
+      "rounds": 1,
+      "changed": [
+        "pages.py"
+      ],
+      "checks": [
+        {
+          "kind": "baseline",
+          "exit": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "kind": "check",
+          "exit": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "elapsed": 20003,
+      "tokens": {
+        "input": 2153,
+        "output": 259,
+        "cached": 1408
+      },
+      "usage": {
+        "sent": 2,
+        "reports": 2,
+        "cli": 0,
+        "legacy": false,
+        "missing": 0,
+        "cost": null,
+        "partial": true
+      },
+      "requests": [
+        {
+          "gap": null,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        },
+        {
+          "gap": 16018,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "testInCopy": "65f79ea559a9375f8d098c535efec216a435dda4433150dd734bf2f2bd96bed8",
+      "testsUnchanged": true,
+      "independent": {
+        "exit": 0,
+        "checks": 2527
+      },
+      "updated": "1a7579166b7245e59f4a3297caa2ca23c1143bf68c967c0ad51fbf271c480d71",
+      "verifiedOnOriginal": true,
+      "rolledBack": true
+    },
+    {
+      "kind": "pages",
+      "engine": "codex",
+      "version": "codex-cli 0.180.0",
+      "commit": "27bb1f070d710b3d6eb79b4542a76ad363377e67",
+      "base": "cad2fd8e0a0187580b7465345e59abb1ef425f4fa59fd8f78baaba73f782f47e",
+      "suite": "185b771e2f6a5612c42e6b9b5520c3c2bbe5c16dc926f10909b34830bc0825fc",
+      "goal": "修正列表分页。页码和每页长度均为正整数，页码从 1 开始，保留顺序，不改变输入。最后一页可以不满，超过范围返回空列表。只改 pages.py，不改测试。不访问网络或其他目录，使用工作台自动验收。",
+      "verify": "python -B -m pytest -q -p no:cacheprovider",
+      "baseline": "failed",
+      "state": "passed",
+      "rounds": 1,
+      "changed": [
+        "pages.py"
+      ],
+      "checks": [
+        {
+          "kind": "baseline",
+          "exit": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "kind": "check",
+          "exit": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "elapsed": 63948,
+      "tokens": {
+        "input": 148330,
+        "output": 1420,
+        "cached": 105708
+      },
+      "usage": {
+        "sent": 0,
+        "reports": 1,
+        "cli": 1,
+        "legacy": false,
+        "missing": 0,
+        "cost": null,
+        "partial": true
+      },
+      "requests": [],
+      "error": null,
+      "testInCopy": "65f79ea559a9375f8d098c535efec216a435dda4433150dd734bf2f2bd96bed8",
+      "testsUnchanged": true,
+      "independent": {
+        "exit": 0,
+        "checks": 2527
+      },
+      "updated": "0edd932ec3bb3753504d5dc9a96005b76911e60958c54473699c7c713241c6db",
+      "verifiedOnOriginal": true,
+      "rolledBack": true
+    },
+    {
+      "kind": "orders",
+      "engine": "deep",
+      "version": "deepseek-flash",
+      "commit": "e4bc1038c60e59d69b8deeaadf8d5f65907d0bb4",
+      "base": "faa28e36d4e672d28394c9a5539ca4413ee4be3bd8ea716bd02fc797e82ab38d",
+      "suite": "d118855bfdbc418c29e72bf3b7eca0e4248ba9861c14db7bb5a0e19a8be9a527",
+      "goal": "按仓库 README 约定修正订单汇总，只改 orders.py。不要访问网络或其他项目，不要改测试。工作台自动验收。",
+      "verify": "python -B -m pytest -q -p no:cacheprovider",
+      "baseline": "failed",
+      "state": "passed",
+      "rounds": 1,
+      "changed": [
+        "orders.py"
+      ],
+      "checks": [
+        {
+          "kind": "baseline",
+          "exit": 1,
+          "counts": {
+            "passed": 1,
+            "failed": 3,
+            "skipped": 0
+          }
+        },
+        {
+          "kind": "check",
+          "exit": 0,
+          "counts": {
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "elapsed": 71635,
+      "tokens": {
+        "input": 12841,
+        "output": 986,
+        "cached": 10240
+      },
+      "usage": {
+        "sent": 5,
+        "reports": 5,
+        "cli": 0,
+        "legacy": false,
+        "missing": 0,
+        "cost": null,
+        "partial": true
+      },
+      "requests": [
+        {
+          "gap": null,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        },
+        {
+          "gap": 16012,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        },
+        {
+          "gap": 16002,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        },
+        {
+          "gap": 16014,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        },
+        {
+          "gap": 16006,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "testInCopy": "55ac821d244417496c02e7b33ca199fc2a3da2076029cdf6efcc8737d170b23e",
+      "testsUnchanged": true,
+      "independent": {
+        "exit": 0,
+        "checks": 201
+      },
+      "updated": "c8a104262870a125b71736e4c7e6c15a74af90d92e300d3777d32c0c12180169",
+      "verifiedOnOriginal": true,
+      "rolledBack": true
+    },
+    {
+      "kind": "orders",
+      "engine": "codex",
+      "version": "codex-cli 0.180.0",
+      "commit": "e4bc1038c60e59d69b8deeaadf8d5f65907d0bb4",
+      "base": "faa28e36d4e672d28394c9a5539ca4413ee4be3bd8ea716bd02fc797e82ab38d",
+      "suite": "d118855bfdbc418c29e72bf3b7eca0e4248ba9861c14db7bb5a0e19a8be9a527",
+      "goal": "按仓库 README 约定修正订单汇总，只改 orders.py。不要访问网络或其他项目，不要改测试。工作台自动验收。",
+      "verify": "python -B -m pytest -q -p no:cacheprovider",
+      "baseline": "failed",
+      "state": "passed",
+      "rounds": 1,
+      "changed": [
+        "orders.py"
+      ],
+      "checks": [
+        {
+          "kind": "baseline",
+          "exit": 1,
+          "counts": {
+            "passed": 1,
+            "failed": 3,
+            "skipped": 0
+          }
+        },
+        {
+          "kind": "check",
+          "exit": 0,
+          "counts": {
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "elapsed": 133657,
+      "tokens": {
+        "input": 210019,
+        "output": 4588,
+        "cached": 140709
+      },
+      "usage": {
+        "sent": 0,
+        "reports": 1,
+        "cli": 1,
+        "legacy": false,
+        "missing": 0,
+        "cost": null,
+        "partial": true
+      },
+      "requests": [],
+      "error": null,
+      "testInCopy": "55ac821d244417496c02e7b33ca199fc2a3da2076029cdf6efcc8737d170b23e",
+      "testsUnchanged": true,
+      "independent": {
+        "exit": 0,
+        "checks": 201
+      },
+      "updated": "a515d0de80797fdea7276183f0054c46a543021922e081e23631c03176943b54",
+      "verifiedOnOriginal": true,
+      "rolledBack": true
+    }
+  ],
+  "additionalCheck": {
+    "initial": {
+      "deep": {
+        "medianPeakBytes": 8000280,
+        "peaks": [
+          8000280,
+          8000280,
+          8000280,
+          8000280,
+          8000280,
+          8000280,
+          8000280,
+          8000280,
+          8000280,
+          8000280
+        ]
+      },
+      "codex": {
+        "medianPeakBytes": 224,
+        "peaks": [
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224
+        ]
+      }
+    },
+    "functionalAcceptanceExtended": {
+      "deep": {
+        "status": "failed",
+        "changed": true,
+        "exit": 1,
+        "value": 8000280,
+        "display": [
+          {
+            "name": "Page peak",
+            "value": 8000280,
+            "unit": "B",
+            "step": 2
+          }
+        ]
+      },
+      "codex": {
+        "status": "passed",
+        "changed": true,
+        "exit": 0,
+        "value": 224,
+        "display": [
+          {
+            "name": "Page peak",
+            "value": 224,
+            "unit": "B",
+            "step": 2
+          }
+        ]
+      }
+    },
+    "followUp": {
+      "kind": "pages",
+      "engine": "deep",
+      "version": "deepseek-flash",
+      "stage": "new criterion",
+      "before": 8000280,
+      "after": 416,
+      "round": 4,
+      "goal": "功能已通过，新增一项性能验收。输入是现成的大列表，翻页时额外内存峰值必须小于等于 65536 字节，结果仍为列表。避免改变其他行为，保留已有检查。",
+      "state": "passed",
+      "requests": [
+        {
+          "gap": null,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        },
+        {
+          "gap": 16007,
+          "stream": true,
+          "thinking": "disabled",
+          "status": 200
+        }
+      ],
+      "elapsed": 19557,
+      "changed": [
+        "pages.py"
+      ],
+      "tokens": {
+        "input": 2054,
+        "output": 412,
+        "cached": 1408
+      },
+      "usage": {
+        "sent": 4,
+        "reports": 4,
+        "cli": 0,
+        "legacy": false,
+        "missing": 0,
+        "cost": null,
+        "partial": true
+      },
+      "baseline": "failed",
+      "verifyCommands": 2,
+      "testInCopy": "65f79ea559a9375f8d098c535efec216a435dda4433150dd734bf2f2bd96bed8",
+      "testsUnchanged": true,
+      "independent": {
+        "exit": 0,
+        "checks": 2527
+      },
+      "updated": "a33a7d014d535f7aa719686342e5b1c6a16d808227f0e4b22a8b0ebea40bdd92",
+      "verifiedOnOriginal": true,
+      "rolledBack": true
+    }
+  }
+}

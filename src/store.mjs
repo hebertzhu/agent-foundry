@@ -1,3 +1,4 @@
+import { checkOverview } from './check-metrics.mjs'
 import { meterSummary, validMeters } from './code-usage.mjs'
 import { requestOptions } from './request-queue.mjs'
 import {
@@ -225,11 +226,10 @@ export class Store {
       scopeStart,
       ...rest
     } = run
-    const verifiedEarly =
-      run.earlyResult?.status === 'passed' &&
-      run.earlyResult.hash === run.verified &&
-      run.verified === change?.hash
-    const last = checks.findLast((c) => c.kind === 'check' && (!c.early || verifiedEarly))
+    const check = checkOverview(run)
+    const last =
+      check &&
+      checks.findLast((c) => c.kind === 'check' && c.round === run.round && Boolean(c.early) === check.early)
     const sampleChecks =
       run.sample && last?.round === run.round
         ? last.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL) /.test(l))
@@ -246,16 +246,15 @@ export class Store {
       metering: meterSummary(run),
       overview: {
         method: run.meters?.at(-1)?.model || '',
-        check:
-          last?.round === run.round
-            ? { duration: last.duration, code: last.code, rejected: !!last.rejection, early: !!last.early }
-            : null,
+        check,
+        changed: !!run.baseline?.changed,
         checks: verify?.length || 0,
         baseline: run.baseline?.status || '',
         paths: (change?.files || []).slice(0, 6).map((f) => f.path),
         message: (run.error || run.warning || draft || answer || events.at(-1)?.text || '').slice(0, 560),
       },
-      counts: sampleCounts || (last?.round === run.round ? last?.counts : undefined),
+      counts:
+        sampleCounts || (check?.steps === 1 && check.steps === verify?.length ? last?.counts : undefined),
       change: change && {
         hash: change.hash,
         added: change.added,

@@ -93,6 +93,16 @@ export function boardChange(s, side, id) {
   rememberWatch(s)
   drawBoard(s)
 }
+export function measurementList(rows, multi = false) {
+  if (!rows?.length) return ''
+  const format = (n) => esc(Number(n).toLocaleString(undefined, { maximumSignificantDigits: 17 }))
+  return `<dl class="check-metrics">${rows.map((m) => `<div><dt>${multi ? '#' + m.step + ' · ' : ''}${esc(m.name)}</dt><dd>${m.previous != null && m.previous !== m.value ? `<span>${t('Prior round', '上轮')} ${format(m.previous)} → </span>` : ''}<b>${format(m.value)} ${esc(m.unit)}</b></dd></div>`).join('')}</dl>`
+}
+function compactUpdate(text) {
+  return esc(text.replace(/\n\s*\n/g, '\n').trim())
+    .replace(/\*\*([^*\n]{1,140})\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`\n]{1,120})`/g, '<code>$1</code>')
+}
 function countCheck(r) {
   const { check, checks } = r.overview
   if (!checks) return t('No acceptance command', '未设验收命令')
@@ -100,6 +110,22 @@ function countCheck(r) {
     return r.status === 'checking'
       ? t('Running the checks', '正在运行验收命令')
       : t('No final check in this round', '本轮暂无最终验收')
+  if (checks > 1) {
+    const total = t(
+      check.passed + ' of ' + checks + ' commands passed',
+      checks + ' 条命令中 ' + check.passed + ' 条通过',
+    )
+    return (
+      total +
+      (check.rejected
+        ? t(' · Rejected', ' · 验收拒绝')
+        : check.code !== 0
+          ? t(' · Failed', ' · 执行失败')
+          : check.steps < checks
+            ? t(' · Incomplete', ' · 未完成')
+            : '')
+    )
+  }
   const c = r.counts
   const detail = c
     ? t(c.passed + ' passed · ' + c.failed + ' failed', c.passed + ' 项通过 · ' + c.failed + ' 项失败') +
@@ -149,10 +175,10 @@ function lane(s, r, side) {
   return `<div class="watch-item">
   <div class="watch-heading"><b>${esc(project(s, r))}</b>${badge(r.status)}</div>
   <h2>${esc(r.title)}</h2><div class="watch-who">${esc([r.agent !== tag ? r.agent : '', tag, r.round ? t('Round ' + r.round, '第 ' + r.round + ' 轮') : null].filter(Boolean).join(' · '))}<span data-watch-clock="${r.id}">${duration(r)}</span></div>
-  <div class="watch-status"><div>${icon('activity', 15)}${api || t('Latest update', '最近进展')}</div><p tabindex="0" data-scroll="update-${side}">${esc(text)}</p></div>
+  <div class="watch-status"><div>${icon('activity', 15)}${api || t('Latest update', '最近进展')}</div><p tabindex="0" data-scroll="update-${side}">${compactUpdate(text)}</p></div>
   <dl>
   ${baseline ? `<div><dt>${t('Before changes', '修改前')}</dt><dd>${baseline === 'failed' ? t('Failure reproduced', '已复现失败') : baseline === 'passed' ? t('Already passing', '原版已通过') : esc(names[baseline] || baseline)}</dd></div>` : ''}
-  <div><dt>${t('Checks', '验收')}</dt><dd>${countCheck(r)}</dd></div>
+  <div><dt>${t('Checks', '验收')}</dt><dd>${countCheck(r)}${r.overview.changed ? '<small>' + t('Verification changed', '验收条件已更改') + '</small>' : ''}</dd></div>
   <div><dt>${t('Changes', '改动')}</dt><dd>${count ? t(count + (count === 1 ? ' file' : ' files') + ' · ' + change.added + ' added · ' + change.removed + ' removed', count + ' 个文件 · 新增 ' + change.added + ' 行 · 删除 ' + change.removed + ' 行') : active(r.status) ? t('No snapshot yet', '还没有改动快照') : t('No changes', '没有改动')}</dd></div>
   ${
     meter
@@ -161,6 +187,7 @@ function lane(s, r, side) {
       : ''
   }
   </dl>
+  ${measurementList(r.overview.check?.metrics, r.overview.checks > 1)}
   ${paths.length ? `<div class="watch-paths">${paths.map((p) => action('watch-open', 'file-diff', p, id + ' ' + attrs('name', p) + ' data-tab="diff"', 'subtle')).join('')}</div>` : ''}
   <div class="watch-controls">${action('watch-open', 'arrow-right', next(r), id + (r.status === 'passed' ? ' data-tab="diff"' : ''), 'accent')}
   ${action('watch-open', 'list-checks', t('Check log', '验收记录'), id + ' data-tab="checks"', 'subtle')}

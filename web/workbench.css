@@ -2494,3 +2494,13 @@ dialog .toast {
   .watch-select {padding:9px 14px}
 }
 @media(prefers-reduced-motion:reduce){.spin {animation:none}}
+
+.watch-item dd small {display:block; color:var(--muted);font-size:12px}
+.check-metrics {padding:2px 12px;background:var(--hint-bg);border-radius:8px;margin:8px 0 14px;overflow-wrap:anywhere;font-size:13px;font-variant-numeric:tabular-nums}
+.check-metrics>div,.watch-item .check-metrics>div {display:flex;gap:12px;align-items:baseline;justify-content:space-between;border:0;padding:7px 0}
+.check-metrics dt,.watch-item .check-metrics dt {flex-shrink:1;color:var(--fine)}
+.check-metrics dd {font-weight:600;text-align:right;margin:0}
+.check-record .check-metrics {margin:7px 10px 8px}
+.check-metrics dd span {color:var(--muted);font-weight:400}
+.check-metrics dd b {font-weight:650}
+.watch-status code {font: .93em var(--mono);color:var(--fine)}

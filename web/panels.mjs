@@ -1,4 +1,4 @@
-import { costLine, runMeter } from './project-board.mjs'
+import { costLine, runMeter, measurementList } from './project-board.mjs'
 import {
   zh,
   t,
@@ -676,6 +676,7 @@ function checks(s, r) {
               const lines = sample ? v.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL)/.test(l)) : []
               return `<details class="check-record" id="check-${r.id}-${entries.length - i}" ${i === 0 ? 'open' : ''}>
         <summary>${stateIcon(v.code || v.rejection ? 'failed' : 'passed')}<div><b>${v.kind === 'setup' ? t('Setup', '准备') : v.kind === 'baseline' ? t('Original', '原版验收') : v.early ? t('Early check', '提前验收') : t('Round ', '第 ') + v.round + t('', ' 轮')}</b><span class="cut" title="${esc(v.command)}">${v.counts ? totals(v.counts) : esc(v.command)}</span></div><span>${time(v.duration)}</span>${icon('chevron-down', 14)}</summary>
+        ${measurementList(v.metrics)}
         ${comparisonLines(v.comparison)}
         ${sample ? lines.map((l, j) => `<div class="case">${stateIcon(l.startsWith('PASS') ? 'passed' : 'failed')}${esc([t('First fan gets the ticket', '队首观众拿到票'), t('No duplicate entries', '每人只能排一次'), t('Empty line releases the seat', '无人候补时释放座位')][j])}</div>`).join('') : `<pre tabindex="0">${esc(v.output || 'exit ' + v.code)}</pre>`}
       </details>`
