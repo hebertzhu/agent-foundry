@@ -1,5 +1,6 @@
 import { nextAction, actionLabel, hintFor, interpret } from './intent.mjs'
 import { codeRequest, requestPanel, requestEvents } from './request-pane.mjs'
+import { revisit, rebuild } from './revisit.mjs'
 import { followUpEvents } from './follow-up.mjs'
 import { readSelection } from './range-panel.mjs'
 import { reviewCalculation, acceptCalculation, refreshCondition } from './calculation-review.mjs'
@@ -53,6 +54,8 @@ import {
   select,
 } from './ui.mjs'
 import { example } from './examples.mjs'
+import { changePreview, openTryout, keyPreview, sampleCode } from './tryout.mjs'
+import { kinds as tryKinds } from './work-examples.mjs'
 import { allowSources, formats, makeText, pasted, reheader } from './inputs.mjs'
 import {
   history as jobs,
@@ -118,6 +121,7 @@ const s = {
   sources: [],
   sheetId: '',
   prompt: '',
+  tryout: { key: tryKinds.includes(query.get('try')) ? query.get('try') : 'channels', values: {} },
   kind: 'auto',
   page: 'new',
   report: null,
@@ -293,6 +297,7 @@ function renew() {
   s.showCount = 30
   s.taskFilter = 'all'
   s.filterReview = null
+  s.checkPlan = null
   s.templateHint = ''
   s.flow = null
 }
@@ -363,11 +368,15 @@ function composeHint() {
   $('chips').innerHTML = chips(s.sources)
   $('start-sheet').innerHTML = composeSources()
   const typed = s.prompt.trim()
+  if ($('tryout')) $('tryout').hidden = has || Boolean(typed)
+  const canStart = has || Boolean(typed)
+  for (const button of $('drop').querySelectorAll('[data-do="start"],[data-do="start-ai"]'))
+    button.disabled = !canStart
   const info = nextAction(s)
   $('pin-paste').hidden = !typed || ['code', 'inbox'].includes(info.path)
   $('prompt').placeholder = has
     ? t('What would you like to find out?', '想从材料里得到什么？')
-    : t('Describe your task, paste notes or drop a file…', '写下要求、粘贴原文，或拖入文件…')
+    : t('Drop a file, paste notes, or describe a task…', '拖入文件、粘贴原文，或写下你想完成的事…')
   $('input-hint').textContent = hintFor(info, local)
   const ask = document.querySelector('.compose-row [data-do="start-ai"]')
   if (ask) ask.hidden = ['code', 'inbox'].includes(info.path)
@@ -646,6 +655,7 @@ const actions = {
     $('kind').value = s.kind
     composeHint()
   },
+  revisit: () => revisit(s.report),
   'fresh-version': () =>
     dialog(
       t('Update from new material', '更新材料'),
@@ -687,6 +697,19 @@ const actions = {
   },
   open: ({ id }) => openReport(id),
   example: ({ key }) => openReport(example(key), true),
+  'try-tab': ({ key }) => changePreview(s, key),
+  'try-change': () => {
+    const { key, values } = s.tryout
+    values[key] = !values[key]
+    changePreview(s, key)
+    $('try-display').querySelector('[data-do=try-change]')?.focus({ preventScroll: true })
+  },
+  'try-open': () => openTryout(s, openReport),
+  'try-source': () =>
+    download(
+      'waitlist-' + (s.tryout.values.tickets ? 'fixed' : 'first') + '.mjs',
+      new Blob([sampleCode(s.tryout.values.tickets)], { type: 'text/javascript' }),
+    ),
   library: () => navigate('library'),
   methods: () => navigate('methods'),
   providers: () => navigate('providers'),
@@ -1000,8 +1023,13 @@ const forms = {
   ...corrections.forms,
   'to-code': (form) => sendGoal(form, s, save),
   'from-code': (form) => addChecks(form, s, openReport, changed, draw),
+  revisit: (form) => rebuild(s, form, openReport),
   'check-plan': async (form) => {
     const { d, ai } = acceptCalculation(s, form)
+    if (s.checkPlan.revisit) {
+      s.checkPlan = null
+      return openReport(d, true)
+    }
     await finishNew(d, ai)
   },
   'confirm-reuse': (form) => {
@@ -1237,6 +1265,7 @@ stage.addEventListener('pointerover', inspectPoint)
 stage.addEventListener('focusin', inspectPoint)
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || e.keyCode === 229) return
+  if (keyPreview(e, s)) return
   if (e.target.matches?.('.trend-point')) {
     const point = e.target
     const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
@@ -1253,7 +1282,11 @@ document.addEventListener('keydown', (e) => {
     }
   }
   const mod = e.metaKey || e.ctrlKey
-  if (e.key === 'Escape' && !dlg.open) shell.classList.remove('open')
+  if (e.key === 'Escape' && !dlg.open && shell.classList.contains('open')) {
+    shell.classList.remove('open')
+    $('top').querySelector('[data-do=rail]')?.focus()
+    return
+  }
   if (!dlg.open && mod && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     paletteOpen()
@@ -1355,9 +1388,26 @@ async function init() {
         if (s.info.documents.some((d) => d.id === id)) await openReport(id)
       }
     }
-    if (['nature', 'revenue', 'interview', 'launch', 'budget', 'agreement'].includes(query.get('example'))) {
+    if (
+      [
+        'nature',
+        'revenue',
+        'interview',
+        'launch',
+        'budget',
+        'agreement',
+        'channels',
+        'minutes',
+        'voices',
+      ].includes(query.get('example'))
+    ) {
       const options = new URLSearchParams(local ? '' : location.hash.slice(1))
-      const demo = example(query.get('example'), options.get('station'), options.get('price'))
+      const demo = example(
+        query.get('example'),
+        options.get('station'),
+        options.get('price'),
+        options.get('state') !== 'before',
+      )
       await openReport(demo, true)
       // A public link can open a preview of this fictional order only. The
       // user still chooses Download, and it never touches an earlier file.

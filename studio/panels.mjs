@@ -88,7 +88,7 @@ export function help(s) {
     t('Help & privacy', '帮助与隐私'),
     lines.map(([h, p]) => '<h3>' + h + '</h3><p>' + p + '</p>').join('') +
       (local ? '<p class="path">' + esc(s.info.home) + '</p>' : '') +
-      '<small>Arcbolt 3.0 · MIT</small>',
+      '<small>Arcbolt 5.0 · MIT</small>',
     external(guide(), t('Read guide', '阅读指南')) +
       btn('close', 'Check', t('Done', '完成'), { c: 'primary' }),
   )

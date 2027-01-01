@@ -1,0 +1,113 @@
+{
+  "schema": "arcbolt.visible-baseline/1",
+  "version": "5.0.0",
+  "when": "2027-01-01",
+  "viewport": [
+    1365,
+    800
+  ],
+  "input": "first-use-v4.json",
+  "setup": "Same ten synthetic prompts and documents as 4.0.0. Local browser build, Chrome, fresh browser context per case. First action only. Waited for attachment chips and initial render. No LLM, manual edits, remote traffic or preference testing. Text snippets of the first view, up to 640 characters. Local project handoff verified separately.",
+  "cases": [
+    {
+      "id": "meeting",
+      "screen": {
+        "srcCount": "minutes.txt\n· 5 段",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n请整理负责人、截止日期和待办，写一封跟进邮件。\n\n换个要求\n会议决定\n\n决定：华东门店试点推迟到 1 月 15 日。\n\nminutes.txt · 第 2 行\n行动清单 3 项待落实\n看跟进稿\n全部\n未完成\n待补信息\n添加事项\n更新预算\n小梁\n1 月 6 日\nminutes.txt · 第 3 行\n给合作方发邮件\n小乔\n1 月 9 日\nminutes.txt · 第 4 行\n设计稿需要确认\n补负责人\n补截止时间\nminutes.txt · 第 5 行\n跟进邮件\n编辑邮件\n复制邮件\n\n仅提醒未完成事项，随清单更新。复制后请自行核对和发送。\n\n会议跟进 · 3 项待落实\n\n大家好，\n\n会议决定\n• 华东门店试点推迟到 1 月 15 日。\n\n请按以下分工推进\n• 小梁 · 更新预算 · 1 月 6 日\n• 小乔 · 给合作方发邮件 · 1 月 9 日\n\n以下事项还需要确认分工或时间\n• 负责人待定 · 设计稿需要确认 · 时间待定\n\n谢谢大家！\n\n不在本次成果里附邮件\n查找原文\n添加决定或笔记\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "行动清单\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "data",
+      "screen": {
+        "srcCount": "orders.csv\n· 5 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n排除退款订单，按渠道统计实收和订单数，最高的渠道占多少？\n\n换个要求\n线上 · 实收 400，占 54.05%\n状态 排除 退款 · 已筛除 1\n渠道\t\n实收 · 求和\n\t\n订单号 · 去重计数\n\t\n实收 · 占总量比例\n\n线上\t400\t2\t54.05%\n400 ÷ 740\n\n门店\t340\t2\t45.95%\n340 ÷ 740\n\n总体\t740\t4\t100%\n点数字查原始行，点列名改计算。\n计算方法\n实收 · 求和线上 最高，为 400\n订单号 · 去重计数2 组并列最高，均为 2\n实收 · 占总量比例线上 最高，为 54.05%\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "synthesis",
+      "screen": {
+        "srcCount": "notes-a.txt\n· 2 段\nnotes-b.txt\n· 2 段",
+        "action": "开始整理",
+        "view": "2 份材料\n批注\n保存模板\n更新材料\n\n汇总两份访谈中反复提到的问题，每条标出原文和来源\n\n换个要求\n核对原文\n按问题\n按材料\n添加问题\n\n按不同材料中反复出现的词归类，意见可能相反。\n\n导出 · 行号\n写下判断\n全部 2 份材料中找到相关原文\n按词查找 · 每个问题每份材料最多 6 条\nnotes-a.txt\n查找原句\n\nA：导出后行号不见了。\n\n第 1 行\n选用\nnotes-b.txt\n查找原句\n\nC：能不能把行号保留到导出文件？\n\n第 1 行\n选用\n话题怎么来的\n\n交付版只收录已选原文与写下的判断。候选最多展示 540 字，点位置查看上下文。\n\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "资料简报\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "project",
+      "screen": {
+        "srcCount": "",
+        "action": "查看代码草稿",
+        "view": "代码任务草稿\n\n本机版可以打开 Git 项目、运行测试并检查改动。网页会保留这份要求，没有执行命令。\n\n要求\n\n可将草稿复制到本机版，再选择项目和验收方式。\n\n下载草稿\n下载本机版\n复制要求",
+        "top": "工作台\nGitHub\nEnglish",
+        "msg": ""
+      }
+    },
+    {
+      "id": "research",
+      "screen": {
+        "srcCount": "",
+        "action": "补充材料",
+        "view": "还需要原始材料\n\n请比较三篇论文中的样本量、结论和限制，给我证据矩阵。\n\n要求会保留在输入框。请添加要分析的材料，也可以逐份粘贴，让每条引用都能回到原文。\n\n添加文件\n粘贴一份材料\n试用两份访谈示例\n这段就是原文\n保存要求",
+        "top": "工作台\nGitHub\nEnglish",
+        "msg": ""
+      }
+    },
+    {
+      "id": "retail",
+      "screen": {
+        "srcCount": "visits.csv\n· 4 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n帮我做个周报。转化率是付款人数除以访客数，按地区排名。\n\n换个要求\n地区\n/\n付款人数 ÷ 访客数\n调整分析\n华东 最高，为 45%\n付款人数 ÷ 访客数 29.67% · 89 ÷ 300\n已计入 4\n\n1 组无法计算，不参与排名。\n\n只用两列都有效的记录，分别求和后相除。\n\n华东\n45%\n45 ÷ 100\n华北\n22%\n44 ÷ 200\n华南\n分母为零\n—\n查看原始行\n\nvisits.csv / 地区 / 付款人数 ÷ 访客数\n\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "survey",
+      "screen": {
+        "srcCount": "survey.csv\n· 5 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n按地区给出年龄的中位数、样本标准差和有效样本量，说明缺失值。\n\n换个要求\n年龄 · 中位数 · 西 最高，为 41\n地区\t\n年龄 · 中位数\n\t\n年龄 · 样本标准差\n\t\n年龄 · 有效样本量\n\t\n年龄 · 缺失数\n\n西\t41\t样本不足 2 个\t1\t1\n东\t22\t17.673\t3\t0\n总体\t31.5\t15.327\t4\t1\n点数字查原始行，点列名改计算。\n计算方法\n年龄 · 中位数西 最高，为 41\n年龄 · 样本标准差东 最高，为 17.673\n年龄 · 有效样本量东 最高，为 3\n年龄 · 缺失数西 最高，为 1\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "cost",
+      "screen": {
+        "srcCount": "",
+        "action": "本周待处理",
+        "view": "待处理\n等我处理\n进行中\n稍后\n全部时间\n本周\n\n按本机时间，显示本周一以来更新的工作。\n\n此列表本周暂无更新。",
+        "top": "待处理\nGitHub\nEnglish",
+        "msg": ""
+      }
+    },
+    {
+      "id": "ambiguous",
+      "screen": {
+        "srcCount": "missing.csv\n· 2 行",
+        "action": "开始整理",
+        "view": "有些要求还不能计算\n\n排除取消订单，按类别求金额。\n\n没找到唯一匹配的列和值。 取消订单\n\n对应列\n编号\n类别\n金额\n请选择一列…\n明确不使用此条件，在结果中标注\n筛选方式\n排除\n等于\n包含\n不包含\n开头为\n排除开头为\n大于\n不小于\n小于\n不大于\n有值\n为空\n匹配值\n\n可以在这里改条件，也可以返回修改需求或更换文件。\n\n返回修改\n确认后计算",
+        "top": "工作台\nGitHub\nEnglish",
+        "msg": ""
+      }
+    },
+    {
+      "id": "mail",
+      "screen": {
+        "srcCount": "recap.txt\n· 4 段",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n整理跟进待办，生成可发送邮件。\n\n换个要求\n会议决定\n\n决定：仅在东区上线\n\nrecap.txt · 第 1 行\n行动清单 1 / 3 已完成\n看跟进稿\n全部\n未完成\n待补信息\n添加事项\n核对票数\n小唐\n12 月 29 日\nrecap.txt · 第 2 行\n确认预算\n林楠\n今天\nrecap.txt · 第 3 行\n美术排版待分配\n补负责人\n补截止时间\nrecap.txt · 第 4 行\n跟进邮件\n编辑邮件\n复制邮件\n\n仅提醒未完成事项，随清单更新。复制后请自行核对和发送。\n\n会议跟进 · 2 项待落实\n\n大家好，\n\n会议决定\n• 仅在东区上线\n\n请按以下分工推进\n• 林楠 · 确认预算 · 今天\n\n以下事项还需要确认分工或时间\n• 负责人待定 · 美术排版待分配 · 时间待定\n\n谢谢大家！\n\n不在本次成果里附邮件\n查找原文\n添加决定或笔记\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "行动清单\n已保存\n导出",
+        "msg": ""
+      }
+    }
+  ]
+}

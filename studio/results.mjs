@@ -1,5 +1,6 @@
 import { mailButton, mailView, decisionStrip } from './follow-up.mjs'
 import { decisionNotes } from './meeting.mjs'
+import { revisitHint, canRevisit } from './revisit.mjs'
 import { tableSummary } from './overview.mjs'
 import { workingTable } from './adjustments.mjs'
 import { palette as dataColors, composition, trend } from './categories.mjs'
@@ -201,6 +202,7 @@ export function result(s) {
   const d = s.report
   const open = d.comments.filter((c) => !c.done).length
   const summaryTable = tableSummary(s)
+  const note = revisitHint(d)
   const warnings = [
     ...new Set([
       ...(d.caveats || []),
@@ -220,7 +222,8 @@ export function result(s) {
         ${local ? btn('ask', 'Sparkles', t('Ask AI', '请 AI 协助'), { c: 'soft only-small' }) : ''}
         <span id="pending-flows" class="row wrap">${pendingTasks(s)}</span>
       </div>
-      ${d.goal ? '<p class="objective">' + esc(d.goal) + '</p>' : ''}
+      <div class="goal-line">${d.goal ? '<p class="objective">' + esc(d.goal) + '</p>' : ''}${canRevisit(d) && !note ? shortBtn('revisit', 'SquarePen', t('Change request', '换个要求')) : ''}</div>
+      ${note}
       ${warnings.length ? '<div class="hint">' + icon('Info', 15) + '<div>' + warnings.map(esc).join('<br>') + '</div></div>' : ''}
       ${s.templateHint ? '<div class="hint">' + esc(s.templateHint) + '</div>' : ''}
     </div>

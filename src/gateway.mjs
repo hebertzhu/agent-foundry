@@ -248,7 +248,7 @@ export async function runGateway({
             throw error
           }
         },
-        headers: { 'User-Agent': 'Arcbolt/4', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
+        headers: { 'User-Agent': 'Arcbolt/5', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
       }),
     toolExecution: 'sequential',
     // Pi schedules this hook only when it already needs another request.

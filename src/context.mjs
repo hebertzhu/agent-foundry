@@ -52,7 +52,7 @@ export async function issue(input) {
   ensure(match && !['.', '..'].includes(match[2]), 'Expected https://github.com/owner/repo/issues/123')
   const [, owner, repo, number] = match
   const response = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/issues/' + number, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Arcbolt/2' },
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Arcbolt/5' },
     redirect: 'error',
     signal: AbortSignal.timeout(12000),
   })

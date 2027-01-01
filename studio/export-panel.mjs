@@ -1,6 +1,7 @@
 import { t, titleFor, esc, fmt, cut, tidy, displayName, requireThat } from './common.mjs'
 import { btn, dialog, $, label, field, check, select, icon, close, toast } from './ui.mjs'
 import { handoff, makeDelivery, firstSheet, formats, markdown, deliver } from './delivery.mjs'
+import { difference } from './revisit.mjs'
 import { renderValue } from './analysis.mjs'
 
 const fileTypes = () => ({
@@ -119,6 +120,8 @@ export function exportsPanel(s, mode = 'final', extra = false, publicTitle = '',
               '当前仅含摘要。需要明细时请在内部复核中勾选附带明细行。',
             )) +
         '</p>'
+    const mismatch = difference(d)
+    if (mismatch) body += '<p class="export-privacy" role="alert">' + esc(mismatch) + '</p>'
     if (d.previous && !d.previous.reviewed)
       body +=
         '<p class="export-privacy">' +

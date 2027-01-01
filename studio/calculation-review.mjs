@@ -1,9 +1,10 @@
+import { workingTable } from './adjustments.mjs'
 import { analyze, matchFilter, tests, excludes } from './analysis.mjs'
 import { t, requireThat, tidy, esc, id, fmt } from './common.mjs'
 import { dialog, label, select, field, submit, btn, check } from './ui.mjs'
 
 export function reviewCalculation(s, report, gaps, ai) {
-  const table = report.sources.find((src) => src.id === report.views[0].source)
+  const table = workingTable(report, report.views[0].source)
   s.checkPlan = { report, gaps, ai, table }
   const columns = Object.fromEntries(table.headers.map((h, i) => [i, h]))
   const choose = (name, title, skip) =>

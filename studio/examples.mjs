@@ -2,9 +2,25 @@ import { t, zh } from './common.mjs'
 import { draft, compareReport } from './report.mjs'
 import { parseCSV, makeText } from './inputs.mjs'
 import observations from './penguins.mjs'
+import { workExample } from './work-examples.mjs'
 
 export function samples() {
   return [
+    {
+      key: 'channels',
+      name: t('Check a refund', '核对退款，算本周实收'),
+      type: t('Five orders · Channel share', '5 笔订单 · 渠道占比'),
+    },
+    {
+      key: 'minutes',
+      name: t('Draft a follow-up email', '整理分工，写跟进邮件'),
+      type: t('Meeting notes · Email', '试点纪要 · 邮件'),
+    },
+    {
+      key: 'voices',
+      name: t('Keep both sources', '从访谈中保留原话'),
+      type: t('Interviews · Evidence', '访谈 · 两份原文'),
+    },
     {
       key: 'revenue',
       name: t('Compare store sales', '做一份门店周报'),
@@ -43,7 +59,9 @@ export function samples() {
     },
   ]
 }
-export function example(key, station = '', unitPrice = '') {
+export function example(key, station = '', unitPrice = '', change = true) {
+  const starter = workExample(key, change)
+  if (starter?.report) return starter.report
   if (key === 'budget') {
     const price = /^(?:[3-5][0-9]|60)$/.test(unitPrice) ? Number(unitPrice) : 45
     const names = t(

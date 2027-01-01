@@ -110,7 +110,7 @@ export async function catalogData(p, over = '') {
   const response = await fetch(connectionURL(p, 'models'), {
     signal: AbortSignal.timeout(12000),
     redirect: 'error',
-    headers: { ...authHeaders(p, key), 'User-Agent': 'Arcbolt/4' },
+    headers: { ...authHeaders(p, key), 'User-Agent': 'Arcbolt/5' },
   })
   if (!response.ok) {
     await response.body?.cancel().catch(() => {})
@@ -151,7 +151,7 @@ export async function generate(p, prompt, signal, output = 1800, override = '', 
         }
   const response = await fetch(connectionURL(p, part), {
     method: 'POST',
-    headers: { ...authHeaders(p, key), 'Content-Type': 'application/json', 'User-Agent': 'Arcbolt/4' },
+    headers: { ...authHeaders(p, key), 'Content-Type': 'application/json', 'User-Agent': 'Arcbolt/5' },
     signal,
     redirect: 'error',
     body: JSON.stringify(data),
