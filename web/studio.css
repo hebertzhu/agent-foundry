@@ -3708,6 +3708,26 @@ details.obs summary,
 .plan-gap .field { margin-bottom: 8px; }
 .plan-gap p { margin: 4px 0 12px; }
 .plan-gap [role=status] { color: var(--blue); }
+.meeting-decisions .decision-line {
+  display: flex;
+  align-items: start;
+  gap: 14px;
+  justify-content: space-between;
+  line-height: 1.65;
+  padding: 5px 0 1px 15px;
+  margin: 10px 0;
+  border-left: 3px solid var(--bright);
+}
+.decision-line p { margin: 0; color: var(--text); font-weight: 500; }
+.meeting-notes { padding: 12px 0; }
+.letter { scroll-margin-top: 22px; }
+.letter h2 { display: inline-flex; gap: 8px; align-items: center; }
+.letter > .muted { font-size: 13px; margin: 6px 0 14px; }
+.letter:focus { outline: none; }
+.letter-body { border: 1px solid var(--border); border-radius: 12px; font-size: 15px; }
+.letter-body strong { padding: 14px 20px; display: block; border-bottom: 1px solid var(--border); }
+.letter-body p { margin: 0; padding: 17px 20px; white-space: pre-wrap; line-height: 1.75; overflow-wrap: anywhere; }
+.letter > .btn { margin-top: 8px; }
 @media (max-width: 600px) {
   .measure-grid :is(td,th) { padding: 6px 8px; }
   .metric-detail > summary small { display: block; margin: 4px 0 0 18px; }

@@ -1,3 +1,5 @@
+import { mailButton, mailView, decisionStrip } from './follow-up.mjs'
+import { decisionNotes } from './meeting.mjs'
 import { tableSummary } from './overview.mjs'
 import { workingTable } from './adjustments.mjs'
 import { palette as dataColors, composition, trend } from './categories.mjs'
@@ -142,8 +144,8 @@ function tasks(s) {
   const done = d.actions.filter((a) => a.done).length
   const visible = items.slice(0, s.showCount || 30)
   return `<section class="actions-block">
-  <div class="row between wrap"><h2>${t('Action list', '行动清单')} <small>${done} / ${d.actions.length} ${t('done', '已完成')}</small></h2>
-  <div class="toolbar">${select('task-filter', { all: t('All', '全部'), open: t('To do', '未完成'), gaps: t('Missing details', '待补信息') }, s.taskFilter, 'aria-label="' + t('Filter tasks', '筛选事项') + '"')}${shortBtn('add-task', 'Plus', t('New item', '添加事项'))}</div></div>
+  <div class="row between wrap"><h2>${t('Action list', '行动清单')} <small>${done ? done + ' / ' + d.actions.length + t(' done', ' 已完成') : d.actions.length ? fmt(d.actions.length) + t(' open', ' 项待落实') : t('No items yet', '尚无事项')}</small></h2>
+  <div class="toolbar wrap">${d.kind === 'actions' ? mailButton(d) : ''}${select('task-filter', { all: t('All', '全部'), open: t('To do', '未完成'), gaps: t('Missing details', '待补信息') }, s.taskFilter, 'aria-label="' + t('Filter tasks', '筛选事项') + '"')}${shortBtn('add-task', 'Plus', t('New item', '添加事项'))}</div></div>
   <div class="task-list">${
     visible
       .map(
@@ -180,9 +182,18 @@ function drafts(s) {
 }
 function notes(s) {
   const d = s.report
-  return `<section class="quote-block"><div class="row between wrap"><h2>${d.kind === 'actions' ? t('Decisions & context', '决定与背景') : t('Notes & excerpts', '摘录与笔记')}</h2>
+  const decisions = new Set(d.kind === 'actions' ? decisionNotes(d) : [])
+  const entries = d.notes.filter((n) => !decisions.has(n))
+  if (d.kind === 'actions' && !entries.length)
+    return (
+      '<div class="toolbar meeting-notes">' +
+      shortBtn('search-sources', 'Search', t('Find a passage', '查找原文')) +
+      shortBtn('add-note', 'Plus', t('Decision or note', '添加决定或笔记')) +
+      '</div>'
+    )
+  return `<section class="quote-block"><div class="row between wrap"><h2>${d.kind === 'actions' ? t('Background & notes', '背景与笔记') : t('Notes & excerpts', '摘录与笔记')}</h2>
   <div class="toolbar">${shortBtn('search-sources', 'Search', t('Find evidence', '查找原文'))}${shortBtn('add-note', 'Plus', t('New note', '写笔记'))}</div></div>
-  ${d.notes.map((n) => `<div class="note"><div class="note-inner"><p>${esc(n.text)}</p><div class="row wrap">${reference(d, n.ref)}${n.tag === 'edited' ? '<small>' + t('Edited', '已改写') + '</small>' : ''}</div></div><div class="toolbar">${local ? mini('to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务'), { id: n.id }) : ''}${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: n.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: n.id })}</div></div>`).join('') || '<p class="empty">' + t('Pin a passage from a source, or add a note.', '可从原文选择摘录，或自己写一条笔记。') + '</p>'}</section>`
+  ${entries.map((n) => `<div class="note"><div class="note-inner"><p>${esc(n.text)}</p><div class="row wrap">${reference(d, n.ref)}${n.tag === 'edited' ? '<small>' + t('Edited', '已改写') + '</small>' : ''}</div></div><div class="toolbar">${local ? mini('to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务'), { id: n.id }) : ''}${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: n.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: n.id })}</div></div>`).join('') || '<p class="empty">' + t('Pin a passage from a source, or add a note.', '可从原文选择摘录，或自己写一条笔记。') + '</p>'}</section>`
 }
 import { changesView, versionBanner, dataView } from './review-pane.mjs'
 export function result(s) {
@@ -215,7 +226,9 @@ export function result(s) {
     ${summaryTable}
     ${d.views.map((v) => (summaryTable ? '<details class="metric-detail"><summary>' + esc(s.stats.get(v.id).label) + '<small>' + esc(s.stats.get(v.id).headline) + '</small></summary>' + chart(s, v) + '</details>' : chart(s, v))).join('')}
     ${d.sources.some((x) => x.kind === 'table') ? btn('add-view', 'Plus', t('Add analysis', '增加分析'), { c: 'outline add-view' }) : ''}
+    ${d.kind === 'actions' ? decisionStrip(d, reference) : ''}
     ${d.kind === 'actions' || d.actions.length ? tasks(s) : ''}
+    ${mailView(d)}
     ${(!d.comparison && d.kind !== 'table' && d.sources.length) || d.notes.length ? notes(s) : ''}
     ${drafts(s)}
     <section class="summary"><div class="row between"><h2>${t('Your summary', '结论与说明')}</h2>${mini('comment', 'MessageCircle', t('Comment', '添加批注'), { id: 'summary' })}</div>

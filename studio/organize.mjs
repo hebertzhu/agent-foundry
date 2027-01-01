@@ -2,14 +2,9 @@ import { t, zh, id, tidy, cut, ranked, requireThat, refLabel, displayName } from
 import { chooseTable, sheetRole } from './sheets.mjs'
 import { showMeasure, showFraction } from './analysis.mjs'
 
-const flag =
-  /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]|todo\b|action(?: item)?s?\b|follow[- ]up\b|待办|行动项|任务|跟进|下一步|需执行|负责人|安排|请(?=\S))/i
-const owner =
-  /(?:负责人|责任人|owner|assignee)\s*[:：=]\s*([\p{L}\p{N}_.-]{1,30})|(?:^|[\s:：,，·])@([\p{L}\p{N}_.-]{1,30})|([\p{L}\p{N}_.-]{1,15})[ \t]*(?:负责|牵头)/iu
-const deadline =
-  /(?:\b(?:19|20)\d{2}[-/.]\d\d?[-/.]\d\d?\b|(?:(?:19|20)\d{2}年)?\d{1,2}月\d{1,2}[日号]?|(?:下|本|这)?(?:周|星期)[一二三四五六日天]|今天|明天|后天|月底|(?:by|due)\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today)\b)/i
-const decision =
-  /^\s*(?:[-*•#]+\s*)?(?:决定|决议|结论|已定|确认|decision|agreed|resolved|finding|结论摘要|风险|risk|注意|提醒)/i
+import { actionFrom, assigned, explicitValue, isContext, taskFlag as flag, wantsMail } from './meeting.mjs'
+export { actionFrom } from './meeting.mjs'
+
 export function candidates(sources) {
   const items = []
   for (const src of sources) {
@@ -24,38 +19,6 @@ export function candidates(sources) {
     }
   }
   return items
-}
-function ownerOf(text) {
-  const m = owner.exec(text)
-  return m ? m.slice(1).find(Boolean) || '' : ''
-}
-function assigned(text) {
-  if (flag.test(text)) return true
-  if (
-    decision.test(text) ||
-    /^#{1,6}\s/.test(text) ||
-    /\bversion\s+v?\d+\.\d+|\/commit\/[\da-f]{7,}/i.test(text)
-  )
-    return false
-  const name = ownerOf(text)
-  return !!name && !text.includes('@' + name + '/')
-}
-export function actionFrom(text, ref = null) {
-  const done = /^\s*(?:[-*•]\s*)?\[[xX✓]\]|^(?:已完成|done)\b/i.test(text)
-  return {
-    id: id(),
-    text:
-      text
-        .replace(
-          /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]\s*)?(?:(?:todo|action(?: item)?|待办|行动项|任务)\s*[:：]\s*)?/i,
-          '',
-        )
-        .trim() || text,
-    owner: ownerOf(text),
-    due: deadline.exec(text)?.[0] || '',
-    done,
-    ref,
-  }
 }
 export function extractActions(sources) {
   const list = []
@@ -74,8 +37,8 @@ export function extractActions(sources) {
       list.push({
         id: id(),
         text: tidy(row.cells[task]),
-        owner: tidy(row.cells[person]),
-        due: tidy(row.cells[due]),
+        owner: explicitValue(row.cells[person]),
+        due: explicitValue(row.cells[due]),
         done: /^(done|completed|yes|true|完成|已完成|是|✓|1)$/i.test(tidy(row.cells[status])),
         ref: { source: src.id, line: row.line },
       })
@@ -83,9 +46,14 @@ export function extractActions(sources) {
     }
   }
   for (const { text, ref } of candidates(sources)) {
-    if (!assigned(text)) continue
-    if (/^(?:待办|跟进|下一步|行动项|tasks|actions?|todo)\s*[:：]?\s*$/i.test(text)) continue
-    list.push(actionFrom(text, ref))
+    const parts = text.split(/[；;]\s*/)
+    const separate = parts.length > 1 && parts.slice(1).every((bit) => assigned(bit))
+    for (const bit of separate ? parts : [text]) {
+      if (!assigned(bit)) continue
+      if (/^(?:待办|跟进|下一步|行动项|tasks|actions?|todo)\s*[:：]?\s*$/i.test(bit)) continue
+      list.push(actionFrom(bit, ref))
+      if (list.length > 2000) break
+    }
     if (list.length > 2000) break
   }
   requireThat(
@@ -106,16 +74,21 @@ export function clips(sources, goal = '', kind = 'brief') {
   for (const source of sources) {
     const relevant = all.filter((x) => x.ref.source === source.id && x.text.length > 4)
     const score = (s) =>
-      (decision.test(s) ? 10 : 0) +
+      (isContext(s) ? 10 : 0) +
       (terms.some((k) => s.toLowerCase().includes(k)) ? 6 : 0) +
       (/\d/.test(s) ? 2 : 0) +
       (s.length >= 16 && s.length < 240 ? 2 : 0) -
       (flag.test(s) ? 3 : 0)
     const best = relevant
-      .filter((x) => kind !== 'actions' || decision.test(x.text))
+      .filter((x) => kind !== 'actions' || isContext(x.text))
       .map((item, i) => ({ item, i, score: score(item.text) }))
       .sort((a, b) => b.score - a.score || a.i - b.i)
-      .slice(0, kind === 'actions' ? 4 : Math.max(1, Math.min(6, Math.ceil(10 / sources.length))))
+      .slice(
+        0,
+        kind === 'actions'
+          ? Math.min(30, Math.max(1, Math.floor(450 / sources.length)))
+          : Math.max(1, Math.min(6, Math.ceil(10 / sources.length))),
+      )
       .sort((a, b) => a.i - b.i)
     for (const { item } of best) {
       if (seen.has(item.text)) continue
@@ -143,7 +116,13 @@ export function searchSources(sources, query = '', limit = 50) {
   return out
 }
 export function inferKind(sources, goal = '', sheet = chooseTable(sources, goal)) {
-  if (/待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工/i.test(goal)) return 'actions'
+  if (
+    /待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工|会议记录|会议决定/i.test(goal) ||
+    (wantsMail(goal) &&
+      !sheet &&
+      candidates(sources).some((item) => assigned(item.text) || isContext(item.text)))
+  )
+    return 'actions'
   if (sheet && sheetRole(sheet) === 'tasks') return 'actions'
   if (sheet) return 'table'
   if (/简报|摘要|研究|调研|报告|brief|research|summary/i.test(goal)) return 'brief'

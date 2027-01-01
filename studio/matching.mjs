@@ -166,6 +166,7 @@ export function preferredPair(sources, kind = '') {
   if (kind === 'table') return tables.slice(0, 2)
   return (tables.length >= 2 ? tables : texts).slice(0, 2)
 }
+import { crossSourceGoal } from './intent.mjs'
 export function inferComparison(sources, goal = '', choice = '') {
   if (choice === 'compare') return true
   if (choice && choice !== 'auto') return false
@@ -174,6 +175,12 @@ export function inferComparison(sources, goal = '', choice = '') {
       goal,
     )
   if (!canCompare(sources)) return false
+  if (
+    sources.every((s) => s.kind === 'text') &&
+    crossSourceGoal(goal) &&
+    !/修订|版本|增删|before and after|revisions?|changes? between versions/i.test(goal)
+  )
+    return false
   if (explicit) return true
   if (tidy(goal)) return false
   const [a, b] = preferredPair(sources)

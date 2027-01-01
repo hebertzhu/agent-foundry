@@ -4,12 +4,12 @@ import { local, storage } from './storage.mjs'
 import { makeText, allowSources } from './inputs.mjs'
 import { draft, History } from './report.mjs'
 
-export function goalPanel(s, { id }) {
+export function goalPanel(s, { id, goal = '' }) {
   if (!local) return
   const d = s.report
-  const part = [...d.actions, ...d.notes, ...d.drafts].find((x) => x.id === id)
+  const part = d && [...d.actions, ...d.notes, ...d.drafts].find((x) => x.id === id)
   const selected = part?.sections?.map((x) => x.text).join('\n\n') || part?.text
-  const text = selected || [d.title, d.body].filter(Boolean).join('\n\n')
+  const text = goal || selected || [d?.title, d?.body].filter(Boolean).join('\n\n')
   const projects = Object.fromEntries((s.info.projects || []).map((p) => [p.id, p.name + ' · ' + p.root]))
   const pick = Object.keys(projects).length
   dialog(
@@ -51,7 +51,8 @@ export async function sendGoal(form, s, save) {
   await save()
   sessionStorage.setItem('pending-goal', goal.trim())
   sessionStorage.setItem('compose', '1')
-  sessionStorage.setItem('report-back', s.report.id)
+  if (s.report) sessionStorage.setItem('report-back', s.report.id)
+  else sessionStorage.removeItem('report-back')
   sessionStorage.removeItem('run')
   sessionStorage.setItem('pending-project', project || '')
   if (project) localStorage.setItem('project', project)

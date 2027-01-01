@@ -11,6 +11,7 @@ import {
   displayName,
   requireThat,
 } from './common.mjs'
+import { decisionNotes, followUp } from './meeting.mjs'
 import { combined } from './combined.mjs'
 import { statusNames, renderValue, showMeasure, showFraction } from './analysis.mjs'
 import { calculate, citeParts, serialize } from './report.mjs'
@@ -155,6 +156,18 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
         widths: [45, 36],
       })
   }
+  const decisions = report.kind === 'actions' ? decisionNotes(report) : []
+  if (decisions.length) {
+    const heading = t('Decisions', '会议决定')
+    prose(
+      heading,
+      decisions.map((n) => ({
+        text: n.text,
+        ...(finished ? {} : { source: refLabel(report.sources, n.ref) }),
+      })),
+    )
+    for (const n of decisions) summary.push([heading, n.text])
+  }
   if (report.actions.length) {
     const heads = [
       t('Task', '事项'),
@@ -185,9 +198,23 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
     sheets.push({ name: heading, header: heads, rows, widths: [60, 18, 20, 14, 44] })
     summary.push([heading, description])
   }
-  if (!finished && report.notes.length) {
+  if (report.kind === 'actions' && report.mail?.enabled) {
+    const heading = t('Follow-up email', '跟进邮件')
+    const mail = followUp(report)
+    copy.mail = mail
+    const items = [mail.subject, ...mail.body.split('\n').filter(Boolean)].map((text) => ({ text }))
+    prose(heading, items)
+    sheets.push({
+      name: heading,
+      header: [t('Message', '邮件内容')],
+      rows: items.map((i) => [i.text]),
+      widths: [95],
+    })
+  }
+  const privateNotes = report.notes.filter((n) => !decisions.includes(n))
+  if (!finished && privateNotes.length) {
     const heading = t('Notes & excerpts', '摘录与笔记')
-    const items = report.notes.map((n) => ({
+    const items = privateNotes.map((n) => ({
       text: n.text,
       source: refLabel(report.sources, n.ref) + (n.tag === 'edited' ? t(' · edited', ' · 已改写') : ''),
     }))

@@ -137,7 +137,7 @@ export function welcome(s) {
     <img class="big-mark" src="mark.svg" width="49" height="49" alt="">
     <h1>${t('What would you like to build?', '想让 AI 帮你做什么？')}</h1>
     <p>${t('Pick a Git project. Give agents a goal, compare their changes and apply the one that passes your checks.', '选一个 Git 项目，让多个代理试做。验收后再采用。')}</p>
-    ${sessionStorage.getItem('pending-goal') ? `<p class="task-transfer">${t('Your request is ready. Choose a project to use it.', '已收到任务草稿，添加项目后可继续编辑。')}</p>` : ''}
+    ${sessionStorage.getItem('pending-goal') ? `<div class="task-transfer"><p>${t('Your request is ready. Choose a project to use it.', '已收到任务草稿，添加项目后可继续编辑。')}</p><pre>${esc(sessionStorage.getItem('pending-goal'))}</pre></div>` : ''}
     ${!s.git ? `<p class="bad">${t('Git is required. Install Git and restart Arcbolt.', '需要 Git，请安装后重启。')}</p>` : ''}
     <div class="welcome-actions">${action('project', 'folder-plus', t('Add Git project', '添加 Git 项目'), '', 'accent')}
     ${action('demo', 'play', t('Run a guided example', '运行免密钥示例'))}</div>

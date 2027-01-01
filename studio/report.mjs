@@ -16,6 +16,7 @@ import {
 import { checkView, analyze } from './analysis.mjs'
 import { analysisPlan } from './table-plan.mjs'
 import { extendedView } from '../src/measurements.mjs'
+import { wantsMail } from './meeting.mjs'
 import { inferKind, extractActions, clips } from './organize.mjs'
 import { chooseTable, importedTitle } from './sheets.mjs'
 import { allowSources } from './inputs.mjs'
@@ -150,6 +151,7 @@ function sanitizeData(v, sources) {
     id: rid(n.id),
     ref: ref(n.ref),
     tag: ['note', 'quote', 'edited'].includes(n.tag) ? n.tag : 'note',
+    ...(typeof n.decision === 'boolean' ? { decision: n.decision } : {}),
     text: str(n.text, 30000),
   }))
   const actions = list(v.actions, 2000).map((a) => ({
@@ -187,6 +189,16 @@ function sanitizeData(v, sources) {
       })),
     })),
   }))
+  if (v.mail || notes.some((n) => n.decision != null)) ok(v.schema === latest)
+  const mail = v.mail
+    ? {
+        subject: str(v.mail.subject || '', 180),
+        greeting: str(v.mail.greeting || '', 200),
+        closing: str(v.mail.closing || '', 600),
+        decisions: v.mail.decisions !== false,
+        enabled: v.mail.enabled === true,
+      }
+    : null
   const compare = v.kind === 'compare'
   const rule = compare ? checkComparison(v.comparison, sources) : null
   const price = compare && rule.keys ? checkedPrice(v.price) : null
@@ -195,6 +207,7 @@ function sanitizeData(v, sources) {
   return {
     ...(compare ? { comparison: rule, price, reviewed: read } : {}),
     kind: v.kind,
+    mail,
     caveats: list(v.caveats || [], 20).map((v) => str(v, 320)),
     edits: checkedEdits(v.edits ?? [], sources),
     title,
@@ -278,6 +291,7 @@ export function linkVersion(old, stats, next) {
   return next
 }
 export function serialize(doc) {
+  if (doc.mail || doc.notes.some((n) => n.decision != null)) doc.schema = latest
   if (doc.views.some(extendedView) || doc.caveats?.length || doc.sources.some((s) => s.range))
     doc.schema = latest
   const raw = JSON.stringify(doc)
@@ -341,7 +355,11 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
     review.gaps = gaps
   }
   return {
-    schema: views.some(extendedView) || sources.some((s) => s.range) ? latest : schema,
+    schema: views.some(extendedView) || sources.some((s) => s.range) || kind === 'actions' ? latest : schema,
+    mail:
+      kind === 'actions'
+        ? { enabled: wantsMail(goal), decisions: true, subject: '', greeting: '', closing: '' }
+        : null,
     caveats: [],
     id: id(),
     revision: 0,
@@ -417,7 +435,8 @@ export class History {
 export function recipe(report, name) {
   const tt = tables(report.sources)
   return {
-    schema: report.views.some(extendedView) ? 'arcbolt.recipe/2' : 'arcbolt.recipe/1',
+    schema: report.views.some(extendedView) || report.mail?.enabled ? 'arcbolt.recipe/2' : 'arcbolt.recipe/1',
+    ...(report.mail?.enabled ? { followUp: true } : {}),
     name: tidy(name).slice(0, 120) || titleFor(report.kind),
     kind: report.kind,
     views: report.views.map((v) => {
@@ -472,6 +491,7 @@ export function applyRecipe(template, sources, goal = '') {
     )
   })
   if (doc.views.some(extendedView)) doc.schema = latest
+  if (template.followUp && doc.mail) doc.mail.enabled = true
   calculate(doc)
   return doc
 }

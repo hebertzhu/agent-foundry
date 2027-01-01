@@ -33,6 +33,7 @@ import {
 import { local, storage } from './storage.mjs'
 import { sampleGrid } from './start.mjs'
 import { samples } from './examples.mjs'
+import { decisionNotes } from './meeting.mjs'
 import { actionFrom, noteFrom } from './organize.mjs'
 
 export function help(s) {
@@ -143,12 +144,12 @@ export function exportsPanel(s) {
       '</div>' +
       check(
         'finished',
-        t('Final copy · summary, analyses and tasks only', '交付版 · 仅保留标题、正文、分析与待办'),
+        t('Final copy · selected results and follow-up', '交付版 · 正文、分析、清单和已选成品'),
       ) +
       '<small class="muted">' +
       t(
-        'Final copies omit the request, source list, quotes, AI drafts and review notes. Handoff files always include all of these.',
-        '交付版省略需求、来源目录、摘录、AI 草稿和批注。交接文件始终包含完整材料。',
+        'Final copies leave out the request, source list, private notes, AI drafts and comments. Decisions and any visible follow-up are included. Handoff files include the original materials.',
+        '交付版省略需求、来源目录、私人笔记、AI 草稿和批注。保留会议决定和已展示的跟进稿。交接文件包含原始材料。',
       ) +
       '</small>' +
       check(
@@ -238,7 +239,13 @@ export function editItem(s, key, type, prepared = null) {
         label(t('Due', '截止时间'), field('due', a.due, 'maxlength="300"')) +
         '</div>' +
         check('done', t('Complete', '已完成'), a.done)
-      : '') +
+      : s.report.kind === 'actions'
+        ? check(
+            'decision',
+            t('Include as a decision in the report', '列入可交付的会议决定'),
+            decisionNotes(s.report).some((n) => n.id === a.id),
+          )
+        : '') +
     (a.ref
       ? '<details><summary>' +
         esc(refLabel(s.report.sources, a.ref)) +

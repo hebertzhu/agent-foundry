@@ -12,10 +12,7 @@ export function pendingGoal(s) {
     input.value = goal
     input.dispatchEvent(new Event('input', { bubbles: true }))
     dropGoal()
-    notice.textContent = t(
-      'Draft from your report. Review before starting.',
-      '已带入成果中的要求，请核对后再开始。',
-    )
+    notice.textContent = t('Task draft loaded. Review before starting.', '已带入任务要求，请核对后再开始。')
   } else {
     notice.innerHTML = `<p>${t('Keep the existing draft and append this request?', '保留已有草稿，追加这段要求？')}</p><pre>${esc(goal)}</pre>${action('append-goal', 'plus', t('Append to draft', '加入草稿'))}${action('drop-goal', 'x', t('Dismiss', '忽略'))}`
   }

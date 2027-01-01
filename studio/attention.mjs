@@ -145,8 +145,25 @@ export function promptAttention(s) {
   const x = now[0] || live[0]
   return `<div class="recent-attn"><div class="row between"><h2>${x.tab === 'live' ? tabs().live : tabs().now}</h2>${btn('attention', '', t('View activity', '查看全部进度'), { c: 'textual', after: icon('ArrowRight', 14) })}</div>${line(x, true)}</div>`
 }
+export function weekRange(now = new Date()) {
+  const start = new Date(now)
+  start.setHours(0, 0, 0, 0)
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7))
+  const end = new Date(start)
+  end.setDate(end.getDate() + 7)
+  return [start.getTime(), end.getTime()]
+}
 export function inbox(s) {
-  const lists = attention(s)
+  const all = attention(s)
+  const [start, end] = weekRange()
+  const lists = s.attentionWeek
+    ? Object.fromEntries(
+        Object.entries(all).map(([tab, rows]) => [
+          tab,
+          rows.filter((r) => r.updated >= start && r.updated < end),
+        ]),
+      )
+    : all
   const cat = s.attentionTab || 'now'
   const rows = lists[cat]
   const filters = Object.entries(tabs())
@@ -172,12 +189,43 @@ export function inbox(s) {
   return `<section class="pane attn">
     <div class="row between wrap"><h1>${t('Activity', '待处理')}</h1>
     ${local ? btn('flows', 'History', t('All AI tasks', '全部 AI 任务'), { c: 'quiet' }) : ''}</div>
-    <div class="tabs-diff">${filters}</div>
+    <div class="attn-filter row between wrap"><div class="tabs-diff">${filters}</div>
+    <div class="attn-period row">${[
+      ['all', t('All dates', '全部时间')],
+      ['week', t('This week', '本周')],
+    ]
+      .map(([key, label]) =>
+        btn('attention-period', '', label, {
+          data: { key },
+          extra: 'aria-pressed="' + (s.attentionWeek ? key === 'week' : key === 'all') + '"',
+          c: (key === 'week') === !!s.attentionWeek ? 'soft' : 'quiet',
+        }),
+      )
+      .join('')}</div></div>
+    ${
+      s.attentionWeek
+        ? '<p class="muted">' +
+          t('Updated since Monday, in local time.', '按本机时间，显示本周一以来更新的工作。') +
+          (all[cat].length > rows.length
+            ? ' ' +
+              btn(
+                'attention-period',
+                '',
+                t('Show all dates', '查看全部时间') + ' · ' + fmt(all[cat].length),
+                { data: { key: 'all' }, c: 'textual' },
+              )
+            : '') +
+          '</p>'
+        : ''
+    }
     <div class="attn-list">${
       rows
         .slice(0, s.attentionMax || 60)
         .map((r) => line(r))
-        .join('') || '<p class="empty">' + empty[cat] + '</p>'
+        .join('') ||
+      '<p class="empty">' +
+        (s.attentionWeek ? t('No updates in this list this week.', '此列表本周暂无更新。') : empty[cat]) +
+        '</p>'
     }</div>
     ${rows.length > (s.attentionMax || 60) ? btn('more-attention', 'ChevronDown', t('Show more', '查看更多')) : ''}
     ${rows.length && cat !== 'live' ? '<p class="muted">' + t('Set aside on this device until the next change. This does not approve or finish anything.', '可以暂时搁置，内容更新后会自动回来。搁置只保存在本机，不会批准或完成任何任务。') + '</p>' : ''}</section>`

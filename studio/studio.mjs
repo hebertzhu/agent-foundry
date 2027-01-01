@@ -1,3 +1,6 @@
+import { nextAction, actionLabel, hintFor, interpret } from './intent.mjs'
+import { codeRequest, requestPanel, requestEvents } from './request-pane.mjs'
+import { followUpEvents } from './follow-up.mjs'
 import { readSelection } from './range-panel.mjs'
 import { reviewCalculation, acceptCalculation, refreshCondition } from './calculation-review.mjs'
 import { attention, inbox, promptAttention, toggleLater } from './attention.mjs'
@@ -322,12 +325,7 @@ function composeSources() {
   const preview = !s.template && inferComparison(s.sources, s.prompt, s.kind)
   const stack = !s.template && s.sources.filter((v) => v.kind === 'table').length > 1
   const start = document.querySelector('.compose-row [data-do="start"] span')
-  if (start)
-    start.textContent = preview
-      ? t('Compare', '比较变化')
-      : local
-        ? t('Organize', '本机整理')
-        : t('Start', '开始整理')
+  if (start) start.textContent = preview ? t('Compare', '比较变化') : actionLabel(nextAction(s), local)
   const note = preview
     ? '<span>' +
       t('Check both versions and decide how to match them.', '下一步可选两份材料，确认如何对照。') +
@@ -361,28 +359,14 @@ function composeHint() {
   $('chips').innerHTML = chips(s.sources)
   $('start-sheet').innerHTML = composeSources()
   const typed = s.prompt.trim()
-  $('pin-paste').hidden = !typed
+  const info = nextAction(s)
+  $('pin-paste').hidden = !typed || ['code', 'inbox'].includes(info.path)
   $('prompt').placeholder = has
-    ? t('What should the result show? Add an optional instruction…', '希望得到什么结果？可以补充要求…')
-    : local
-      ? t(
-          'Drop a sheet, paste notes, or tell AI what to draft…',
-          '拖入表格、粘贴原文，或告诉 AI 具体要写什么…',
-        )
-      : t('Drop files or paste source text here…', '拖入文件或粘贴原文…')
-  $('input-hint').textContent = has
-    ? t(
-        'Local rules · check the suggested fields before sharing',
-        '本地规则整理 · 交付前请核对建议的列与口径',
-      )
-    : s.prompt.trim()
-      ? local && s.kind === 'auto' && typed.length <= 4000
-        ? t(
-            'Organize treats text as material. Ask AI uses it as a request.',
-            '本机整理将文字当作原文，交给 AI 则按需求起草。',
-          )
-        : t('Pasted text becomes source material.', '粘贴内容作为原始材料。')
-      : t('Excel, CSV, PDF, Word, PowerPoint and text', '支持 Excel、CSV、PDF、Word、PPT 和文本')
+    ? t('What would you like to find out?', '想从材料里得到什么？')
+    : t('Describe your task, paste notes or drop a file…', '写下要求、粘贴原文，或拖入文件…')
+  $('input-hint').textContent = hintFor(info, local)
+  const ask = document.querySelector('.compose-row [data-do="start-ai"]')
+  if (ask) ask.hidden = ['code', 'inbox'].includes(info.path)
 }
 let reading = false
 async function addFiles(files, toReport = false) {
@@ -452,26 +436,27 @@ async function start(useAI = false, intent = '') {
     t('Add a file or paste some source text.', '请添加文件或粘贴原始材料。'),
   )
   const kind = s.kind === 'text' ? 'brief' : s.kind
-  const couldBeRequest = useAI && !s.sources.length && s.kind === 'auto' && txt.length <= 4000
-  if (couldBeRequest && !intent && (/\n|\t/.test(txt) || txt.length > 400)) {
-    dialog(
-      t('How should AI use this text?', '这段文字要怎么用？'),
-      '<p class="pre">' +
-        esc(cut(txt, 230)) +
-        '</p><p class="muted">' +
-        t(
-          'Use pasted notes or a table as a source. Choose a request when the text describes what you want written. Review before sending.',
-          '粘贴的纪要或表格适合作为材料。若文字说明了想写什么，可按需求起草。发送前还能预览。',
-        ) +
-        '</p>',
-      btn('use-request', 'Sparkles', t('Use as instructions', '按需求起草')) +
-        btn('use-source', 'Paperclip', t('Use as source', '作为原文分析'), { c: 'primary' }),
-    )
-    return
+  const info = interpret(txt, {
+    hasFiles: s.sources.length > 0,
+    kind: s.kind,
+    template: !!s.template,
+    as: intent,
+  })
+  if (info.path === 'code') return codeRequest(s)
+  if (info.path === 'inbox') {
+    s.attentionTab = 'now'
+    s.attentionWeek = info.week
+    s.attentionMax = 60
+    return navigate('attention')
   }
-  const promptOnly = couldBeRequest && intent !== 'source'
-  const materials = s.sources.length ? s.sources : promptOnly ? [] : [pasted(txt, undefined, s.kind)]
-  const goal = s.sources.length || promptOnly ? txt : ''
+  if (info.path === 'missing' || info.path === 'uncertain') return requestPanel(s, info, useAI)
+  const promptOnly = info.path === 'request'
+  const materials = s.sources.length
+    ? s.sources
+    : promptOnly
+      ? []
+      : [pasted(info.material || txt, undefined, s.kind)]
+  const goal = info.goal || (s.sources.length || promptOnly ? txt : '')
   requireThat(
     goal.length <= 4000,
     t('Keep the request under 4,000 characters.', '请将需求控制在 4,000 字以内。'),
@@ -630,7 +615,15 @@ const matches = matchEvents(s, { finishNew, change, openReport, current: () => c
 const reviews = reviewEvents(s, { draw, change, editCell, editItem })
 const corrections = correctionEvents(s, change)
 const agents = agentEvents(s, { acceptDraft, refresh, navigate, save, showHome, openReport })
+const requests = requestEvents(s, {
+  start,
+  composeHint,
+  showExample: (key) => openReport(example(key), true),
+})
+const mail = followUpEvents(s, change)
 const actions = {
+  ...requests.actions,
+  ...mail.actions,
   ...large.actions,
   ...workbook.actions,
   ...matches.actions,
@@ -687,10 +680,17 @@ const actions = {
   providers: () => navigate('providers'),
   flows: () => navigate('flows'),
   attention: () => {
+    s.attentionWeek = false
     const list = attention(s)
     s.attentionTab = list.now.length ? 'now' : list.live.length ? 'live' : list.later.length ? 'later' : 'now'
     s.attentionMax = 60
     return navigate('attention')
+  },
+  'attention-period': ({ key }) => {
+    s.attentionWeek = key === 'week'
+    s.attentionMax = 60
+    draw(true)
+    document.querySelector('.attn-period [aria-pressed="true"]')?.focus({ preventScroll: true })
   },
   'attention-tab': ({ key }) => {
     s.attentionTab = key
@@ -758,8 +758,6 @@ const actions = {
   },
   start: () => start(false),
   'start-ai': () => start(true),
-  'use-source': () => start(true, 'source'),
-  'use-request': () => start(true, 'request'),
   'pin-paste': () => {
     const src = pasted(s.prompt, undefined, s.kind)
     s.sources = allowSources([...s.sources, src])
@@ -982,6 +980,8 @@ const actions = {
   },
 }
 const forms = {
+  ...requests.forms,
+  ...mail.forms,
   ...reviews.forms,
   ...large.forms,
   ...workbook.forms,
@@ -1023,8 +1023,11 @@ const forms = {
     const task = s.edit.owner !== undefined
     const a = { ...s.edit, text: tidy(v.text) }
     requireThat(a.text, t('Enter text first.', '请填写内容。'))
-    if (task) Object.assign(a, { owner: v.owner, due: v.due, done: !!v.done })
-    else if (a.ref && a.text !== s.edit.text) a.tag = 'edited'
+    if (task) Object.assign(a, { owner: tidy(v.owner), due: tidy(v.due), done: !!v.done })
+    else {
+      if (a.ref && a.text !== s.edit.text) a.tag = 'edited'
+      if (s.report.kind === 'actions') a.decision = !!v.decision
+    }
     change((d) => {
       const list = task ? d.actions : d.notes,
         index = list.findIndex((x) => x.id === a.id)
@@ -1126,6 +1129,11 @@ document.addEventListener('submit', async (event) => {
 let previewTimer
 document.addEventListener('input', (event) => {
   const n = event.target
+  if (n.name === 'code-goal' && s.page === 'new') {
+    s.prompt = n.value
+    $('prompt').value = n.value
+    composeHint()
+  }
   if (n.type === 'file') return
   if (n.form?.dataset.submit === 'check-plan') return refreshCondition(s, n.form, n)
   if (n.id === 'prompt') {
@@ -1192,6 +1200,9 @@ document.addEventListener('change', async (event) => {
     } else if (n.name === 'task-done')
       change((d) => {
         d.actions.find((x) => x.id === n.dataset.id).done = n.checked
+        d.drafts.forEach((item) => {
+          item.stale = true
+        })
       })
   } catch (e) {
     problem(e)
