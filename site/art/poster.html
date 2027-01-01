@@ -221,6 +221,13 @@
       #qr {
         border-radius: 17px;
       }
+      body#refund {background:#f1f5fb;color:#0c1c38}
+      #refund header small, #refund footer p {color:#405476}
+      #refund h1 span, #refund footer .slug {color:#174cdd}
+      #refund .light {background:white;border:1px solid #d4dfee;box-shadow:0 22px 50px #1139810c;}
+      #refund .row strong {color:#314565}
+      #refund .blue strong {color:#1448dc}
+      #refund .math {font-family:Inter,Noto,sans-serif;letter-spacing:-.02em}
     </style>
   </head>
   <body>
@@ -250,7 +257,17 @@
         const row = (a, b, blue = false) =>
           '<div class="row ' + (blue ? 'blue' : '') + '"><div>' + a + '</div><strong>' + b + '</strong></div>'
         const money = t('$', '¥')
-        if (s.id === 'order') {
+        if (s.id === 'refund') {
+          get('#tag').textContent = t('WEEKLY SALES','渠道周报')
+          panel.classList.add('light')
+          panel.innerHTML =
+            '<div class="top">' + t('Order 002  ·  Refunded ','订单 002  ·  已退款 ') + money + '900</div>' +
+            row(t('Order total','5 笔合计'),money+'1,640') +
+            '<div class="line"></div>' +
+            row(t('Collected','4 笔实收'),money+'740',true) +
+            '<div class="math">' + t('Online $400   /   Store $340','线上 ¥400   /   门店 ¥340') + '</div>'
+          get('footer p').textContent = t('Sample orders. Check the source row and download Excel. No sign-in.', '示例订单，无需注册。核对原始行，下载可以继续编辑的 Excel 周报。')
+        } else if (s.id === 'order') {
           get('#tag').textContent = t('DEEPSEEK FLASH', 'DeepSeek Flash 实测')
           panel.classList.add('light')
           panel.innerHTML =

@@ -162,7 +162,7 @@ ${cta(readme, 'GitHub', 'arrow-up-right', 'git')}</div></nav></header>
     </div></div>
   </section>
   <div class="paper tour-wrap">${demoPanel(app)}
-  <div class="shell"><details id="try" class="order-extra"><summary>${i('sliders-horizontal', 19)} ${t('Try a supplier quote across two store lists', '再试一份预算，比较两版门店名单和报价')} ${i('chevron-down', 18)}</summary>
+  <div class="shell"><div class="tour-more">${cta(external + 'watch/refund/', t('Watch the walkthrough · 28s', '看退款操作短片 · 28 秒'), 'circle-play', 'text-link')}${cta(app, t('Use my own files', '换自己的文件试试'), 'arrow-right', 'text-link')}</div><details id="try" class="order-extra"><summary>${i('sliders-horizontal', 19)} ${t('Try a supplier quote across two store lists', '再试一份预算，比较两版门店名单和报价')} ${i('chevron-down', 18)}</summary>
     <div class="heading">
     <h3>${t('How much more should we set aside?', '预算要多留多少？')}</h3>
     <p>${t('Adjust the price. Follow each change to the store that caused it.', '拖动报价，看总价变化。打开明细，查是哪几家店变了。')}</p>

@@ -8,6 +8,82 @@ export function stories(zh) {
   const methods = repo + '/blob/main/docs/product/4/'
   return [
     {
+      id: 'refund',
+      label: t('Sales', '退款核对'),
+      video: 'refund-' + lang,
+      seconds: 28,
+      runtime: t('28s · Portrait', '28 秒 · 竖屏'),
+      watch: site + 'watch/refund/',
+      more: repo + '/blob/main/docs/product/5/23-browser.md',
+      target: site + '#channels',
+      title: t('Five orders. How much did we keep?', '订单 1,640 元，为什么只收了 740？'),
+      poster: t(['Five orders.', 'One refund.'], ['订单 1,640 元，', '实收只有 740？']),
+      open: t('Change an amount', '改个金额试试'),
+      subtitle: t(
+        'Find the $900 refund, check the share from online sales and take the report to Excel.',
+        '找出那笔 900 元的退款，核对线上实收占比，再把周报带到 Excel。',
+      ),
+      credit: t(
+        'Edited views of the browser app. Sample orders, local calculation, no model calls. No account needed.',
+        '实际网页操作截图剪辑。订单为虚构示例。浏览器本机计算，不用注册，不调用模型。',
+      ),
+      short: t(
+        'Five orders added up to $1,640. We collected $740. Which row explains the gap? Change an amount, trace the refund and download the Excel report in Arcbolt. Runs locally, no sign-in.',
+        '5 笔订单合计 1,640 元，到账却只有 740 元。差在哪一笔？打开 Arcbolt，改个金额，点回原始行，带走一份 Excel 周报。浏览器里就能试，不用注册。',
+      ),
+      long: t(
+        'The store sold $1,640 this week. Or did it? Order 002 was refunded, and that $900 is still in the total. Remove it and online sales are $400 of $740, or 54.05%.\n\nTry this in Arcbolt. Change the first amount from $220 to $280. Both channels now account for exactly half. Open the report, find the excluded row and download an editable workbook. The fictional orders are calculated in your browser, without an account or model call.',
+        '“这周卖了 1,640 元。”这份周报能发吗？第 002 笔已经退款，900 元还在合计里。扣掉后实际到账 740 元，其中线上 400 元，占 54.05%。\n\n打开 Arcbolt，先扣掉退款，再把第一笔 220 改成 280，两个渠道就打平了。点「打开周报」，从「已筛除」回到原始行，核对后下载可以继续编辑的 Excel。这组虚构订单在浏览器内计算，不用注册，也不调用模型。',
+      ),
+      chapters: [
+        [
+          0,
+          t('Spot the refund', '找出退款'),
+          t(
+            'The $1,640 total includes order 002, already refunded.',
+            '1,640 元里还包含已经退款的第 002 笔。',
+          ),
+        ],
+        [
+          5,
+          t('Subtract $900', '扣除 900 元'),
+          t(
+            'Four paid orders total $740. Online sales account for $400.',
+            '四笔实收共 740 元，其中线上 400 元。',
+          ),
+        ],
+        [
+          10,
+          t('Check the share', '核对占比'),
+          t(
+            'Open the weekly report. $400 divided by $740 gives 54.05%.',
+            '打开渠道周报。400 除以 740 得 54.05%。',
+          ),
+        ],
+        [
+          14,
+          t('Find the source', '回到原始行'),
+          t('The excluded sale is order 002 on row 3.', '点开已筛除，原表第 3 行就是订单 002。'),
+        ],
+        [
+          18,
+          t('Export the workbook', '导出 Excel'),
+          t(
+            'In Export, choose For sharing, then Excel. Review the values before sending.',
+            '在导出页选择交付版，单独下载 Excel。发送前请核对内容。',
+          ),
+        ],
+        [
+          23,
+          t('Try another amount', '改个金额再试'),
+          t(
+            'Keep the refund out and change the first sale to $280 for a tie.',
+            '保持扣除退款，首笔改成 280 元。两边都是 400 元。',
+          ),
+        ],
+      ],
+    },
+    {
       id: 'order',
       label: t('AI orders', '采购对照'),
       video: lang,

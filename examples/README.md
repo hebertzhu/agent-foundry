@@ -21,7 +21,7 @@ npm ci --prefix examples --ignore-scripts
 npm --prefix examples start
 ```
 
-The [portable build](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0) needs only Node. Extract it and run `node serve.mjs`. To build your own copy, run `npm --prefix examples run pack:portable` and choose an unused output directory with `-- path/to/new-folder`. For a static site, `npm --prefix examples run build` writes `examples/dist`. Serve it over HTTP. The browser handles module loading and WebGL.
+The [portable build](https://github.com/hebertzhu/arcbolt/releases/tag/v5.0.0) needs only Node. Extract it and run `node serve.mjs`. To build your own copy, run `npm --prefix examples run pack:portable` and choose an unused output directory with `-- path/to/new-folder`. For a static site, `npm --prefix examples run build` writes `examples/dist`. Serve it over HTTP. The browser handles module loading and WebGL.
 
 公开版在浏览器里保存帖子和购物状态。本机版用 SQLite 在同机的浏览器之间共享演示数据，默认为 `~/.arcbolt-examples/lab.sqlite`。启动前可用 `ARCBOLT_EXAMPLES_HOME` 指定目录，用 `ARCBOLT_EXAMPLES_PORT` 指定端口。身份仅供练习。不要填写个人资料、支付信息或使用有真实资产的账户。没有发货、收款或公共用户服务。
 
@@ -29,7 +29,7 @@ The [portable build](https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0) n
 
 Imprint uses a fresh in-tab EthereumJS VM and a local clock by default. The local server also allows testing the contract with Anvil. Use a separate development wallet profile with disposable accounts. The app checks the chain, client and deployed bytecode and requests confirmation for each zero-value write. A record is a digest on a test chain. It conveys no ownership rights.
 
-1. 默认浏览器模式无需钱包，刷新即换新链。需要复验本机链时，在独立终端启动 `anvil --host 127.0.0.1 --chain-id 31337`。只用临时开发账户，切勿把开发密钥用于公链。
+1. 默认浏览器模式无需钱包，在允许标签页存储时，刷新会重放本页记录。关闭页面前可先导出测试回执。需要复验本机链时，在独立终端启动 `anvil --host 127.0.0.1 --chain-id 31337`。只用临时开发账户，切勿把开发密钥用于公链。
 2. 在已安装示例依赖的仓库根目录运行 `npm --prefix examples run deploy:anvil`。默认端口 8545，可在命令末尾加 `-- 你的端口号`。记录输出的合约地址。
 3. 在 `127.0.0.1` 本机作品集打开「印记」。仅在测试钱包中手动连接同一本机链，选择开发账户，填入合约地址。选择测试文件，核对并确认登记。切换账户或网络后需要重新连接。
 4. 换文件、重复提交或拒绝授权，检查界面反馈。停止节点后，未另行保存的链状态会丢失。实测范围见[交付说明](../docs/product/4/12-examples.md)。

@@ -1,6 +1,6 @@
 """Arcbolt 5. Paper, glass and anodized aluminium. Units in metres, Z up.
 Use a fresh Blender session. Set ARC_OUTPUT to an empty folder and ARC_FORMAT
-to wide, square, cover or portrait. ARC_DRAFT=1 makes a quick proof with two
+to wide, square, cover, portrait or turn. The turn has 150 frames. ARC_DRAFT=1 makes a quick proof with two
 orthogonal views. ARC_SKETCH=1 uses a simplified blockout.
 """
 import math
@@ -295,6 +295,24 @@ elif style not in ("wide","cover","share"):
     cam.location=(4.65,-9.62,4.31) if style=="square" else (5.55,-12.,5.11)
     aim(cam,(0,0,1.72))
     cam.data.shift_x=0
+if style == "turn":
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 1128
+    scene.render.fps = 30
+    scene.frame_start, scene.frame_end = 1, 150
+    scene.cycles.samples = 6 if draft else 56
+    scene.cycles.adaptive_threshold = .1 if draft else .021
+    scene.cycles.use_animated_seed = False
+    scene.render.image_settings.compression = 22
+    for frame in range(1, 151):
+        u = (frame - 1) / 149
+        eased = 1 - (1 - u) ** 2.28
+        angle = math.radians(6 + 21.5 * eased)
+        radius = 10.3 + .76 * eased
+        cam.location = (radius * math.sin(angle), -radius * math.cos(angle), 2.68 + 1.66 * eased)
+        aim(cam, (0, 0, 1.72))
+        for prop in ("location", "rotation_euler"):
+            cam.keyframe_insert(prop, frame=frame, group="Product arc")
+    scene.frame_set(1)
 # Animations and variations are generated in independent sessions.
 def output(stem):
     extension=".png" if draft else ".webp"
@@ -306,7 +324,14 @@ if not draft:
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(target/(style+".blend")),relative_remap=False,compress=True)
 print("Device:",scene.cycles.device)
-output(style)
+if style == "turn":
+    frames = (1, 26, 75, 150) if draft else range(1,151)
+    for frame in frames:
+        scene.frame_set(frame)
+        scene.render.filepath = str(target / ("turn%04d.png" % frame))
+        bpy.ops.render.render(write_still=True)
+else:
+    output(style)
 if draft and style=="wide":
     scene.render.resolution_x=scene.render.resolution_y=960
     cam.data.shift_x=0

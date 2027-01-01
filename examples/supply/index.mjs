@@ -18,6 +18,7 @@ let data = { catalog: variants, orders: [] },
   offline = true,
   content = '',
   confirmId = '',
+  revision = 0,
   selected = '',
   timeout
 const cleanIds = (v) => (Array.isArray(v) ? [...new Set(v.filter((k) => itemBy(k)))] : [])
@@ -176,7 +177,16 @@ function draw() {
   }
   dialog.className = kind
   const top = dialog.scrollTop
+  // A stock refresh can land between typing a coupon and applying it.
+  // Preserve only the unsent text. An applied or removed code comes from the quote.
+  const draft = content === 'cart' && dialog.open && !b.code && $('#code:not([readonly])', dialog)
+  const input = draft && { value: draft.value, start: draft.selectionStart, end: draft.selectionEnd }
   dialog.innerHTML = closeButton + inner + '<div id="info" role="status" hidden></div>'
+  const field = input && $('#code', dialog)
+  if (field) {
+    field.value = input.value
+    field.setSelectionRange(input.start, input.end)
+  }
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = top
 }
@@ -216,6 +226,7 @@ function request(action, id) {
 async function execute(action, id) {
   if (pending) return
   pending = true
+  revision++
   const buttons = $$('button,select,input', dialog).filter((b) => !b.disabled)
   buttons.forEach((b) => (b.disabled = true))
   const attempt = action === 'checkout' ? b.id : id
@@ -255,8 +266,10 @@ async function execute(action, id) {
 }
 async function refresh(force = false) {
   if (pending && !force) return
+  const current = ++revision
   try {
     const dataNext = await session.send()
+    if (current !== revision) return
     data = dataNext
     const acknowledged = b.lines.length && data.orders.find((v) => v.id === b.id)
     if (acknowledged) {
@@ -270,6 +283,7 @@ async function refresh(force = false) {
     if (note || acknowledged)
       feedback(note || t('已找到这个订单，无需重复提交。', 'Order found. No need to resubmit.'))
   } catch {
+    if (current !== revision) return
     offline = true
     normalize()
     repaint()

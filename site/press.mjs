@@ -46,7 +46,7 @@ export function press(zh, bundled) {
          </div>
        </div>
        <div class="words">
-         <h2 id="${id}-title">${story.title}</h2>
+         <h2 id="${id}-title">${zh ? escape(story.title).replace(/^([^，]*，)(.+)$/, '$1<span class="new-line">$2</span>') : escape(story.title)}</h2>
          <div class="links-row">
            <a href="${escape(story.target)}">${story.open} ${icon('arrow-up-right', 16)}</a>
            ${details}
@@ -122,10 +122,10 @@ ${posts}
   ${art.map(([key, label, size]) => `<a href="${file(key)}" download="Arcbolt-${key}${suffix}.jpg"><div><img loading="lazy" src="${file(key)}" alt=""></div><span>${label}${icon('download', 16)}</span><small>${size}</small></a>`).join('')}
   </div>
   <div class="press-resources">
-    <a href="${root}media/Arcbolt-social.zip" download="Arcbolt-social.zip">${icon('download', 17)} ${t('14 images + 12 captions', '14 张图片和 12 份文案')} · ZIP</a>
-    <a href="${release}press-kit.zip">${icon('download', 17)} ${t('All six films + assets', '六条短片及全部图文')}</a>
+    <a href="${root}media/Arcbolt-social.zip" download="Arcbolt-social.zip">${icon('download', 17)} ${t('16 images + 16 captions', '16 张图片和 16 份文案')} · ZIP</a>
+    <a href="${release}press-kit.zip">${icon('download', 17)} ${t('All eight films + assets', '八条短片及全部图文')}</a>
     <a href="${release}creative-source.zip">${icon('download', 17)} Blender · Remotion</a>
-    <a href="../#compare">${t('Save a model comparison with QR code', '导出带二维码的模型对照图')} ${icon('arrow-up-right',16)}</a>
+    <a href="../#compare">${t('Save a model comparison with QR code', '导出带二维码的模型对照图')} ${icon('arrow-up-right', 16)}</a>
     <a href="${repo}/tree/main/site/art">${t('Poster source', '海报源文件')} ${icon('arrow-up-right', 16)}</a>
   </div>
 </section>

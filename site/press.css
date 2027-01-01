@@ -578,8 +578,9 @@ html:lang(zh) .press h2 {
 }
 @media (max-width: 550px) {
   .press nav.topics {
-    gap: 20px;
-    justify-content: flex-start;
+    gap: 6px 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
   .press nav.topics a {
     white-space: nowrap;
@@ -596,4 +597,14 @@ html:lang(zh) .press h2 {
   .press .press-resources {
     gap: 10px 20px;
   }
+}
+
+@media (max-width: 399px) {
+  .press nav.topics { display: grid; grid-template-columns: 1fr 1fr; height: auto; gap: 0 20px; }
+  .press nav.topics a { padding: 10px 0; }
+  .press .copy-actions :is(.primary, .secondary) { padding-inline: 7px; font-size: 13px; }
+}
+@media (max-width: 750px) {
+  html:lang(zh) .press .words h2 { text-wrap: pretty; }
+  .press .words h2 .new-line { display:block; }
 }

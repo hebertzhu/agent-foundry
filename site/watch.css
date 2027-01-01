@@ -192,7 +192,7 @@ html:lang(zh) .screen h2 {
 }
 .next > div {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
   gap: 22px;
 }
 .next a {

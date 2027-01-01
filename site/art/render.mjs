@@ -66,6 +66,7 @@ async function verify(file, target) {
 
 try {
   for (const zh of [false, true]) {
+    const target = stories(zh).find((s) => s.id === 'refund').target
     const suffix = zh ? '-zh' : ''
     for (const [key, width, height] of [
       ['cover', 1920, 800],
@@ -75,8 +76,12 @@ try {
     ]) {
       await page.goto('about:blank')
       await page.setViewportSize({ width, height })
-      await page.goto(url('card.html' + (zh ? '?lang=zh' : '')))
-      await render(key + suffix, width, height)
+      const qr =
+        height > width ? await QR.toDataURL(target, { margin: 4, scale: 6, errorCorrectionLevel: 'M' }) : null
+      await page.goto(url('card.html'))
+      await page.evaluate((opts) => window.brandArt(opts), { zh, qr })
+      const file = await render(key + suffix, width, height)
+      if (qr) await verify(file, target)
     }
     await page.goto('about:blank')
     await page.setViewportSize({ width: 1080, height: 1440 })
@@ -88,7 +93,7 @@ try {
       await verify(file, story.target)
     }
   }
-  console.log('Checked six QR destinations at 1080, 540 and 360 pixels.')
+  console.log('Checked poster, portrait and story QR destinations at 1080, 540 and 360 pixels.')
 } finally {
   await browser.close()
 }

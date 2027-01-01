@@ -30,7 +30,7 @@ export const periods = () => ({
   day: t('Day', '按日'),
 })
 export const tests = () => ({
-  ne: t('is not', '排除'),
+  ne: t('is not', '不等于'),
   eq: t('is', '等于'),
   contains: t('contains', '包含'),
   notContains: t('excludes text', '不包含'),

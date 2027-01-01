@@ -118,7 +118,9 @@ const intro = `Arcbolt ${manifest.version}
 
 ${how}
 Keep the terminal open and the printed link private. Press Ctrl+C to stop.
-Try the store list example. Change the unit price to see the new budget. Export an editable workbook.
+In Sales, choose Remove $900 refund. Open the report and check which row was filtered out. Export to Excel.
+For documents, use For sharing for the selected results, For review for audit details, or Continue later to save the full work file including inputs. Keep work files private.
+Use a new data folder to try an upgrade. Export work and back up the old folder first. Never open an upgraded folder with an older version.
 You can use your own files offline. Git is only needed for code projects. No npm install is required.
 Models & tools > Try my model compares two deliveries of one public order. Up to 3 calls, possibly billed.
 In Code projects, choose Reproduce before fixing (--reproduce) to check the original before spending a turn.
@@ -133,7 +135,9 @@ Guide https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md
 
 ${howZh}
 保持终端打开，勿分享本机地址，按 Ctrl+C 退出。
-先点「门店名单变了，预算要多留多少？」。试着调整单价，再导出可编辑的工作簿。
+先选「订单核对」，扣除 900 元退款，打开周报，点「已筛除」核对原表。导出后在 Excel 里打开。
+「交付版」用于分享选定内容，「内部复核」附检查明细，「工作交接」保存含输入材料的完整工作。交接文件请妥善保管。
+升级前先导出工作并备份旧数据目录。可先用新目录试用。不要用旧版程序打开升级后的目录。
 离线也能整理自己的材料。只有代码项目需要 Git。无需安装 npm 依赖。
 「模型与工具 → 用我的模型试跑」可对照同一笔公开订单的两种交付，最多调用三次，可能计费。
 在代码项目中选择「先复现再修复」（--reproduce），原版通过就不调用代理。

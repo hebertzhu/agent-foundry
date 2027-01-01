@@ -43,10 +43,20 @@ export function tableSummary(s) {
   const totals = stats.map((a, j) => '<td>' + numeric(a.overall, j) + '</td>').join('')
   const headline = combinedHeadline(s.report, set)
   const filters = first.filters
-    ? btn('evidence', 'Filter', first.filters + ' · ' + statusNames().filtered + ' ' + fmt(excluded), {
-        c: 'fact amber',
-        data: { id: views[0].id, reason: 'filtered' },
-      })
+    ? btn(
+        'evidence',
+        'Filter',
+        first.filters +
+          ' · ' +
+          statusNames().filtered +
+          ' ' +
+          fmt(excluded) +
+          t(excluded === 1 ? ' row' : ' rows', ' 行'),
+        {
+          c: 'fact amber',
+          data: { id: views[0].id, reason: 'filtered' },
+        },
+      )
     : ''
   const info = [...new Set(stats.map((a) => a.definition).filter(Boolean))]
   return (
