@@ -87,6 +87,11 @@ export function scopeOptions(s, purpose, q = '') {
     const entries = sheets(d)
     return { entries, total: entries.length }
   }
+  if (!q && d.board && ['brief', 'extract'].includes(purpose)) {
+    const entries = materialIndex(d, s.stats, '', 60)
+    const kept = d.board.items.reduce((n, item) => n + item.kept.length, 0)
+    return { entries, total: Math.max(kept, entries.length), board: true, kept }
+  }
   const raw = textParts(d, q)
   if (purpose === 'calculate') return calculationScope(d, raw, q)
   if (purpose === 'extract')
@@ -179,7 +184,7 @@ export function excerpt(e, checkable = false, selected = true) {
   return '<div class="source-excerpt">' + body + raw + '</div>'
 }
 export function scopeHTML(s, purpose, q = '') {
-  const { entries, total, omitted } = scopeOptions(s, purpose, q)
+  const { entries, total, omitted, board, kept } = scopeOptions(s, purpose, q)
   s.toSend = entries
   if (purpose === 'write')
     return (
@@ -194,9 +199,20 @@ export function scopeHTML(s, purpose, q = '') {
   const active = new Set(s.report.views.map((v) => v.source))
   const changes = purpose === 'brief' && s.report.comparison
   const selected = (e) =>
-    e.select ?? (!sheet || active.has(e.table) || (entries.length === 1 && !active.size))
-  const instructions =
-    purpose === 'calculate'
+    e.select ??
+    (board && !kept ? false : !sheet || active.has(e.table) || (entries.length === 1 && !active.size))
+  const instructions = board
+    ? (kept
+        ? t('Using your selected quotes.', '使用你已选用的引文。')
+        : t(
+            'No quotes selected. Review the matches below before sending.',
+            '尚未选用原文，请逐条检查下方候选。',
+          )) +
+      t(
+        ' Source names are included. Searching replaces this selection with matches from all text.',
+        '会带上文件名。输入搜索词会改为从全部正文取材。',
+      )
+    : purpose === 'calculate'
       ? t(
           'The model selects numbers and operations. This device computes the result. Review the text, column headings and rows below. Up to 500 numbers. Use a dot for decimals and a comma for thousands.',
           '模型选数字和运算方式，本机负责计算。请核对下方正文、列名和行，合计最多 500 个数字。使用小数点和千位逗号。',

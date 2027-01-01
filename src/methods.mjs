@@ -86,7 +86,19 @@ export function cleanMethod(raw) {
   if (views.some(extendedView)) check(schema === 'arcbolt.recipe/2')
   check(kind !== 'table' || views.length)
   if (raw.followUp) check(schema === 'arcbolt.recipe/2' && kind === 'actions' && raw.followUp === true)
-  const result = { schema, name, kind, views, ...(raw.followUp ? { followUp: true } : {}) }
+  if (raw.questions != null) check(schema === 'arcbolt.recipe/2' && kind === 'brief')
+  const questions =
+    raw.questions != null
+      ? list(raw.questions, 12).map((q) => ({ title: string(q.title, 240), query: string(q.query, 900) }))
+      : null
+  const result = {
+    schema,
+    name,
+    kind,
+    views,
+    ...(questions ? { questions } : {}),
+    ...(raw.followUp ? { followUp: true } : {}),
+  }
   check(JSON.stringify(result).length <= 250000)
   return result
 }

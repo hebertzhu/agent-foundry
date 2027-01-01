@@ -2,6 +2,7 @@ import { newSheets } from './review-export.mjs'
 import { editLog } from './adjustments.mjs'
 import {
   rangeInfo,
+  locationLabel,
   t,
   fmt,
   tidy,
@@ -11,6 +12,7 @@ import {
   displayName,
   requireThat,
 } from './common.mjs'
+import { documents } from './findings.mjs'
 import { decisionNotes, followUp } from './meeting.mjs'
 import { combined } from './combined.mjs'
 import { statusNames, renderValue, showMeasure, showFraction } from './analysis.mjs'
@@ -210,6 +212,42 @@ export function makeDelivery(report, sourceRows = false, finished = false) {
       rows: items.map((i) => [i.text]),
       widths: [95],
     })
+  }
+  if (report.board) {
+    const docs = documents(report.sources)
+    const heading = t('Source comparison', '资料对照')
+    const rows = []
+    for (const q of report.board.items) {
+      const items = []
+      if (tidy(q.answer)) {
+        const label = t('Your assessment', '整理者判断')
+        items.push({ text: q.answer, source: label })
+        rows.push([q.title, label, q.answer, ''])
+      }
+      for (const item of q.kept) {
+        const i = docs.findIndex((d) => d.id === item.ref.source)
+        requireThat(i >= 0, t('Invalid quote. Review the comparison.', '请重新核对资料对照中的引文。'))
+        const quote = docs[i].units.find((u) => u.line === item.ref.line)?.text
+        requireThat(
+          quote?.slice(item.at, item.at + item.text.length) === item.text,
+          t('Source changed. Check the original.', '原文已变更，请重新核对。'),
+        )
+        const loc = locationLabel(docs[i], item.ref.line)
+        const source = finished ? t('Source ', '材料 ') + (i + 1) + ' · ' + loc : refLabel(docs, item.ref)
+        items.push({ text: item.text, source })
+        rows.push([q.title, t('Quotation', '原文'), item.text, source])
+      }
+      prose(q.title, items)
+    }
+    if (rows.length) {
+      summary.push([heading, rows.length])
+      sheets.push({
+        name: heading,
+        header: [t('Question', '问题'), t('Type', '类型'), t('Text', '内容'), t('Source', '出处')],
+        rows,
+        widths: [36, 18, 80, 42],
+      })
+    }
   }
   const privateNotes = report.notes.filter((n) => !decisions.includes(n))
   if (!finished && privateNotes.length) {

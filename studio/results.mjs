@@ -195,6 +195,7 @@ function notes(s) {
   <div class="toolbar">${shortBtn('search-sources', 'Search', t('Find evidence', '查找原文'))}${shortBtn('add-note', 'Plus', t('New note', '写笔记'))}</div></div>
   ${entries.map((n) => `<div class="note"><div class="note-inner"><p>${esc(n.text)}</p><div class="row wrap">${reference(d, n.ref)}${n.tag === 'edited' ? '<small>' + t('Edited', '已改写') + '</small>' : ''}</div></div><div class="toolbar">${local ? mini('to-code', 'SquareTerminal', t('Create a coding task', '转为代码任务'), { id: n.id }) : ''}${mini('comment', 'MessageCircle', t('Comment', '批注'), { id: n.id })}${mini('edit-item', 'Pencil', t('Edit', '编辑'), { id: n.id })}</div></div>`).join('') || '<p class="empty">' + t('Pin a passage from a source, or add a note.', '可从原文选择摘录，或自己写一条笔记。') + '</p>'}</section>`
 }
+import { boardView } from './board.mjs'
 import { changesView, versionBanner, dataView } from './review-pane.mjs'
 export function result(s) {
   const d = s.report
@@ -229,7 +230,8 @@ export function result(s) {
     ${d.kind === 'actions' ? decisionStrip(d, reference) : ''}
     ${d.kind === 'actions' || d.actions.length ? tasks(s) : ''}
     ${mailView(d)}
-    ${(!d.comparison && d.kind !== 'table' && d.sources.length) || d.notes.length ? notes(s) : ''}
+    ${boardView(s)}
+    ${(!d.board && !d.comparison && d.kind !== 'table' && d.sources.length) || d.notes.length ? notes(s) : ''}
     ${drafts(s)}
     <section class="summary"><div class="row between"><h2>${t('Your summary', '结论与说明')}</h2>${mini('comment', 'MessageCircle', t('Comment', '添加批注'), { id: 'summary' })}</div>
     ${area('body', d.body, 'maxlength="50000" rows="' + Math.min(24, Math.max(4, d.body.split('\n').length + Math.floor(d.body.length / 73))) + '" aria-label="' + t('Your summary', '结论与说明') + '" placeholder="' + t('Write what matters, identify an open question or note the next step…', '写下你的判断、想核对的问题，或下一步行动…') + '"')}</section>

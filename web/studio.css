@@ -3733,3 +3733,52 @@ details.obs summary,
   .metric-detail > summary small { display: block; margin: 4px 0 0 18px; }
   .answer-block .grid-scroll { max-width: 100%; }
 }
+
+.board, .source-cell { scroll-margin: 20px; min-width: 0; }
+.board:focus, .source-cell:focus { outline: none; }
+.board h2, .board h3 { margin: 0; }
+.board > header { gap: 14px; }
+.lens { display: inline-flex; padding: 3px; background: var(--bg2); border-radius: 10px; }
+.board-tab { border-radius: 7px; font-size: 13px; color: var(--muted); padding: 5px 11px; min-height: 30px; }
+.lens .board-tab[aria-pressed=true] { background: var(--bg); color: var(--text); box-shadow: var(--lift); }
+.board-help, .board-count, .partial-text { color: var(--muted); line-height: 1.65; margin: 9px 0; font-size: 13px; }
+.partial-text { color: var(--warn); }
+.board-tabs { display: flex; flex-flow: row wrap; gap: 6px; padding: 14px 0 8px; }
+.board-tabs .board-tab { max-width: 100%; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.board-tabs .board-tab[aria-pressed=true] { background: var(--accentbg); color: var(--blue); font-weight: 600; }
+.topic-title h3 { font-size: 20px; overflow-wrap: anywhere; max-width: 100%; letter-spacing: -.025em; }
+.topic-title { padding: 8px 0 0; }
+.board-count { margin: 6px 0 13px; }
+.board-cells { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr)); gap:14px; align-items:start; }
+.source-cell { border: 1px solid var(--border); border-radius: 13px; background: var(--bg); }
+.source-name { padding: 11px 15px; gap: 5px; border-bottom: 1px solid var(--line); }
+.source-name h3 { display: flex; gap: 7px; align-items: center; font-size: 14px; overflow-wrap: anywhere; }
+.source-name h3 svg { color: var(--blue); flex-shrink: 0; }
+.source-cell .partial-text { padding: 0 16px; }
+.source-quote { padding: 15px 17px 10px; }
+.source-quote.kept { background: var(--pale); }
+.source-quote + .source-quote { border-top: 1px solid var(--line); }
+.hit-copy p,.near-quote,.board-answer,.answer-quote { font-size:15px; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; margin: 0; }
+.hit-copy .source-ref { margin: 4px 0; padding-left:0; }
+.hit-actions { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.hit-actions .btn { min-height:34px; font-size:13px; }
+.hit-actions .btn.square { color: var(--muted); }
+.hit-actions .kept-badge { background:var(--bg); color: var(--green); }
+.cell-options { padding: 0 15px 10px; }
+.cell-options details { width: 100%; }
+.cell-options summary,.cell-options small { color: var(--muted); font-size:13px; line-height:1.7; padding: 5px 0; cursor:pointer; }
+.cell-options .source-quote { padding: 8px 0; }
+.board-answer,.answer-quote { background:var(--low); border-radius:10px; margin:12px 0; padding:13px 16px; }
+.answer-quote small { display:block; margin-top:5px; color:var(--muted); }
+.no-hit { padding: 18px; color:var(--muted); font-size:14px; line-height:1.6; }
+.quote-line { line-height:1.8; overflow-wrap:anywhere; }
+.quote-line mark { background:var(--accentbg); color:var(--blue); scroll-margin:50px; }
+.near-quote { color:var(--muted); font-size:14px; }
+.combine-topics { margin:20px 0 6px; }
+.combine-topics summary { margin:10px 0; font-weight:500; cursor:pointer; }
+@media (max-width: 640px) {
+  .hit-actions .btn, .board .btn { min-height:40px; }
+  .source-name { padding:7px 12px; }
+  .board-count { gap: 2px; }
+  .topic-title h3 { font-size:18px; }
+}

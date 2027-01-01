@@ -16,6 +16,7 @@ import {
 import { checkView, analyze } from './analysis.mjs'
 import { analysisPlan } from './table-plan.mjs'
 import { extendedView } from '../src/measurements.mjs'
+import { suggestBoard, readBoard, selections, newTopic } from './findings.mjs'
 import { wantsMail } from './meeting.mjs'
 import { inferKind, extractActions, clips } from './organize.mjs'
 import { chooseTable, importedTitle } from './sheets.mjs'
@@ -189,6 +190,7 @@ function sanitizeData(v, sources) {
       })),
     })),
   }))
+  if (v.board) ok(v.schema === latest && v.kind === 'brief')
   if (v.mail || notes.some((n) => n.decision != null)) ok(v.schema === latest)
   const mail = v.mail
     ? {
@@ -207,6 +209,7 @@ function sanitizeData(v, sources) {
   return {
     ...(compare ? { comparison: rule, price, reviewed: read } : {}),
     kind: v.kind,
+    board: v.board ? readBoard(v.board, sources) : null,
     mail,
     caveats: list(v.caveats || [], 20).map((v) => str(v, 320)),
     edits: checkedEdits(v.edits ?? [], sources),
@@ -291,7 +294,7 @@ export function linkVersion(old, stats, next) {
   return next
 }
 export function serialize(doc) {
-  if (doc.mail || doc.notes.some((n) => n.decision != null)) doc.schema = latest
+  if (doc.board || doc.mail || doc.notes.some((n) => n.decision != null)) doc.schema = latest
   if (doc.views.some(extendedView) || doc.caveats?.length || doc.sources.some((s) => s.range))
     doc.schema = latest
   const raw = JSON.stringify(doc)
@@ -344,8 +347,10 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
       : focus.tab && tables(sources).length > 1
         ? name + ' · ' + focus.tab
         : name
+  const board = kind === 'brief' ? suggestBoard(sources, goal) : null
   const headline =
     title ||
+    (board ? (board.auto ? t('Recurring themes', '共同话题') : t('Source comparison', '资料对照')) : '') ||
     (kind !== 'brief' && importedTitle(table, sources)) ||
     (!label || label.length > 36 || /^\[.|^待办|^action:/i.test(label) ? titleFor(kind) : label)
   const { views, gaps } =
@@ -355,7 +360,11 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
     review.gaps = gaps
   }
   return {
-    schema: views.some(extendedView) || sources.some((s) => s.range) || kind === 'actions' ? latest : schema,
+    board,
+    schema:
+      board || views.some(extendedView) || sources.some((s) => s.range) || kind === 'actions'
+        ? latest
+        : schema,
     mail:
       kind === 'actions'
         ? { enabled: wantsMail(goal), decisions: true, subject: '', greeting: '', closing: '' }
@@ -369,7 +378,7 @@ export function draft(sources, goal = '', kind = 'auto', title = '', preferred =
     goal: tidy(goal).slice(0, 4000),
     sources,
     body: '',
-    notes: kind === 'table' ? [] : clips(sources, goal, kind),
+    notes: board || kind === 'table' ? [] : clips(sources, goal, kind),
     actions: kind === 'actions' ? extractActions(sources) : [],
     comments: [],
     views,
@@ -428,14 +437,22 @@ export class History {
       to = back ? this.after : this.before
     if (!from.length) return false
     to.push(snapshotContent(report))
-    Object.assign(report, JSON.parse(from.pop()))
+    const restored = JSON.parse(from.pop())
+    for (const name of Object.keys(report))
+      if (!['sources', 'id', 'updated', 'revision', 'schema'].includes(name) && !(name in restored))
+        delete report[name]
+    Object.assign(report, restored)
     return true
   }
 }
 export function recipe(report, name) {
   const tt = tables(report.sources)
   return {
-    schema: report.views.some(extendedView) || report.mail?.enabled ? 'arcbolt.recipe/2' : 'arcbolt.recipe/1',
+    ...(report.board ? { questions: report.board.items.map(({ title, query }) => ({ title, query })) } : {}),
+    schema:
+      report.board || report.views.some(extendedView) || report.mail?.enabled
+        ? 'arcbolt.recipe/2'
+        : 'arcbolt.recipe/1',
     ...(report.mail?.enabled ? { followUp: true } : {}),
     name: tidy(name).slice(0, 120) || titleFor(report.kind),
     kind: report.kind,
@@ -491,6 +508,20 @@ export function applyRecipe(template, sources, goal = '') {
     )
   })
   if (doc.views.some(extendedView)) doc.schema = latest
+  if (template.questions) {
+    ok(template.schema === 'arcbolt.recipe/2' && doc.kind === 'brief')
+    requireThat(
+      sources.some((s) => s.kind === 'text'),
+      t('Add a document to reuse these questions.', '请添加文档后复用问题。'),
+    )
+    doc.schema = latest
+    doc.notes = []
+    doc.title = t('Source comparison', '资料对照')
+    doc.board = readBoard(
+      { items: list(template.questions, 12).map((q) => newTopic(str(q.title, 240), str(q.query, 900))) },
+      sources,
+    )
+  }
   if (template.followUp && doc.mail) doc.mail.enabled = true
   calculate(doc)
   return doc
@@ -499,6 +530,7 @@ export function citeParts(report) {
   const ret = new Map()
   for (const a of [
     ...report.notes,
+    ...selections(report),
     ...report.actions,
     ...report.drafts.flatMap((d) => d.sections.flatMap((s) => s.evidence)),
   ]) {

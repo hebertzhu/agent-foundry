@@ -1,4 +1,6 @@
 import { t, zh, id, tidy, cut, ranked, requireThat, refLabel, displayName } from './common.mjs'
+import { boardIndex } from './findings.mjs'
+import { crossSourceGoal } from './intent.mjs'
 import { chooseTable, sheetRole } from './sheets.mjs'
 import { showMeasure, showFraction } from './analysis.mjs'
 
@@ -116,6 +118,8 @@ export function searchSources(sources, query = '', limit = 50) {
   return out
 }
 export function inferKind(sources, goal = '', sheet = chooseTable(sources, goal)) {
+  if (!sheet && crossSourceGoal(goal) && !wantsMail(goal) && !/待办|行动项|action items/i.test(goal))
+    return 'brief'
   if (
     /待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工|会议记录|会议决定/i.test(goal) ||
     (wantsMail(goal) &&
@@ -185,6 +189,10 @@ export function materialIndex(report, aggregates, query = '', max = 50) {
           n: g.n,
         }),
       })
+  }
+  if (report.board) {
+    for (const entry of boardIndex(report, max - entries.length)) push(entry)
+    return entries.slice(0, max)
   }
   for (const note of [...report.notes, ...report.actions]) {
     if (entries.length >= max) break

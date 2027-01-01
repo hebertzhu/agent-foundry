@@ -276,6 +276,7 @@ function step(undo) {
   }
 }
 function renew() {
+  findings.reset()
   editing = null
   s.history = new History()
   s.difference = null
@@ -620,10 +621,13 @@ const requests = requestEvents(s, {
   composeHint,
   showExample: (key) => openReport(example(key), true),
 })
+import { boardEvents } from './board-actions.mjs'
+const findings = boardEvents(s, { change, draw })
 const mail = followUpEvents(s, change)
 const actions = {
   ...requests.actions,
   ...mail.actions,
+  ...findings.actions,
   ...large.actions,
   ...workbook.actions,
   ...matches.actions,
@@ -948,10 +952,15 @@ const actions = {
         field('name', s.report.title, 'autofocus required maxlength="120"'),
       ) +
         '<p>' +
-        t(
-          'Includes headers, titles, group labels, mappings and filters. Check for sensitive names. Excludes source rows and drafts.',
-          '包含列名、标题、分类对照、筛选与计算规则。请检查是否含敏感名称。不会保存原始行、AI 回答或笔记。',
-        ) +
+        (s.report.board
+          ? t(
+              'Includes the question titles and search terms. No quotations, answers or original files. Check names before sharing.',
+              '保存问题标题和查找词，不含选用的引文、判断和原始文件。分享前请检查敏感名称。',
+            )
+          : t(
+              'Includes headers, titles, group labels, mappings and filters. Check for sensitive names. Excludes source rows and drafts.',
+              '包含列名、标题、分类对照、筛选与计算规则。请检查是否含敏感名称。不会保存原始行、AI 回答或笔记。',
+            )) +
         '</p>',
       cancel() + submit(t('Save', '保存')),
       { form: 'save-method' },
@@ -982,6 +991,7 @@ const actions = {
 const forms = {
   ...requests.forms,
   ...mail.forms,
+  ...findings.forms,
   ...reviews.forms,
   ...large.forms,
   ...workbook.forms,
@@ -1136,6 +1146,7 @@ document.addEventListener('input', (event) => {
   }
   if (n.type === 'file') return
   if (n.form?.dataset.submit === 'check-plan') return refreshCondition(s, n.form, n)
+  if (n.name === 'locate-word') return findings.find(n.value)
   if (n.id === 'prompt') {
     s.prompt = n.value
     composeHint()

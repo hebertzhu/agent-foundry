@@ -62,7 +62,11 @@ export function previousVersion(old, stats, next) {
     title: old.title,
     updated: old.updated,
     sources: old.sources.map((s) => cut(displayName(s), 290)),
-    notes: old.notes.length + (old.body.trim() ? 1 : 0) + old.drafts.length,
+    notes:
+      (old.board?.items.reduce((n, q) => n + q.kept.length + Number(!!q.answer), 0) || 0) +
+      old.notes.length +
+      (old.body.trim() ? 1 : 0) +
+      old.drafts.length,
     edits: old.edits.length,
     tasks: old.actions.length,
     reviewed: false,
