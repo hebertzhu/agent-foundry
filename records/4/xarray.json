@@ -1,0 +1,5497 @@
+{
+  "revision": "dbc804e",
+  "manifestSHA256": "366aa169f313ec94bd61f20df52359fdf5d893caab635eefc2deabad4c2c43bb",
+  "records": [
+    {
+      "row": 298,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "status": "passed",
+      "ms": 34161,
+      "usage": {
+        "input": 445068,
+        "output": 4103,
+        "cached": 425088
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 33339,
+          "hash": "438b4ff61406d22a3b56e1b07e7cda0b03e7251d8600eb1036ad82346df9999a",
+          "usage": {
+            "input": 445068,
+            "output": 4103,
+            "cached": 425088
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "438b4ff61406d22a3b56e1b07e7cda0b03e7251d8600eb1036ad82346df9999a",
+      "patch": "438b4ff61406d22a3b56e1b07e7cda0b03e7251d8600eb1036ad82346df9999a",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 11396,
+          "round": 1,
+          "counts": {
+            "passed": 260,
+            "failed": 0,
+            "skipped": 198
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          6,
+          1
+        ]
+      ],
+      "tools": 36
+    },
+    {
+      "row": 298,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "status": "passed",
+      "ms": 45401,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 259,
+          "failed": 1,
+          "skipped": 198
+        }
+      },
+      "usage": {
+        "input": 297194,
+        "output": 3515,
+        "cached": 284288
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 33239,
+          "hash": "31833d5177a86b4c47fdd530a0fe69a72980ddb19473f3ae90cbe0aef334b9b6",
+          "usage": {
+            "input": 297194,
+            "output": 3515,
+            "cached": 284288
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "31833d5177a86b4c47fdd530a0fe69a72980ddb19473f3ae90cbe0aef334b9b6",
+      "patch": "31833d5177a86b4c47fdd530a0fe69a72980ddb19473f3ae90cbe0aef334b9b6",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 10804,
+          "round": 0,
+          "counts": {
+            "passed": 259,
+            "failed": 1,
+            "skipped": 198
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 12251,
+          "round": 1,
+          "counts": {
+            "passed": 260,
+            "failed": 0,
+            "skipped": 198
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          9,
+          1
+        ]
+      ],
+      "tools": 35
+    },
+    {
+      "row": 298,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "status": "error",
+      "ms": 96256,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 259,
+          "failed": 1,
+          "skipped": 198
+        }
+      },
+      "usage": {
+        "input": 445565,
+        "output": 15731,
+        "cached": 416512
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 30737,
+          "hash": "163cfbad01554b6e8eca11cec3336b5006abec3f7947b1172fcad7a64d412212",
+          "usage": {
+            "input": 269038,
+            "output": 3266,
+            "cached": 253312
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "error",
+          "early": true,
+          "ms": 51954,
+          "hash": "163cfbad01554b6e8eca11cec3336b5006abec3f7947b1172fcad7a64d412212",
+          "usage": {
+            "input": 176527,
+            "output": 12465,
+            "cached": 163200
+          },
+          "thinking": "high",
+          "stop": "output-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "163cfbad01554b6e8eca11cec3336b5006abec3f7947b1172fcad7a64d412212",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 11925,
+          "round": 0,
+          "counts": {
+            "passed": 259,
+            "failed": 1,
+            "skipped": 198
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 11234,
+          "round": 1,
+          "counts": {
+            "passed": 259,
+            "failed": 1,
+            "skipped": 198
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          11,
+          2
+        ]
+      ],
+      "tools": 50
+    },
+    {
+      "row": 298,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "status": "passed",
+      "ms": 112777,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 259,
+          "failed": 1,
+          "skipped": 198
+        }
+      },
+      "usage": {
+        "input": 790552,
+        "output": 20497,
+        "cached": 762752
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 100863,
+          "hash": "d9efaba35494b0d9351bcb352e551e816122227ce809473ad5f07cf9fc681355",
+          "usage": {
+            "input": 790552,
+            "output": 20497,
+            "cached": 762752
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "d9efaba35494b0d9351bcb352e551e816122227ce809473ad5f07cf9fc681355",
+      "patch": "d9efaba35494b0d9351bcb352e551e816122227ce809473ad5f07cf9fc681355",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 10670,
+          "round": 0,
+          "counts": {
+            "passed": 259,
+            "failed": 1,
+            "skipped": 198
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 10267,
+          "round": 1,
+          "counts": {
+            "passed": 260,
+            "failed": 0,
+            "skipped": 198
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          2,
+          1
+        ]
+      ],
+      "tools": 48
+    },
+    {
+      "row": 298,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "status": "passed",
+      "ms": 69330,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 259,
+          "failed": 1,
+          "skipped": 198
+        }
+      },
+      "usage": {
+        "input": 65327,
+        "output": 1023,
+        "cached": 4992
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 55272,
+          "hash": "24e5f1ed05b3da3e2da0da83824b9e7e6533b65649805b59f749855b2bb45f39",
+          "usage": {
+            "input": 65327,
+            "output": 1023,
+            "cached": 4992
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "24e5f1ed05b3da3e2da0da83824b9e7e6533b65649805b59f749855b2bb45f39",
+      "patch": "24e5f1ed05b3da3e2da0da83824b9e7e6533b65649805b59f749855b2bb45f39",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 12765,
+          "round": 0,
+          "counts": {
+            "passed": 259,
+            "failed": 1,
+            "skipped": 198
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 10501,
+          "round": 1,
+          "counts": {
+            "passed": 260,
+            "failed": 0,
+            "skipped": 198
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          3,
+          2
+        ]
+      ],
+      "tools": 23
+    },
+    {
+      "row": 298,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "status": "passed",
+      "ms": 260793,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 259,
+          "failed": 1,
+          "skipped": 198
+        }
+      },
+      "usage": {
+        "input": 1016211,
+        "output": 10125,
+        "cached": 948015
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 249321,
+          "hash": "562fdddd845a2f94dbd111e3f9bc5afa9d2e0003e56620b122e388904ea8e6b0",
+          "usage": {
+            "input": 1016211,
+            "output": 10125,
+            "cached": 948015
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "562fdddd845a2f94dbd111e3f9bc5afa9d2e0003e56620b122e388904ea8e6b0",
+      "patch": "562fdddd845a2f94dbd111e3f9bc5afa9d2e0003e56620b122e388904ea8e6b0",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 10357,
+          "round": 0,
+          "counts": {
+            "passed": 259,
+            "failed": 1,
+            "skipped": 198
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 10732,
+          "round": 1,
+          "counts": {
+            "passed": 260,
+            "failed": 0,
+            "skipped": 198
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          6,
+          3
+        ]
+      ],
+      "tools": 20
+    },
+    {
+      "row": 299,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "status": "passed",
+      "ms": 32841,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 190,
+          "failed": 2,
+          "skipped": 73
+        }
+      },
+      "usage": {
+        "input": 371223,
+        "output": 3192,
+        "cached": 353920
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 25753,
+          "hash": "a6e56cf18d9c8c49da2502abfd425b6952e89bec13a526f187cfeb5b843f264c",
+          "usage": {
+            "input": 371223,
+            "output": 3192,
+            "cached": 353920
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "a6e56cf18d9c8c49da2502abfd425b6952e89bec13a526f187cfeb5b843f264c",
+      "patch": "a6e56cf18d9c8c49da2502abfd425b6952e89bec13a526f187cfeb5b843f264c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5803,
+          "round": 0,
+          "counts": {
+            "passed": 190,
+            "failed": 2,
+            "skipped": 73
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5618,
+          "round": 1,
+          "counts": {
+            "passed": 192,
+            "failed": 0,
+            "skipped": 73
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          3,
+          1
+        ]
+      ],
+      "tools": 44
+    },
+    {
+      "row": 299,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          false
+        ],
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "status": "passed",
+      "ms": 77209,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 190,
+          "failed": 2,
+          "skipped": 73
+        }
+      },
+      "usage": {
+        "input": 914419,
+        "output": 14058,
+        "cached": 868352
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "error",
+          "early": true,
+          "ms": 17825,
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "usage": {
+            "input": 560292,
+            "output": 2804,
+            "cached": 534400
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 52338,
+          "hash": "21e2802add23c5b279c82f6bfb1fb3df41891c0b97de956f62235497fa5f1b2a",
+          "usage": {
+            "input": 354127,
+            "output": 11254,
+            "cached": 333952
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "21e2802add23c5b279c82f6bfb1fb3df41891c0b97de956f62235497fa5f1b2a",
+      "patch": "21e2802add23c5b279c82f6bfb1fb3df41891c0b97de956f62235497fa5f1b2a",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5775,
+          "round": 0,
+          "counts": {
+            "passed": 190,
+            "failed": 2,
+            "skipped": 73
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6399,
+          "round": 2,
+          "counts": {
+            "passed": 192,
+            "failed": 0,
+            "skipped": 73
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          9,
+          0
+        ],
+        [
+          "xarray/core/variable.py",
+          3,
+          8
+        ]
+      ],
+      "tools": 64
+    },
+    {
+      "row": 299,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "status": "passed",
+      "ms": 66024,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 190,
+          "failed": 2,
+          "skipped": 73
+        }
+      },
+      "usage": {
+        "input": 332199,
+        "output": 12828,
+        "cached": 318720
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 59354,
+          "hash": "b06b28f64389c9713f686298819af520212f32116f81682e9ebe4c4367ff6a2b",
+          "usage": {
+            "input": 332199,
+            "output": 12828,
+            "cached": 318720
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "b06b28f64389c9713f686298819af520212f32116f81682e9ebe4c4367ff6a2b",
+      "patch": "b06b28f64389c9713f686298819af520212f32116f81682e9ebe4c4367ff6a2b",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5536,
+          "round": 0,
+          "counts": {
+            "passed": 190,
+            "failed": 2,
+            "skipped": 73
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5674,
+          "round": 1,
+          "counts": {
+            "passed": 192,
+            "failed": 0,
+            "skipped": 73
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          9,
+          6
+        ]
+      ],
+      "tools": 27
+    },
+    {
+      "row": 299,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "status": "passed",
+      "ms": 42353,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 190,
+          "failed": 2,
+          "skipped": 73
+        }
+      },
+      "usage": {
+        "input": 39236,
+        "output": 796,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 35524,
+          "hash": "1f71b7812064f197cdc3b06cbebcc21ad4139341ced0d4afb6c28c81b9d11ec3",
+          "usage": {
+            "input": 39236,
+            "output": 796,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "1f71b7812064f197cdc3b06cbebcc21ad4139341ced0d4afb6c28c81b9d11ec3",
+      "patch": "1f71b7812064f197cdc3b06cbebcc21ad4139341ced0d4afb6c28c81b9d11ec3",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5623,
+          "round": 0,
+          "counts": {
+            "passed": 190,
+            "failed": 2,
+            "skipped": 73
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5551,
+          "round": 1,
+          "counts": {
+            "passed": 192,
+            "failed": 0,
+            "skipped": 73
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          3,
+          5
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 299,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "status": "passed",
+      "ms": 178740,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 190,
+          "failed": 2,
+          "skipped": 73
+        }
+      },
+      "usage": {
+        "input": 587680,
+        "output": 6527,
+        "cached": 542721
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 172260,
+          "hash": "ad9cc60541b6359b7ad33fd85a8519d13758dff757e68b8cc76879fac090205f",
+          "usage": {
+            "input": 587680,
+            "output": 6527,
+            "cached": 542721
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "ad9cc60541b6359b7ad33fd85a8519d13758dff757e68b8cc76879fac090205f",
+      "patch": "ad9cc60541b6359b7ad33fd85a8519d13758dff757e68b8cc76879fac090205f",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5262,
+          "round": 0,
+          "counts": {
+            "passed": 190,
+            "failed": 2,
+            "skipped": 73
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5221,
+          "round": 1,
+          "counts": {
+            "passed": 192,
+            "failed": 0,
+            "skipped": 73
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          4,
+          5
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 299,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ],
+        [
+          2,
+          16,
+          false
+        ],
+        [
+          2,
+          3,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "status": "passed",
+      "ms": 56957,
+      "usage": {
+        "input": 855179,
+        "output": 6680,
+        "cached": 815616
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": true,
+          "ms": 27090,
+          "hash": "be6c7655fc332ae3b0212569137319e4703d47541600f395538baad1e82cd962",
+          "usage": {
+            "input": 372160,
+            "output": 3125,
+            "cached": 354816
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": true,
+          "ms": 29223,
+          "hash": "1ce7dce213f93b3fb52faab3a1cfe23dbdc61c62d21e7d090ce549d41bd9364a",
+          "usage": {
+            "input": 483019,
+            "output": 3555,
+            "cached": 460800
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "1ce7dce213f93b3fb52faab3a1cfe23dbdc61c62d21e7d090ce549d41bd9364a",
+      "patch": "1ce7dce213f93b3fb52faab3a1cfe23dbdc61c62d21e7d090ce549d41bd9364a",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 6357,
+          "round": 1,
+          "counts": {
+            "passed": 190,
+            "failed": 2,
+            "skipped": 73
+          }
+        },
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 5838,
+          "round": 2,
+          "counts": {
+            "passed": 192,
+            "failed": 0,
+            "skipped": 73
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/variable.py",
+          2,
+          1
+        ]
+      ],
+      "tools": 87
+    },
+    {
+      "row": 300,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "status": "passed",
+      "ms": 19255,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 66,
+          "failed": 1,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 74277,
+        "output": 1257,
+        "cached": 61696
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 12497,
+          "hash": "e7fbfbb0b37f5ad2ccc61eb81aa5adcab98fe5d4743c298209c73570a35b2169",
+          "usage": {
+            "input": 74277,
+            "output": 1257,
+            "cached": 61696
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "e7fbfbb0b37f5ad2ccc61eb81aa5adcab98fe5d4743c298209c73570a35b2169",
+      "patch": "e7fbfbb0b37f5ad2ccc61eb81aa5adcab98fe5d4743c298209c73570a35b2169",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5574,
+          "round": 0,
+          "counts": {
+            "passed": 66,
+            "failed": 1,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5387,
+          "round": 1,
+          "counts": {
+            "passed": 67,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/combine.py",
+          2,
+          1
+        ]
+      ],
+      "tools": 13
+    },
+    {
+      "row": 300,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "status": "passed",
+      "ms": 25553,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 66,
+          "failed": 1,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 70896,
+        "output": 2774,
+        "cached": 61056
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 18820,
+          "hash": "3c75b080ab7cd710da9ef17602c83f3fa6b5c4e80f347dac0e3f58d71b653ecf",
+          "usage": {
+            "input": 70896,
+            "output": 2774,
+            "cached": 61056
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "3c75b080ab7cd710da9ef17602c83f3fa6b5c4e80f347dac0e3f58d71b653ecf",
+      "patch": "3c75b080ab7cd710da9ef17602c83f3fa6b5c4e80f347dac0e3f58d71b653ecf",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5525,
+          "round": 0,
+          "counts": {
+            "passed": 66,
+            "failed": 1,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5540,
+          "round": 1,
+          "counts": {
+            "passed": 67,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/combine.py",
+          7,
+          8
+        ]
+      ],
+      "tools": 9
+    },
+    {
+      "row": 300,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "status": "passed",
+      "ms": 28015,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 66,
+          "failed": 1,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 16767,
+        "output": 343,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 21413,
+          "hash": "f62d1b3652f65ef4e03cd158300a96c78a2302501999d3c2d201ba4d6eef5a79",
+          "usage": {
+            "input": 16767,
+            "output": 343,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "f62d1b3652f65ef4e03cd158300a96c78a2302501999d3c2d201ba4d6eef5a79",
+      "patch": "f62d1b3652f65ef4e03cd158300a96c78a2302501999d3c2d201ba4d6eef5a79",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5432,
+          "round": 0,
+          "counts": {
+            "passed": 66,
+            "failed": 1,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5251,
+          "round": 1,
+          "counts": {
+            "passed": 67,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/combine.py",
+          2,
+          2
+        ]
+      ],
+      "tools": 6
+    },
+    {
+      "row": 300,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "status": "passed",
+      "ms": 107613,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 66,
+          "failed": 1,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 252724,
+        "output": 4150,
+        "cached": 218014
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 101467,
+          "hash": "d0e96c034f82fbce6d52bb6d1f976be73d157f12b6ac12c92d7e6dc714ebe406",
+          "usage": {
+            "input": 252724,
+            "output": 4150,
+            "cached": 218014
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "d0e96c034f82fbce6d52bb6d1f976be73d157f12b6ac12c92d7e6dc714ebe406",
+      "patch": "d0e96c034f82fbce6d52bb6d1f976be73d157f12b6ac12c92d7e6dc714ebe406",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5081,
+          "round": 0,
+          "counts": {
+            "passed": 66,
+            "failed": 1,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5665,
+          "round": 1,
+          "counts": {
+            "passed": 67,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/combine.py",
+          10,
+          11
+        ]
+      ],
+      "tools": 8
+    },
+    {
+      "row": 300,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ],
+        [
+          2,
+          16,
+          false
+        ],
+        [
+          2,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "status": "failed",
+      "ms": 54803,
+      "usage": {
+        "input": 1246735,
+        "output": 5902,
+        "cached": 1190016
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": true,
+          "ms": 26620,
+          "hash": "867d6d816132b315efe8b153e56ab3c11478baf3b9b4c6cd9f27e52a150a8cfc",
+          "usage": {
+            "input": 610308,
+            "output": 2773,
+            "cached": 583424
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "failed",
+          "early": true,
+          "ms": 27558,
+          "hash": "fb116530a53676301fcfb6653d661d0095829d0ea4bdbbc5065fbaab38b713d5",
+          "usage": {
+            "input": 636427,
+            "output": 3129,
+            "cached": 606592
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "fb116530a53676301fcfb6653d661d0095829d0ea4bdbbc5065fbaab38b713d5",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 5342,
+          "round": 1,
+          "counts": {
+            "passed": 65,
+            "failed": 2,
+            "skipped": 1
+          }
+        },
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 5372,
+          "round": 2,
+          "counts": {
+            "passed": 66,
+            "failed": 1,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/combine.py",
+          5,
+          0
+        ]
+      ],
+      "tools": 83
+    },
+    {
+      "row": 300,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "status": "passed",
+      "ms": 34104,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 66,
+          "failed": 1,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 530394,
+        "output": 3481,
+        "cached": 506624
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 27656,
+          "hash": "f0c655a84e7d19bf4947e760fd4a9fd82f19b9ed72762adb527fd3020a192c94",
+          "usage": {
+            "input": 530394,
+            "output": 3481,
+            "cached": 506624
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "f0c655a84e7d19bf4947e760fd4a9fd82f19b9ed72762adb527fd3020a192c94",
+      "patch": "f0c655a84e7d19bf4947e760fd4a9fd82f19b9ed72762adb527fd3020a192c94",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5193,
+          "round": 0,
+          "counts": {
+            "passed": 66,
+            "failed": 1,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5415,
+          "round": 1,
+          "counts": {
+            "passed": 67,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/combine.py",
+          12,
+          9
+        ]
+      ],
+      "tools": 34
+    },
+    {
+      "row": 302,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "status": "passed",
+      "ms": 27677,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 103984,
+        "output": 4369,
+        "cached": 92416
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 21727,
+          "hash": "18c4df6ae4a81da96f924329f4e82780e6f2d450a93c7454057cb4eac96dc64c",
+          "usage": {
+            "input": 103984,
+            "output": 4369,
+            "cached": 92416
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "18c4df6ae4a81da96f924329f4e82780e6f2d450a93c7454057cb4eac96dc64c",
+      "patch": "18c4df6ae4a81da96f924329f4e82780e6f2d450a93c7454057cb4eac96dc64c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4721,
+          "round": 0,
+          "counts": {
+            "passed": 21,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4886,
+          "round": 1,
+          "counts": {
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/dataset.py",
+          3,
+          3
+        ],
+        [
+          "xarray/core/merge.py",
+          6,
+          1
+        ]
+      ],
+      "tools": 18
+    },
+    {
+      "row": 302,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "status": "passed",
+      "ms": 56263,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 61743,
+        "output": 1015,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 50377,
+          "hash": "0502a71f76dfe062527fbd83c4a9a6ead06780e0cbbecd746866651d1b2e442c",
+          "usage": {
+            "input": 61743,
+            "output": 1015,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "0502a71f76dfe062527fbd83c4a9a6ead06780e0cbbecd746866651d1b2e442c",
+      "patch": "0502a71f76dfe062527fbd83c4a9a6ead06780e0cbbecd746866651d1b2e442c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4634,
+          "round": 0,
+          "counts": {
+            "passed": 21,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4909,
+          "round": 1,
+          "counts": {
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/dataset.py",
+          8,
+          3
+        ]
+      ],
+      "tools": 23
+    },
+    {
+      "row": 302,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "status": "passed",
+      "ms": 110108,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 313205,
+        "output": 4220,
+        "cached": 270508
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 103907,
+          "hash": "cd53bf5d67e65e588c3c47d26d39008b1984874f12f0a6d8d478972b6d715c3d",
+          "usage": {
+            "input": 313205,
+            "output": 4220,
+            "cached": 270508
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "cd53bf5d67e65e588c3c47d26d39008b1984874f12f0a6d8d478972b6d715c3d",
+      "patch": "cd53bf5d67e65e588c3c47d26d39008b1984874f12f0a6d8d478972b6d715c3d",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5052,
+          "round": 0,
+          "counts": {
+            "passed": 21,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4927,
+          "round": 1,
+          "counts": {
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/dataset.py",
+          9,
+          4
+        ]
+      ],
+      "tools": 14
+    },
+    {
+      "row": 302,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "status": "passed",
+      "ms": 15506,
+      "usage": {
+        "input": 104205,
+        "output": 1757,
+        "cached": 91264
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 14870,
+          "hash": "b113a74e9dbed9875b99e28293cc8757a9a1dae38c79a18600a0ee31844839c8",
+          "usage": {
+            "input": 104205,
+            "output": 1757,
+            "cached": 91264
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "b113a74e9dbed9875b99e28293cc8757a9a1dae38c79a18600a0ee31844839c8",
+      "patch": "b113a74e9dbed9875b99e28293cc8757a9a1dae38c79a18600a0ee31844839c8",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 5167,
+          "round": 1,
+          "counts": {
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          4,
+          0
+        ]
+      ],
+      "tools": 20
+    },
+    {
+      "row": 302,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "status": "passed",
+      "ms": 26013,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 216164,
+        "output": 2576,
+        "cached": 202368
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 20030,
+          "hash": "fbd996aac5f18b7501d90cd962ca08f8c734e5d575b5640e581afe8d9aae05a3",
+          "usage": {
+            "input": 216164,
+            "output": 2576,
+            "cached": 202368
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "fbd996aac5f18b7501d90cd962ca08f8c734e5d575b5640e581afe8d9aae05a3",
+      "patch": "fbd996aac5f18b7501d90cd962ca08f8c734e5d575b5640e581afe8d9aae05a3",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4822,
+          "round": 0,
+          "counts": {
+            "passed": 21,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4841,
+          "round": 1,
+          "counts": {
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          5,
+          0
+        ]
+      ],
+      "tools": 26
+    },
+    {
+      "row": 302,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "status": "passed",
+      "ms": 32374,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 423301,
+        "output": 3294,
+        "cached": 403456
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 26530,
+          "hash": "59e7a5ad93b3fd30dac9cfd7f0e23661e462ad3e4b2c31703376340a7d124174",
+          "usage": {
+            "input": 423301,
+            "output": 3294,
+            "cached": 403456
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "59e7a5ad93b3fd30dac9cfd7f0e23661e462ad3e4b2c31703376340a7d124174",
+      "patch": "59e7a5ad93b3fd30dac9cfd7f0e23661e462ad3e4b2c31703376340a7d124174",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4737,
+          "round": 0,
+          "counts": {
+            "passed": 21,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5079,
+          "round": 1,
+          "counts": {
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          5,
+          0
+        ]
+      ],
+      "tools": 37
+    },
+    {
+      "row": 307,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "status": "passed",
+      "ms": 26564,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 32,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 12124,
+        "output": 342,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 20362,
+          "hash": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+          "usage": {
+            "input": 12124,
+            "output": 342,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "patch": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4935,
+          "round": 0,
+          "counts": {
+            "passed": 32,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4547,
+          "round": 1,
+          "counts": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 6
+    },
+    {
+      "row": 307,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "status": "passed",
+      "ms": 69564,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 32,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 195073,
+        "output": 1934,
+        "cached": 167746
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 63525,
+          "hash": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+          "usage": {
+            "input": 195073,
+            "output": 1934,
+            "cached": 167746
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "patch": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4831,
+          "round": 0,
+          "counts": {
+            "passed": 32,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4839,
+          "round": 1,
+          "counts": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 7
+    },
+    {
+      "row": 307,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "status": "passed",
+      "ms": 23134,
+      "usage": {
+        "input": 249170,
+        "output": 2654,
+        "cached": 234624
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 22519,
+          "hash": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+          "usage": {
+            "input": 249170,
+            "output": 2654,
+            "cached": 234624
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "patch": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 4546,
+          "round": 1,
+          "counts": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 31
+    },
+    {
+      "row": 307,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "status": "passed",
+      "ms": 31748,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 32,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 382121,
+        "output": 3848,
+        "cached": 365696
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 25870,
+          "hash": "bb4bc50557be654548013b5331234f15e03769d671cf1d8cdbd6ff40c9fb1ca2",
+          "usage": {
+            "input": 382121,
+            "output": 3848,
+            "cached": 365696
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "bb4bc50557be654548013b5331234f15e03769d671cf1d8cdbd6ff40c9fb1ca2",
+      "patch": "bb4bc50557be654548013b5331234f15e03769d671cf1d8cdbd6ff40c9fb1ca2",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4748,
+          "round": 0,
+          "counts": {
+            "passed": 32,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4520,
+          "round": 1,
+          "counts": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/_verify_merge_attr_copy.py",
+          37,
+          0
+        ],
+        [
+          "xarray/core/merge.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 37,
+      "newFiles": [
+        "xarray/core/_verify_merge_attr_copy.py"
+      ]
+    },
+    {
+      "row": 307,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "status": "passed",
+      "ms": 32429,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 32,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 380576,
+        "output": 2789,
+        "cached": 361600
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 26618,
+          "hash": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+          "usage": {
+            "input": 380576,
+            "output": 2789,
+            "cached": 361600
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "patch": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4708,
+          "round": 0,
+          "counts": {
+            "passed": 32,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4546,
+          "round": 1,
+          "counts": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 35
+    },
+    {
+      "row": 307,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "status": "passed",
+      "ms": 17370,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 32,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "usage": {
+        "input": 31704,
+        "output": 1090,
+        "cached": 25728
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 11454,
+          "hash": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+          "usage": {
+            "input": 31704,
+            "output": 1090,
+            "cached": 25728
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "patch": "6e6dd19024c2c74ce341f5692d0974fa14479d7879de8e5aed52c82f059b976e",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4703,
+          "round": 0,
+          "counts": {
+            "passed": 32,
+            "failed": 1,
+            "skipped": 0
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4930,
+          "round": 1,
+          "counts": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/merge.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 6
+    },
+    {
+      "row": 310,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "status": "passed",
+      "ms": 169528,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 20,
+          "failed": 4,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 531960,
+        "output": 6524,
+        "cached": 488579
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 163780,
+          "hash": "302d745a0ad6275d7eb6c7650684c0e76715abf7599bc715e8e2218c521d5290",
+          "usage": {
+            "input": 531960,
+            "output": 6524,
+            "cached": 488579
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "302d745a0ad6275d7eb6c7650684c0e76715abf7599bc715e8e2218c521d5290",
+      "patch": "302d745a0ad6275d7eb6c7650684c0e76715abf7599bc715e8e2218c521d5290",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4568,
+          "round": 0,
+          "counts": {
+            "passed": 20,
+            "failed": 4,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 4,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4729,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/coding/variables.py",
+          14,
+          9
+        ],
+        [
+          "xarray/conventions.py",
+          2,
+          2
+        ]
+      ],
+      "tools": 15
+    },
+    {
+      "row": 310,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "status": "passed",
+      "ms": 13233,
+      "usage": {
+        "input": 55729,
+        "output": 1513,
+        "cached": 47232
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 12544,
+          "hash": "d856bd77c38991411123647f501f80584f8959975202f06285ae89ccbf28ff4c",
+          "usage": {
+            "input": 55729,
+            "output": 1513,
+            "cached": 47232
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "d856bd77c38991411123647f501f80584f8959975202f06285ae89ccbf28ff4c",
+      "patch": "d856bd77c38991411123647f501f80584f8959975202f06285ae89ccbf28ff4c",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 4763,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/coding/variables.py",
+          8,
+          0
+        ]
+      ],
+      "tools": 10
+    },
+    {
+      "row": 310,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "status": "passed",
+      "ms": 38724,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 20,
+          "failed": 4,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 352402,
+        "output": 5610,
+        "cached": 338432
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 33126,
+          "hash": "060b841736dfb79e75a8b036f66abb311b25a75ebd3c6946b17f42fc8f6a50b6",
+          "usage": {
+            "input": 352402,
+            "output": 5610,
+            "cached": 338432
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "060b841736dfb79e75a8b036f66abb311b25a75ebd3c6946b17f42fc8f6a50b6",
+      "patch": "060b841736dfb79e75a8b036f66abb311b25a75ebd3c6946b17f42fc8f6a50b6",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4444,
+          "round": 0,
+          "counts": {
+            "passed": 20,
+            "failed": 4,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 4,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4407,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/coding/_check_tmp.py",
+          1,
+          0
+        ],
+        [
+          "xarray/coding/variables.py",
+          16,
+          6
+        ]
+      ],
+      "tools": 36,
+      "newFiles": [
+        "xarray/coding/_check_tmp.py"
+      ]
+    },
+    {
+      "row": 310,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "status": "passed",
+      "ms": 29662,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 20,
+          "failed": 4,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 280737,
+        "output": 2660,
+        "cached": 264448
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 24025,
+          "hash": "d856bd77c38991411123647f501f80584f8959975202f06285ae89ccbf28ff4c",
+          "usage": {
+            "input": 280737,
+            "output": 2660,
+            "cached": 264448
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "d856bd77c38991411123647f501f80584f8959975202f06285ae89ccbf28ff4c",
+      "patch": "d856bd77c38991411123647f501f80584f8959975202f06285ae89ccbf28ff4c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4499,
+          "round": 0,
+          "counts": {
+            "passed": 20,
+            "failed": 4,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 4,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4497,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/coding/variables.py",
+          8,
+          0
+        ]
+      ],
+      "tools": 31
+    },
+    {
+      "row": 310,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "status": "passed",
+      "ms": 45649,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 20,
+          "failed": 4,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 116522,
+        "output": 8098,
+        "cached": 105344
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 39948,
+          "hash": "3b1744fc03087c6f8314b0e9d2b9ebbba879d22216922b7ebd8b81028174f6ff",
+          "usage": {
+            "input": 116522,
+            "output": 8098,
+            "cached": 105344
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "3b1744fc03087c6f8314b0e9d2b9ebbba879d22216922b7ebd8b81028174f6ff",
+      "patch": "3b1744fc03087c6f8314b0e9d2b9ebbba879d22216922b7ebd8b81028174f6ff",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4573,
+          "round": 0,
+          "counts": {
+            "passed": 20,
+            "failed": 4,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 4,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4561,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/coding/variables.py",
+          8,
+          0
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 310,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "status": "passed",
+      "ms": 40725,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 20,
+          "failed": 4,
+          "skipped": 1
+        }
+      },
+      "usage": {
+        "input": 35457,
+        "output": 857,
+        "cached": 2304
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 34923,
+          "hash": "381d50d80348f7726bc992b96e98d16cadffa11f3a12790a9901fc2303f99d36",
+          "usage": {
+            "input": 35457,
+            "output": 857,
+            "cached": 2304
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "381d50d80348f7726bc992b96e98d16cadffa11f3a12790a9901fc2303f99d36",
+      "patch": "381d50d80348f7726bc992b96e98d16cadffa11f3a12790a9901fc2303f99d36",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4664,
+          "round": 0,
+          "counts": {
+            "passed": 20,
+            "failed": 4,
+            "skipped": 1
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 4,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4663,
+          "round": 1,
+          "counts": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 1
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/coding/variables.py",
+          11,
+          9
+        ]
+      ],
+      "tools": 11
+    },
+    {
+      "row": 311,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "status": "passed",
+      "ms": 22763,
+      "usage": {
+        "input": 130997,
+        "output": 1465,
+        "cached": 118016
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 22024,
+          "hash": "953c4806517a3e59fd40a2c1b6c848a4bc41d8eed2d7d2a78d2e8252900ed4ba",
+          "usage": {
+            "input": 130997,
+            "output": 1465,
+            "cached": 118016
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "953c4806517a3e59fd40a2c1b6c848a4bc41d8eed2d7d2a78d2e8252900ed4ba",
+      "patch": "953c4806517a3e59fd40a2c1b6c848a4bc41d8eed2d7d2a78d2e8252900ed4ba",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 5954,
+          "round": 1,
+          "counts": {
+            "passed": 159,
+            "failed": 0,
+            "skipped": 90
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 18
+    },
+    {
+      "row": 311,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "status": "passed",
+      "ms": 53761,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 158,
+          "failed": 1,
+          "skipped": 90
+        }
+      },
+      "usage": {
+        "input": 545250,
+        "output": 4559,
+        "cached": 507008
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 27232,
+          "hash": "8d656be865878b68e4a15354c18fc3b8003bb3f3461c7cc2edbcb89b1c62dc70",
+          "usage": {
+            "input": 329140,
+            "output": 2595,
+            "cached": 308480
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 19272,
+          "hash": "78ee7f4923b9c67a55108ca40a8002ce7425903f34bda1c79a088fe5263eda31",
+          "usage": {
+            "input": 216110,
+            "output": 1964,
+            "cached": 198528
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "78ee7f4923b9c67a55108ca40a8002ce7425903f34bda1c79a088fe5263eda31",
+      "patch": "78ee7f4923b9c67a55108ca40a8002ce7425903f34bda1c79a088fe5263eda31",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5876,
+          "round": 0,
+          "counts": {
+            "passed": 158,
+            "failed": 1,
+            "skipped": 90
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 5936,
+          "round": 1,
+          "counts": {
+            "passed": 158,
+            "failed": 1,
+            "skipped": 90
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5522,
+          "round": 2,
+          "counts": {
+            "passed": 159,
+            "failed": 0,
+            "skipped": 90
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          7,
+          1
+        ]
+      ],
+      "tools": 53
+    },
+    {
+      "row": 311,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "status": "passed",
+      "ms": 41005,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 158,
+          "failed": 1,
+          "skipped": 90
+        }
+      },
+      "usage": {
+        "input": 567554,
+        "output": 3490,
+        "cached": 541696
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 34171,
+          "hash": "953c4806517a3e59fd40a2c1b6c848a4bc41d8eed2d7d2a78d2e8252900ed4ba",
+          "usage": {
+            "input": 567554,
+            "output": 3490,
+            "cached": 541696
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "953c4806517a3e59fd40a2c1b6c848a4bc41d8eed2d7d2a78d2e8252900ed4ba",
+      "patch": "953c4806517a3e59fd40a2c1b6c848a4bc41d8eed2d7d2a78d2e8252900ed4ba",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5632,
+          "round": 0,
+          "counts": {
+            "passed": 158,
+            "failed": 1,
+            "skipped": 90
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5660,
+          "round": 1,
+          "counts": {
+            "passed": 159,
+            "failed": 0,
+            "skipped": 90
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 47
+    },
+    {
+      "row": 311,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "status": "error",
+      "ms": 94640,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 158,
+          "failed": 1,
+          "skipped": 90
+        }
+      },
+      "usage": {
+        "input": 213254,
+        "output": 21326,
+        "cached": 193792
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "error",
+          "early": true,
+          "ms": 87719,
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "usage": {
+            "input": 213254,
+            "output": 21326,
+            "cached": 193792
+          },
+          "thinking": "high",
+          "stop": "output-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5672,
+          "round": 0,
+          "counts": {
+            "passed": 158,
+            "failed": 1,
+            "skipped": 90
+          }
+        }
+      ],
+      "files": [],
+      "tools": 23
+    },
+    {
+      "row": 311,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "status": "passed",
+      "ms": 46657,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 158,
+          "failed": 1,
+          "skipped": 90
+        }
+      },
+      "usage": {
+        "input": 51383,
+        "output": 888,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 39911,
+          "hash": "902a7c2fb45145e7a1c36f455f41ee1aabc30a5d208d5b361ff6f753994c092d",
+          "usage": {
+            "input": 51383,
+            "output": 888,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "902a7c2fb45145e7a1c36f455f41ee1aabc30a5d208d5b361ff6f753994c092d",
+      "patch": "902a7c2fb45145e7a1c36f455f41ee1aabc30a5d208d5b361ff6f753994c092d",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5539,
+          "round": 0,
+          "counts": {
+            "passed": 158,
+            "failed": 1,
+            "skipped": 90
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5403,
+          "round": 1,
+          "counts": {
+            "passed": 159,
+            "failed": 0,
+            "skipped": 90
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          7,
+          3
+        ]
+      ],
+      "tools": 17
+    },
+    {
+      "row": 311,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "status": "passed",
+      "ms": 373779,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 158,
+          "failed": 1,
+          "skipped": 90
+        }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 366979,
+          "hash": "8f22a9187350930e9bd40ad8cc37bff99c482eb67f5418acb225d2c70e69567c",
+          "usage": {
+            "input": 0,
+            "output": 0,
+            "cached": 0
+          },
+          "thinking": null,
+          "usageUnknown": true,
+          "stop": "time-limit"
+        }
+      ],
+      "verified": "8f22a9187350930e9bd40ad8cc37bff99c482eb67f5418acb225d2c70e69567c",
+      "patch": "8f22a9187350930e9bd40ad8cc37bff99c482eb67f5418acb225d2c70e69567c",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5612,
+          "round": 0,
+          "counts": {
+            "passed": 158,
+            "failed": 1,
+            "skipped": 90
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5809,
+          "round": 1,
+          "counts": {
+            "passed": 159,
+            "failed": 0,
+            "skipped": 90
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          22,
+          6
+        ]
+      ],
+      "tools": 21
+    },
+    {
+      "row": 312,
+      "reminders": [
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "status": "passed",
+      "ms": 52418,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 167,
+          "failed": 1,
+          "skipped": 98
+        }
+      },
+      "usage": {
+        "input": 522710,
+        "output": 5199,
+        "cached": 490496
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 19496,
+          "hash": "d1b1d01721ac411298a78b9a33e8efbcc3124e851fb00d3ff3cb85e5e29d87cd",
+          "usage": {
+            "input": 176860,
+            "output": 1906,
+            "cached": 161920
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 25902,
+          "hash": "dcaef542c8db4b12ea09b2b1269d00467d258d42b5fd5c3e9f9975feb5adf402",
+          "usage": {
+            "input": 345850,
+            "output": 3293,
+            "cached": 328576
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "dcaef542c8db4b12ea09b2b1269d00467d258d42b5fd5c3e9f9975feb5adf402",
+      "patch": "dcaef542c8db4b12ea09b2b1269d00467d258d42b5fd5c3e9f9975feb5adf402",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5786,
+          "round": 0,
+          "counts": {
+            "passed": 167,
+            "failed": 1,
+            "skipped": 98
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 6736,
+          "round": 1,
+          "counts": {
+            "passed": 167,
+            "failed": 1,
+            "skipped": 98
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5435,
+          "round": 2,
+          "counts": {
+            "passed": 168,
+            "failed": 0,
+            "skipped": 98
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          16,
+          9
+        ]
+      ],
+      "tools": 54
+    },
+    {
+      "row": 312,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "status": "passed",
+      "ms": 35909,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 167,
+          "failed": 1,
+          "skipped": 98
+        }
+      },
+      "usage": {
+        "input": 311530,
+        "output": 3208,
+        "cached": 297472
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 28852,
+          "hash": "152bf4a27ed307ac467d7b124266aa582deee59395dd033f18fe5eee1f1711ce",
+          "usage": {
+            "input": 311530,
+            "output": 3208,
+            "cached": 297472
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "152bf4a27ed307ac467d7b124266aa582deee59395dd033f18fe5eee1f1711ce",
+      "patch": "152bf4a27ed307ac467d7b124266aa582deee59395dd033f18fe5eee1f1711ce",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5715,
+          "round": 0,
+          "counts": {
+            "passed": 167,
+            "failed": 1,
+            "skipped": 98
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6145,
+          "round": 1,
+          "counts": {
+            "passed": 168,
+            "failed": 0,
+            "skipped": 98
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          4,
+          1
+        ]
+      ],
+      "tools": 38
+    },
+    {
+      "row": 312,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "status": "passed",
+      "ms": 38582,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 167,
+          "failed": 1,
+          "skipped": 98
+        }
+      },
+      "usage": {
+        "input": 65090,
+        "output": 7277,
+        "cached": 56960
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 31763,
+          "hash": "8112bc0e9ece1d7b42936a0962ffff8461963fc9e17c389fe7d801702d38642f",
+          "usage": {
+            "input": 65090,
+            "output": 7277,
+            "cached": 56960
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "8112bc0e9ece1d7b42936a0962ffff8461963fc9e17c389fe7d801702d38642f",
+      "patch": "8112bc0e9ece1d7b42936a0962ffff8461963fc9e17c389fe7d801702d38642f",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5611,
+          "round": 0,
+          "counts": {
+            "passed": 167,
+            "failed": 1,
+            "skipped": 98
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 6374,
+          "round": 1,
+          "counts": {
+            "passed": 168,
+            "failed": 0,
+            "skipped": 98
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          5,
+          1
+        ]
+      ],
+      "tools": 12
+    },
+    {
+      "row": 312,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "status": "passed",
+      "ms": 45327,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 167,
+          "failed": 1,
+          "skipped": 98
+        }
+      },
+      "usage": {
+        "input": 26132,
+        "output": 941,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 38453,
+          "hash": "2447107fc78dd5c1a9fea2441b412244304f9d22146c53147d731cfe669d9a60",
+          "usage": {
+            "input": 26132,
+            "output": 941,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "2447107fc78dd5c1a9fea2441b412244304f9d22146c53147d731cfe669d9a60",
+      "patch": "2447107fc78dd5c1a9fea2441b412244304f9d22146c53147d731cfe669d9a60",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5701,
+          "round": 0,
+          "counts": {
+            "passed": 167,
+            "failed": 1,
+            "skipped": 98
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5465,
+          "round": 1,
+          "counts": {
+            "passed": 168,
+            "failed": 0,
+            "skipped": 98
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          9,
+          4
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 312,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "status": "passed",
+      "ms": 171623,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 167,
+          "failed": 1,
+          "skipped": 98
+        }
+      },
+      "usage": {
+        "input": 553751,
+        "output": 6059,
+        "cached": 530679
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 164576,
+          "hash": "3b7c1d95aac85678d1661107763889745f8c9da49582d75952e1a4a43f771713",
+          "usage": {
+            "input": 553751,
+            "output": 6059,
+            "cached": 530679
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "3b7c1d95aac85678d1661107763889745f8c9da49582d75952e1a4a43f771713",
+      "patch": "3b7c1d95aac85678d1661107763889745f8c9da49582d75952e1a4a43f771713",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 5816,
+          "round": 0,
+          "counts": {
+            "passed": 167,
+            "failed": 1,
+            "skipped": 98
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 5427,
+          "round": 1,
+          "counts": {
+            "passed": 168,
+            "failed": 0,
+            "skipped": 98
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          9,
+          8
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 312,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "status": "passed",
+      "ms": 39956,
+      "usage": {
+        "input": 313365,
+        "output": 4246,
+        "cached": 290304
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 22503,
+          "hash": "6781d2f34d3df174a9c9516233ade6e64d01584d5a0312418c1a36ac5b7e00ab",
+          "usage": {
+            "input": 208953,
+            "output": 2307,
+            "cached": 195712
+          },
+          "thinking": "off"
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 16793,
+          "hash": "278519410f7e2a44f99f34ccd4ff5a2f32475bac0109ed77dec7581c3c7a16cc",
+          "usage": {
+            "input": 104412,
+            "output": 1939,
+            "cached": 94592
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "278519410f7e2a44f99f34ccd4ff5a2f32475bac0109ed77dec7581c3c7a16cc",
+      "patch": "278519410f7e2a44f99f34ccd4ff5a2f32475bac0109ed77dec7581c3c7a16cc",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 6169,
+          "round": 1,
+          "counts": {
+            "passed": 166,
+            "failed": 2,
+            "skipped": 98
+          }
+        },
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 6097,
+          "round": 2,
+          "counts": {
+            "passed": 168,
+            "failed": 0,
+            "skipped": 98
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          13,
+          11
+        ]
+      ],
+      "tools": 38
+    },
+    {
+      "row": 317,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ],
+        [
+          2,
+          16,
+          false
+        ],
+        [
+          2,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "status": "failed",
+      "ms": 185120,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 173,
+          "failed": 1,
+          "skipped": 108
+        }
+      },
+      "usage": {
+        "input": 1802295,
+        "output": 41349,
+        "cached": 1734656
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": true,
+          "ms": 27753,
+          "hash": "03e157bbcedd269c365b110003482aedd3119603cfeda1a90123b27596428c42",
+          "usage": {
+            "input": 606170,
+            "output": 2927,
+            "cached": 575616
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "failed",
+          "early": false,
+          "ms": 147739,
+          "hash": "9046ccb5f33c2d3b5fa8c51f6d83b571e2513452bf1cab80435686e7320c88ff",
+          "usage": {
+            "input": 1196125,
+            "output": 38422,
+            "cached": 1159040
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": null,
+      "patch": "9046ccb5f33c2d3b5fa8c51f6d83b571e2513452bf1cab80435686e7320c88ff",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 8358,
+          "round": 0,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 7898,
+          "round": 1,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 7788,
+          "round": 2,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          5,
+          0
+        ]
+      ],
+      "tools": 77
+    },
+    {
+      "row": 317,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          2,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "status": "error",
+      "ms": 196307,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 173,
+          "failed": 1,
+          "skipped": 108
+        }
+      },
+      "usage": {
+        "input": 984235,
+        "output": 49870,
+        "cached": 935040
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 81511,
+          "hash": "ecc0324e5b87749fc975c54bdbf7d0067cc7d825b72f37ff3e1bd47161471c9f",
+          "usage": {
+            "input": 504624,
+            "output": 19420,
+            "cached": 477568
+          },
+          "thinking": "high"
+        },
+        {
+          "round": 2,
+          "status": "error",
+          "early": true,
+          "ms": 105284,
+          "hash": "ecc0324e5b87749fc975c54bdbf7d0067cc7d825b72f37ff3e1bd47161471c9f",
+          "usage": {
+            "input": 479611,
+            "output": 30450,
+            "cached": 457472
+          },
+          "thinking": "high",
+          "stop": "output-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "ecc0324e5b87749fc975c54bdbf7d0067cc7d825b72f37ff3e1bd47161471c9f",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 8249,
+          "round": 0,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 8010,
+          "round": 1,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          12,
+          2
+        ]
+      ],
+      "tools": 63
+    },
+    {
+      "row": 317,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "status": "passed",
+      "ms": 121325,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 173,
+          "failed": 1,
+          "skipped": 108
+        }
+      },
+      "usage": {
+        "input": 119358,
+        "output": 2564,
+        "cached": 1280
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 60670,
+          "hash": "9099f5807fb59c40908d65bf8367c0816cd01f664a3950763b1494a09b232c0f",
+          "usage": {
+            "input": 69387,
+            "output": 1573,
+            "cached": 1280
+          },
+          "thinking": null
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 51531,
+          "hash": "767c4ab00cd4f8666f2a4970407e2483690b72d1bb60771b8c176da1c693c8b5",
+          "usage": {
+            "input": 49971,
+            "output": 991,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "767c4ab00cd4f8666f2a4970407e2483690b72d1bb60771b8c176da1c693c8b5",
+      "patch": "767c4ab00cd4f8666f2a4970407e2483690b72d1bb60771b8c176da1c693c8b5",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 7879,
+          "round": 0,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 7998,
+          "round": 1,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 7786,
+          "round": 2,
+          "counts": {
+            "passed": 174,
+            "failed": 0,
+            "skipped": 108
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          27,
+          6
+        ]
+      ],
+      "tools": 37
+    },
+    {
+      "row": 317,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "status": "passed",
+      "ms": 553544,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 173,
+          "failed": 1,
+          "skipped": 108
+        }
+      },
+      "usage": {
+        "input": 1718378,
+        "output": 26558,
+        "cached": 1587820
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": false,
+          "ms": 244625,
+          "hash": "70ebf6ebb3cad8a63f1fabab0681a245771365d523861196fd68f9055009b5f2",
+          "usage": {
+            "input": 693668,
+            "output": 11847,
+            "cached": 634558
+          },
+          "thinking": null
+        },
+        {
+          "round": 2,
+          "status": "passed",
+          "early": false,
+          "ms": 299982,
+          "hash": "346917255bb89a701429c14337d99f066ebc88b9b0c2490c7a3a4415f9a39181",
+          "usage": {
+            "input": 1024710,
+            "output": 14711,
+            "cached": 953262
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "346917255bb89a701429c14337d99f066ebc88b9b0c2490c7a3a4415f9a39181",
+      "patch": "346917255bb89a701429c14337d99f066ebc88b9b0c2490c7a3a4415f9a39181",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 7722,
+          "round": 0,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 0,
+            "unresolved": 1
+          },
+          "code": 1,
+          "kind": "check",
+          "duration": 7993,
+          "round": 1,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 7655,
+          "round": 2,
+          "counts": {
+            "passed": 174,
+            "failed": 0,
+            "skipped": 108
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          24,
+          5
+        ]
+      ],
+      "tools": 35
+    },
+    {
+      "row": 317,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ],
+        [
+          2,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "status": "failed",
+      "ms": 67700,
+      "usage": {
+        "input": 1111798,
+        "output": 8138,
+        "cached": 1059456
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "failed",
+          "early": true,
+          "ms": 32524,
+          "hash": "6d993c642d2e8b6691f8701b0a5b4f105b03f80e51802935acdea1e70e851663",
+          "usage": {
+            "input": 509262,
+            "output": 3612,
+            "cached": 487040
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        },
+        {
+          "round": 2,
+          "status": "failed",
+          "early": true,
+          "ms": 34493,
+          "hash": "85264e754a69abce96872312b3b04d30c89d90e3a498c426ff3d84d6f1fdb8fb",
+          "usage": {
+            "input": 602536,
+            "output": 4526,
+            "cached": 572416
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "85264e754a69abce96872312b3b04d30c89d90e3a498c426ff3d84d6f1fdb8fb",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 9442,
+          "round": 1,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        },
+        {
+          "code": 1,
+          "kind": "check",
+          "duration": 8676,
+          "round": 2,
+          "counts": {
+            "passed": 153,
+            "failed": 21,
+            "skipped": 108
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/computation.py",
+          16,
+          2
+        ]
+      ],
+      "tools": 91
+    },
+    {
+      "row": 317,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "status": "error",
+      "ms": 30079,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 173,
+          "failed": 1,
+          "skipped": 108
+        }
+      },
+      "usage": {
+        "input": 549532,
+        "output": 2841,
+        "cached": 523648
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "error",
+          "early": true,
+          "ms": 21093,
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "usage": {
+            "input": 549532,
+            "output": 2841,
+            "cached": 523648
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": null,
+      "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 7805,
+          "round": 0,
+          "counts": {
+            "passed": 173,
+            "failed": 1,
+            "skipped": 108
+          }
+        }
+      ],
+      "files": [],
+      "tools": 40
+    },
+    {
+      "row": 318,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "51d37d1be95547059251076b3fadaa317750aab3",
+      "status": "passed",
+      "ms": 54243,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 97,
+          "failed": 1,
+          "skipped": 100
+        }
+      },
+      "usage": {
+        "input": 289076,
+        "output": 8013,
+        "cached": 272512
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 48236,
+          "hash": "6a3e8b54a880abccdbc0fa665e829dc14fb3b0c80637788dd8b90885da376bd4",
+          "usage": {
+            "input": 289076,
+            "output": 8013,
+            "cached": 272512
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "6a3e8b54a880abccdbc0fa665e829dc14fb3b0c80637788dd8b90885da376bd4",
+      "patch": "6a3e8b54a880abccdbc0fa665e829dc14fb3b0c80637788dd8b90885da376bd4",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4665,
+          "round": 0,
+          "counts": {
+            "passed": 97,
+            "failed": 1,
+            "skipped": 100
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4495,
+          "round": 1,
+          "counts": {
+            "passed": 98,
+            "failed": 0,
+            "skipped": 100
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/rolling.py",
+          3,
+          1
+        ]
+      ],
+      "tools": 25
+    },
+    {
+      "row": 318,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "51d37d1be95547059251076b3fadaa317750aab3",
+      "status": "passed",
+      "ms": 25000,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 97,
+          "failed": 1,
+          "skipped": 100
+        }
+      },
+      "usage": {
+        "input": 11094,
+        "output": 289,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 19122,
+          "hash": "689856dd269865d2f59c8abe3b606fe6c2e1df316b7f893b4bcb14e0fbedc524",
+          "usage": {
+            "input": 11094,
+            "output": 289,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "689856dd269865d2f59c8abe3b606fe6c2e1df316b7f893b4bcb14e0fbedc524",
+      "patch": "689856dd269865d2f59c8abe3b606fe6c2e1df316b7f893b4bcb14e0fbedc524",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4604,
+          "round": 0,
+          "counts": {
+            "passed": 97,
+            "failed": 1,
+            "skipped": 100
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4539,
+          "round": 1,
+          "counts": {
+            "passed": 98,
+            "failed": 0,
+            "skipped": 100
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/rolling.py",
+          1,
+          2
+        ]
+      ],
+      "tools": 5
+    },
+    {
+      "row": 318,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "51d37d1be95547059251076b3fadaa317750aab3",
+      "status": "passed",
+      "ms": 87047,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 97,
+          "failed": 1,
+          "skipped": 100
+        }
+      },
+      "usage": {
+        "input": 239074,
+        "output": 2696,
+        "cached": 207424
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 81174,
+          "hash": "b00c01e0e23efa22d00a7e0916221b5fb04058d449bf2afeb9d91e95f80e990f",
+          "usage": {
+            "input": 239074,
+            "output": 2696,
+            "cached": 207424
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "b00c01e0e23efa22d00a7e0916221b5fb04058d449bf2afeb9d91e95f80e990f",
+      "patch": "b00c01e0e23efa22d00a7e0916221b5fb04058d449bf2afeb9d91e95f80e990f",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4674,
+          "round": 0,
+          "counts": {
+            "passed": 97,
+            "failed": 1,
+            "skipped": 100
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4718,
+          "round": 1,
+          "counts": {
+            "passed": 98,
+            "failed": 0,
+            "skipped": 100
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/rolling.py",
+          1,
+          2
+        ]
+      ],
+      "tools": 8
+    },
+    {
+      "row": 318,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "51d37d1be95547059251076b3fadaa317750aab3",
+      "status": "passed",
+      "ms": 28247,
+      "usage": {
+        "input": 526732,
+        "output": 3412,
+        "cached": 502016
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 27597,
+          "hash": "87875628c7a26b4a4d45217b970794621fb472a1ae44b301c3bd290cd2022b63",
+          "usage": {
+            "input": 526732,
+            "output": 3412,
+            "cached": 502016
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "87875628c7a26b4a4d45217b970794621fb472a1ae44b301c3bd290cd2022b63",
+      "patch": "87875628c7a26b4a4d45217b970794621fb472a1ae44b301c3bd290cd2022b63",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 4521,
+          "round": 1,
+          "counts": {
+            "passed": 98,
+            "failed": 0,
+            "skipped": 100
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/rolling.py",
+          4,
+          1
+        ]
+      ],
+      "tools": 40
+    },
+    {
+      "row": 318,
+      "reminders": [],
+      "blocked": 0,
+      "route": "flash-reproduce",
+      "base": "51d37d1be95547059251076b3fadaa317750aab3",
+      "status": "passed",
+      "ms": 19130,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 97,
+          "failed": 1,
+          "skipped": 100
+        }
+      },
+      "usage": {
+        "input": 79221,
+        "output": 1192,
+        "cached": 69376
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 13224,
+          "hash": "8141682635284662bf7c48fc5d5a0098fc9fd11c1f158bf8a3fe6616445ddfe5",
+          "usage": {
+            "input": 79221,
+            "output": 1192,
+            "cached": 69376
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "8141682635284662bf7c48fc5d5a0098fc9fd11c1f158bf8a3fe6616445ddfe5",
+      "patch": "8141682635284662bf7c48fc5d5a0098fc9fd11c1f158bf8a3fe6616445ddfe5",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4618,
+          "round": 0,
+          "counts": {
+            "passed": 97,
+            "failed": 1,
+            "skipped": 100
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4568,
+          "round": 1,
+          "counts": {
+            "passed": 98,
+            "failed": 0,
+            "skipped": 100
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/rolling.py",
+          1,
+          1
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 318,
+      "reminders": [
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "51d37d1be95547059251076b3fadaa317750aab3",
+      "status": "passed",
+      "ms": 32118,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 97,
+          "failed": 1,
+          "skipped": 100
+        }
+      },
+      "usage": {
+        "input": 394644,
+        "output": 3184,
+        "cached": 376704
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": true,
+          "ms": 26076,
+          "hash": "931740da9c87037e00ea69d2fb88a8b6c6f9761859116905627f4f4219f896c8",
+          "usage": {
+            "input": 394644,
+            "output": 3184,
+            "cached": 376704
+          },
+          "thinking": "off",
+          "stop": "turn-limit"
+        }
+      ],
+      "verified": "931740da9c87037e00ea69d2fb88a8b6c6f9761859116905627f4f4219f896c8",
+      "patch": "931740da9c87037e00ea69d2fb88a8b6c6f9761859116905627f4f4219f896c8",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4855,
+          "round": 0,
+          "counts": {
+            "passed": 97,
+            "failed": 1,
+            "skipped": 100
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 1,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4999,
+          "round": 1,
+          "counts": {
+            "passed": 98,
+            "failed": 0,
+            "skipped": 100
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/rolling.py",
+          9,
+          2
+        ]
+      ],
+      "tools": 36
+    },
+    {
+      "row": 319,
+      "reminders": [],
+      "blocked": 0,
+      "route": "gateway-astra",
+      "base": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "status": "passed",
+      "ms": 44758,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 69,
+          "failed": 2,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 39566,
+        "output": 770,
+        "cached": 0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 39258,
+          "hash": "ddece45584f247cf9206f0fc8a23692eed3f112306d7ca680b153c2c2c55849e",
+          "usage": {
+            "input": 39566,
+            "output": 770,
+            "cached": 0
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "ddece45584f247cf9206f0fc8a23692eed3f112306d7ca680b153c2c2c55849e",
+      "patch": "ddece45584f247cf9206f0fc8a23692eed3f112306d7ca680b153c2c2c55849e",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4222,
+          "round": 0,
+          "counts": {
+            "passed": 69,
+            "failed": 2,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4523,
+          "round": 1,
+          "counts": {
+            "passed": 71,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          4,
+          1
+        ]
+      ],
+      "tools": 16
+    },
+    {
+      "row": 319,
+      "reminders": [],
+      "blocked": 0,
+      "route": "codex",
+      "base": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "status": "passed",
+      "ms": 174338,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 69,
+          "failed": 2,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 644261,
+        "output": 6911,
+        "cached": 570779
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 168806,
+          "hash": "4edb602fcef3313efa2dc0b528845651eff40b95f1f215445ec5aeb6b2c8171b",
+          "usage": {
+            "input": 644261,
+            "output": 6911,
+            "cached": 570779
+          },
+          "thinking": null
+        }
+      ],
+      "verified": "4edb602fcef3313efa2dc0b528845651eff40b95f1f215445ec5aeb6b2c8171b",
+      "patch": "4edb602fcef3313efa2dc0b528845651eff40b95f1f215445ec5aeb6b2c8171b",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4219,
+          "round": 0,
+          "counts": {
+            "passed": 69,
+            "failed": 2,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4058,
+          "round": 1,
+          "counts": {
+            "passed": 71,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          5,
+          1
+        ]
+      ],
+      "tools": 19
+    },
+    {
+      "row": 319,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-off",
+      "base": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "status": "passed",
+      "ms": 26190,
+      "usage": {
+        "input": 561987,
+        "output": 3506,
+        "cached": 534784
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 25463,
+          "hash": "8e49d8147e7fc3e99adb00d33fa01bbe1105c58d595a7dd3c62d977de2e8c6d7",
+          "usage": {
+            "input": 561987,
+            "output": 3506,
+            "cached": 534784
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "8e49d8147e7fc3e99adb00d33fa01bbe1105c58d595a7dd3c62d977de2e8c6d7",
+      "patch": "8e49d8147e7fc3e99adb00d33fa01bbe1105c58d595a7dd3c62d977de2e8c6d7",
+      "checks": [
+        {
+          "code": 0,
+          "kind": "check",
+          "duration": 4322,
+          "round": 1,
+          "counts": {
+            "passed": 71,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          5,
+          1
+        ]
+      ],
+      "tools": 39
+    },
+    {
+      "row": 319,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "blocked": 1,
+      "route": "flash-reproduce",
+      "base": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "status": "passed",
+      "ms": 29549,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 69,
+          "failed": 2,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 469668,
+        "output": 2999,
+        "cached": 443648
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 23875,
+          "hash": "f8e81d05474e4a412bcdc4deec2ab0661755de0bb3a89404f19c8c26e64c70fe",
+          "usage": {
+            "input": 469668,
+            "output": 2999,
+            "cached": 443648
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "f8e81d05474e4a412bcdc4deec2ab0661755de0bb3a89404f19c8c26e64c70fe",
+      "patch": "f8e81d05474e4a412bcdc4deec2ab0661755de0bb3a89404f19c8c26e64c70fe",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4473,
+          "round": 0,
+          "counts": {
+            "passed": 69,
+            "failed": 2,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4133,
+          "round": 1,
+          "counts": {
+            "passed": 71,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          5,
+          1
+        ]
+      ],
+      "tools": 33
+    },
+    {
+      "row": 319,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ],
+        [
+          1,
+          3,
+          true
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-retry",
+      "base": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "status": "passed",
+      "ms": 33121,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 69,
+          "failed": 2,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 658808,
+        "output": 4299,
+        "cached": 630272
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 27730,
+          "hash": "f8e81d05474e4a412bcdc4deec2ab0661755de0bb3a89404f19c8c26e64c70fe",
+          "usage": {
+            "input": 658808,
+            "output": 4299,
+            "cached": 630272
+          },
+          "thinking": "off"
+        }
+      ],
+      "verified": "f8e81d05474e4a412bcdc4deec2ab0661755de0bb3a89404f19c8c26e64c70fe",
+      "patch": "f8e81d05474e4a412bcdc4deec2ab0661755de0bb3a89404f19c8c26e64c70fe",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4097,
+          "round": 0,
+          "counts": {
+            "passed": 69,
+            "failed": 2,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4289,
+          "round": 1,
+          "counts": {
+            "passed": 71,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          5,
+          1
+        ]
+      ],
+      "tools": 41
+    },
+    {
+      "row": 319,
+      "reminders": [
+        [
+          1,
+          16,
+          false
+        ]
+      ],
+      "blocked": 0,
+      "route": "flash-high",
+      "base": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "status": "passed",
+      "ms": 35860,
+      "baseline": {
+        "status": "failed",
+        "checked": 1,
+        "total": 1,
+        "code": 1,
+        "counts": {
+          "passed": 69,
+          "failed": 2,
+          "skipped": 2
+        }
+      },
+      "usage": {
+        "input": 249590,
+        "output": 5486,
+        "cached": 231040
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "status": "passed",
+          "early": false,
+          "ms": 30399,
+          "hash": "f75992236bae6d1bba4fba511d5a1dbb698c3122fbe7df753c3165cd8ef34894",
+          "usage": {
+            "input": 249590,
+            "output": 5486,
+            "cached": 231040
+          },
+          "thinking": "high"
+        }
+      ],
+      "verified": "f75992236bae6d1bba4fba511d5a1dbb698c3122fbe7df753c3165cd8ef34894",
+      "patch": "f75992236bae6d1bba4fba511d5a1dbb698c3122fbe7df753c3165cd8ef34894",
+      "checks": [
+        {
+          "code": 1,
+          "kind": "baseline",
+          "duration": 4258,
+          "round": 0,
+          "counts": {
+            "passed": 69,
+            "failed": 2,
+            "skipped": 2
+          }
+        },
+        {
+          "comparison": {
+            "regressed": 0,
+            "recovered": 2,
+            "unresolved": 0
+          },
+          "code": 0,
+          "kind": "check",
+          "duration": 4130,
+          "round": 1,
+          "counts": {
+            "passed": 71,
+            "failed": 0,
+            "skipped": 2
+          }
+        }
+      ],
+      "files": [
+        [
+          "xarray/core/indexing.py",
+          8,
+          1
+        ]
+      ],
+      "tools": 26
+    }
+  ]
+}

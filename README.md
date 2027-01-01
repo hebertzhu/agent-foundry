@@ -33,7 +33,7 @@ The agents wrote gameplay modules. The maintainer built the scenes, integrated t
 
 **Try your model.** In the local app, open **Models & tools → Try my model**. Give it an order to calculate on its own. See how the same model handles the order with the local calculation and formatting rules. Compare seven values, citations, attempts and time. [Replay the recorded runs](https://hebertzhu.github.io/arcbolt/#runs) · [Run your own](docs/guide.md#try-my-model)
 
-**[Can DeepSeek catch up?](https://hebertzhu.github.io/arcbolt/#compare)** Compare gains, losses, calls and time on four sets of tasks. On 61 tables, Flash on high reasoning scored one more than local Codex with the same two-formula workflow. On [96 other tables](docs/product/4/22-independent.md), the independent Flash estimate scored 84. The reviewed result scored 82.
+**[Can DeepSeek catch up?](https://hebertzhu.github.io/arcbolt/#compare)** Compare gains, losses, calls and time on four sets of tasks. Save a chart with a QR code back to that comparison. On 61 tables, Flash on high reasoning scored one more than local Codex with the same two-formula workflow. On [96 other tables](docs/product/4/22-independent.md), the independent Flash estimate scored 84. The reviewed result scored 82.
 
 | Task | What we observed |
 |---|---|
@@ -42,12 +42,13 @@ The agents wrote gameplay modules. The maintainer built the scenes, integrated t
 | [160 reading questions](docs/product/4/19-cross-read.md) | High-reasoning Flash went from 119 to 129 correct. The Astra route on a third-party gateway got 140 with the same two-read workflow. |
 | [Five repository fixes](docs/product/4/20-repairs.md) | High-reasoning Flash, local Codex and the Astra gateway each completed all five fixes with 428 tests passed and 20 skipped. |
 | [Seven new Sphinx issues](https://hebertzhu.github.io/arcbolt/#repairs) | Flash passed 2 with reasoning off, 6 after seeing the original failure with optional escalation, and 6 starting on high. Local Codex and the Astra gateway each passed 7. The one escalation failed. [Method](docs/product/4/26-sphinx.md) |
+| [Eleven new xarray issues](https://hebertzhu.github.io/arcbolt/?issue=300#repairs) | With reasoning off, Flash passed 9 without reproduction and 10 after seeing the original failure. Two of those ten patches left extra files. Local Codex and the gateway each passed all 11. [Where all four Flash routes failed](https://hebertzhu.github.io/arcbolt/?issue=317#repairs) · [Records](docs/product/4/27-xarray.md) |
 
 Request budgets differ. A gateway's underlying model cannot be independently verified. These observations apply to the tasks shown. [Recalculate the scores](records/4/) · [Evidence and failures](docs/evidence.md)
 
 ## Bring your agents
 
-- **Code** · Start up to four candidates at one commit. [Reproduce the bug](docs/guide.md#reproduce-before-fixing), [retry with higher reasoning](docs/product/4/25-reproduce.md) or [pick up another tool's worktree](docs/product/4/11-peer-results.md). Review the diff, add line notes and hand off a failing check. Apply a verified patch and undo it while the affected files still match.
+- **Code** · Start up to four candidates at one commit. [Reproduce the bug](docs/guide.md#reproduce-before-fixing), [retry with higher reasoning](docs/product/4/25-reproduce.md) or [pick up another tool's worktree](docs/product/4/11-peer-results.md). Restrict edits to existing files and opt into [early verification](docs/guide.md#reproduce-before-fixing) when the checks cover the whole task. Review the diff, add line notes and hand off a failing check. Apply a verified patch and undo it while the affected files still match.
 - **Documents** · Match rows across sheets, look up missing fields, review changes and extract text with exact source positions. Have the model propose a formula, compute it locally and export editable Excel, Word and PowerPoint files. [Real workbooks](docs/product/4/13-deliverables.md)
 - **Connections** · Use Codex, Claude Code, Pi, ACP or a compatible API. Connect DeepSeek, a Hugging Face route, Magpie or CC Switch. Confirm individual MCP tool calls. [Connection guide](docs/guide.md#models-and-tools)
 

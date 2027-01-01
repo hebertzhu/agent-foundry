@@ -33,7 +33,7 @@
 
 **再试你的模型。** 本机版进入「模型与工具 → 用我的模型试跑」。同一笔公开订单，先看模型自己算的交付，再看它拿到本机计算和格式要求后的交付。七个数、格式、引用、调用次数和耗时都能核对。[看历史实测](https://hebertzhu.github.io/arcbolt/zh/#runs) · [试跑说明](docs/product/4/24-try.md)
 
-**[DeepSeek 能追上吗？](https://hebertzhu.github.io/arcbolt/zh/#compare)** 切换四组真实任务，看同题得失、调用和耗时。61 张表上高推理 Flash 的两份算式比本机 Codex 同流程多对 1 题。换成 [96 张表](docs/product/4/22-independent.md)，Flash 独立试算答对 84 题，合并复核后只对 82 题。
+**[DeepSeek 能追上吗？](https://hebertzhu.github.io/arcbolt/zh/#compare)** 切换四组真实任务，看同题得失、调用和耗时，也可保存带二维码的对照图。61 张表上高推理 Flash 的两份算式比本机 Codex 同流程多对 1 题。换成 [96 张表](docs/product/4/22-independent.md)，Flash 独立试算答对 84 题，合并复核后只对 82 题。
 
 | 实测任务 | 观察到的结果 |
 |---|---|
@@ -42,12 +42,13 @@
 | [160 道原文问答](docs/product/4/19-cross-read.md) | 高推理 Flash 从 119 提升到 129。同样独立读两遍，第三方网关请求的 Astra 答对 140 题。 |
 | [5 个代码仓库](docs/product/4/20-repairs.md) | 高推理 Flash、本机 Codex、网关 Astra 各完成 5 个修复，每条路线 428 项通过、20 项跳过。 |
 | [7 道 Sphinx 新题](https://hebertzhu.github.io/arcbolt/zh/#repairs) | Flash 普通关推理通过 2 题，先复现再按需升档通过 6 题，始终高推理也通过 6 题。唯一一次升档没有救回失分。本机 Codex 和网关 Astra 各通过 7 题。[方法与限制](docs/product/4/26-sphinx.md) |
+| [11 道 xarray 新题](https://hebertzhu.github.io/arcbolt/zh/?issue=300#repairs) | Flash 关推理直接修好 9 道，先复现后通过 10 道，其中 2 份补丁留下了临时文件。本机 Codex 和第三方网关各通过 11 道。[四种 Flash 都没修好的问题](https://hebertzhu.github.io/arcbolt/zh/?issue=317#repairs) · [逐题记录](docs/product/4/27-xarray.md) |
 
 调用预算不同。网关的底层型号无法独立确认。结果仅限这些题目。[数据与独立复算](records/4/) · [实测范围与失败记录](docs/evidence.md)
 
 ## 放进自己的工作流
 
-- **开发**　最多四个代理从同一提交分别开工。可[先复现，失败后再开高推理](docs/product/4/25-reproduce.md)，或[接手其他工具的工作树](docs/product/4/11-peer-results.md)。看差异、写批注、换人接力。通过验收再决定是否采用，也能撤回。
+- **开发**　最多四个代理从同一提交分别开工。可[先复现，失败后再开高推理](docs/product/4/25-reproduce.md)，或[接手其他工具的工作树](docs/product/4/11-peer-results.md)。可勾选「只改已有文件」。验收覆盖整个目标时，还可让单一网关[提前验收](docs/product/4/28-early-check.md)。看差异、写批注、换人接力。通过验收再决定是否采用，也能撤回。
 - **办公与研究**　跨表对账、筛选、补列、提取原文字段。让模型列式，本机取数计算。保留异议和版本，导出可编辑的 Excel、Word 或 PowerPoint。[真实文件](docs/product/4/13-deliverables.md)
 - **连接**　沿用 Codex、Claude Code、Pi、ACP 或自己的兼容 API。支持 DeepSeek、Hugging Face 路由、Magpie 和 CC Switch 网关，以及手动确认的 MCP 工具调用。[连接指南](docs/guide.zh-CN.md#模型与工具)
 
