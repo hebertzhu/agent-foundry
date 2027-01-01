@@ -33,5 +33,6 @@
 - [验收中加入测量值](20-check-measurements.md)
 - [两份代码任务与追加验收](21-coding-results.md)
 - [十个首次输入与旧文件迁移](22-first-use.md)
+- [首页、工作台和导出的同一份结果](23-browser.md)
 
 [上一轮产品实测](../4/README.md)　[现有的跨工具试验](../4/11-peer-results.md)　[跨模型对照](../4/23-two-formulas.md)

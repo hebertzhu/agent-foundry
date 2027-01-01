@@ -59,8 +59,8 @@ export function samples() {
     },
   ]
 }
-export function example(key, station = '', unitPrice = '', change = true) {
-  const starter = workExample(key, change)
+export function example(key, station = '', unitPrice = '', change = true, values = '') {
+  const starter = workExample(key, change, values)
   if (starter?.report) return starter.report
   if (key === 'budget') {
     const price = /^(?:[3-5][0-9]|60)$/.test(unitPrice) ? Number(unitPrice) : 45

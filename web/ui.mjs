@@ -1,9 +1,8 @@
 import { formatTokens } from './format.mjs'
 import { icon } from './icons.mjs'
 export { icon }
-export const zh = localStorage.getItem('language')
-  ? localStorage.getItem('language') === 'zh'
-  : /^zh/i.test(navigator.language)
+const language = sessionStorage.getItem('workspace-language') || localStorage.getItem('language')
+export const zh = language ? language === 'zh' : /^zh/i.test(navigator.language)
 export function theme(flip = false) {
   const darkKey = 'ab3-dark'
   const pref = localStorage.getItem(darkKey)

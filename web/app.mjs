@@ -614,6 +614,7 @@ async function handle(button) {
       theme(true)
       return
     case 'language':
+      sessionStorage.setItem('workspace-language', zh ? 'en' : 'zh')
       localStorage.setItem('language', zh ? 'en' : 'zh')
       location.reload()
       return

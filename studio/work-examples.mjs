@@ -9,7 +9,11 @@ export const kinds = ['channels', 'minutes', 'voices', 'tickets']
 const fictional = () => t('Sample for practice.', '仅供练习的示例。')
 
 // Produce each preview from the same document and computations that open in the editor.
-export function channels(exclude = true) {
+export function amounts(input) {
+  const values = String(input ?? '').split(',')
+  return values.length === 5 && values.every((value) => /^[1-9]\d{0,5}$/.test(value)) ? values : null
+}
+export function channels(exclude = true, input = '') {
   const file = parseCSV(
     t('orders.csv', '本周订单.csv'),
     t(
@@ -17,6 +21,8 @@ export function channels(exclude = true) {
       '订单号,渠道,状态,实收\n001,门店,已支付,220\n002,线上,退款,900\n003,线上,已支付,330\n004,门店,已支付,120\n005,线上,已支付,70',
     ),
   )
+  const given = amounts(input)
+  if (given) file.rows.forEach((row, index) => (row.cells[3] = given[index]))
   file.warnings = [fictional()]
   const goal = exclude
     ? t(
@@ -44,6 +50,12 @@ export function channels(exclude = true) {
     report,
     file,
     total: fmt(main.total),
+    gross: fmt(file.rows.reduce((sum, r) => sum + Number(r.cells[3]), 0)),
+    byChannel: main.groups.map((g) => ({
+      label: g.label,
+      amount: fmt(g.value),
+      share: share.groups.find((part) => part.key === g.key).value,
+    })),
     winner: top.label,
     amount: fmt(top.value),
     share: fmt(share.groups.find((e) => e.key === top.key).value * 100) + '%',
@@ -106,7 +118,7 @@ export function tickets(repaired = false) {
   const version = repaired ? fixed : firstTry
   return { checks: evaluate(version), ...version('Lin', ['Mia', 'Mia', 'Noah']) }
 }
-export function workExample(key, updated = true) {
+export function workExample(key, updated = true, input = '') {
   if (!kinds.includes(key)) return
-  return { channels, minutes, voices, tickets }[key](updated)
+  return { channels, minutes, voices, tickets }[key](updated, input)
 }

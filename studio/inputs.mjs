@@ -227,14 +227,19 @@ function fromJSON(name, text, lines) {
   ])
 }
 export const cachedScripts = new Map()
-export function loadFeature(file) {
+export function loadFeature(file, fromSite = false) {
   requireThat(['office', 'pdf', 'publish', 'big-inline'].includes(file), 'Unknown module')
   if (!cachedScripts.has(file))
     cachedScripts.set(
       file,
       new Promise((resolve, reject) => {
         const el = document.createElement('script')
-        el.src = file + '.js'
+        const prefix = fromSite
+          ? document.documentElement.dataset.app === 'parent'
+            ? '../app/'
+            : './app/'
+          : ''
+        el.src = prefix + file + '.js'
         el.onload = () => resolve()
         el.onerror = () => {
           cachedScripts.delete(file)

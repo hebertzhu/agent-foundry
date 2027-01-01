@@ -1431,6 +1431,35 @@ td.measure {
 tbody tr:hover {
   background: var(--low);
 }
+.row-key { display: none; }
+@media (max-width: 600px) {
+  .grid-scroll.row-list { max-height: 50dvh; }
+  .row-list table, .row-list tbody, .row-list tr { display: block; width: 100%; }
+  .row-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .row-list td {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-height: 38px;
+    max-width: none;
+    padding: 9px 12px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .row-list td:first-child { background: var(--bg2); align-items: center; padding-block: 2px; }
+  .row-list .row-key { display: block; flex: 0 0 37%; color: var(--muted); font-size: 13px; font-weight: 500; }
+  .row-list td:first-child .btn { padding-inline: 0; justify-content: flex-start; min-width: 32px; }
+  .row-list [data-do="fix-row"]:last-child:not(.cell-update) { margin-left: auto; }
+  .row-list .cell-update { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .row-list tr + tr { margin-top: 14px; }
+}
 .source-line {
   padding: 14px 0;
   overflow-wrap: anywhere;
@@ -3631,6 +3660,7 @@ details.obs summary,
 @media (max-width: 600px) {
   .answer-block .measure-grid :is(td, th) { padding: 5px 6px; font-size: 12px; }
   .answer-block .measure-grid th:first-child { min-width: 40px; max-width: 86px; }
+  html:lang(en) .answer-block .measure-grid th:first-child { min-width: 68px; }
   .answer-block .measure-grid th .btn.textual { min-width: 44px; min-height: 38px; font-size:12px; }
   .answer-block .measure-grid .drill-number {
     font-size: 14px; min-width: 40px; min-height: 40px; padding: 5px 3px; margin-right: -3px;

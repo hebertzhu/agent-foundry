@@ -76,6 +76,7 @@ if (offline) {
   await writeFile(join(out, 'fonts.css'), fonts)
 }
 await style('site/site.css', 'site.css')
+await copy('site/home.css', 'home.css')
 for (const file of ['Inter.woff2', 'NotoSC.woff2', 'PlexMono.woff2', 'mark.svg']) {
   if (offline && file.endsWith('.woff2')) continue
   await copy('web/' + file, 'assets/' + file)
@@ -91,9 +92,13 @@ const html = (await text('web/index.html')).replace(
 )
 await writeFile(join(app, 'index.html'), offline ? html.replace(/<link rel="preload"[^>]+>/g, '') : html)
 for (const name of [
-  'arcbolt.webp',
-  'mobile.webp',
-  ...['desk', 'calculation', 'budget'].flatMap((key) => [key + '.webp', key + '-zh.webp']),
+  'folio-wide.webp',
+  'folio-square.webp',
+  'folio-cover.webp',
+  ...['desk', 'calculation', 'budget', 'projects', 'reports', 'sources'].flatMap((key) => [
+    key + '.webp',
+    key + '-zh.webp',
+  ]),
   ...(offline ? [] : ['share.jpg', 'share-zh.jpg']),
 ]) {
   await copy('site/assets/' + name, 'assets/' + name)

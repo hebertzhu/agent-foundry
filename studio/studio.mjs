@@ -112,9 +112,13 @@ const query = new URLSearchParams(location.search)
 const defaultLang = document.documentElement.dataset.language
 let pref
 try {
-  pref = localStorage.getItem('language')
+  pref = (local && sessionStorage.getItem('workspace-language')) || localStorage.getItem('language')
 } catch {}
-language((query.get('lang') || defaultLang || pref || navigator.language).startsWith('zh'))
+language((query.get('lang') || pref || defaultLang || navigator.language).startsWith('zh'))
+function rememberWorkspaceLanguage() {
+  if (local) sessionStorage.setItem('workspace-language', zh ? 'zh' : 'en')
+}
+rememberWorkspaceLanguage()
 const standard = () => ({ documents: [], workflows: [], profiles: [], tools: [], runs: [] })
 const s = {
   info: standard(),
@@ -549,6 +553,13 @@ async function finishNew(d, useAI = false, promptOnly = false, previous = null, 
 async function setLanguage() {
   await save()
   language(!zh)
+  rememberWorkspaceLanguage()
+  if (query.has('lang')) {
+    query.set('lang', zh ? 'zh' : 'en')
+    try {
+      history.replaceState(null, '', location.pathname + '?' + query.toString() + location.hash)
+    } catch {}
+  }
   try {
     localStorage.setItem('language', zh ? 'zh' : 'en')
   } catch {}
@@ -1407,6 +1418,7 @@ async function init() {
         options.get('station'),
         options.get('price'),
         options.get('state') !== 'before',
+        options.get('values'),
       )
       await openReport(demo, true)
       // A public link can open a preview of this fictional order only. The

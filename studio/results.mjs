@@ -384,9 +384,13 @@ export function evidence(s, info) {
   const total = groups ? a.groups.length : records.length
   s.evidence = { ...info, page, total }
   const rowNumber = t('Row', '行')
+  const showUse = a && !reason
   const header = groups
     ? [a.axis, a.label, t('Rows', '记录数')]
-    : [rowNumber, ...(a ? [t('Status', '状态')] : []), ...source.headers]
+    : [rowNumber, ...(showUse ? [t('In calculation', '计算处理')] : []), ...source.headers]
+  const stacked = !groups && (header.length <= 10 || records.length === 1)
+  const field = (label) =>
+    stacked ? '<span class="row-key" aria-hidden="true">' + esc(label) + '</span>' : ''
   const lo = page * pageSize
   const html = (groups ? a.groups : records)
     .slice(lo, lo + pageSize)
@@ -395,6 +399,7 @@ export function evidence(s, info) {
         return `<tr><td>${btn('evidence', '', r.label, { data: { id, index: lo + i }, c: 'textual' })}</td><td>${esc(showMeasure(r, a.perc))}${showFraction(r) ? '<small>' + esc(showFraction(r)) + '</small>' : ''}</td><td>${r.n}</td></tr>`
       return (
         '<tr><td>' +
+        field(rowNumber) +
         btn('source', '', String(r.row.line), { data: { src: source.id, line: r.row.line }, c: 'textual' }) +
         mini('fix-row', 'Pencil', t('Correct row ', '修正行 ') + r.row.line, {
           src: source.id,
@@ -402,7 +407,7 @@ export function evidence(s, info) {
           col: view?.metric ?? 0,
         }) +
         '</td>' +
-        (a ? '<td>' + statusNames()[r.reason] + '</td>' : '') +
+        (showUse ? '<td>' + field(header[1]) + statusNames()[r.reason] + '</td>' : '') +
         r.row.cells
           .map((v, k) => {
             const measure = (k === view?.metric || k === view?.denominator) && view?.op !== 'count'
@@ -426,6 +431,7 @@ export function evidence(s, info) {
               (measure ? 'measure ' : '') +
               (edit ? 'edited-value' : '') +
               '">' +
+              field(source.headers[k]) +
               body +
               '</td>'
             )
@@ -444,13 +450,14 @@ export function evidence(s, info) {
         : t('Source rows', '原始行')
   dialog(
     label,
-    `<div class="row between wrap"><span class="muted">${esc(a?.method || displayName(source))}</span>${pager(total, page)}</div>
+    `<div class="row between wrap"><span class="muted">${esc(a?.method || displayName(source))}</span>${total > pageSize ? pager(total, page) : ''}</div>
     ${groups ? '' : '<small>' + t('Select a row number to see the original. Use the pencil to correct this copy.', '点行号看原值，点铅笔修正当前副本。') + '</small>'}
-    <div class="grid-scroll"><table><thead><tr>${header.map((h) => '<th scope="col">' + esc(h) + '</th>').join('')}</tr></thead><tbody>${html}</tbody></table></div>`,
+    <div class="grid-scroll${stacked ? ' row-list' : ''}"><table><thead><tr>${header.map((h) => '<th scope="col">' + esc(h) + '</th>').join('')}</tr></thead><tbody>${html}</tbody></table></div>`,
     (g ? btn('groups', 'ArrowLeft', t('All groups', '全部分组'), { data: { id } }) : '') +
       btn('close', 'Check', t('Done', '完成'), { c: 'primary' }),
     { c: 'wide' },
   )
+  if (total <= pageSize) return
   for (const [key, disabled] of [
     ['page-left', page <= 0],
     ['page-right', lo + pageSize >= total],

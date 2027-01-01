@@ -4,6 +4,8 @@ import { language, t } from '../studio/common.mjs'
 import { quotePanel, replayPanel } from './experience.mjs'
 import { comparisonPanel } from './compare.mjs'
 import { repairsPanel } from './repairs.mjs'
+import { demoPanel } from './tour.mjs'
+import { trialPanel } from './studies.mjs'
 import { ticket } from './ticket.mjs'
 
 const url = 'https://hebertzhu.github.io/arcbolt/'
@@ -30,44 +32,78 @@ export function render(cn, offline, hasLab = false) {
   const guide = repo + '/blob/main/docs/guide' + t('', '.zh-CN') + '.md'
   const projects = (hasLab ? base : url) + 'lab/'
   const openLab = (k) => projects + (k ? k + '/' : '') + '?lang=' + t('en', 'zh')
-  const title = t('Arcbolt · Check the work your AI delivers', 'Arcbolt 电弧 · 在本机验收 AI 做的事')
+  const title = t('Arcbolt · AI work you can verify', 'Arcbolt 电弧 · 报表能复算，代码能验收')
   const description = t(
-    'A local workspace for coding agents, source-backed reports and budgets. Run the same checks on DeepSeek, Codex or your own model. Try an order in the browser.',
-    '在一个工作台里接入 DeepSeek、Codex 等模型，核对原文、重算预算、验证代码。免注册，在线试一笔采购。',
+    'Turn files into editable reports, trace quotes to source text and run checks across Git projects. Try a refund, meeting, interview or code sample without signing in.',
+    '文件在浏览器内处理，报告可编辑，数字和引文能回到原始材料。本机版还能接入模型、并排验收代码项目。免注册试用。',
   )
+  const record = (name) => repo + '/blob/main/docs/product/5/' + name + '.md'
   const pages = [
     [
-      'budget',
-      t('Budget', '预算复算'),
-      t('Compare the two lists', '两份名单，哪些地方变了？'),
+      'reports',
+      t('Reports', '数据报告'),
+      t('Click a total to see the rows behind it.', '点一个数字，回到原始行。'),
       t(
-        'Follow a store back to its row. Draft an update or export the revised workbook.',
-        '点开一条变更就能回到原始行。确认后可以起草通知或导出新预算。',
+        'Replace the file next week. Keep the report, match renamed columns and check any missing filters before recalculating.',
+        '下周换一张新表，原报告还在。先对齐改名的列和筛选条件，再检查新结果。',
+      ),
+      example('channels'),
+      t('Try the report', '打开周报'),
+    ],
+    [
+      'sources',
+      t('Sources', '访谈研究'),
+      t('Hear both sides in their own words.', '听听两份访谈的原话。'),
+      t(
+        'Keep or discard a passage. Only selected quotes and your judgment go into the shareable brief.',
+        '对照原文，选择要保留的引文，写下自己的判断。没选的原文留在工作文件里。',
+      ),
+      example('voices'),
+      t('Compare interviews', '打开访谈'),
+    ],
+    [
+      'projects',
+      t('Code', '代码项目'),
+      t('Send a failed check back to the same agent.', '把失败的检查交回原来的模型。'),
+      t(
+        'Compare independent Git copies, inspect a patch and decide what to keep. Built-in requests queue across projects. External CLIs control their own traffic.',
+        '在独立 Git 副本里运行验收，并排看结果，决定采用哪份改动。内置请求跨项目排队，外部命令行工具自行控制请求。',
+      ),
+      record('21-coding-results'),
+      t('See the runs', '看接手记录'),
+    ],
+    [
+      'budget',
+      t('Budget', '采购预算'),
+      t('Two lists and a quote.', '两份名单，一份报价。'),
+      t(
+        'Compare quantities and prices. Check a single store, then download an Excel workbook.',
+        '拆开看数量和单价各自的影响，核对每家店后导出 Excel。',
       ),
       example('budget'),
-      t('Open the example', '打开示例'),
+      t('Open the budget', '打开预算'),
     ],
     [
       'calculation',
-      t('Sources', '原文取数'),
-      t('Trace a percentage to three rows', '181.15% 是怎么算的？'),
+      t('Formulas', '取数列式'),
+      t('Trace a percentage to three rows.', '181.15% 从何而来？'),
       t(
-        'Flash chose three sales figures. Arcbolt computed the increase on this device. Check the highlighted cells before exporting.',
-        'Flash 选出三家门店的销售额，Arcbolt 在本机算出增幅。导出前，可以逐个核对高亮的数字。',
+        'In this 4.0 trial Flash picked three figures and Arcbolt computed the increase locally.',
+        '4.0 实测中，Flash 选出三家门店的销售额，Arcbolt 在本机计算增幅。',
       ),
       lookup('21-numbers'),
       t('See the calculation', '查看取数过程'),
     ],
     [
       'desk',
-      t('Code', '代码验收'),
-      t('Keep a working change', '改动通过了，再决定是否采用'),
+      t('Unreal', '游戏开发'),
+      t('Two rounds to pass all 26 checks.', '两轮验收，飞行模块通过 26 项检查。'),
       t(
-        'Start from a Git working tree. Test in a separate copy, hand a failure to another agent, or undo an accepted change.',
-        '从 Git 工作树接手改动。先在独立副本验收，失败时连同原因一起交接，采用后也可以撤回。',
+        'Unreal Engine 5.9. The agent wrote the flight rules. We made the scene, integrated the code and packaged the game in 4.0.',
+        '虚幻引擎 5.9 实机记录。模型编写飞行规则，维护者在 4.0 阶段完成场景、集成和打包。',
       ),
-      lookup('11-peer-results'),
-      t('See the runs', '查看接手记录'),
+      external + 'watch/code/',
+      t('Watch the game', '看实机回放'),
     ],
   ]
   const files = [
@@ -87,56 +123,12 @@ export function render(cn, offline, hasLab = false) {
       asset('demo.zip'),
     ],
   ]
-  const studies = [
-    [
-      t('5 Git repairs', '5 个仓库'),
-      t('Flash and Codex each passed all five selected tasks.', 'Flash 与 Codex 各通过 5 项指定修复。'),
-      t('428 checks passed, 20 skipped per route.', '各自通过 428 项检查，另有 20 项跳过。'),
-      '20-repairs',
-    ],
-    [
-      t('40 repair runs', '40 次修复'),
-      t('The same Flash model recovered seven failed starts.', '同一款 Flash，挽回了 7 次失败。'),
-      t(
-        'On five familiar projects, retrying with high reasoning passed 10 of 10 runs. Staying off passed 7. Median time rose from 16 to 40 seconds.',
-        '五个做过的项目各跑两次。失败后开高推理通过 10 次，始终关闭通过 7 次。中位耗时从 16 秒增加到 40 秒。',
-      ),
-      '25-reproduce',
-    ],
-    [
-      t('61 tables', '61 张财报表'),
-      t('Two formulas caught mistakes. Both could still be wrong.', '两份算式能找错，也会一起错。'),
-      t(
-        'Flash on high reasoning improved from 46 to 52 correct. Six matching answers still missed the reference.',
-        '高推理 Flash 直接回答对 46 题，独立列式复算后对 52 题。两边算得一致的答案里，仍有 6 题错了。',
-      ),
-      '23-two-formulas',
-    ],
-    [
-      t('120 tables', '另 120 张表'),
-      t('Showing the math helped one setting and hurt others.', '关推理的 Flash 列式后多答对 7 题。'),
-      t(
-        'Flash, reasoning off, rose from 94 to 101 of 120. Codex fell from 113 to 108.',
-        '120 题里从 94 到 101。Codex 从 113 降到 108。',
-      ),
-      '21-numbers',
-    ],
-    [
-      'SQuAD 2.0',
-      t('Independent reading narrowed the gap.', '分开读两遍，仍有差距。'),
-      t(
-        'Flash on high reasoning scored 129 of 160. The Astra gateway scored 140.',
-        '160 题里，高推理 Flash 答对 129 题，网关 Astra 答对 140 题。',
-      ),
-      '19-cross-read',
-    ],
-  ]
   const brand = `<a href="#top" class="brand"><img src="${base}assets/mark.svg" alt="" width="32" height="30">Arcbolt</a>`
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}" data-app="${cn && !offline ? 'parent' : 'child'}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#040609"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2f5f8"><meta name="referrer" content="no-referrer">
 <title>${title}</title><meta name="description" content="${description}">
 <link rel="canonical" href="${page}"><link rel="alternate" hreflang="en" href="${url}"><link rel="alternate" hreflang="zh-CN" href="${url}zh/"><link rel="alternate" hreflang="x-default" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Arcbolt">
@@ -144,49 +136,50 @@ export function render(cn, offline, hasLab = false) {
 <meta property="og:url" content="${page}"><meta property="og:image" content="${url}assets/share${suffix}.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}assets/share${suffix}.jpg">
-<link rel="icon" href="${base}assets/mark.svg"><link rel="stylesheet" href="${base}site.css">
+<link rel="icon" href="${base}assets/mark.svg"><link rel="stylesheet" href="${base}site.css"><link rel="stylesheet" href="${base}home.css">
 ${offline ? '' : `<link rel="preload" href="${base}assets/Inter.woff2" as="font" type="font/woff2" crossorigin>`}
 <script src="${base}landing.js" defer></script>
 </head>
-<body id="top">
-<a href="#try" class="skip">${t('Skip to demo', '直接试用')}</a>
+<body id="top" class="home5">
+<a href="#demo" class="skip">${t('Skip to demo', '直接试用')}</a>
 <header><nav class="shell" aria-label="${t('Main', '主导航')}">
 ${brand}
 <div class="links">
-<a href="#try">${t('Demo', '在线体验')}</a><a href="#product">${t('Workspace', '工作台')}</a><a href="#showcase">${t('Showcase', '作品')}</a><a href="#evidence">${t('Evidence', '实测')}</a><a href="${guide}">${t('Guide', '文档')}</a>
+<a href="#demo">${t('Try it', '在线体验')}</a><a href="#product">${t('Workspace', '工作台')}</a><a href="#showcase">${t('Showcase', '作品')}</a><a href="#evidence">${t('Evidence', '实测')}</a><a href="${guide}">${t('Guide', '文档')}</a>
 </div>
-<div class="right"><a hreflang="${t('zh-CN', 'en')}" href="${other}" id="locale">${i('languages', 16)}${t('简体中文', 'English')}</a>
+<div class="right"><a class="header-download" href="#download">${t('Download', '下载')}</a><a hreflang="${t('zh-CN', 'en')}" href="${other}" id="locale">${i('languages', 16)}${t('简体中文', 'English')}</a>
 ${cta(readme, 'GitHub', 'arrow-up-right', 'git')}</div></nav></header>
 <main>
-  <section class="hero">
-    <picture><source media="(max-width: 770px)" srcset="${base}assets/mobile.webp"><img fetchpriority="high" src="${base}assets/arcbolt.webp" width="2400" height="1320" alt=""></picture>
+  <section class="hero" aria-labelledby="brand-name">
+    <picture><source media="(max-width: 760px)" srcset="${base}assets/folio-square.webp"><source media="(min-aspect-ratio: 21/10)" srcset="${base}assets/folio-cover.webp"><img fetchpriority="high" src="${base}assets/folio-wide.webp" width="2560" height="1376" alt=""></picture>
     <div class="shell"><div class="intro">
-      <a class="version" href="${release}"><span>${version}</span>${t('Open source · Runs locally', '开源 · 本机运行')} ${i('chevron-right', 14)}</a>
-      <h1>${t('AI did the work.<br><em>Did it get it right?</em>', 'AI 做完了。<br><em>怎么知道做对了？</em>')}</h1>
-      <p>${t('Use DeepSeek, Codex or your own model. Arcbolt checks the math, points to the source and tests code in a separate Git copy.', '用 DeepSeek、Codex 或自己的模型处理资料、修改代码。Arcbolt 在本机复算数字、标出原文，在独立副本里运行测试。')}</p>
-      <div class="actions">${cta('#try', t('Try a task', '动手试一笔'), 'arrow-down')}${cta('#download', t('Get Arcbolt', '下载本机版'), 'download', 'secondary')}</div>
-      <a class="watch" href="${external}watch/">${i('circle-play', 18)} ${t('Watch a 30-second order check', '看 30 秒订单对照')}</a>
+      <a class="version" href="${release}"><span>${version}</span>${t('Open source · No sign-up', '开源 · 免注册试用')} ${i('arrow-up-right', 14)}</a>
+      <h1 id="brand-name">Arcbolt</h1>
+      <h2>${t('AI work you can verify.', '报表能复算，代码能验收。')}</h2>
+      <p>${t('Trace each number to a row, each quote to a source and each fix to a test. Start without an account.', '点数字看原表，点引文找出处。用熟悉的 AI 模型做报告、写代码，失败后接着做。')}</p>
+      <div class="actions">${cta(app, t('Open workspace', '打开工作台'), 'arrow-right')}${cta('#download', t('Download', '下载本机版'), 'download', 'secondary')}</div>
+      <a class="watch" id="refund-now" href="#demo">${i('minus', 16)} <span>${t('Try subtracting a $900 refund', '试着扣掉一笔 900 元退款')}</span> ${i('arrow-down', 14)}</a>
     </div></div>
   </section>
-  <div class="paper"><section class="shell space" id="try">
-    <div class="caption">${i('sliders-horizontal', 17)} ${t('Interactive example', '互动示例')}</div>
+  <div class="paper tour-wrap">${demoPanel(app)}
+  <div class="shell"><details id="try" class="order-extra"><summary>${i('sliders-horizontal', 19)} ${t('Try a supplier quote across two store lists', '再试一份预算，比较两版门店名单和报价')} ${i('chevron-down', 18)}</summary>
     <div class="heading">
-    <h2>${t('The order changed.<br>What will it cost?', '名单变了。<br>预算要多留多少？')}</h2>
-    <p>${t('Drag the price. Open the result to inspect each store or export an Excel file. This fictional example runs in your browser without an account or a model.', '拖动报价，看看总价怎么变。带着新报价进入工作台，核对门店，再导出 Excel。虚构示例在浏览器内计算，无需注册或密钥。')}</p>
+    <h3>${t('How much more should we set aside?', '预算要多留多少？')}</h3>
+    <p>${t('Adjust the price. Follow each change to the store that caused it.', '拖动报价，看总价变化。打开明细，查是哪几家店变了。')}</p>
     </div>
     ${quotePanel(example('budget'))}
-    <div class="further"><span>${t('Go further', '接着试试')}</span>
+    <div class="further">
       ${cta(external + 'watch/budget/', t('Watch the steps', '看操作短片'), 'circle-play', 'text-link')}
       ${cta(example('nature'), t('Explore 344 penguins', '分析 344 条企鹅观测'), 'arrow-up-right', 'text-link')}
-      ${cta(example('launch'), t('Turn notes into tasks', '从会议纪要提取待办'), 'arrow-up-right', 'text-link')}
       ${cta(app, t('Use my own file', '用自己的文件'), 'arrow-up-right', 'text-link')}
     </div>
-  </section></div>
+   </details></div>
+  </div>
   <section class="shell space" id="product">
    <div class="caption">${i('panels-top-left', 17)} ${t('Inside Arcbolt', '走进工作台')}</div>
    <div class="heading">
-    <h2>${t('One workspace.<br>Three ways to check.', '交付之前，<br>看清每一处依据。')}</h2>
-    <p>${t('Review a workbook here in the browser. Install the local version to connect models, run commands and work with Git.', '网页版可以直接整理和导出文件。本机版还能管理模型连接、接手其他工具的改动、运行命令和验收代码。')}</p>
+    <h2>${t('Keep the work.<br>Change the question.', '保留原稿，<br>换个要求再做一次。')}</h2>
+    <p>${t('A new question on the same files opens a separate report. Export Word, Excel and slides together. Install the local app for models and Git.', '用同一批材料另做一份，旧稿和手写说明留下来。交付时一并下载 Word、Excel 和演示文稿。本机版还能接入模型和 Git。')}</p>
    </div>
    <div class="switches" role="group" aria-label="${t('Workspace views', '工作台截图')}">${pages.map(([id, name], j) => `<button type="button" aria-pressed="${j === 0}" aria-controls="view-${id}">${name}</button>`).join('')}</div>
    ${pages
@@ -236,15 +229,16 @@ ${cta(readme, 'GitHub', 'arrow-up-right', 'git')}</div></nav></header>
   <div class="paper"><section class="shell space" id="evidence">
    <div class="caption">${i('clipboard-check', 17)} ${t('Recorded trials', '真实模型实测')}</div>
    <div class="heading">
-    <h2>${t('Does a second pass<br>actually help?', '多做一步，<br>真的更准确吗？')}</h2>
-    <p>${t('Sometimes. With reasoning off, Flash delivered all 24 orders when given the local totals and rules. With reasoning high, it already passed every order. The local template also solved them all.', '要看任务。关推理的 Flash 拿到复算摘要和格式要求后，24 笔订单全部通过。开高推理时，直接交给它也能全对。本机模板同样能独立完成。')}</p>
+    <h2>${t('Does the same model<br>do better with Arcbolt?', '同一个模型，<br>能多答对几题？')}</h2>
+    <p>${t('On 96 table questions, DeepSeek Flash got 58 right directly and 65 with local checks and a chance to revise. That includes 21 wins and 14 losses, with 19 extra requests.', '96 道查表题，DeepSeek Flash 直答对 58 题。本机校验、按需修订后答对 65 题。多对 21 题，也丢了 14 题，额外用了 19 次请求。')}</p>
    </div>
+   ${trialPanel(record)}
+   <h3 class="archive-heading">${t('Earlier runs · Arcbolt 4', '更多实测 · Arcbolt 4')}</h3>
    <details class="recorded" id="compare"><summary>${i('chart-no-axes-column', 20)} ${t('Can DeepSeek catch up?', 'DeepSeek 能追上吗？')}<span>${t('Compare accuracy, calls and time on the same tasks', '看同题得失、调用与耗时')}</span>${i('chevron-down', 18)}</summary>${comparisonPanel()}</details>
    <details class="recorded" id="runs"><summary>${i('receipt-text', 20)} ${t('Compare the 24 orders, field by field', '逐笔核对 24 笔订单')}<span>${t('Recorded answers · Recalculated here', '历史回答 · 现场验算')}</span>${i('chevron-down', 18)}</summary>${replayPanel(repo + '/tree/main/records/4')}</details>
    <div class="limits try-model"><p>${t('How would your model do? In the local app, choose Models & tools → Try my model. Compare the two deliveries, time and usage on one order.', '换成你的模型会怎样？在本机版打开「模型与工具 → 用我的模型试跑」，选一笔订单，对照两份交付、耗时与用量。')}</p>${cta(guide + t('#try-my-model', '#用我的模型试跑'), t('See how', '查看操作'), 'arrow-up-right', 'text-link')}</div>
    <details class="recorded" id="repairs"><summary>${i('git-compare', 20)} ${t('Who fixed the bug?', '同一个问题，谁修好了？')}<span>${t('18 issues · Sphinx and xarray', '18 道开源题 · Sphinx 和 xarray')}</span>${i('chevron-down', 18)}</summary>${repairsPanel(lookup)}</details>
-   <div class="studies">${studies.map(([subject, headline, line, result]) => `<a href="${lookup(result)}"><span>${subject}</span><div><h3>${headline}</h3><p>${line}</p></div>${i('arrow-up-right', 20)}</a>`).join('')}</div>
-   <div class="limits"><p>${t('Selected tasks, no overall ranking. We cannot independently verify third-party model identities.', '这是指定任务的对照。第三方网关背后的模型身份无法独立核验，不能据此给平台排名。')}</p>${cta(cn ? lookup('15-results') : proof, t('Methods and limits', '评测方法与边界'), 'arrow-up-right', 'text-link')}</div>
+   <div class="limits"><p>${t('Selected tasks, no overall ranking. We cannot independently verify third-party model identities.', '这是指定任务的对照。第三方网关背后的模型身份无法独立核验，不能据此给平台排名。')}</p>${cta(proof, t('Methods and limits', '评测方法与边界'), 'arrow-up-right', 'text-link')}</div>
   </section></div>
   <section id="download" class="shell space install">
     <div><div class="caption">${i('download', 17)} ${t('Get Arcbolt', '获取 Arcbolt')} ${version}</div>
