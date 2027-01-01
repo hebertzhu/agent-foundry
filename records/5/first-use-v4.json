@@ -1,0 +1,172 @@
+{
+  "schema": "arcbolt.visible-baseline/1",
+  "version": "84caba21ce0ffff7c5bfbcdb2a5ff2cedcde84af",
+  "url": "https://hebertzhu.github.io/arcbolt/app/?lang=zh",
+  "when": "2027-01-01",
+  "viewport": [
+    1365,
+    800
+  ],
+  "setup": "Chrome desktop, isolated context, browser edition, synthetic materials. New task, set inputs, wait until file chips visible, click main action. Describes initial response only. No accounts, API calls, manual fixes, or user preference votes. View extracts up to 640 characters.",
+  "cases": [
+    {
+      "id": "meeting",
+      "request": "请整理负责人、截止日期和待办，写一封跟进邮件。",
+      "files": [
+        {
+          "name": "minutes.txt",
+          "text": "12 月 21 日门店联席会\n决定：华东门店试点推迟到 1 月 15 日。\n小梁负责在 1 月 6 日前更新预算。\n小乔负责给合作方发邮件，截止 1 月 9 日。\n设计稿需要确认，负责人未定。"
+        }
+      ],
+      "screen": {
+        "srcCount": "minutes.txt\n· 5 段",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n请整理负责人、截止日期和待办，写一封跟进邮件。\n\n行动清单 0 / 2 已完成\n全部\n未完成\n待补信息\n添加事项\n小梁负责在 1 月 6 日前更新预算。\n小梁\n补截止时间\nminutes.txt · 第 3 行\n小乔负责给合作方发邮件，截止 1 月 9 日。\n小乔\n补截止时间\nminutes.txt · 第 4 行\n决定与背景\n查找原文\n写笔记\n\n决定：华东门店试点推迟到 1 月 15 日。\n\nminutes.txt · 第 2 行\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "行动清单\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "data",
+      "request": "排除退款订单，按渠道统计实收和订单数，最高的渠道占多少？",
+      "files": [
+        {
+          "name": "orders.csv",
+          "text": "订单号,渠道,状态,实收\n001,门店,已支付,220\n002,线上,退款,900\n003,线上,已支付,330\n004,门店,已支付,120\n005,线上,已支付,70"
+        }
+      ],
+      "screen": {
+        "srcCount": "orders.csv\n· 5 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n排除退款订单，按渠道统计实收和订单数，最高的渠道占多少？\n\n渠道\n/\n实收 · 求和\n调整分析\n线上 最高，为 1,300\n实收 · 求和 1,640\n已计入 5\n线上\n1,300\n门店\n340\n查看原始行\n\norders.csv / 渠道 / 实收 · 求和\n\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "synthesis",
+      "request": "汇总两份访谈中反复提到的问题，每条标出原文和来源",
+      "files": [
+        {
+          "name": "notes-a.txt",
+          "text": "A：导出后行号不见了。\nB：换电脑后想继续原来的工作。"
+        },
+        {
+          "name": "notes-b.txt",
+          "text": "C：能不能把行号保留到导出文件？\nD：表格太大。"
+        }
+      ],
+      "screen": {
+        "srcCount": "notes-a.txt\n· 2 段\nnotes-b.txt\n· 2 段",
+        "action": "开始整理",
+        "view": "2 份材料\n批注\n保存模板\n更新材料\n\n汇总两份访谈中反复提到的问题，每条标出原文和来源\n\n摘录与笔记\n查找原文\n写笔记\n\nA：导出后行号不见了。\n\nnotes-a.txt · 第 1 行\n\nB：换电脑后想继续原来的工作。\n\nnotes-a.txt · 第 2 行\n\nC：能不能把行号保留到导出文件？\n\nnotes-b.txt · 第 1 行\n\nD：表格太大。\n\nnotes-b.txt · 第 2 行\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "资料简报\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "project",
+      "request": "帮我修复一个 Python 仓库的分页问题，运行 pytest 验收。",
+      "files": [],
+      "screen": {
+        "srcCount": "",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n摘录与笔记\n查找原文\n写笔记\n\n帮我修复一个 Python 仓库的分页问题，运行 pytest 验收。\n\n粘贴的材料 · 第 1 行\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "资料简报\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "research",
+      "request": "请比较三篇论文中的样本量、结论和限制，给我证据矩阵。",
+      "files": [],
+      "screen": {
+        "srcCount": "",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n行动清单 0 / 1 已完成\n全部\n未完成\n待补信息\n添加事项\n请比较三篇论文中的样本量、结论和限制，给我证据矩阵。\n补负责人\n补截止时间\n粘贴的材料 · 第 1 行\n决定与背景\n查找原文\n写笔记\n\n可从原文选择摘录，或自己写一条笔记。\n\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "行动清单\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "retail",
+      "request": "帮我做个周报。转化率是付款人数除以访客数，按地区排名。",
+      "files": [
+        {
+          "name": "visits.csv",
+          "text": "地区,付款人数,访客数\n华北,12,40\n华北,32,160\n华东,45,100\n华南,0,0"
+        }
+      ],
+      "screen": {
+        "srcCount": "visits.csv\n· 4 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n帮我做个周报。转化率是付款人数除以访客数，按地区排名。\n\n地区\n/\n付款人数 · 求和\n调整分析\n华东 最高，为 45\n付款人数 · 求和 89\n已计入 4\n华东\n45\n华北\n44\n华南\n0\n查看原始行\n\nvisits.csv / 地区 / 付款人数 · 求和\n\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "survey",
+      "request": "按地区给出年龄的中位数、样本标准差和有效样本量，说明缺失值。",
+      "files": [
+        {
+          "name": "survey.csv",
+          "text": "编号,地区,年龄\nA,东,19\nB,东,22\nC,东,51\nD,西,41\nE,西,NA"
+        }
+      ],
+      "screen": {
+        "srcCount": "survey.csv\n· 5 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n按地区给出年龄的中位数、样本标准差和有效样本量，说明缺失值。\n\n地区\n/\n年龄 · 求和\n调整分析\n东 最高，为 92\n年龄 · 求和 133\n已计入 4\n缺少数值 1\n东\n92\n西\n41\n查看原始行\n\nsurvey.csv / 地区 / 年龄 · 求和\n\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "cost",
+      "request": "回顾一下这周我的任务中有哪些还在等我处理。",
+      "files": [],
+      "screen": {
+        "srcCount": "",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n摘录与笔记\n查找原文\n写笔记\n\n回顾一下这周我的任务中有哪些还在等我处理。\n\n粘贴的材料 · 第 1 行\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "资料简报\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "ambiguous",
+      "request": "排除取消订单，按类别求金额。",
+      "files": [
+        {
+          "name": "missing.csv",
+          "text": "编号,类别,金额\n11,A,15\n12,B,20"
+        }
+      ],
+      "screen": {
+        "srcCount": "missing.csv\n· 2 行",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n排除取消订单，按类别求金额。\n\n类别\n/\n金额 · 求和\n调整分析\nB 最高，为 20\n金额 · 求和 35\n已计入 2\nB\n20\nA\n15\n查看原始行\n\nmissing.csv / 类别 / 金额 · 求和\n\n增加分析\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "数据报告\n已保存\n导出",
+        "msg": ""
+      }
+    },
+    {
+      "id": "mail",
+      "request": "整理跟进待办，生成可发送邮件。",
+      "files": [
+        {
+          "name": "recap.txt",
+          "text": "决定：仅在东区上线\n- [x] 小唐负责核对票数，12 月 29 日前完成\n- [ ] 负责人：林楠，今天确认预算\n美术排版待分配"
+        }
+      ],
+      "screen": {
+        "srcCount": "recap.txt\n· 4 段",
+        "action": "开始整理",
+        "view": "1 份材料\n批注\n保存模板\n更新材料\n\n整理跟进待办，生成可发送邮件。\n\n行动清单 1 / 2 已完成\n全部\n未完成\n待补信息\n添加事项\n小唐负责核对票数，12 月 29 日前完成\n小唐\n补截止时间\nrecap.txt · 第 2 行\n负责人：林楠，今天确认预算\n林楠\n今天\nrecap.txt · 第 3 行\n决定与背景\n查找原文\n写笔记\n\n决定：仅在东区上线\n\nrecap.txt · 第 1 行\n结论与说明\n添加笔记\n添加待办\n导出成果",
+        "top": "行动清单\n已保存\n导出",
+        "msg": ""
+      }
+    }
+  ]
+}
