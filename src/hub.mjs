@@ -31,10 +31,10 @@ export async function discover(queue) {
 
 async function loadDirectory(queue) {
   const signal = AbortSignal.timeout(900000)
-  const read = async () => {
+  const read = async (active = signal) => {
     const response = await fetch(hubURL + '/models', {
       redirect: 'error',
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.any([active, AbortSignal.timeout(15000)]),
     })
     return responseData(response, 16000000)
   }

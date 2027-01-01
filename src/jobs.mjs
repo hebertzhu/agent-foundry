@@ -303,7 +303,7 @@ export class Jobs extends Shelf {
         phase = 'save'
         this.touch(job)
         phase = 'request'
-        deadline = AbortSignal.any([signal, AbortSignal.timeout(job.timeout * 1000)])
+        deadline = AbortSignal.any([lease?.signal ?? signal, AbortSignal.timeout(job.timeout * 1000)])
         lease?.sent()
         const result = await ask(p, prompt, deadline, job, this.work.home, attempt)
         lease?.release()

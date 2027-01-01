@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { responseIssue } from './connections.mjs'
 import { PrioritySemaphore, delayUnlessAborted } from './permits.mjs'
 import { ensure, integer } from './process.mjs'
@@ -8,8 +9,17 @@ export function requestOptions(raw = {}) {
   ensure(!interval || limit === 1, 'Use one API slot for spaced requests. / 设置请求间隔时请选择单路。')
   return { limit, interval }
 }
-const origin = (p) => new URL(p.url).origin
-const connection = (p) => (p.id ? JSON.stringify([p.url, p.id, p.binding || '']) : null)
+const tag = (value) => createHash('sha256').update(value).digest('hex')
+const origin = (p) => tag(new URL(p.url).origin)
+const connection = (p) => (p.id ? tag(JSON.stringify([p.url, p.id, p.binding || ''])) : null)
+const damaged = 'Check request-pauses.json and restart. / 请检查 request-pauses.json，再重启工作台。'
+const valid = (row, test) =>
+  Array.isArray(row) &&
+  row.length === 2 &&
+  typeof row[0] === 'string' &&
+  /^[0-9a-f]{64}$/.test(row[0]) &&
+  test(row[1])
+const instant = (time) => Number.isSafeInteger(time) && time >= 0
 const held = (status, ms = 0) =>
   Object.assign(
     Error(
@@ -30,10 +40,61 @@ export class RequestQueue {
   current = new Set()
   suspended = new Map()
   auth = new Map()
-  constructor(options, notify = () => {}) {
+  lifetime = new AbortController()
+  storageError = false
+  constructor(options, notify = () => {}, journal) {
     this.options = requestOptions(options)
     this.notify = notify
     this.pool = new PrioritySemaphore(this.options.limit)
+    this.journal = journal
+    try {
+      const data = journal?.read()
+      if (data === undefined) return
+      ensure(
+        data?.version === 1 &&
+          instant(data.end) &&
+          Array.isArray(data.rates) &&
+          data.rates.every((row) => valid(row, instant)) &&
+          Array.isArray(data.auth) &&
+          data.auth.every((row) => valid(row, (n) => n === 401 || n === 403)),
+        damaged,
+      )
+      const now = Date.now()
+      this.lastEnd = Math.min(now, data.end)
+      this.suspended = new Map(data.rates.filter(([, until]) => until > now))
+      this.auth = new Map(data.auth.map(([key, status]) => [key, { status }]))
+    } catch {
+      this.storageError = true
+    }
+  }
+  save() {
+    if (!this.journal || this.storageError) return
+    const now = Date.now()
+    for (const [key, until] of this.suspended) if (until <= now) this.suspended.delete(key)
+    try {
+      this.journal.write({
+        version: 1,
+        end: this.lastEnd,
+        rates: [...this.suspended],
+        auth: [...this.auth].map(([key, value]) => [key, value.status]),
+      })
+    } catch {
+      // Keep offline work usable. Never release a permit into an unknown cooldown.
+      this.storageError = true
+    }
+  }
+  forget(p) {
+    if (p && this.auth.delete(connection(p))) this.save()
+  }
+  close() {
+    if (this.lifetime.signal.aborted) return
+    this.lifetime.abort()
+    if (this.current.size) {
+      this.lastEnd = Date.now()
+      this.save()
+    }
+    // Late transport callbacks cannot write after the workspace lock is released.
+    this.journal = null
   }
   change(options) {
     this.options = requestOptions(options)
@@ -41,6 +102,8 @@ export class RequestQueue {
     this.notify()
   }
   check(p, permit) {
+    this.lifetime.signal.throwIfAborted()
+    if (this.storageError) throw Object.assign(Error(damaged), { notSent: true })
     const ms = this.until(p) - Date.now()
     if (ms > 0) throw held(429, ms)
     const refusal = this.auth.get(connection(p))
@@ -59,6 +122,7 @@ export class RequestQueue {
   get state() {
     return {
       ...this.options,
+      storageError: this.storageError,
       active: this.current.size,
       pending: this.waiting.size,
       activeIds: [...new Set([...this.current].map((x) => x.scope).filter(Boolean))],
@@ -67,6 +131,7 @@ export class RequestQueue {
     }
   }
   async enter(p, signal = new AbortController().signal, { probe = false, scope = '' } = {}) {
+    signal = AbortSignal.any([signal, this.lifetime.signal])
     signal.throwIfAborted()
     const key = connection(p)
     // Only an explicit test started after a refusal can release that exact pause.
@@ -100,13 +165,19 @@ export class RequestQueue {
     const observe = (error) => {
       if (error?.notSent) return
       if (error?.status === 429) {
-        const until = Date.now() + Math.max(1000, error.retryAfter || 60000)
+        const until = Math.min(
+          Number.MAX_SAFE_INTEGER,
+          Date.now() + Math.max(1000, error.retryAfter || 60000),
+        )
         this.suspended.set(origin(p), Math.max(until, this.until(p)))
       } else if (key && [401, 403].includes(error?.status)) this.auth.set(key, { status: error.status })
       else if (permit && !error && this.auth.get(key) === permit) this.auth.delete(key)
     }
     return {
+      signal,
       sent: () => {
+        signal.throwIfAborted()
+        this.check(p, permit)
         sent = true
       },
       release: (error) => {
@@ -114,6 +185,7 @@ export class RequestQueue {
         if (sent) {
           this.lastEnd = Date.now()
           observe(error)
+          this.save()
         }
         free()
         this.notify()
@@ -126,7 +198,7 @@ export class RequestQueue {
       signal?.throwIfAborted()
       options.confirm?.()
       lease.sent()
-      const result = await fn()
+      const result = await fn(lease.signal)
       lease.release()
       return result
     } catch (error) {
@@ -139,8 +211,9 @@ export class RequestQueue {
 // Pi uses the fetch implementation for all three streaming protocols. Observe
 // the reader rather than the response headers so a slow stream holds its slot.
 export async function streamRequest(queue, p, scope, signal, url, init, started, observe) {
-  const combined = init?.signal ? AbortSignal.any([signal, init.signal]) : signal
-  const lease = await queue.enter(p, combined, { scope })
+  const input = init?.signal ? AbortSignal.any([signal, init.signal]) : signal
+  const lease = await queue.enter(p, input, { scope })
+  const combined = lease.signal
   try {
     combined.throwIfAborted()
     lease.sent()

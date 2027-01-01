@@ -1418,6 +1418,7 @@ dialog [data-act='zoom'] {
 .api-fields {display:grid;gap:10px}
 .api-fields label {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
 .api-fields :is(select,input) {width:90px;min-height:40px;flex-shrink:0}
+.api-fields .pace {white-space:normal;min-height:40px;line-height:1.4;justify-content:center;font-size:13px;color:var(--accent);background:var(--inner);}
 .hub-search {
   margin-block: 12px;
   position: sticky;

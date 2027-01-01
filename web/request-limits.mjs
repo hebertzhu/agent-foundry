@@ -3,6 +3,11 @@
 export function apiState(info, t) {
   const q = info.requests
   if (!q) return ''
+  if (q.storageError)
+    return t(
+      'API paused. Check request-pauses.json and restart.',
+      'API 已暂停。请检查 request-pauses.json，再重启。',
+    )
   return [
     q.active || q.pending
       ? t(q.active + ' sending · ' + q.pending + ' queued', q.active + ' 条发送中 · ' + q.pending + ' 条等候')
@@ -19,7 +24,13 @@ export function waiting(info, id, t) {
   const q = info.requests
   if (!q || !id) return ''
   if (q.activeIds.includes(id)) return t('API request in progress', '正在等待模型回复')
-  if (q.waitingIds.includes(id)) return t('Waiting for an API slot', '排队中，尚未发送')
+  if (q.waitingIds.includes(id)) {
+    if (!q.active && q.interval && q.next > Date.now()) {
+      const time = new Date(q.next).toLocaleTimeString()
+      return t('Queued · earliest send at ' + time, '排队中，最早 ' + time + ' 发送')
+    }
+    return t('Waiting for an API slot', '排队中，尚未发送')
+  }
   return ''
 }
 export function blocked(p, t) {
@@ -43,7 +54,15 @@ export function limitsFields(info, t) {
     <label>${t('Parallel tasks per workspace', '每个工作区的任务并发')}${list('value', info.parallel)}</label>
     <label>${t('Shared API slots', '共用 API 并发')}${list('limit', q.limit)}</label>
     <label>${t('Pause after a response (seconds)', '收到回复后间隔（秒）')}<input type="number" min="0" max="600" name="interval" value="${q.interval}" required></label>
-    </div><p class="note">${t('Choose one API slot to add a pause. Files, built-in Pi, connection tests and model lists share this limit. It cannot throttle separate apps or external CLIs.', '设置间隔时请选择单路。文档、内置 Pi、连接测试和模型列表共用 API 限额。其他应用和命令行工具内部的请求由各自管理。')}</p>`
+    <button type="button" class="btn soft pace" data-act="pace" data-do="pace">${t('Use one slot and a 15s pause', '设为单路，每次回复后等 15 秒')}</button>
+    </div><p class="note">${t('Save to apply. A pause requires one slot. Documents, built-in Pi, tests and model lists share this limit. Provider pauses survive a restart. Other apps and external CLIs manage their own requests.', '保存后生效。设置间隔时请选择单路。文档、内置 Pi、连接测试和模型列表共用上限。重启后保留服务端暂停。其他应用和外部命令行自行管理请求。')}</p>`
+}
+export function slowRequests(button) {
+  const fields = button.form.elements
+  fields.namedItem('limit').value = '1'
+  const interval = fields.namedItem('interval')
+  interval.value = '15'
+  interval.focus()
 }
 export function requestValues(form) {
   const v = Object.fromEntries(new FormData(form))

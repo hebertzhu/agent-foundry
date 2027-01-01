@@ -1,5 +1,5 @@
 import { boardStart, boardChange, drawBoard } from './project-board.mjs'
-import { requestValues } from './request-limits.mjs'
+import { requestValues, slowRequests } from './request-limits.mjs'
 import { intakeAction, submitIntake, treeChanged } from './intake.mjs'
 import { editBrief, saveNote, submitBrief } from './handoff.mjs'
 import { pendingGoal, appendGoal, dropGoal, reportChecks } from './bridge.mjs'
@@ -566,6 +566,8 @@ async function handle(button) {
   const r = s.run
   if (act.startsWith('intake-')) return intakeAction(api, button, s)
   switch (act) {
+    case 'pace':
+      return slowRequests(button)
     case 'append-goal':
       return appendGoal()
     case 'drop-goal':

@@ -1,4 +1,5 @@
 import { meterSummary } from './code-usage.mjs'
+import { pauseJournal } from './request-pauses.mjs'
 import { RequestQueue, requestOptions } from './request-queue.mjs'
 import { projectStamp } from './intake.mjs'
 import { planHandoff, selectedLessons } from './brief.mjs'
@@ -79,7 +80,7 @@ function getProfile(profiles, id) {
 }
 
 export class Workbench extends Harness {
-  requests = new RequestQueue(this.config.requests, () => this.notify())
+  requests = new RequestQueue(this.config.requests, () => this.notify(), pauseJournal(this.home))
   probes = new Map()
   routeRevision = randomUUID()
 
@@ -99,6 +100,7 @@ export class Workbench extends Harness {
   workflows = new Jobs(this)
 
   async close() {
+    this.requests.close()
     await this.workflows.close()
     await super.close()
     for (const p of this.config.profiles) forgetSecret(p.id)
@@ -261,11 +263,11 @@ export class Workbench extends Harness {
       const r = await this.connectionRequest(
         p,
         data,
-        async () => {
+        async (signal) => {
           const result = await generate(
             p,
             'Reply with the single word OK.',
-            AbortSignal.timeout(45000),
+            AbortSignal.any([signal, AbortSignal.timeout(45000)]),
             500,
             data.secret,
           )
@@ -323,6 +325,7 @@ export class Workbench extends Harness {
       : [...this.config.profiles, item]
     this.settingsUpdate({ profiles }, () => {
       saveSecret?.()
+      if (identityChanged) this.requests.forget(current)
       this.routeRevision = randomUUID()
       if (identityChanged || current?.model !== item.model) this.probes.delete(item.id)
     })
@@ -337,10 +340,12 @@ export class Workbench extends Harness {
       ),
       'Profile in use',
     )
+    const previous = this.config.profiles.find((p) => p.id === id)
     const profiles = this.config.profiles.filter((p) => p.id !== id)
     ensure(profiles.length < this.config.profiles.length, 'Connection not found')
     this.settingsUpdate({ profiles, ...(this.config.preferred === id ? { preferred: '' } : {}) }, () => {
       forgetSecret(id)
+      this.requests.forget(previous)
       this.routeRevision = randomUUID()
       this.probes.delete(id)
     })

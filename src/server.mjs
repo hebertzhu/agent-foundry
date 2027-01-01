@@ -209,7 +209,7 @@ async function route(w, name, data) {
         data.clearSecret ? '' : data.id || '',
         name === 'models',
       )
-      if (name === 'models') return w.connectionRequest(p, data, () => catalog(p, data.secret))
+      if (name === 'models') return w.connectionRequest(p, data, (signal) => catalog(p, data.secret, signal))
       return w.probe(p, data)
     }
     case 'parallel':

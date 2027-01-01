@@ -105,10 +105,11 @@ export function readAmount(raw) {
   ensure(Number.isFinite(value) && value >= 0 && value <= 100000, 'Invalid rate or spending limit')
   return value
 }
-export async function catalogData(p, over = '') {
+export async function catalogData(p, over = '', signal) {
   const key = accessKey(p, over)
+  const timeout = AbortSignal.timeout(12000)
   const response = await fetch(connectionURL(p, 'models'), {
-    signal: AbortSignal.timeout(12000),
+    signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     redirect: 'error',
     headers: { ...authHeaders(p, key), 'User-Agent': 'Arcbolt/5' },
   })

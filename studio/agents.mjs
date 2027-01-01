@@ -1,4 +1,4 @@
-import { apiState, limitsFields, requestValues, waiting } from '../web/request-limits.mjs'
+import { apiState, limitsFields, requestValues, slowRequests, waiting } from '../web/request-limits.mjs'
 import {
   chosenStep,
   checkCalculation,
@@ -790,6 +790,7 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
   const profile = (id) => s.info.profiles.find((x) => x.id === id)
   const tool = (id) => s.info.tools.find((x) => x.id === id)
   const actions = {
+    pace: (_, button) => slowRequests(button),
     'edit-limits': () =>
       dialog(t('Request limits', '请求上限'), limitsFields(s.info, t), cancel() + submit(t('Save', '保存')), {
         form: 'api-limits',
