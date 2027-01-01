@@ -38,5 +38,6 @@
 - [请求暂停、关闭和重启的回归验证](25-request-pauses.md)
 - [五类工作各做两轮，保留旧稿再交付](26-tryout.md)
 - [手动暂停、服务要求等待和下调并发](27-pausing.md)
+- [从安装包重新开始](28-packages.md)
 
 [上一轮产品实测](../4/README.md)　[现有的跨工具试验](../4/11-peer-results.md)　[跨模型对照](../4/23-two-formulas.md)

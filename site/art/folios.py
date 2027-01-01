@@ -322,6 +322,12 @@ def output(stem):
 if not draft:
     scene.render.filepath="//renders/"+style
     bpy.context.preferences.filepaths.save_version=0
+    # Factory workspaces can include the author's local Documents folder.
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "FILE_BROWSER" and space.params is not None:
+                    space.params.directory = b"//"
     bpy.ops.wm.save_as_mainfile(filepath=str(target/(style+".blend")),relative_remap=False,compress=True)
 print("Device:",scene.cycles.device)
 if style == "turn":
