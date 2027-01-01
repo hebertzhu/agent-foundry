@@ -1,3 +1,4 @@
+import { apiState, limitsFields, blocked } from './request-limits.mjs'
 import { inclusions, projectNotes } from './handoff.mjs'
 import { zh, t, icon, esc, attrs, action, small, options, modal, repo, el, active, stateIcon } from './ui.mjs'
 import { projectName } from './panels.mjs'
@@ -209,7 +210,7 @@ export function profileList(s) {
       .map(
         (p) => `
       <div class="provider"><span class="${p.available ? 'good' : 'muted'}">${icon(p.kind === 'gateway' ? 'network' : p.kind === 'acp' ? 'plug' : 'terminal', 19)}</span>
-        <div><strong>${esc(p.name)}</strong><small>${esc(p.model || p.command || p.kind)} · ${p.available ? (p.kind === 'gateway' ? t('Configured', '已配置') : t('Detected', '已检测')) : p.key ? t('Set ', '请设置 ') + esc(p.key) : t('Unavailable', '未检测到')}</small></div>
+        <div><strong>${esc(p.name)}</strong><small>${esc(p.model || p.command || p.kind)} · ${blocked(p, t) || (p.available ? (p.kind === 'gateway' ? t('Configured', '已配置') : t('Detected', '已检测')) : p.key ? t('Set ', '请设置 ') + esc(p.key) : t('Unavailable', '未检测到'))}</small></div>
         ${p.id.length > 20 ? small('profile', 'pencil', t('Edit', '编辑'), attrs('id', p.id)) : small('clone-profile', 'copy', t('Create a variant', '创建变体'), attrs('id', p.id))}
       </div>`,
       )
@@ -217,14 +218,8 @@ export function profileList(s) {
     </div>
     <div class="profile-cta">${action('profile', 'plus', t('New profile', '新建配置'), '', 'accent')}
     ${action('hf', 'compass', t('Browse Hugging Face', '浏览 Hugging Face'))}</div>
-    <form data-form="parallel" class="parallel">${label(
-      t('Max simultaneous runs', '最大并发任务数'),
-      select(
-        'value',
-        [1, 2, 3, 4].map((n) => [n, n]),
-        s.parallel,
-      ),
-    )}${go(t('Save', '保存'), 'check')}</form>`,
+    <form data-form="parallel" class="parallel"><strong>${t('Request limits', '请求上限')}</strong>
+    <p class="note">${apiState(s, t)}</p>${limitsFields(s, t)}${go(t('Save limits', '保存上限'), 'check')}</form>`,
   )
 }
 

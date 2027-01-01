@@ -1,3 +1,4 @@
+import { formatBytes } from './format.mjs'
 import { t, esc, action, small, attrs, modal, el, icon } from './ui.mjs'
 
 function pick(name, id, label, checked = false) {
@@ -60,14 +61,14 @@ export function inclusions(p, r, opts) {
 function renderPreview(plan) {
   const { routes, request, rounds, verify, minutes, focus } = plan
   return `<section class="send-preview" tabindex="-1"><h3>${t('Before you send', '发送前核对')}</h3>
- ${routes.map((r, i) => `<div class="brief-route"><span>${t(i ? 'If it fails' : 'First', i ? '失败后接力' : '本次接手')}</span><div><b>${esc(r.name)}</b> · ${esc(r.model || r.kind)}${r.output ? ' · ' + t('output limit ', '输出上限 ') + r.output.toLocaleString() + ' tokens' : ''}<small>${esc(r.url || t('Local agent · its own model settings apply', '本机代理 · 使用该工具自己的连接设置'))}</small></div></div>`).join('')}
+ ${routes.map((r, i) => `<div class="brief-route"><span>${t(i ? 'If it fails' : 'First', i ? '失败后接力' : '本次接手')}</span><div><b>${esc(r.name)}</b> · ${esc(r.model || r.kind)}${r.output ? ' · ' + t('output limit ', '输出上限 ') + r.output.toLocaleString() + ' tokens' : ''}${r.kind === 'gateway' ? '<small>' + t('Up to ' + r.turns + ' model turns per round', '每轮最多 ' + r.turns + ' 次模型调用') + ' · ' + (r.priceIn != null && r.priceOut != null ? t('USD per million input / output', '每百万输入 / 输出美元单价') + ' ' + r.priceIn + ' / ' + r.priceOut : t('Price unknown', '价格未知')) + '</small>' : ''}<small>${esc(r.url || t('Local agent · its own model settings apply', '本机代理 · 使用该工具自己的连接设置'))}</small></div></div>`).join('')}
  <p>${focus.length ? t('Edit scope · ', '限定修改 · ') + esc(focus.join(', ')) : t('Working copy · project scope', '当前副本 · 未限定修改文件')}<br>
  ${t('Up to ', '最多 ')}${rounds}${t(' rounds · ', ' 轮 · 每步 ')}${minutes}${t(' min per step', ' 分钟')}</p>
  <p class="notice">${routes[0].kind === 'gateway' ? (focus.length ? t('The selected files are included in full, even when you quote a shorter excerpt.', '限定文件会附带全文，包括只摘录了几行的文件。') : t('The initial message has a file list. Tools may request file contents later.', '首条包含部分文件目录。后续工具可以请求副本中的文件内容。')) : t('The local tool receives this instruction and can read the working copy.', '本机工具会收到下方指令，也能读取副本。')}
  ${routes.length > 1 || rounds > 1 ? t('Automatic retries may include changes and failures from this attempt.', '自动重试可能附带本次的改动与失败信息。') : ''}
  ${routes.some((r) => r.kind !== 'gateway') ? t('Local agents can run code outside the copy. Use trusted tools only.', '本机工具可能在副本外执行代码。仅使用可信工具。') : ''}
  ${routes.length > 1 && routes[1].kind === 'gateway' ? t('The backup receives the same file scope, updated after the first round.', '备用网关会按相同范围读取首轮后的文件。') : ''}</p>
- <details class="brief-group" open><summary>${t('Initial text', '首轮发送正文')} · ${(request.system.length + request.body.length).toLocaleString()} ${t('characters', '字符')}</summary>
+ <details class="brief-group" open><summary>${t('Initial text', '首轮发送正文')} · ${(request.system.length + request.body.length).toLocaleString()} ${t('characters', '字符')} · ${formatBytes(new TextEncoder().encode(request.system + request.body).length)} UTF-8</summary>
  ${request.system ? `<pre tabindex="0">${esc(request.system)}</pre>` : ''}<pre tabindex="0">${esc(request.body)}</pre></details>
  <details class="brief-group"><summary>${t('Local checks', '本机验收')} · ${verify.length}</summary><pre tabindex="0">${esc(verify.join('\n') || t('No checks set. Applying is disabled.', '未设置验收，无法直接采用。'))}</pre></details>
  </section>`

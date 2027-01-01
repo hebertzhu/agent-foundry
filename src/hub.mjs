@@ -1,5 +1,6 @@
 import { createModels, deepseekProvider, huggingfaceProvider } from './runtime.mjs'
 import { ensure } from './process.mjs'
+import { responseData } from './connections.mjs'
 
 const provider = huggingfaceProvider()
 export const hubURL = provider.baseUrl
@@ -18,11 +19,26 @@ let loadedAt = 0
 let models = []
 
 // Fetch only after a user opens Discover. Catalog browsing never includes credentials.
-export async function discover() {
+let refresh
+export async function discover(queue) {
   if (models.length && Date.now() - loadedAt < 300000) return models
-  const response = await fetch(hubURL + '/models', { redirect: 'error', signal: AbortSignal.timeout(15000) })
-  ensure(response.ok, 'Hugging Face catalog returned HTTP ' + response.status)
-  const items = (await response.json()).data
+  if (!refresh)
+    refresh = loadDirectory(queue).finally(() => {
+      refresh = null
+    })
+  return refresh
+}
+
+async function loadDirectory(queue) {
+  const signal = AbortSignal.timeout(900000)
+  const read = async () => {
+    const response = await fetch(hubURL + '/models', {
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
+    })
+    return responseData(response, 16000000)
+  }
+  const { data: items } = queue ? await queue.call({ url: hubURL }, signal, read) : await read()
   ensure(Array.isArray(items), 'Model list unavailable')
   models = items
     .filter((m) => typeof m.id === 'string' && m.id.includes('/'))

@@ -1,3 +1,5 @@
+import { meterSummary, validMeters } from './code-usage.mjs'
+import { requestOptions } from './request-queue.mjs'
 import {
   existsSync,
   readFileSync,
@@ -38,6 +40,7 @@ function readSettings(path) {
       (value.tools == null || Array.isArray(value.tools)),
     'Invalid settings',
   )
+  if (value.requests != null) requestOptions(value.requests)
   for (const p of value.profiles) {
     ensure(identifier.test(p?.id), 'Invalid connection')
     profileData(p, p.id)
@@ -129,6 +132,7 @@ export class Store {
             typeof run.title === 'string' &&
             typeof run.status === 'string' &&
             [run.checks, run.events, run.messages, run.history].every(Array.isArray) &&
+            validMeters(run.meters) &&
             (!run.change || Array.isArray(run.change.files)),
           'Invalid run',
         )
@@ -200,6 +204,7 @@ export class Store {
   brief(run) {
     const {
       events,
+      meters,
       draft,
       checks,
       answer,
@@ -225,9 +230,32 @@ export class Store {
       run.earlyResult.hash === run.verified &&
       run.verified === change?.hash
     const last = checks.findLast((c) => c.kind === 'check' && (!c.early || verifiedEarly))
+    const sampleChecks =
+      run.sample && last?.round === run.round
+        ? last.output.split(/\r?\n/).filter((l) => /^(PASS|FAIL) /.test(l))
+        : []
+    const sampleCounts =
+      sampleChecks.length === 3
+        ? {
+            passed: sampleChecks.filter((l) => l.startsWith('PASS')).length,
+            failed: sampleChecks.filter((l) => l.startsWith('FAIL')).length,
+          }
+        : null
     return {
       ...rest,
-      counts: last?.round === run.round ? last?.counts : undefined,
+      metering: meterSummary(run),
+      overview: {
+        method: run.meters?.at(-1)?.model || '',
+        check:
+          last?.round === run.round
+            ? { duration: last.duration, code: last.code, rejected: !!last.rejection, early: !!last.early }
+            : null,
+        checks: verify?.length || 0,
+        baseline: run.baseline?.status || '',
+        paths: (change?.files || []).slice(0, 6).map((f) => f.path),
+        message: (run.error || run.warning || draft || answer || events.at(-1)?.text || '').slice(0, 560),
+      },
+      counts: sampleCounts || (last?.round === run.round ? last?.counts : undefined),
       change: change && {
         hash: change.hash,
         added: change.added,

@@ -257,11 +257,16 @@ export class Jobs extends Shelf {
         () => (job.nodes.some((n) => n.state === 'running') ? 1 : 0),
         signal,
       )
-      let duration, attempt, deadline, p
+      let duration, attempt, deadline, p, lease
       let phase = 'prepare'
       try {
         signal.throwIfAborted()
         p = requireRoute(this.work, job, who)
+        if (p.kind === 'gateway') {
+          lease = await this.work.requests.enter(p, signal, { scope: job.id })
+          signal.throwIfAborted()
+          p = requireRoute(this.work, job, who)
+        }
         const prompt = promptFor(context, node, correction, checkedDraft)
         const tries = job.nodes.flatMap((n) => n.attempts)
         ensure(tries.length < job.cap, 'Request limit reached. / 已达到请求次数上限。')
@@ -299,7 +304,9 @@ export class Jobs extends Shelf {
         this.touch(job)
         phase = 'request'
         deadline = AbortSignal.any([signal, AbortSignal.timeout(job.timeout * 1000)])
+        lease?.sent()
         const result = await ask(p, prompt, deadline, job, this.work.home, attempt)
+        lease?.release()
         Object.assign(attempt, result.usage || {}, {
           cost: estimate(p, result.usage),
           reported: result.reported || '',
@@ -344,6 +351,7 @@ export class Jobs extends Shelf {
         this.touch(job)
         return
       } catch (e) {
+        lease?.release(e)
         if (phase === 'save')
           throw Error('Could not save progress. Check local storage. / 未能保存进度，请检查本机存储。')
         const cause = deadline?.aborted ? deadline.reason : e
@@ -383,6 +391,7 @@ export class Jobs extends Shelf {
         node.state = 'queued'
         this.touch(job)
       } finally {
+        lease?.release()
         release()
       }
       if (duration) await delayUnlessAborted(duration, signal)

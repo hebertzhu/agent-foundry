@@ -1,3 +1,4 @@
+import { blocked } from '../web/request-limits.mjs'
 import { observation, routeName, issueName } from './observations.mjs'
 import { t, esc, fmt, timestamp, ranked } from './common.mjs'
 import { $, btn, mini, icon, field, label, select, dialog } from './ui.mjs'
@@ -34,7 +35,7 @@ export function connections(s, q = '') {
   <div class="expand"><strong>${esc(p.name)} <small>${esc(gateway ? apiNames[p.protocol || 'chat'] : p.kind)}</small></strong>
     <small title="${esc(details)}">${esc(details)}</small>${observation(p, s)}
   </div>
-  <span class="status ${p.available ? 's-done' : 's-pending'}">${ready(p)}</span>
+  <span class="status ${p.available ? 's-done' : 's-pending'}">${esc(blocked(p, t) || ready(p))}</span>
   <div class="toolbar">
     ${(p.available && p.kind !== 'acp') || pinned ? btn('prefer', 'Star', favorite, { hidden: true, c: 'quiet' + (pinned ? ' favorite' : ''), data: { id: p.id }, extra: ' aria-pressed="' + pinned + '"' }) : ''}
     ${gateway ? mini('edit-connection', 'Pencil', t('Edit or test', '编辑或测试'), { id: p.id }) + mini('duplicate-connection', 'Copy', t('Copy configuration without credentials', '复制配置，不含凭证'), { id: p.id }) + mini('export-connection', 'Download', t('Export without credentials', '导出无凭证设置'), { id: p.id }) : mini('code-settings', 'Settings', t('CLI settings', '命令行配置'))}

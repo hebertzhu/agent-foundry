@@ -48,13 +48,17 @@ export function connectionURL(p, part) {
   if (p.protocol === 'messages' && !base.endsWith('/v1')) return base + '/v1/' + part
   return base + '/' + part
 }
+export function responseIssue(response) {
+  if (response.ok) return null
+  const raw = response.headers.get('retry-after')?.trim()
+  const ms = raw && /^\d+$/.test(raw) ? Number(raw) * 1000 : raw ? Date.parse(raw) - Date.now() : 0
+  const delay = ms > 0 ? Math.min(ms, Number.MAX_SAFE_INTEGER - Date.now()) : 0
+  return Object.assign(Error('HTTP ' + response.status), { status: response.status, retryAfter: delay })
+}
 export async function responseData(response, max = 2000000) {
   if (!response.ok) {
-    const raw = response.headers.get('retry-after')?.trim()
-    const ms = raw && /^\d+$/.test(raw) ? Number(raw) * 1000 : raw ? Date.parse(raw) - Date.now() : 0
-    const delay = ms > 0 ? Math.min(ms, 86400000) : 0
     await response.body?.cancel().catch(() => {})
-    throw Object.assign(Error('HTTP ' + response.status), { status: response.status, retryAfter: delay })
+    throw responseIssue(response)
   }
   ensure(response.body, 'Could not read a bounded JSON response')
   const reader = response.body.getReader()
@@ -108,10 +112,10 @@ export async function catalogData(p, over = '') {
     redirect: 'error',
     headers: { ...authHeaders(p, key), 'User-Agent': 'Arcbolt/4' },
   })
-  ensure(
-    response.ok,
-    'Model catalog returned HTTP ' + response.status + '. You can also enter an ID manually.',
-  )
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {})
+    throw responseIssue(response)
+  }
   const { data } = await responseData(response, 8000000)
   ensure(Array.isArray(data), 'Expected a list of models')
   return Array.from(

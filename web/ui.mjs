@@ -1,10 +1,23 @@
+import { formatTokens } from './format.mjs'
 import { icon } from './icons.mjs'
 export { icon }
 export const zh = localStorage.getItem('language')
   ? localStorage.getItem('language') === 'zh'
   : /^zh/i.test(navigator.language)
+export function theme(flip = false) {
+  const darkKey = 'ab3-dark'
+  const pref = localStorage.getItem(darkKey)
+  let dark = pref == null ? matchMedia('(prefers-color-scheme: dark)').matches : pref === 'true'
+  if (flip) {
+    dark = !dark
+    localStorage.setItem(darkKey, JSON.stringify(dark))
+  }
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+}
+theme()
 export const t = (en, cn) => (zh ? cn : en)
 document.documentElement.lang = t('en', 'zh-CN')
+export const projectName = (p) => (p?.example ? t('Ticket desk', '退票演示') : p?.name || '')
 export const repo = 'https://github.com/hebertzhu/arcbolt'
 export const el = (id) => document.getElementById(id)
 export const esc = (v) =>
@@ -92,7 +105,7 @@ export const time = (ms) => {
 export function duration(r) {
   return time(r.elapsed + (active(r.status) && r.startedAt ? Math.max(0, Date.now() - r.startedAt) : 0))
 }
-export const tokens = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n)
+export const tokens = (n) => (Number.isFinite(n) ? formatTokens(n, zh ? 'zh-CN' : 'en-US') : '—')
 export const changes = (c) =>
   c
     ? `<span class="diffstat"><span class="good">+` +
@@ -112,7 +125,15 @@ export function set(id, html) {
     node.scrollLeft,
   ])
   const focused = target.contains(document.activeElement) ? document.activeElement : null
-  const identity = focused ? [focused.dataset.act, focused.dataset.id, focused.dataset.tab] : null
+  const identity = focused
+    ? [
+        focused.dataset.act,
+        focused.dataset.id,
+        focused.dataset.tab,
+        focused.dataset.name,
+        focused.dataset.side,
+      ]
+    : null
   const expanded = [...target.querySelectorAll('details[open]')].map((n) => n.id).filter(Boolean)
   target.innerHTML = html
   target._view = html
@@ -124,7 +145,12 @@ export function set(id, html) {
   if (identity?.[0])
     [...target.querySelectorAll('[data-act]')]
       .find(
-        (n) => n.dataset.act === identity[0] && n.dataset.id === identity[1] && n.dataset.tab === identity[2],
+        (n) =>
+          n.dataset.act === identity[0] &&
+          n.dataset.id === identity[1] &&
+          n.dataset.tab === identity[2] &&
+          n.dataset.name === identity[3] &&
+          n.dataset.side === identity[4],
       )
       ?.focus({ preventScroll: true })
 }

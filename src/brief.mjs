@@ -161,6 +161,9 @@ function target(profile) {
     url,
     protocol,
     output: kind === 'gateway' ? outputLimit(profile) : null,
+    ...(kind === 'gateway'
+      ? { priceIn: profile.priceIn ?? null, priceOut: profile.priceOut ?? null, turns: profile.turns || 32 }
+      : {}),
   }
 }
 

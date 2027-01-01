@@ -1,3 +1,5 @@
+import { meterSummary } from './code-usage.mjs'
+import { RequestQueue, requestOptions } from './request-queue.mjs'
 import { projectStamp } from './intake.mjs'
 import { planHandoff, selectedLessons } from './brief.mjs'
 import { snapshot } from './git.mjs'
@@ -77,6 +79,7 @@ function getProfile(profiles, id) {
 }
 
 export class Workbench extends Harness {
+  requests = new RequestQueue(this.config.requests, () => this.notify())
   probes = new Map()
   routeRevision = randomUUID()
 
@@ -107,12 +110,14 @@ export class Workbench extends Harness {
       recovered: !!this.settingsError,
       damaged: this.badRuns,
       parallel: this.config.parallel,
+      requests: this.requests.state,
       projects: this.config.projects,
       git: !!program('git'),
       profiles: this.profiles().map((p) => ({
         ...p,
         route: receipt(p),
         probe: this.probes.get(p.id),
+        restriction: this.requests.restriction(p),
         available: available(p),
         canRetryHigh: canRetryHigh(p),
         temporary: hasTemporary(p),
@@ -216,6 +221,25 @@ export class Workbench extends Harness {
     }
   }
 
+  async connectionRequest(p, data, fn, probe = false) {
+    const saved = this.config.profiles.find((x) => x.id === p.id)
+    const target =
+      saved &&
+      !data.secret &&
+      !data.clearSecret &&
+      sameEndpoint(saved, p) &&
+      p.key === saved.key &&
+      saved.magpie === p.magpie
+        ? { ...p, binding: saved.binding }
+        : { ...p, id: '' }
+    return this.requests.call(target, AbortSignal.timeout(900000), fn, {
+      probe,
+      confirm: () => {
+        if (data.id) this.checkRoutes(data.routeRevision)
+      },
+    })
+  }
+
   async probe(p, data) {
     const saved = this.config.profiles.find((x) => x.id === data.id)
     const comparable =
@@ -234,18 +258,26 @@ export class Workbench extends Harness {
       }
     }
     try {
-      const r = await generate(
+      const r = await this.connectionRequest(
         p,
-        'Reply with the single word OK.',
-        AbortSignal.timeout(45000),
-        500,
-        data.secret,
+        data,
+        async () => {
+          const result = await generate(
+            p,
+            'Reply with the single word OK.',
+            AbortSignal.timeout(45000),
+            500,
+            data.secret,
+          )
+          ensure(result.text?.trim() && !result.clipped, 'The provider did not complete the test reply.')
+          return result
+        },
+        Boolean(comparable),
       )
-      ensure(r.text?.trim(), 'The provider returned no text.')
       record({ ok: true, reported: r.reported })
       return { ms: Date.now() - start, usage: r.usage, reported: r.reported }
     } catch (e) {
-      record({ ok: false, issue: classify(e) })
+      if (!e.notSent) record({ ok: false, issue: classify(e) })
       throw e
     }
   }
@@ -323,8 +355,11 @@ export class Workbench extends Harness {
     return id
   }
 
-  parallel(value) {
-    this.settingsUpdate({ parallel: integer(value, 1, 4, 2) })
+  parallel(value, requests) {
+    const options = requestOptions(requests || this.config.requests)
+    this.settingsUpdate({ parallel: integer(value, 1, 4, this.config.parallel), requests: options }, () =>
+      this.requests.change(options),
+    )
     this.workflows.resize()
     this.pump()
   }
@@ -765,6 +800,8 @@ export class Workbench extends Harness {
       agent: run.agent,
       elapsedMs: run.elapsed,
       usage: run.usage,
+      metering: meterSummary(run),
+      meters: run.meters,
       history: run.history,
       files: run.change?.files,
       patchId: run.change?.hash,

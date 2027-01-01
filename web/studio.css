@@ -3825,3 +3825,10 @@ details.obs summary,
 .lookup-steps { line-height:1.7; }
 .lookup-steps .row { margin-top:9px; }
 .lookup-steps small { overflow-wrap:anywhere; }
+
+.queue-settings {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 16px;color:var(--muted);font-size:13px}
+.queue-settings span {flex:1 1 190px}
+.api-fields {display:grid;gap:12px;margin-bottom:14px}
+.api-fields label {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.api-fields :is(select,input) {width:90px;min-height:40px;flex-shrink:0}
+.api-fields+p.note {font-size:13px;color:var(--muted)}

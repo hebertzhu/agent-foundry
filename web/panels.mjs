@@ -1,3 +1,4 @@
+import { costLine, runMeter } from './project-board.mjs'
 import {
   zh,
   t,
@@ -17,9 +18,10 @@ import {
   time,
   tokens,
   tone,
+  projectName,
 } from './ui.mjs'
 
-export const projectName = (p) => (p?.example ? t('Ticket desk', '退票演示') : p?.name || '')
+export { projectName }
 function totals(c) {
   if (!c) return ''
   if (!(c.passed + c.failed))
@@ -98,7 +100,8 @@ export function sidebar(s) {
     .join('')
   return `<div class="brand"><img src="mark.svg" alt="" width="28" height="28">Arcbolt${small('toggle-nav', 'panel-left', t('Close sidebar', '收起侧栏'))}</div>
     <div class="nav-buttons">
-      ${action('documents', 'arrow-left', t('File workspace', '文件工作台'), '', 'nav-search')}
+      ${action('documents', 'arrow-left', t('File workspace', '文件工作台'), '', 'nav-link')}
+      ${action('watch', 'panels-top-left', t('Project overview', '项目总览'), s.watch ? 'aria-current="page"' : '', 'nav-link task-board-link')}
       ${action('new', 'square-pen', t('New task', '新建任务'), '', 'nav-new')}
       ${action('search', 'search', t('Find tasks', '查找任务'), '', 'nav-search')}
     </div>
@@ -109,7 +112,7 @@ export function sidebar(s) {
       ${action('practice', 'library', t('Public tasks', '公开实战题'), '', 'nav-link')}
       ${action('demo', 'ticket', t('Try the example', '运行示例'), '', 'nav-link')}
       <div class="foot">${icon('hard-drive', 15)} <span class="cut">${t('Local workspace', '本地工作区')}</span>
-      ${small('language', 'languages', t('简体中文', 'English'))}${small('help', 'circle-help', t('Help & shortcuts', '帮助与快捷键'))}</div>
+      ${small('theme', 'contrast', t('Switch theme', '切换主题'))}${small('language', 'languages', t('简体中文', 'English'))}${small('help', 'circle-help', t('Help & shortcuts', '帮助与快捷键'))}</div>
     </div>`
 }
 
@@ -117,9 +120,9 @@ export function topbar(s, r) {
   const p = s.projects.find((p) => p.id === (r?.projectId || s.project))
   return `<div class="flex">
       ${small('toggle-nav', 'panel-left', t('Toggle sidebar', '切换侧栏'), '', 'nav-toggle')}
-      <span class="crumb cut">${esc(projectName(p) || t('Workspace', '工作区'))}</span>
+      <span class="crumb cut">${s.watch ? 'Arcbolt' : esc(projectName(p) || t('Workspace', '工作区'))}</span>
       ${icon('chevron-right', 14)}
-      <span class="cut">${r ? esc(r.title) : t('New task', '新建任务')}</span>
+      <span class="cut">${s.watch ? t('Project overview', '项目总览') : r ? esc(r.title) : t('New task', '新建任务')}</span>
     </div>
     <div class="tools"><span class="live"><i class="dot"></i>${t('Local', '本机')}</span>
       ${
@@ -626,7 +629,7 @@ function comparisonLines(data) {
       '',
     )}<small>${t('Based on visible names. Skips, renames and cropped logs can hide a result.', '根据日志中可见的名称对照。跳过、改名或日志截断都可能导致找不到结果。')}</small></div>`
 }
-function checks(r) {
+function checks(s, r) {
   const entries = [...r.checks].reverse()
   const attempts = r.history.filter((h) => h.thinking)
   const checkpoint = r.history.filter((h) => h.hash && !h.hash.startsWith('e3b0c44298fc1c149afbf4c8996fb924'))
@@ -642,6 +645,7 @@ function checks(r) {
           : ''
       }
     </div>
+    ${runMeter(r, s)}
     ${r.baseline ? `<p class="notice">${esc(baselineNote(r))}</p>` : ''}
     ${r.earlyResult ? `<p class="notice">${r.earlyResult.status === 'passed' ? t('An early check passed in round one. The agent stopped after ' + r.earlyResult.turns + ' model turns.', '首轮第 ' + r.earlyResult.turns + ' 个回合提前验收通过，代理停止继续请求。') : t('The early check did not pass. The agent received a diagnostic in the same round.', '提前验收未通过，本轮已提供诊断。')}</p>` : ''}
     ${
@@ -711,7 +715,7 @@ export function review(s, r) {
           `<div><span><b>${esc(eventLabels[e.type] || e.type)}</b>${clock(e.at)}</span><pre tabindex="0">${esc(e.text)}</pre></div>`,
       )
       .join('')}</div>`
-  else body = checks(r)
+  else body = checks(s, r)
   return `<div class="review-tabs">
     ${[
       ['checks', t('Checks', '验收')],
@@ -741,7 +745,7 @@ export function comparison(s, r) {
       <div>${t('Changed files', '改动文件')}<b>${count(v)} ${changes(v.change)}</b></div>
       <div>${t('Rounds', '执行轮次')}<b>${v.round || '—'}</b></div>
       <div>${t('Active time', '执行用时')}<b>${duration(v)}</b></div>
-      ${!v.replay && !v.sample ? `<div>${t('Output tokens', '输出 tokens')}<b>${tokens(v.usage.output) || '—'}</b></div>` : ''}
+      ${!v.replay && !v.sample ? `<div>${t('Output tokens', '输出 tokens')}<b>${v.usage.output ? tokens(v.usage.output) : t('Unknown', '未知')}</b></div><div>${t('Estimate', '费用估算')}<b>${esc(costLine(v.metering))}</b></div>` : ''}
       <strong class="open-line">${t('Inspect', '查看方案')} ${icon('arrow-right', 15)}</strong>
     </button>`,
     )

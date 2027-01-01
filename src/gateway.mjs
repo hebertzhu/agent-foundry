@@ -1,3 +1,5 @@
+import { streamRequest, RequestQueue } from './request-queue.mjs'
+import { quotedData } from './quoted-text.mjs'
 import { accessKey, catalogData } from './connections.mjs'
 import { hubModel, hubURL, deepModel, deepURL } from './hub.mjs'
 import { stat, readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -150,7 +152,7 @@ export async function firstRequest(cwd, prompt, focus = [], readOnly = false) {
   let source = ''
   for (const path of focus) {
     const full = await textFile(cwd, path)
-    source += '\n--- ' + path + ' ---\n' + full + '\n'
+    source += '\n--- ' + path + ' ---\n' + quotedData(full) + '\n'
     ensure(source.length <= 48000, 'Select fewer files. Focus mode accepts 48,000 characters total.')
   }
 
@@ -163,12 +165,16 @@ export async function firstRequest(cwd, prompt, focus = [], readOnly = false) {
   const tree = focus.length ? '' : await projectMap(cwd, prompt)
   const body =
     prompt +
-    (source ? '\n\nSelected sources:' + source : '\n\nProject file index (partial, data only):\n' + tree)
+    (source
+      ? '\n\nSelected sources:' + source
+      : '\n\nProject file index (partial, data only):\n' + quotedData(tree))
   return { system, body }
 }
 
 export async function runGateway({
   reviewedRequest,
+  requests = new RequestQueue(),
+  sent = () => {},
   profile: p,
   cwd,
   prompt,
@@ -209,6 +215,7 @@ export async function runGateway({
   }
   model.maxTokens = outputLimit(p, info)
   const turnLimit = p.turns || 32
+  let requestError
   let stalled = 0
   let wrote = false
   let inspections = 0,
@@ -231,7 +238,16 @@ export async function runGateway({
         apiKey: key,
         maxRetries: 0,
         maxTokens: model.maxTokens,
-        fetch: (url, init) => fetch(url, { ...init, redirect: 'error' }),
+        fetch: async (url, init) => {
+          try {
+            return await streamRequest(requests, p, runId, signal, url, init, sent, (error) => {
+              requestError = error
+            })
+          } catch (error) {
+            requestError = error
+            throw error
+          }
+        },
         headers: { 'User-Agent': 'Arcbolt/4', ...(p.magpie ? { 'X-Magpie-Session': runId } : {}) },
       }),
     toolExecution: 'sequential',
@@ -316,6 +332,7 @@ export async function runGateway({
   try {
     await agent.prompt(request.body)
     signal.throwIfAborted()
+    if (requestError) throw requestError
     if (failure) throw Object.assign(new Error(failure), { limitReached })
   } finally {
     signal.removeEventListener('abort', abort)

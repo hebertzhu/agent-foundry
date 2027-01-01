@@ -1,3 +1,5 @@
+import { boardStart, boardChange, drawBoard } from './project-board.mjs'
+import { requestValues } from './request-limits.mjs'
 import { intakeAction, submitIntake, treeChanged } from './intake.mjs'
 import { editBrief, saveNote, submitBrief } from './handoff.mjs'
 import { pendingGoal, appendGoal, dropGoal, reportChecks } from './bridge.mjs'
@@ -6,6 +8,8 @@ import {
   options,
   t,
   zh,
+  duration,
+  theme,
   esc,
   el,
   icon,
@@ -62,6 +66,11 @@ const s = {
   collapsed: new Set(),
   project: localStorage.getItem('project'),
   current: sessionStorage.getItem('run'),
+  watch:
+    !sessionStorage.getItem('run') &&
+    !sessionStorage.getItem('pending-goal') &&
+    !sessionStorage.getItem('compose') &&
+    sessionStorage.getItem('watch') === '1',
   tab: 'checks',
   file: '',
   seed: null,
@@ -226,6 +235,8 @@ function focusProject(id) {
   }
 }
 function selectRun(id) {
+  s.watch = false
+  sessionStorage.removeItem('watch')
   s.current = id
   s.run = null
   s.seed = null
@@ -244,6 +255,11 @@ function draw(rebuild = false) {
   set('sidebar', sidebar(s))
   set('bar', topbar(s, r))
   shell.classList.toggle('empty', !r)
+  if (s.watch) {
+    s.viewed = 'watch'
+    set('review', '')
+    return drawBoard(s)
+  }
   if (!r) {
     const key =
       s.project +
@@ -308,7 +324,8 @@ async function syncState(rebuild) {
   }
   Object.assign(s, state)
   if (!s.projects.some((p) => p.id === s.project)) focusProject(s.projects[0]?.id || '')
-  if (first && !s.current && s.runs.length && !sessionStorage.getItem('compose')) s.current = s.runs[0].id
+  if (first && !s.watch && !s.current && s.runs.length && !sessionStorage.getItem('compose'))
+    s.current = s.runs[0].id
   first = false
   if (s.current && !s.runs.some((r) => r.id === s.current)) selectRun(null)
   const id = s.current
@@ -572,6 +589,29 @@ async function handle(button) {
       return
     case 'review':
       shell.classList.toggle(narrow() ? 'open-review' : 'no-review')
+      return
+    case 'watch': {
+      const chosen = s.current
+      selectRun(null)
+      sessionStorage.removeItem('compose')
+      sessionStorage.setItem('watch', '1')
+      s.watch = true
+      boardStart(s, chosen)
+      draw(true)
+      el('main').focus()
+      return
+    }
+    case 'watch-open':
+      await pick(id)
+      if (tab && s.run?.id === id) {
+        if (name) s.file = name
+        await selectTab(tab)
+      }
+      return
+    case 'watch-side':
+      return boardChange(s, Number(button.dataset.side), id)
+    case 'theme':
+      theme(true)
       return
     case 'language':
       localStorage.setItem('language', zh ? 'en' : 'zh')
@@ -981,7 +1021,7 @@ async function submit(form) {
     return profileList(s)
   }
   if (name === 'parallel') {
-    await api('parallel', values)
+    await api('parallel', requestValues(form))
     toast(t('Limit saved', '已保存并发限制'))
     sheet.close()
     return
@@ -1048,6 +1088,7 @@ document.addEventListener('submit', async (e) => {
 })
 document.addEventListener('change', (e) => {
   const node = e.target
+  if (node.name === 'watch-run') return boardChange(s, Number(node.dataset.side), node.value)
   if (node.name === 'tree' && node.form?._intake) treeChanged(node)
   if (node.name === 'project') openDraft(node.value).catch(showError)
   if (
@@ -1095,12 +1136,15 @@ document.addEventListener('keydown', (e) => {
 })
 setInterval(() => {
   const r = s.run
+  if (s.watch) {
+    for (const node of document.querySelectorAll('[data-watch-clock]')) {
+      const run = s.runs.find((c) => c.id === node.dataset.watchClock)
+      if (run && active(run.status)) node.textContent = duration(run)
+    }
+  }
   if (r && active(r.status)) {
     const node = document.querySelector('[data-clock]')
-    if (node)
-      import('./ui.mjs').then(({ duration }) => {
-        node.textContent = duration(r)
-      })
+    if (node) node.textContent = duration(r)
   }
 }, 1000)
 async function start() {

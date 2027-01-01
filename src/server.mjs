@@ -201,7 +201,7 @@ async function route(w, name, data) {
     case 'prefer':
       return w.prefer(data.id)
     case 'hub':
-      return discover()
+      return discover(w.requests)
     case 'models':
     case 'probe': {
       const p = profileData(
@@ -209,11 +209,11 @@ async function route(w, name, data) {
         data.clearSecret ? '' : data.id || '',
         name === 'models',
       )
-      if (name === 'models') return catalog(p, data.secret)
+      if (name === 'models') return w.connectionRequest(p, data, () => catalog(p, data.secret))
       return w.probe(p, data)
     }
     case 'parallel':
-      return w.parallel(data.value)
+      return w.parallel(data.value, data.requests)
     case 'start':
       return (await w.create(data)).map((r) => r.id)
     case 'practice':
@@ -233,7 +233,7 @@ async function route(w, name, data) {
   const run = w.get(data.id)
   switch (name) {
     case 'run':
-      return { ...run, cwd: w.workspace(run) }
+      return { ...run, metering: w.brief(run).metering, cwd: w.workspace(run) }
     case 'stop':
       return w.cancel(run)
     case 'enqueue':

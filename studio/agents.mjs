@@ -1,3 +1,4 @@
+import { apiState, limitsFields, requestValues, waiting } from '../web/request-limits.mjs'
 import {
   chosenStep,
   checkCalculation,
@@ -182,6 +183,7 @@ export function providers(s) {
   return `<section class="pane"><div class="row between wrap"><h1>${t('Models & tools', '模型与工具')}</h1>
   <div class="toolbar wrap">${btn('try-model', 'ArrowLeftRight', t('Try my model', '用我的模型试跑'))}${btn('portable', 'Upload', t('Import', '导入'))}${btn('connection', 'Plus', t('Add connection', '添加连接'), { c: 'primary' })}</div></div>
   <p class="muted">${t('Use a CLI you already have or connect a model. API keys entered here expire when the local server closes.', '可以沿用已安装的命令行，或接入模型。在这里填写的密钥只在本机服务运行期间有效。')}</p>
+  <div class="queue-settings">${icon('Gauge', 17)}<span>${apiState(s.info, t)}</span>${btn('edit-limits', 'SlidersHorizontal', t('Request limits', '请求上限'), { c: 'textual' })}</div>
   ${directory(s)}
   ${ledger(s, status)}
   <div class="row between wrap"><h2>MCP ${t('tools', '工具')}</h2>${btn('tool-edit', 'Plus', t('Add server', '添加服务'))}</div>
@@ -290,7 +292,7 @@ function modelList(s, q = '') {
 }
 export function history(s) {
   return `<section class="pane"><h1>${t('AI tasks', 'AI 任务')}</h1><p class="muted">${t('Open a task to see the evidence, attempts, reviewer and result.', '打开任务，查看模型使用的依据、每次尝试、复核和结果。')}</p>
-  <div class="list">${s.info.workflows.map((j) => `<div class="list-row"><button class="fill" data-do="open-flow" data-id="${j.id}">${icon('Workflow', 20)}<div><strong>${j.order ? trialName(j.order) + ' · ' : ''}${esc(j.title)}</strong><small>${timestamp(j.updated)} · ${j.order ? t('Model comparison', '模型对照') : modes()[j.mode]} · ${j.calls} ${t('attempts', '次尝试')}</small></div>${status(j.order && j.state === 'closed' ? 'done' : j.state)}</button>${!['running', 'queued', 'stopping'].includes(j.state) ? mini('delete-flow', 'Trash2', t('Delete', '删除'), { id: j.id }) : ''}</div>`).join('') || '<div class="empty">' + t('Open a report and choose Ask AI to start.', '打开一份成果，点「请 AI 协助」即可开始。') + '</div>'}</div></section>`
+  <div class="list">${s.info.workflows.map((j) => `<div class="list-row"><button class="fill" data-do="open-flow" data-id="${j.id}">${icon('Workflow', 20)}<div><strong>${j.order ? trialName(j.order) + ' · ' : ''}${esc(j.title)}</strong><small>${timestamp(j.updated)} · ${j.order ? t('Model comparison', '模型对照') : modes()[j.mode]} · ${j.calls} ${t('attempts', '次尝试')} ${esc(waiting(s.info, j.id, t))}</small></div>${status(j.order && j.state === 'closed' ? 'done' : j.state)}</button>${!['running', 'queued', 'stopping'].includes(j.state) ? mini('delete-flow', 'Trash2', t('Delete', '删除'), { id: j.id }) : ''}</div>`).join('') || '<div class="empty">' + t('Open a report and choose Ask AI to start.', '打开一份成果，点「请 AI 协助」即可开始。') + '</div>'}</div></section>`
 }
 export function assignment(s, options = {}) {
   const d = s.report,
@@ -630,12 +632,15 @@ function progressHTML(j, report) {
 export async function viewFlow(s, id, update = false) {
   const job = await api('flow', { id })
   if (update && (!$('dialog').open || s.flow?.id !== id || !$('flow-state'))) return
-  if (update && job.updated <= s.flow.updated && job.state === s.flow.state) return
+  const apiStatus = activeJobs(job) ? waiting(s.info, id, t) : ''
+  if (update && job.updated <= s.flow.updated && job.state === s.flow.state && s.flow.apiStatus === apiStatus)
+    return
+  job.apiStatus = apiStatus
   const expanded = update ? [...$('flow-state').querySelectorAll('.step details')].map((d) => d.open) : []
   const hadFocus = update ? document.activeElement.closest?.('[data-do]')?.dataset.do : null
   s.flow = job
   const active = activeJobs(job),
-    waiting = job.state === 'waiting'
+    awaitingReview = job.state === 'waiting'
   if (job.trial) return viewTrial(s, active, update, status)
   const actionable = ['failed', 'stopped', 'interrupted', 'waiting'].includes(job.state)
   const fields = !active ? '<p class="muted">' + modelNotice() + '</p>' : ''
@@ -645,7 +650,7 @@ export async function viewFlow(s, id, update = false) {
       ? btn(
           'revise-step',
           'Play',
-          waiting ? t('Review next steps', '核对后续步骤') : t('Resume', '继续执行'),
+          awaitingReview ? t('Review next steps', '核对后续步骤') : t('Resume', '继续执行'),
           { c: 'primary' },
         )
       : job.state === 'review'
@@ -666,6 +671,7 @@ export async function viewFlow(s, id, update = false) {
     aims()[job.purpose] + ' · ' + modes()[job.mode],
     field('routeRevision', s.info.routeRevision, 'type="hidden"') +
       '<div id="flow-state">' +
+      (apiStatus ? '<p class="muted" role="status">' + esc(apiStatus) + '</p>' : '') +
       documentTable(job) +
       progressHTML(job, linked) +
       figureNotice(job) +
@@ -784,6 +790,10 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
   const profile = (id) => s.info.profiles.find((x) => x.id === id)
   const tool = (id) => s.info.tools.find((x) => x.id === id)
   const actions = {
+    'edit-limits': () =>
+      dialog(t('Request limits', '请求上限'), limitsFields(s.info, t), cancel() + submit(t('Save', '保存')), {
+        form: 'api-limits',
+      }),
     'try-model': () => startTrial(s, choices(s)),
     'repeat-trial': () => startTrial(s, choices(s), true),
     'save-trial': () => saveTrial(s.flow),
@@ -1216,6 +1226,12 @@ export function agentEvents(s, { acceptDraft, refresh, navigate, save, append, o
     },
   }
   const forms = {
+    'api-limits': async (form) => {
+      await api('parallel', requestValues(form))
+      close()
+      await refresh()
+      toast(t('Request limits saved', '已保存请求上限'))
+    },
     trial: async (form) => {
       const job = await launchTrial(s, form)
       await viewFlow(s, job.id)
