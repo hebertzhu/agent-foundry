@@ -1,6 +1,9 @@
-import { esc, t, fmt } from '../studio/common.mjs'
+import { esc, t, fmt, zh } from '../studio/common.mjs'
 import { icon } from '../web/icons.mjs'
 import scores from '../records/4/comparisons.json' with { type: 'json' }
+
+import { comparePath, siteURL, selections } from './result-links.mjs'
+import { renderScores } from './score-image.mjs'
 
 function tasks() {
   const direct = t('Direct answer', '直接回答')
@@ -64,6 +67,10 @@ export function comparisonPanel() {
     <label>${t('Compare with', '和谁比')}<select id="peer">${options({ codex: names.codex, astra: names.astra })}</select></label>
   </div>
   <div id="comparison-chart" aria-live="polite" aria-atomic="true">${chart('dual', 'flash-high', 'codex')}</div>
+  <div class="actions share-result">
+  <button class="text-link" id="copy-comparison" type="button">${icon('link', 16)}${t('Copy this comparison link', '复制这组对照链接')}</button>
+  <button class="text-link" id="save-comparison" type="button">${icon('arrow-down-to-line', 16)}${t('Save chart with QR code', '保存带二维码的对照图')}</button>
+  <span id="share-message" role="status"></span></div>
   </div>`
 }
 function countPair(a, b, n) {
@@ -175,11 +182,76 @@ export function mountComparison(get) {
   const study = get('study'),
     effort = get('effort'),
     peer = get('peer')
+  const status = get('share-message')
+  const ids = () => [study.value, effort.value, peer.value]
+  const selected = new URLSearchParams(location.search).get('compare')
+  const start = selections.find((row) => row.join('.') === selected)
+  if (start) [study.value, effort.value, peer.value] = start
   const update = () => {
     for (const opt of peer.options) opt.disabled = !scores[study.value][opt.value]
     if (!scores[study.value][peer.value]) peer.value = 'astra'
-    get('comparison-chart').innerHTML = chart(study.value, effort.value, peer.value)
+    get('comparison-chart').innerHTML = chart(...ids())
+    status.textContent = ''
   }
   study.onchange = effort.onchange = peer.onchange = update
   update()
+  const address = () => siteURL(zh, comparePath(ids()))
+  shareLink(get('copy-comparison'), address, status)
+  const save = get('save-comparison')
+  save.onclick = async () => {
+    const [key, flash, other] = ids()
+    const batch = scores[key],
+      pairs = [batch[flash], batch[other]]
+    const link = address()
+    save.disabled = true
+    status.textContent = t('Drawing the chart…', '正在生成对照图…')
+    try {
+      const blob = await renderScores({
+        key,
+        task: tasks()[key],
+        title:
+          'DeepSeek Flash · ' +
+          (zh ? routes()[flash] : flash === 'flash-high' ? 'High reasoning' : 'Reasoning off'),
+        peer: routes()[other],
+        pairs,
+        total: batch.total,
+        comparison: countPair(pairs[0][1], pairs[1][1], batch.total),
+        link,
+      })
+      const a = document.createElement('a')
+      const url = URL.createObjectURL(blob)
+      a.href = url
+      a.download = ['Arcbolt', key, flash, other, zh ? 'zh' : 'en'].join('-') + '.png'
+      document.body.append(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
+      if (address() === link)
+        status.textContent = t('Chart ready · PNG · 1080 × 1440', '对照图已生成 · PNG · 1080 × 1440')
+    } catch {
+      status.textContent = t('Image unavailable. Copy the link instead.', '生成图片失败，请复制链接。')
+    } finally {
+      save.disabled = false
+    }
+  }
+  return () => comparePath(ids())
+}
+
+export function shareLink(button, address, status) {
+  button.onclick = async () => {
+    const link = address()
+    try {
+      await navigator.clipboard.writeText(link)
+      status.textContent = t('Link copied', '已复制链接')
+    } catch {
+      const input = document.createElement('input')
+      input.value = link
+      input.readOnly = true
+      input.className = 'share-address'
+      input.setAttribute('aria-label', t('Share link', '分享链接'))
+      status.replaceChildren(t('Copy the selected link', '请复制已选中的链接'), input)
+      input.focus()
+      input.select()
+    }
+  }
 }

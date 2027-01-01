@@ -2136,3 +2136,32 @@ footer .brand {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.share-result {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 10px;
+  gap: 6px 25px;
+}
+.share-result button,
+#repairs .actions a {
+  min-height: 42px;
+  text-align: left;
+}
+.share-result span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.share-address {
+  display: block;
+  max-width: 100%;
+  width: 34ch;
+  padding: 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 660px) {
+  .share-result, #repairs .actions {
+    gap: 2px 18px;
+  }
+}

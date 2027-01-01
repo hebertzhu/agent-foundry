@@ -125,6 +125,7 @@ ${posts}
     <a href="${root}media/Arcbolt-social.zip" download="Arcbolt-social.zip">${icon('download', 17)} ${t('14 images + 12 captions', '14 张图片和 12 份文案')} · ZIP</a>
     <a href="${release}press-kit.zip">${icon('download', 17)} ${t('All six films + assets', '六条短片及全部图文')}</a>
     <a href="${release}creative-source.zip">${icon('download', 17)} Blender · Remotion</a>
+    <a href="../#compare">${t('Save a model comparison with QR code', '导出带二维码的模型对照图')} ${icon('arrow-up-right',16)}</a>
     <a href="${repo}/tree/main/site/art">${t('Poster source', '海报源文件')} ${icon('arrow-up-right', 16)}</a>
   </div>
 </section>

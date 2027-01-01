@@ -4,6 +4,9 @@ import { icon } from '../web/icons.mjs'
 import manifest from '../records/4/sphinx-set.json' with { type: 'json' }
 import study from '../records/4/sphinx.json' with { type: 'json' }
 
+import arrayManifest from '../records/4/xarray-set.json' with { type: 'json' }
+import arrayStudy from '../records/4/xarray.json' with { type: 'json' }
+
 function issues() {
   return new Map([
     [
@@ -79,8 +82,124 @@ function issues() {
   ])
 }
 
+function arrayIssues() {
+  return new Map([
+    [
+      300,
+      [
+        t('Order matters only sometimes', '不该被拦住的合并'),
+        t(
+          'Two tables share the exact same labels in the order A, C, B. A merge on another axis should still work.',
+          '两张表的同一列标签都是 A、C、B。按另一列拼接时，不能因为这些标签没排序就报错。',
+        ),
+      ],
+    ],
+    [
+      298,
+      [
+        t('An object turned into a number', '对象变成了数字'),
+        t(
+          'Save an entire object in a cell even if it has a property named values. Otherwise only the number inside survives.',
+          '往单元格存入一个对象。就算它有叫 values 的属性，也要保留对象本身，不能只留下里面的数字。',
+        ),
+      ],
+    ],
+    [
+      299,
+      [
+        t('The copy changes the index', '复制后索引变了'),
+        t(
+          'Copying a dataset must preserve its index types for both text and numbers.',
+          '复制一份数据后，文字索引和数字索引都应保留原来的类型。',
+        ),
+      ],
+    ],
+    [
+      302,
+      [
+        t('Two ways to merge', '同样的合并，两种结果'),
+        t(
+          'Merging an array into a dataset works with the standalone function. It should also work from the dataset itself.',
+          '调用合并函数能把一组数据放进数据集，换成从数据集上调用同名方法也应该成功。',
+        ),
+      ],
+    ],
+    [
+      307,
+      [
+        t('Edits leak into the original', '改副本却影响原件'),
+        t(
+          'After two datasets merge, editing the description of the result must leave the first dataset alone.',
+          '把两份数据合在一起后，修改新数据的说明，第一份原始数据的说明不应跟着变。',
+        ),
+      ],
+    ],
+    [
+      310,
+      [
+        t('Negative numbers disappear', '读回的负数不见了'),
+        t(
+          'Read signed integers correctly even when a server sends bytes in an unsigned format. Check four integer sizes.',
+          '服务器以无符号格式传回字节。按原始标记恢复正负号，四种整数长度都要能读对。',
+        ),
+      ],
+    ],
+    [
+      311,
+      [
+        t('A simple choice crashes', '选 1 还是 0 却报错'),
+        t(
+          'Selecting 1 or 0 based on a condition should work even when asked to keep metadata.',
+          '按条件在 1 和 0 之间选一个。勾选保留附加说明时，也不能因为数字没有属性而报错。',
+        ),
+      ],
+    ],
+    [
+      312,
+      [
+        t('Elapsed time gives a wrong answer', '经过时间算错了'),
+        t(
+          'A calculation with a time interval as an input changed after an update. Restore the correct polynomial values.',
+          '用时间间隔代入多项式，升级后结果变了。修复时间换算，让计算值重新正确。',
+        ),
+      ],
+    ],
+    [
+      317,
+      [
+        t('Coordinates lose their labels', '坐标说明被覆盖'),
+        t(
+          'Keep the description of a coordinate when filtering data. The variable’s own description should stay separate.',
+          '按条件选取数据时，坐标要保留自己的说明，不能被数据变量的说明覆盖。',
+        ),
+      ],
+    ],
+    [
+      318,
+      [
+        t('A coordinate becomes data', '分组丢失坐标'),
+        t(
+          'After grouping readings into blocks, every coordinate must still work as a coordinate.',
+          '把连续的观测数据分成小组后，原来的坐标仍要能用于定位，不能变成普通数据。',
+        ),
+      ],
+    ],
+    [
+      319,
+      [
+        t('Stacking changes precision', '堆叠后精度变了'),
+        t(
+          'Stack two dimensions into one. Keep 32-bit integer and decimal coordinates at their original precision.',
+          '把两个维度叠成一个多级索引时，原有的 32 位整数和小数都要保留类型。',
+        ),
+      ],
+    ],
+  ])
+}
+
 const names = () => ({
   'flash-off': t('Flash · reasoning off', 'Flash · 关推理'),
+  'flash-reproduce': t('Flash · reproduce, stay off', 'Flash · 复现后仍关推理'),
   'flash-retry': t('Flash · reproduce, raise if needed', 'Flash · 复现后按需升档'),
   'flash-high': t('Flash · reproduce, high', 'Flash · 复现后高推理'),
   'gateway-astra': t('Astra · gateway', 'Astra · 第三方网关'),
@@ -89,75 +208,141 @@ const names = () => ({
 
 function cleared(run, task) {
   const c = run.checks.at(-1)
-  const [passed, , skipped] = task.calibration.reference
-  return Boolean(
+  const [passed, , ...other] = task.calibration.reference
+  const result = Boolean(
     run.patch &&
     run.verified === run.patch &&
-    run.status === 'passed' &&
     c?.kind === 'check' &&
     c.code === 0 &&
     c.round === run.attempts.length &&
     c.counts.passed === passed &&
     !c.counts.failed &&
-    c.counts.skipped === skipped,
+    c.counts.skipped === other.reduce((a, b) => a + b, 0),
   )
+  if (result !== (run.status === 'passed')) throw Error('Inconsistent repair record for ' + task.case)
+  return result
 }
 
-function detail(task, text, first) {
+function outcome(run, passed, good) {
+  if (passed)
+    return good + t(' passed', ' 项通过') + (run.newFiles?.length ? t(' + extra file', '，多了文件') : '')
+  const stop = run.attempts.at(-1).stop
+  if (stop === 'output-limit') return t('Output cut short', '输出超限')
+  const n = run.checks.at(-1)
+  if (n?.kind === 'check' && n.counts?.failed) return n.counts.failed + t(' failed', ' 项失败')
+  if (!run.files.length && stop === 'turn-limit') return t('No patch in time', '回合耗尽，未改动')
+  return t('No verified fix', '未通过验收')
+}
+
+function detail(task, text, first, manifest, study, project) {
   const labels = names()
   const headers = [t('Result', '结果'), t('Time', '耗时'), t('Output tokens', '输出 token')]
   const mobile = (n) => `<span class="cell-key" aria-hidden="true">${headers[n]}</span>`
-  const [good, , skipped] = task.calibration.reference
-  const rows = manifest.routes
-    .map((name) => {
-      const run = study.records.find((v) => v.row === task.row && v.route === name)
+  const [good, , ...other] = task.calibration.reference
+  const skipped = other.reduce((a, b) => a + b, 0)
+  const failed = task.calibration.base[1]
+  const group = manifest.routes.map((name) =>
+    study.records.find((v) => v.row === task.row && v.route === name),
+  )
+  const rows = group
+    .map((run) => {
       const passed = cleared(run, task)
-      const attempt = run.attempts.at(-1)
-      const status = passed
-        ? t(good + ' passed', good + ' 项通过')
-        : attempt.stop === 'output-limit'
-          ? t('Output cut short', '输出超限')
-          : t('No patch in time', '回合耗尽，未改动')
-      return `<tr><th scope="row">${labels[name]}</th>
-    <td class="${passed ? 'equal' : 'diff'}">${mobile(0)}${icon(passed ? 'circle-check' : 'circle-alert', 14)}${status}</td>
-    <td>${mobile(1)}${(run.ms / 1000).toFixed(1)}${t(' s', ' 秒')}</td>
-    <td>${mobile(2)}${fmt(run.usage.output)}</td></tr>`
+      const output = run.attempts.some((h) => h.usageUnknown)
+        ? t('Not reported', '未返回')
+        : fmt(run.usage.output)
+      return `<tr><th scope="row">${labels[run.route]}</th>
+   <td class="${passed ? 'equal' : 'diff'}">${mobile(0)}${icon(passed ? 'circle-check' : 'circle-alert', 14)}${outcome(run, passed, good)}</td>
+   <td>${mobile(1)}${(run.ms / 1000).toFixed(1)}${t(' s', ' 秒')}</td>
+   <td>${mobile(2)}${output}</td></tr>`
     })
     .join('')
   const original = t(
-    'One failing check. A fix must pass all ' +
+    failed +
+      (failed === 1 ? ' check failed' : ' checks failed') +
+      ' before the repair. A fix must pass all ' +
       good +
-      (skipped ? ' runnable checks, with ' + skipped + ' skipped.' : ' checks in the affected file.'),
-    '原版有一项失败。改完必须通过该文件的全部 ' +
+      ' runnable checks in this file.' +
+      (skipped ? ' ' + skipped + ' skipped or marked as expected failures.' : ''),
+    '原版有 ' +
+      failed +
+      ' 项失败。改完必须通过这个文件的全部 ' +
       good +
-      ' 项检查' +
-      (skipped ? '，另有 ' + skipped + ' 项按原样跳过。' : '。'),
+      ' 项常规检查。' +
+      (skipped ? '另有 ' + skipped + ' 项跳过或标记为预期失败。' : ''),
   )
-  return `<section data-issue="${task.row}"${first ? '' : ' hidden'}>
-    <div class="case-summary"><h4>${esc(text)}</h4><p>${original}</p></div>
-    <div class="data-scroll" role="region" aria-label="${t('Repair results', '修复实测结果')}" tabindex="0">
-    <table><thead><tr><th scope="col">${t('Workflow', '执行方式')}</th>${headers.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
-    <tbody>${rows}</tbody></table></div>
-  </section>`
-}
-
-export function repairsPanel(href) {
-  const list = [...issues()]
-  const options = list.map(([n, [label]]) => `<option value="${n}">${esc(label)}</option>`).join('')
-  const details = list
-    .map(([n, [, text]], i) =>
-      detail(
-        manifest.tests.find((x) => x.row === n),
-        text,
-        !i,
+  const notes = []
+  if (group.some((v) => v.newFiles?.length))
+    notes.push(
+      t(
+        'The accepted patch from Flash with reproduction and reasoning off also added a temporary script. Review it before merging.',
+        '先复现并保持关推理的 Flash 通过了检查，也多留了一个临时脚本。合入前仍需审查。',
       ),
     )
+  if (
+    group.some(
+      (v) => v.route === 'codex' && v.attempts.some((h) => h.stop === 'time-limit') && v.status === 'passed',
+    )
+  )
+    notes.push(
+      t(
+        'Codex timed out. Its saved patch passed independent checks.',
+        'Codex 达到时限，留下的补丁通过了独立验收。',
+      ),
+    )
+  return `<section data-issue="${task.row}"${first ? '' : ' hidden'}>
+ <div class="case-summary"><h4>${esc(text)}</h4><p>${project} · ${original}</p></div>
+ <div class="data-scroll" role="region" aria-label="${t('Repair results', '修复实测结果')}" tabindex="0">
+ <table><thead><tr><th scope="col">${t('Workflow', '执行方式')}</th>${headers.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+ <tbody>${rows}</tbody></table></div>
+ ${notes.map((note) => `<p class="meta">${note}</p>`).join('')}
+ </section>`
+}
+
+export function repairsPanel(lookup) {
+  const groups = [
+    ['Sphinx', issues(), manifest, study],
+    ['xarray', arrayIssues(), arrayManifest, arrayStudy],
+  ]
+  const options = groups
+    .map(
+      ([project, items]) =>
+        `<optgroup label="${project}">${[...items].map(([n, [label]]) => `<option value="${n}">${esc(label)}</option>`).join('')}</optgroup>`,
+    )
     .join('')
+  const details = groups
+    .map(([project, items, m, s], idx) => {
+      if (items.size !== m.tests.length || s.records.length !== m.tests.length * m.routes.length)
+        throw Error('Incomplete repair records')
+      return [...items]
+        .map(([n, [, text]], i) =>
+          detail(
+            m.tests.find((x) => x.row === n),
+            text,
+            !idx && !i,
+            m,
+            s,
+            project,
+          ),
+        )
+        .join('')
+    })
+    .join('')
+  const score = (name) => arrayStudy.records.filter((v) => v.route === name && v.status === 'passed').length
   return `<div class="receipt">
-    <div class="receipt-head"><p>${t('Flash fixed 2 of 7 issues with reasoning off. Seeing the failing check first, it fixed 6. Its only high-reasoning retry failed. Codex and the Astra gateway fixed all 7.', '7 道题，Flash 关推理修好 2 道。先给它看报错，首轮就修好 6 道。剩下那道改用高推理重试，仍没修好。本机 Codex 和网关 Astra 各修好 7 道。')}</p>
+    <div class="receipt-head"><p>${t('On 7 Sphinx issues, Flash with reasoning off fixed 2. With the failure shown first and a high-reasoning retry available, it fixed 6 in the first round. On 11 xarray issues, keeping reasoning off for both runs, Flash fixed ' + score('flash-off') + ' without the initial check and ' + score('flash-reproduce') + ' with it. Two passing patches in the latter group left extra files.', '7 道 Sphinx 题，Flash 关推理修好 2 道。先看报错、失败后可升档，首轮就修好 6 道。换成 11 道 xarray 题，两组都关推理，直接修好 ' + score('flash-off') + ' 道，先看报错修好 ' + score('flash-reproduce') + ' 道。后者有两份通过的补丁多留了文件。')}</p>
     <div class="case-options"><label>${t('Choose a bug', '选一个问题')}<select id="issue">${options}</select></label></div></div>
     <div id="repair-results" aria-live="polite">${details}</div>
-    <p class="meta">${t('Recorded on seven public Sphinx issues. All but the first route saw the original failure first. Time includes verification. Reported tokens and budgets vary by connection.', '同一仓库的七个公开问题。除第一条路线外，都先复现故障。用时包含检查。各连接预算和用量统计口径不同。')}</p>
-    <a class="text-link" href="${href}">${t('Method and all 35 runs', '查看方法和全部 35 次记录')} ${icon('arrow-up-right', 16)}</a>
-  </div>`
+    <p class="meta">${t('All but the first route saw the original failure first. Time includes verification. Budgets and token reporting vary. The gateway model identity is unverified.', '除第一条路线外，都先复现故障。时间包含检查。各连接的预算和用量口径不同，网关背后的型号无法独立核实。')}</p>
+    <div class="actions">${[
+      ['26-sphinx', 'Sphinx', 35],
+      ['27-xarray', 'xarray', 66],
+      ['28-early-check', t('Early checks', '提前验收'), 22],
+    ]
+      .map(
+        ([page, name, count]) =>
+          `<a class="text-link" href="${lookup(page)}">${name} · ${count}${t(' runs', ' 次记录')} ${icon('arrow-up-right', 16)}</a>`,
+      )
+      .join('')}</div>
+    <div class="actions share-result"><button class="text-link" type="button" id="copy-issue">${icon('link', 16)}${t('Copy a link to this issue', '复制这道题的链接')}</button><span id="issue-message" role="status"></span></div>
+ </div>`
 }

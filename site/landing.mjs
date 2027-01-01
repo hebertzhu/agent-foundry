@@ -1,6 +1,7 @@
-import { language } from '../studio/common.mjs'
+import { language, zh } from '../studio/common.mjs'
 import { quote, receipt } from './experience.mjs'
-import { mountComparison } from './compare.mjs'
+import { mountComparison, shareLink } from './compare.mjs'
+import { issuePath, siteURL } from './result-links.mjs'
 import './demo.mjs'
 
 language(document.documentElement.lang.startsWith('zh'))
@@ -57,9 +58,14 @@ for (const [idx, b] of tabs.entries()) {
   }
 }
 
-mountComparison(get)
+const compareDestination = mountComparison(get)
 const issue = get('issue')
+const saved = new URLSearchParams(location.search).get('issue')
+if (Array.from(issue.options).some((o) => o.value === saved)) issue.value = saved
+const issueStatus = get('issue-message')
+shareLink(get('copy-issue'), () => siteURL(zh, issuePath(issue.value)), issueStatus)
 function showIssue() {
+  issueStatus.textContent = ''
   for (const item of get('repair-results').children) item.hidden = item.dataset.issue !== issue.value
 }
 issue.onchange = showIssue
@@ -67,13 +73,17 @@ showIssue()
 const locale = get('locale')
 const address = locale.href
 function links() {
-  locale.href = address + location.hash
   const id = location.hash.slice(1)
+  const suffix =
+    id === 'repairs' ? issuePath(issue.value) : id === 'compare' ? compareDestination() : location.hash
+  locale.href = address + suffix
   if (['tickets', 'runs', 'repairs', 'compare'].includes(id)) get(id).open = true
   if (['view-budget', 'view-calculation', 'view-desk'].includes(id)) {
     show(tabs.find((b) => b.getAttribute('aria-controls') === id))
     get(id).scrollIntoView()
   }
 }
+for (const control of [issue, get('study'), get('effort'), get('peer')])
+  control.addEventListener('change', links)
 addEventListener('hashchange', links)
 links()

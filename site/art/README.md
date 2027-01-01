@@ -10,6 +10,10 @@
 
 在推广页选择长短文案、编辑和复制。切换主题保留本页草稿，刷新或切换语言会重置。每张主题海报和成片末尾都有对应的二维码。软件解码不能代表所有手机相机或平台压缩结果。发布前请复扫，并在配文保留直达链接和实测范围。
 
+## 单独分享一次对照
+
+打开[同题实测](https://hebertzhu.github.io/arcbolt/zh/#compare)，选好题组、推理和连接后点「保存带二维码的对照图」。浏览器根据公开记录在本机绘制 1080 × 1440 的 PNG。扫码或复制链接会打开相同的组合，包含调用量、用时和失分。第三方连接的型号未经独立核实。也可以在[开源修复](https://hebertzhu.github.io/arcbolt/zh/#repairs)里复制某个具体问题的链接。两个入口都可以从离线包使用，分享时使用公开网址。
+
 ## Edit and render
 
 - [stories.mjs](../stories.mjs) contains both languages, chapter times, captions and destinations. [poster.html](poster.html) draws three 1080 × 1440 posters per language. Keep the figures and URLs in sync with the filmed examples.
@@ -20,6 +24,7 @@
 ```sh
 npm install --prefix site/art --ignore-scripts --no-save --package-lock=false playwright-core@1.66.1 qrcode@1.5.4 jsqr@1.4.0 pngjs@7.0.0
 node site/art/render.mjs dist/art
+node site/art/result-codes.mjs
 ```
 
-The script blocks external requests and checks the six poster QR codes at 1080, 540 and 360 pixels. Inspect the results. Copy the two `cover*.jpg` files to `.github` and the other twelve to `site/assets`. Run the [site build](../../docs/guide.md) again. Source screenshots and marks can be edited separately from the captions.
+The second command regenerates the 24 QR matrices in [result-codes.json](../assets/result-codes.json) for the [comparison image](../score-image.mjs). The poster renderer blocks external requests and checks the six poster QR codes at 1080, 540 and 360 pixels. Inspect the results. Copy the two `cover*.jpg` files to `.github` and the other twelve to `site/assets`. Run the [site build](../../docs/guide.md) again. Source screenshots and marks can be edited separately from the captions.
