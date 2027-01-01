@@ -172,17 +172,15 @@ export function example(key, station = '', unitPrice = '', change = true, values
         'Palmer Station LTER · Gorman 等 · palmerpenguins（CC0）。体重单位为克。',
       ),
     ]
-    const d = draft(
+    return draft(
       [s],
       t(
-        'Compare mean body mass in grams by species. Exclude missing weights.',
-        '按物种比较平均体重，体重单位为克，排除缺失的测量值。',
+        'Compare median, mean, sample standard deviation, valid count and missing count for body mass by species. Show one decimal place.',
+        '按物种比较体重的中位数、平均值、样本标准差、有效样本量和缺失数。保留一位小数。',
       ),
       'table',
-      t('Palmer penguins · body mass', '帕尔默群岛企鹅 · 平均体重'),
+      t('Penguin body mass (g)', '帕尔默群岛企鹅 · 体重（克）'),
     )
-    Object.assign(d.views[0], { key: 0, metric: 5, op: 'avg', period: 'raw' })
-    return d
   }
   if (key === 'launch') {
     const s = makeText(

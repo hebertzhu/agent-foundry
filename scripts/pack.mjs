@@ -122,6 +122,7 @@ In Sales, choose Remove $900 refund. Open the report and check which row was fil
 For documents, use For sharing for the selected results, For review for audit details, or Continue later to save the full work file including inputs. Keep work files private.
 Use a new data folder to try an upgrade. Export work and back up the old folder first. Never open an upgraded folder with an older version.
 You can use your own files offline. Git is only needed for code projects. No npm install is required.
+Models & tools > Request limits controls built-in API calls across documents and code. One slot is the default. Choose a 15s gap or pause sending, then save. External CLIs and MCP control their own traffic.
 Models & tools > Try my model compares two deliveries of one public order. Up to 3 calls, possibly billed.
 In Code projects, choose Reproduce before fixing (--reproduce) to check the original before spending a turn.
 Use --retry-high for optional high reasoning on failure with one official DeepSeek Chat profile.
@@ -139,6 +140,7 @@ ${howZh}
 「交付版」用于分享选定内容，「内部复核」附检查明细，「工作交接」保存含输入材料的完整工作。交接文件请妥善保管。
 升级前先导出工作并备份旧数据目录。可先用新目录试用。不要用旧版程序打开升级后的目录。
 离线也能整理自己的材料。只有代码项目需要 Git。无需安装 npm 依赖。
+在「模型与工具 → 请求上限」控制文档与代码共用的内置 API。默认单路，可以设置回复后等待 15 秒或暂停发送，保存后生效。外部命令行与 MCP 自行控制请求。
 「模型与工具 → 用我的模型试跑」可对照同一笔公开订单的两种交付，最多调用三次，可能计费。
 在代码项目中选择「先复现再修复」（--reproduce），原版通过就不调用代理。
 单个 DeepSeek 官方 Chat 连接可勾选「失败后开启高推理」（--retry-high）。

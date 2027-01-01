@@ -159,12 +159,12 @@ export function exportsPanel(
           ),
           named,
         ) +
-        '<p class="' +
-        (named ? 'export-privacy' : 'muted') +
-        '">' +
-        t('Check these names before sharing · ', '分享前请核对文件名 · ') +
-        esc(names.join(t(', ', '、'))) +
-        '</p>'
+        (named
+          ? '<p class="export-privacy" role="status">' +
+            t('Check these names before sharing · ', '分享前请核对文件名 · ') +
+            esc(names.join(t(', ', '、'))) +
+            '</p>'
+          : '')
     if (finished && canAttach(d)) body += analysisFields(s, selected)
     if (d.outputTable && finished) {
       const result = d.sources.find((x) => x.id === d.outputTable)

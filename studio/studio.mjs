@@ -165,6 +165,15 @@ function paintNav() {
     if (b) b.disabled = !(key === 'undo' ? s.history.before : s.history.after).length
   }
 }
+const summarySize = new ResizeObserver(() => {
+  const scroller = stage.querySelector('.answer-block .grid-scroll')
+  const hint = stage.querySelector('.answer-block .scroll-hint')
+  if (!scroller || !hint) return
+  const overflow = scroller.scrollWidth > scroller.clientWidth + 1
+  hint.hidden = !overflow
+  if (overflow) scroller.tabIndex = 0
+  else scroller.removeAttribute('tabindex')
+})
 function draw(preserve = false) {
   const scroll = preserve ? stage.scrollTop : 0
   const views = {
@@ -178,6 +187,12 @@ function draw(preserve = false) {
     attention: inbox,
   }
   stage.innerHTML = views[s.page](s)
+  summarySize.disconnect()
+  const summary = stage.querySelector('.answer-block .measure-grid')
+  if (summary) {
+    summarySize.observe(summary)
+    summarySize.observe(summary.parentElement)
+  }
   stage.scrollTop = scroll
   paintNav()
   document.title = (s.report?.title ? cut(s.report.title, 48) + ' · ' : '') + 'Arcbolt'

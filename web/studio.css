@@ -3682,11 +3682,12 @@ details.obs summary,
   .answer-block .measure-grid :is(td, th) { padding: 5px 6px; font-size: 12px; }
   .answer-block .measure-grid th:first-child { min-width: 40px; max-width: 86px; }
   html:lang(en) .answer-block .measure-grid th:first-child { min-width: 68px; }
+  html .answer-block .measure-grid.wide-axis th:first-child { min-width: 84px; }
   .answer-block .measure-grid th .btn.textual { min-width: 44px; min-height: 38px; font-size:12px; }
   .answer-block .measure-grid .drill-number {
     font-size: 14px; min-width: 40px; min-height: 40px; padding: 5px 3px; margin-right: -3px;
   }
-  .answer-block .measure-grid :is(tfoot th,tfoot td) { padding-block: 11px; }
+  .answer-block .measure-grid :is(tfoot th,tfoot td) { padding-block: 5px; }
 }
 .measure-grid tbody th, .measure-grid tfoot th {
   color: var(--text);
@@ -3710,6 +3711,7 @@ details.obs summary,
   white-space: nowrap;
   border-radius: 5px;
 }
+.measure-grid tfoot .drill-number { font-weight: 650; }
 .drill-number:hover { background: var(--accentbg); }
 .drill-number small, .chart-row .value small, .grid-scroll td small {
   font-size: 12px; display: block; color: var(--muted); font-weight: 400;
