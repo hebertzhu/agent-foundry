@@ -20,6 +20,9 @@
       <main id="workspace" tabindex="-1"><div class="loading">Arcbolt</div></main>
     </div>
     <input type="file" multiple hidden id="files">
+    <input type="file" multiple hidden id="fresh">
+    <input type="file" multiple hidden id="big-files" accept=".csv,.tsv">
+    <input type="file" hidden id="template-file" accept=".xlsx">
     <input type="file" hidden id="portable" accept=".json,.arcbolt">
     <dialog id="dialog" aria-labelledby="dlg-title"></dialog>
     <div role="status" aria-live="polite" id="notice" hidden></div>

@@ -15,7 +15,8 @@ function announce(text) {
 }
 
 function choose() {
-  const article = entries.find((p) => '#' + p.id === location.hash) || entries[0]
+  const anchor = location.hash === '#sales' ? '#budget' : location.hash
+  const article = entries.find((p) => '#' + p.id === anchor) || entries[0]
   for (const a of entries) a.hidden = a !== article
   for (const button of links) {
     if (button.hash === '#' + article.id) button.setAttribute('aria-current', 'true')
@@ -41,7 +42,7 @@ for (const article of entries) {
   const draft = article.querySelector('textarea')
   const buttons = [...article.querySelectorAll('[data-variant]')]
   const restore = article.querySelector('.restore')
-  const counter = article.querySelector('.count')
+  const counter = article.querySelector('.text-count')
   const copy = article.querySelector('[data-copy="caption"]')
   const attach = article.querySelector('.attach')
   const demo = article.querySelector('[data-copy="link"]').dataset.target

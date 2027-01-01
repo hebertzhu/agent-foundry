@@ -1,110 +1,147 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#040711">
-<meta name="description" content="Trace a report back to the source rows. Compare coding agents against the same tests. Try your own files in the browser.">
-<title>Arcbolt · Local AI workspace for reports and code</title>
-<link rel="canonical" href="https://hebertzhu.github.io/arcbolt/">
-<link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/">
-<link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/">
-<link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/arcbolt/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Arcbolt · Local AI workspace for reports and code">
-<meta property="og:description" content="Trace a report back to the source rows. Compare coding agents against the same tests. Try your own files in the browser.">
-<meta property="og:url" content="https://hebertzhu.github.io/arcbolt/">
-<meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040609"><meta name="referrer" content="no-referrer">
+<title>Arcbolt · Check the work your AI delivers</title><meta name="description" content="A local workspace for coding agents, source-backed reports and budgets. Run the same checks on DeepSeek, Codex or your own model. Try an order in the browser.">
+<link rel="canonical" href="https://hebertzhu.github.io/arcbolt/"><link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/"><link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/"><link rel="alternate" hreflang="x-default" href="https://hebertzhu.github.io/arcbolt/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Arcbolt">
+<meta property="og:title" content="Arcbolt · Check the work your AI delivers"><meta property="og:description" content="A local workspace for coding agents, source-backed reports and budgets. Run the same checks on DeepSeek, Codex or your own model. Try an order in the browser.">
+<meta property="og:url" content="https://hebertzhu.github.io/arcbolt/"><meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
-<link rel="icon" href="./assets/mark.svg">
-<link rel="stylesheet" href="./site.css">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://hebertzhu.github.io/arcbolt/assets/share.jpg">
+<link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./site.css">
 <link rel="preload" href="./assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <script src="./landing.js" defer></script>
 </head>
 <body id="top">
-<a href="#try" class="skip">Skip to the example</a>
-<header class="mast"><nav class="inner flex" aria-label="Main menu">
-  <a href="#top" class="brand"><img width="31" height="30" src="./assets/mark.svg" alt="">Arcbolt</a>
-  <div class="links flex">
-    <a href="#try">Try it</a><a href="#workspace">Workspace</a><a href="#evidence">Real tasks</a><a href="#download">Download</a>
-  </div>
-  <div class="right flex"><a id="locale" href="zh/" lang="zh-CN">中文</a>
-    <a href="https://github.com/hebertzhu/arcbolt" class="git"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" />
-  <circle cx="18" cy="6" r="3" />
-  <circle cx="6" cy="18" r="3" /></svg> GitHub <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a></div>
-</nav></header>
+<a href="#try" class="skip">Skip to demo</a>
+<header><nav class="shell" aria-label="Main">
+<a href="#top" class="brand"><img src="./assets/mark.svg" alt="" width="32" height="30">Arcbolt</a>
+<div class="links">
+<a href="#try">Demo</a><a href="#product">Workspace</a><a href="#showcase">Showcase</a><a href="#evidence">Evidence</a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md">Guide</a>
+</div>
+<div class="right"><a hreflang="zh-CN" href="zh/" id="locale"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" /></svg>简体中文</a>
+<a class="git" href="https://github.com/hebertzhu/arcbolt">GitHub<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div></nav></header>
 <main>
- <section class="hero">
-  <div class="scene"><picture><source media="(max-width:760px)" srcset="./assets/mobile.webp"><img src="./assets/arcbolt.webp" width="2400" height="1320" fetchpriority="high" alt=""></picture></div>
-  <div class="inner">
-    <div class="intro">
-      <a class="version" href="https://github.com/hebertzhu/arcbolt/releases/tag/v3.0.1"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3" />
-  <circle cx="6" cy="6" r="3" />
-  <path d="M6 21V9a9 9 0 0 0 9 9" /></svg> v3.0.1 <span></span> Open source · MIT <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></a>
-      <h1>Arcbolt</h1>
-      <p class="tag">AI work you can check.</p>
-      <p class="lede">Turn spreadsheets into editable reports. Give coding agents the same tests. Check every source and choose what ships.</p>
-      <div class="actions flex"><a class="primary" href="./app/?lang=en">Open in browser<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a><a class="secondary" href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip">Windows x64<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <section class="hero">
+    <picture><source media="(max-width: 770px)" srcset="./assets/mobile.webp"><img fetchpriority="high" src="./assets/arcbolt.webp" width="2400" height="1320" alt=""></picture>
+    <div class="shell"><div class="intro">
+      <a class="version" href="https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0"><span>v4.0.0</span>Open source · Runs locally <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></a>
+      <h1>AI did the work.<br><em>Did it get it right?</em></h1>
+      <p>Use DeepSeek, Codex or your own model. Arcbolt checks the math, points to the source and tests code in a separate Git copy.</p>
+      <div class="actions"><a class="primary" href="#try">Try a task<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></svg></a><a class="secondary" href="#download">Get Arcbolt<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
   <path d="m7 10 5 5 5-5" /></svg></a></div>
-      <div class="try-hints"><a class="hint" href="#try"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
-  <path d="m19 12-7 7-7-7" /></svg> Try without a key</a>
-      <a class="hint watch" href="watch/"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Watch · 28 sec</a></div>
+      <a class="watch" href="watch/"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" /></svg> Watch a 30-second order check</a>
+    </div></div>
+  </section>
+  <div class="paper"><section class="shell space" id="try">
+    <div class="caption"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" /></svg> Interactive example</div>
+    <div class="heading">
+    <h2>The order changed.<br>What will it cost?</h2>
+    <p>Drag the price. Open the result to inspect each store or export an Excel file. This fictional example runs in your browser without an account or a model.</p>
     </div>
+    <div class="worktop">
+ <div class="request">
+  <div class="briefname"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
+  <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />
+  <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /></svg> Two lists and a supplier quote</div>
+  <div class="count"><b>9</b> <svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg> <b>11</b> stores</div>
+  <p>10 sets per store, plus a 5% reserve. Round the whole order to the nearest set. Previously $40 a set.</p>
+  <div class="dial">
+   <div><label for="price">Change the quote per set</label><output for="price" id="rate">$45</output></div>
+   <div><button type="button" id="less" aria-label="One dollar less"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /></svg></button><input id="price" type="range" min="30" max="60" step="1" value="45"><button type="button" id="more" aria-label="One dollar more"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="M12 5v14" /></svg></button></div>
   </div>
- </section>
-
- <section id="try" class="light">
-   <div class="inner trial reveal">
-    <div class="lesson"><div class="kicker"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Live example</div>
-      <h2>One missing sale.<br>Who really leads?</h2>
-      <p>East is ahead. One store in the North left its sales blank. Add 19,800 or try a different amount.</p>
-      <div class="field"><label for="station">Station store · sales</label>
-      <div class="entry flex"><input id="station" maxlength="14" inputmode="decimal" placeholder="Missing" aria-describedby="input-warning">
-      <button type="button" id="add-sale">Add 19,800</button><button id="clear-sale" aria-label="Reset example" title="Reset"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-  <path d="M3 3v5h5" /></svg></button></div>
-      <small id="input-warning" role="alert" hidden>Use 0–99,999,999.99. Your last valid chart is still shown.</small></div>
-      <a class="jump" href="./app/?lang=en&amp;example=revenue" id="open-example">Open your version and export <svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a>
-      <small>Fictional stores · calculated on this device</small>
+  <div class="under"><details id="list"><summary>See the changes <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><span>Added</span>Station, Park, Meadow</li><li><span>Removed</span>West Gate</li><li><span>Rescheduled</span>East Market · 03/16 → 03/18</li></ul><p id="notice">Each location gets 10 sets. Order 5% extra and round to the nearest set. The previous price was $40 per set. The new quote is $45. Store IDs are the same with or without zeros on the left.</p></details><button type="button" id="restore"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></svg> Reset</button></div>
+ </div>
+ <div class="outcome">
+  <div id="impact" aria-live="polite" aria-atomic="true"><div class="decision">
+    <span>Increase the budget by</span><strong>$1,420</strong>
+    <p>Total order <b>$3,800</b> <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg> <b>$5,220</b></p>
     </div>
-    <div class="live-result">
-      <div class="finding" aria-live="polite" aria-atomic="true"><h3 id="finding">East takes the lead</h3><span id="total"></span></div>
-      <div id="bars" role="group" aria-label="Sales by region"></div>
-      <div class="cutline"><b id="detail-label"></b><small>Pick a region for details</small></div>
-      <ul id="breakdown"></ul>
+    <div class="components">
+      <div><span>More sets</span>
+      <strong>+$840</strong><small>21 × $40</small></div>
+      <div><span>New price</span>
+      <strong>+$580</strong><small>116 × ($45 − $40)</small></div>
+    </div></div>
+  <details><summary>Why 116 sets? <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary><div id="explain"><p>Original · 9 × 10 × 1.05 = 94.5 → 95 sets</p>
+    <p>Confirmed · 11 × 10 × 1.05 = 115.5 → 116 sets</p>
+    <p>The extra sets use the old price. The new price applies to all 116 sets.</p></div></details>
+  <div class="actions">
+  <a class="primary" id="open-example" href="./app/?lang=en&amp;example=budget#price=45">View the order <svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></a>
+  <a class="text-link" id="export-example" href="./app/?lang=en&amp;example=budget#price=45&amp;preview=xlsx"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> Export Excel</a></div>
+ </div>
+ </div>
+    <div class="further"><span>Go further</span>
+      <a class="text-link" href="watch/budget/">Watch the steps<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" /></svg></a>
+      <a class="text-link" href="./app/?lang=en&amp;example=nature">Explore 344 penguins<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+      <a class="text-link" href="./app/?lang=en&amp;example=launch">Turn notes into tasks<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+      <a class="text-link" href="./app/?lang=en">Use my own file<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
     </div>
-    <noscript>Please enable JavaScript to calculate this example.</noscript>
-   </div>
-   <div class="inner try-more">
-    <h3>Try another task</h3>
-    <a class="plain" href="./app/?lang=en&amp;example=nature">Compare 344 penguins<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a>
-    <a class="plain" href="./app/?lang=en&amp;example=launch">Turn minutes into tasks<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a>
-    <a class="plain" href="./app/?lang=en&amp;example=interview">Compare two interviews<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a>
-   </div>
- </section>
-
- <section id="workspace" class="showroom"><div class="inner reveal">
-   <div class="kicker"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  </section></div>
+  <section class="shell space" id="product">
+   <div class="caption"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
   <path d="M3 9h18" />
-  <path d="M9 21V9" /></svg> Local workspace</div>
-   <div class="heading"><h2>From a question<br>to a checked result.</h2>
-    <p>Connect Codex, DeepSeek, Pi or your gateway. Set a fallback, approve intermediate work and resume after a failed step.</p></div>
-   <div class="switches" role="group" aria-label="Choose a workspace view"><button aria-controls="screen-report" aria-pressed="true">Reports</button><button aria-controls="screen-agent-review" aria-pressed="false">Agents</button><button aria-controls="screen-desk" aria-pressed="false">Code</button></div>
-   <figure class="workspace-view" id="screen-report" ><a href="./assets/report.webp"><img loading="lazy" width="1440" height="900" src="./assets/report.webp" alt="A store report with the source rows and one missing amount"></a><figcaption><b>Check the numbers</b><span>Pick a chart to see the source rows, change the filters and export editable Excel, Word or PowerPoint files.</span></figcaption></figure><figure class="workspace-view" id="screen-agent-review" hidden><a href="./assets/agent-review.webp"><img loading="lazy" width="1440" height="900" src="./assets/agent-review.webp" alt="The recorded two-step plan for a public financial workbook"></a><figcaption><b>Ask for a second review</b><span>A two-model run on Microsoft’s public workbook. The models received the request and column descriptions. Arcbolt computed the totals locally.</span></figcaption></figure><figure class="workspace-view" id="screen-desk" hidden><a href="./assets/desk.webp"><img loading="lazy" width="1440" height="900" src="./assets/desk.webp" alt="Local ticket project with two candidate changes and their checks"></a><figcaption><b>Check competing changes</b><span>Each candidate works in its own Git copy. Review a diff, leave a line note, recheck an edit and undo an applied change. This ticket exercise uses scripted edits.</span></figcaption></figure>
-   <details id="tickets"><summary><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-  <path d="M13 5v2" />
-  <path d="M13 17v2" />
-  <path d="M13 11v2" /></svg> Run the coding example · Who gets the returned ticket? <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary>
-    <p>Mia joined the waitlist twice. Noah is next. The first fan gets the seat once and everyone else keeps their place.</p>
-    
+  <path d="M9 21V9" /></svg> Inside Arcbolt</div>
+   <div class="heading">
+    <h2>One workspace.<br>Three ways to check.</h2>
+    <p>Review a workbook here in the browser. Install the local version to connect models, run commands and work with Git.</p>
+   </div>
+   <div class="switches" role="group" aria-label="Workspace views"><button type="button" aria-pressed="true" aria-controls="view-budget">Budget</button><button type="button" aria-pressed="false" aria-controls="view-calculation">Sources</button><button type="button" aria-pressed="false" aria-controls="view-desk">Code</button></div>
+   <figure class="workspace-view" id="view-budget" >
+     <a class="screenshot" href="./assets/budget.webp" target="_blank" rel="noopener noreferrer" aria-label="View full screenshot · Compare the two lists"><img loading="lazy" width="1440" height="1024" src="./assets/budget.webp" alt="Compare the two lists"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" />
+  <path d="m21 3-7 7" />
+  <path d="m3 21 7-7" />
+  <path d="M9 21H3v-6" /></svg></a>
+     <figcaption><div><h3>Compare the two lists</h3><p>Follow a store back to its row. Draft an update or export the revised workbook.</p></div><a class="text-link" href="./app/?lang=en&amp;example=budget">Open the example<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></figcaption>
+   </figure><figure class="workspace-view" id="view-calculation" hidden>
+     <a class="screenshot" href="./assets/calculation.webp" target="_blank" rel="noopener noreferrer" aria-label="View full screenshot · Trace a percentage to three rows"><img loading="lazy" width="1440" height="1024" src="./assets/calculation.webp" alt="Trace a percentage to three rows"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" />
+  <path d="m21 3-7 7" />
+  <path d="m3 21 7-7" />
+  <path d="M9 21H3v-6" /></svg></a>
+     <figcaption><div><h3>Trace a percentage to three rows</h3><p>Flash chose three sales figures. Arcbolt computed the increase on this device. Check the highlighted cells before exporting.</p></div><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/21-numbers.md">See the calculation<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></figcaption>
+   </figure><figure class="workspace-view" id="view-desk" hidden>
+     <a class="screenshot" href="./assets/desk.webp" target="_blank" rel="noopener noreferrer" aria-label="View full screenshot · Keep a working change"><img loading="lazy" width="1440" height="950" src="./assets/desk.webp" alt="Keep a working change"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" />
+  <path d="m21 3-7 7" />
+  <path d="m3 21 7-7" />
+  <path d="M9 21H3v-6" /></svg></a>
+     <figcaption><div><h3>Keep a working change</h3><p>Start from a Git working tree. Test in a separate copy, hand a failure to another agent, or undo an accepted change.</p></div><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/11-peer-results.md">See the runs<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></figcaption>
+   </figure>
+   <details id="tickets"><summary><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  <path d="m9 12 2 2 4-4" /></svg> Try the code example · Who gets a returned ticket? <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary>
+    <p>Mia joined the waitlist twice. After a return she should get the seat once and Noah should move to the front.</p>
       <div class="stage">
         <div class="illustration">
           <div id="scene"></div>
@@ -138,39 +175,676 @@
         <pre id="code"></pre></details>
 
    </details>
- </div></section>
-
- <section id="evidence" class="light"><div class="inner reveal">
-   <div class="kicker"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-  <path d="m9 14 2 2 4-4" /></svg> On the record</div>
-   <div class="heading"><h2>Check our work.</h2><p>We checked the output against independent calculations and upstream tests. These are selected cases. No leaderboard score is implied.</p></div>
-   <div class="studies"><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#hours" class="study"><span>Office</span><div><h3>Where did the hours go?</h3><p>Regrouped the GDPval workbook into 12 activities. Checked totals and four editable pie charts.</p></div><small>GDPval</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#penguins" class="study"><span>Research</span><div><h3>Which penguins weigh more?</h3><p>342 valid weights in 344 observations. The Gentoo mean was 5,076.02 g.</p></div><small>Palmer Penguins</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#finance" class="study"><span>Finance</span><div><h3>Which month earned the most?</h3><p>Excluded 93 Montana records. December 2014 led the remaining 607 rows.</p></div><small>Microsoft</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#code" class="study"><span>Code</span><div><h3>Do the fixes pass?</h3><p>8 selected tasks. 530 passed checks and 20 skips across the direct fixes.</p></div><small>GitHub · SWE-bench</small><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a></div>
-   <div class="proof-links flex"><a class="plain" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md">Methods and limitations<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" /></svg></a><a class="plain" href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-evidence.zip">Download the records<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
-  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  <path d="m7 10 5 5 5-5" /></svg></a></div>
- </div></section>
-
- <section id="download"><div class="inner install reveal"><div><div class="kicker"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
-  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  <path d="m7 10 5 5 5-5" /></svg> Get Arcbolt</div>
-   <h2>Start where<br>your files are.</h2>
-   <p>Reports work offline. Add Git for code and connect the models you choose. Review data before sending it to a provider.</p>
-   <a class="primary" href="./app/?lang=en">Use the browser edition<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  </section>
+  <section id="showcase"><div class="shell space">
+    <div class="caption"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg> Made with Arcbolt</div>
+    <div class="heading">
+      <h2>Play the result.</h2>
+      <p>Agents wrote the core rules. We built the interfaces, scenes and controls, then checked them together.</p>
+    </div>
+    <div class="show-grid">
+    <a class="unreal" href="watch/code/">
+     <img src="./assets/sunrail.webp" alt="" loading="lazy" width="1280" height="720">
+     <div><small>Unreal Engine 5.9</small><strong>Driftglass</strong>
+       <span><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" /></svg> Watch the in-engine demo</span></div>
+    </a>
+    <div class="works">
+     <a href="./lab/ember/?lang=en"><small>01</small><strong>Ember Sea</strong><span>Action roguelite</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="./lab/radio/?lang=en"><small>02</small><strong>VELA 01</strong><span>Interactive 3D</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="./lab/isles/?lang=en"><small>03</small><strong>Island Post</strong><span>Social feed</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="./lab/supply/?lang=en"><small>04</small><strong>Shoreline</strong><span>Storefront</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="./lab/stamp/?lang=en"><small>05</small><strong>Imprint</strong><span>Ethereum test VM</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" /></svg></a>
- </div><div><div class="files"><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-windows-x64.zip"><span><b>Windows x64</b><small>Includes Node.js. Extract and open Start.cmd.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+    </div>
+    </div>
+    <div class="show-links"><a class="text-link" href="./lab/?lang=en">Open the showcase<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a> <a class="text-link" href="https://github.com/hebertzhu/arcbolt/tree/main/examples">Source files<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+  </div></section>
+  <div class="paper"><section class="shell space" id="evidence">
+   <div class="caption"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" /></svg> Recorded trials</div>
+   <div class="heading">
+    <h2>Does a second pass<br>actually help?</h2>
+    <p>Sometimes. With reasoning off, Flash delivered all 24 orders when given the local totals and rules. With reasoning high, it already passed every order. The local template also solved them all.</p>
+   </div>
+   <details class="recorded" id="compare"><summary><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6" />
+  <path d="M12 21V3" />
+  <path d="M19 21V9" /></svg> Can DeepSeek catch up?<span>Compare accuracy, calls and time on the same tasks</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary><div class="receipt">
+  <div class="case-options">
+    <label>Choose a task<select id="study"><option value="dual">61 tables · two formulas</option><option value="single">120 tables · one formula</option><option value="estimate">96 tables · second opinion</option><option value="reading">160 questions · source text</option></select></label>
+    <label>DeepSeek Flash reasoning<select id="effort"><option value="flash-high">High</option><option value="flash-off">Off</option></select></label>
+    <label>Compare with<select id="peer"><option value="codex">Codex · local CLI</option><option value="astra">Astra · gateway</option></select></label>
+  </div>
+  <div id="comparison-chart" aria-live="polite" aria-atomic="true"><p class="score-about"><strong>With the same workflow, Flash got 52 of 61 right. Codex got 51.</strong> Two independent sessions wrote formulas. Arcbolt checked the inputs, did the math locally and sent disagreements back for review. The amount and unit both had to match.</p>
+  <div class="score-lines">
+   <section class="score-group"><h4>DeepSeek Flash · High<small>Kept all correct answers and gained 6</small></h4><div class="score-line">
+     <span>Direct answer</span><span class="score-track" aria-hidden="true"><span style="width:75.40983606557377%"></span></span>
+     <strong>46 <small>/ 61</small></strong><span class="score-cost">61 calls · 1.041 s</span></div><div class="score-line">
+     <span>Two formulas</span><span class="score-track" aria-hidden="true"><span style="width:85.24590163934427%"></span></span>
+     <strong>52 <small>/ 61</small></strong><span class="score-cost">131 calls · 2.118 s</span></div></section><section class="score-group"><h4>Codex · local CLI<small>Kept all correct answers and gained 1</small></h4><div class="score-line">
+     <span>Direct answer</span><span class="score-track" aria-hidden="true"><span style="width:81.9672131147541%"></span></span>
+     <strong>50 <small>/ 61</small></strong><span class="score-cost">61 calls · 5.494 s</span></div><div class="score-line">
+     <span>Two formulas</span><span class="score-track" aria-hidden="true"><span style="width:83.60655737704919%"></span></span>
+     <strong>51 <small>/ 61</small></strong><span class="score-cost">124 calls · 5.848 s</span></div></section>
+  </div>
+  <div class="score-breakdown"><h4>After the workflow · same questions</h4>
+    <dl><div><dt>Flash only</dt><dd>2</dd></div><div><dt>Codex only</dt><dd>1</dd></div><div><dt>Both correct</dt><dd>50</dd></div><div><dt>Both missed</dt><dd>8</dd></div></dl>
+  </div>
+  <p class="meta">On six questions, the two Flash formulas agreed and still missed the answer. Calls are totals. Time is the median per question. A CLI call can include several requests. Budgets differ. We cannot verify the model behind a third-party gateway.</p>
+  <a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/23-two-formulas.md">Method and recorded results <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+  <div class="actions share-result">
+  <button class="text-link" id="copy-comparison" type="button"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />
+  <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" />
+  <path d="m9 15 6-6" /></svg>Copy this comparison link</button>
+  <button class="text-link" id="save-comparison" type="button"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
   <path d="m6 11 6 6 6-6" />
-  <path d="M19 21H5" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-portable.zip"><span><b>Portable</b><small>Bring Node.js 24 LTS. No npm install.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+  <path d="M19 21H5" /></svg>Save chart with QR code</button>
+  <span id="share-message" role="status"></span></div>
+  </div></details>
+   <details class="recorded" id="runs"><summary><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16H8" />
+  <path d="M14 8H8" />
+  <path d="M16 12H8" />
+  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></svg> Compare the 24 orders, field by field<span>Recorded answers · Recalculated here</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary><div class="receipt">
+ <div class="receipt-head"><p>Choose a past run to see what changed when the same model received a local calculation and output rules. Your browser checks all seven fields again.</p><div class="case-options"><label>Connection<select id="route"><option value="3-deep-off">DeepSeek Flash · reasoning off</option><option value="3-deep-high">DeepSeek Flash · high reasoning</option><option value="3-codex">Local Codex CLI</option><option value="3-sol">Gateway · Sol</option><option value="4-astra">Gateway · Astra</option></select></label><label>Test order<select id="order"><option value="0">Order 01 · 3,371 → 3,368</option><option value="1" selected>Order 02 · 712 → 1,276</option><option value="2">Order 03 · 1,901 → 220</option><option value="3">Order 04 · 3,728 → 3,532</option><option value="4">Order 05 · 3,040 → 1,390</option><option value="5">Order 06 · 3,024 → 1,578</option><option value="6">Order 07 · 1,191 → 3,395</option><option value="7">Order 08 · 1,124 → 731</option><option value="8">Order 09 · 3,253 → 111</option><option value="9">Order 10 · 1,285 → 1,313</option><option value="10">Order 11 · 1,147 → 368</option><option value="11">Order 12 · 1,146 → 3,416</option><option value="12">Order 13 · 915 → 3,197</option><option value="13">Order 14 · 1,435 → 1,537</option><option value="14">Order 15 · 792 → 203</option><option value="15">Order 16 · 1,256 → 392</option><option value="16">Order 17 · 1,321 → 629</option><option value="17">Order 18 · 2,819 → 3,672</option><option value="18">Order 19 · 2,792 → 445</option><option value="19">Order 20 · 3,165 → 1,708</option><option value="20">Order 21 · 1,779 → 3,751</option><option value="21">Order 22 · 1,903 → 2,955</option><option value="22">Order 23 · 2,929 → 3,132</option><option value="23">Order 24 · 567 → 788</option></select></label></div></div>
+ <div id="comparison" aria-live="polite"><div class="case-summary"><h4>The direct run missed a check. The assisted run passed.</h4><p>712 to 1,276 stores · 5 each · 18.893% extra · round down · USD 40.1663 to 18.0823</p></div>
+ <div class="data-scroll" role="region" aria-label="Order checks" tabindex="0"><table>
+ <thead><tr><th scope="col">Field</th><th scope="col">Direct</th><th scope="col">With Arcbolt</th><th scope="col">Computed now</th></tr></thead>
+ <tbody><tr><th scope="row">Previous units</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>712</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>4,232</td><td><span aria-hidden="true" class="cell-key">Computed now</span>4,232</td></tr><tr><th scope="row">New units</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>1,375</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>7,585</td><td><span aria-hidden="true" class="cell-key">Computed now</span>7,585</td></tr><tr><th scope="row">Previous spend</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>143,032.03</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>169,983.78</td><td><span aria-hidden="true" class="cell-key">Computed now</span>169,983.78</td></tr><tr><th scope="row">New spend</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>24,862.53</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>137,154.25</td><td><span aria-hidden="true" class="cell-key">Computed now</span>137,154.25</td></tr><tr><th scope="row">Change</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>-118,169.50</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>-32,829.53</td><td><span aria-hidden="true" class="cell-key">Computed now</span>-32,829.53</td></tr><tr><th scope="row">Quantity effect</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>-87,911.53</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>134,677.61</td><td><span aria-hidden="true" class="cell-key">Computed now</span>134,677.61</td></tr><tr><th scope="row">Price effect</th><td class="diff"><span aria-hidden="true" class="cell-key">Direct</span><span class="sr">Differs </span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>-30,257.97</td><td class="equal"><span aria-hidden="true" class="cell-key">With Arcbolt</span><span class="sr">Match </span>-167,507.14</td><td><span aria-hidden="true" class="cell-key">Computed now</span>-167,507.14</td></tr></tbody>
+ <tfoot><tr><th scope="row">Delivery</th><td><span aria-hidden="true" class="cell-key">Direct</span>Needs review</td><td><span aria-hidden="true" class="cell-key">With Arcbolt</span>Passed</td><td><span aria-hidden="true" class="cell-key">Computed now</span>Reference</td></tr></tfoot></table></div>
+ <p class="meta">Direct run 562 ms · Assisted run 450 ms · Includes formatting and source checks. A dash means no numeric row was retained.</p></div>
+ <a class="text-link" href="https://github.com/hebertzhu/arcbolt/tree/main/records/4">Inspect all records <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a>
+ </div></details>
+   <div class="limits try-model"><p>How would your model do? In the local app, choose Models & tools → Try my model. Compare the two deliveries, time and usage on one order.</p><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md#try-my-model">See how<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+   <details class="recorded" id="repairs"><summary><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+  <path d="M11 18H8a2 2 0 0 1-2-2V9" /></svg> Who fixed the bug?<span>18 issues · Sphinx and xarray</span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></summary><div class="receipt">
+    <div class="receipt-head"><p>On 7 Sphinx issues, Flash with reasoning off fixed 2. With the failure shown first and a high-reasoning retry available, it fixed 6 in the first round. On 11 xarray issues, keeping reasoning off for both runs, Flash fixed 9 without the initial check and 10 with it. Two passing patches in the latter group left extra files.</p>
+    <div class="case-options"><label>Choose a bug<select id="issue"><optgroup label="Sphinx"><option value="417">A missing comma</option><option value="410">A link to the wrong object</option><option value="411">Extra pages in an ebook</option><option value="415">Hard-to-read defaults</option><option value="416">A setup loop</option><option value="421">Missing inheritance</option><option value="422">A missing return type</option></optgroup><optgroup label="xarray"><option value="300">Order matters only sometimes</option><option value="298">An object turned into a number</option><option value="299">The copy changes the index</option><option value="302">Two ways to merge</option><option value="307">Edits leak into the original</option><option value="310">Negative numbers disappear</option><option value="311">A simple choice crashes</option><option value="312">Elapsed time gives a wrong answer</option><option value="317">Coordinates lose their labels</option><option value="318">A coordinate becomes data</option><option value="319">Stacking changes precision</option></optgroup></select></label></div></div>
+    <div id="repair-results" aria-live="polite"><section data-issue="417">
+ <div class="case-summary"><h4>Keep the comma in (1,). Writing (1) changes what the example means in Python.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 42 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>25.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,474</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>42 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>20.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,131</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>42 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>19.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,326</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>42 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>305</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>42 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>62.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,613</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="410" hidden>
+ <div class="case-summary"><h4>A variable links to an unrelated name elsewhere in the project. Stop the unwanted link.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 35 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,743</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>136.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>25,180</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>35 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>44.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>5,607</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>35 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>36.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>536</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>35 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>66.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,532</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="411" hidden>
+ <div class="case-summary"><h4>Build HTML and then an ebook. The ebook must respect the setting that hides source pages.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 5 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>26.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,696</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>5 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>39.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,225</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>5 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>35.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,913</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>5 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>36.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>754</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>5 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>196.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,899</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="415" hidden>
+ <div class="case-summary"><h4>Show a readable name for an enum used as a default argument in a function signature.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 39 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>39 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>21.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,911</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>39 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>26.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,643</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>39 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>26.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,312</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>39 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>47.5 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>615</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>39 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>91.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,367</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="416" hidden>
+ <div class="case-summary"><h4>When a configuration file already exists, pressing Enter at the new path prompt should exit.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 10 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>10 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>17.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,306</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>10 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>39.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,413</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>10 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>37.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>5,055</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>10 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>345</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>10 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>91.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,372</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="421" hidden>
+ <div class="case-summary"><h4>Keep the documented relationship to a parent class even when a dependency is mocked.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 25 runnable checks in this file. 2 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>24.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,530</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>43.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,116</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>Output cut short</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>142.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>36,036</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>35.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>486</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>93.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,777</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="422" hidden>
+ <div class="case-summary"><h4>With the Napoleon extension enabled, include the return type when the documentation calls for it.</h4><p>Sphinx · 1 check failed before the repair. A fix must pass all 25 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>23.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,236</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,586</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>71.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>12,354</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>339</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>25 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>86.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,386</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="300" hidden>
+ <div class="case-summary"><h4>Two tables share the exact same labels in the order A, C, B. A merge on another axis should still work.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 67 runnable checks in this file. 1 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>1 failed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>54.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>5,902</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>67 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>34.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,481</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>67 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>19.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,257</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>67 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>25.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,774</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>67 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>343</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>67 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>107.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,150</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="298" hidden>
+ <div class="case-summary"><h4>Save an entire object in a cell even if it has a property named values. Otherwise only the number inside survives.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 260 runnable checks in this file. 198 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>260 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>34.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,103</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>260 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>45.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,515</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>Output cut short</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>96.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>15,731</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>260 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>112.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>20,497</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>260 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>69.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,023</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>260 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>260.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>10,125</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="299" hidden>
+ <div class="case-summary"><h4>Copying a dataset must preserve its index types for both text and numbers.</h4><p>xarray · 2 checks failed before the repair. A fix must pass all 192 runnable checks in this file. 73 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>192 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>57.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,680</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>192 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>32.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,192</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>192 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>77.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>14,058</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>192 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>66.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>12,828</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>192 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>42.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>796</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>192 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>178.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,527</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="302" hidden>
+ <div class="case-summary"><h4>Merging an array into a dataset works with the standalone function. It should also work from the dataset itself.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 22 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>22 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>15.5 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,757</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>22 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>26.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,576</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>22 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>32.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,294</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>22 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>27.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,369</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>22 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>56.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,015</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>22 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>110.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,220</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="307" hidden>
+ <div class="case-summary"><h4>After two datasets merge, editing the description of the result must leave the first dataset alone.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 33 runnable checks in this file.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>33 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>23.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,654</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>33 passed + extra file</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>31.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,848</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>33 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>32.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,789</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>33 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>17.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,090</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>33 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>26.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>342</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>33 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>69.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,934</td></tr></tbody></table></div>
+ <p class="meta">The accepted patch from Flash with reproduction and reasoning off also added a temporary script. Review it before merging.</p>
+ </section><section data-issue="310" hidden>
+ <div class="case-summary"><h4>Read signed integers correctly even when a server sends bytes in an unsigned format. Check four integer sizes.</h4><p>xarray · 4 checks failed before the repair. A fix must pass all 24 runnable checks in this file. 1 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>24 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>13.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,513</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>24 passed + extra file</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>38.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>5,610</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>24 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>29.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,660</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>24 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>45.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>8,098</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>24 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>40.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>857</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>24 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>169.5 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,524</td></tr></tbody></table></div>
+ <p class="meta">The accepted patch from Flash with reproduction and reasoning off also added a temporary script. Review it before merging.</p>
+ </section><section data-issue="311" hidden>
+ <div class="case-summary"><h4>Selecting 1 or 0 based on a condition should work even when asked to keep metadata.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 159 runnable checks in this file. 90 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>159 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>22.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,465</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>159 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>53.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,559</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>159 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>41.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,490</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>Output cut short</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>94.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>21,326</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>159 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>46.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>888</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>159 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>373.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>Not reported</td></tr></tbody></table></div>
+ <p class="meta">Codex timed out. Its saved patch passed independent checks.</p>
+ </section><section data-issue="312" hidden>
+ <div class="case-summary"><h4>A calculation with a time interval as an input changed after an update. Restore the correct polynomial values.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 168 runnable checks in this file. 98 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>168 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>40.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,246</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>168 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>52.4 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>5,199</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>168 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>35.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,208</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>168 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>38.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>7,277</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>168 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>45.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>941</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>168 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>171.6 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,059</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="317" hidden>
+ <div class="case-summary"><h4>Keep the description of a coordinate when filtering data. The variable’s own description should stay separate.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 174 runnable checks in this file. 108 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>21 failed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>67.7 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>8,138</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>No patch in time</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>30.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,841</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>1 failed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>185.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>41,349</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="diff"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></svg>Output cut short</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>196.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>49,870</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>174 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>121.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,564</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>174 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>553.5 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>26,558</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="318" hidden>
+ <div class="case-summary"><h4>After grouping readings into blocks, every coordinate must still work as a coordinate.</h4><p>xarray · 1 check failed before the repair. A fix must pass all 98 runnable checks in this file. 100 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>98 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>28.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,412</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>98 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>19.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>1,192</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>98 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>32.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,184</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>98 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>54.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>8,013</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>98 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>25.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>289</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>98 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>87.0 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,696</td></tr></tbody></table></div>
+ 
+ </section><section data-issue="319" hidden>
+ <div class="case-summary"><h4>Stack two dimensions into one. Keep 32-bit integer and decimal coordinates at their original precision.</h4><p>xarray · 2 checks failed before the repair. A fix must pass all 71 runnable checks in this file. 2 skipped or marked as expected failures.</p></div>
+ <div class="data-scroll" role="region" aria-label="Repair results" tabindex="0">
+ <table><thead><tr><th scope="col">Workflow</th><th scope="col">Result</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead>
+ <tbody><tr><th scope="row">Flash · reasoning off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>71 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>26.2 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>3,506</td></tr><tr><th scope="row">Flash · reproduce, stay off</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>71 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>29.5 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>2,999</td></tr><tr><th scope="row">Flash · reproduce, raise if needed</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>71 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>33.1 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>4,299</td></tr><tr><th scope="row">Flash · reproduce, high</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>71 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>35.9 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>5,486</td></tr><tr><th scope="row">Astra · gateway</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>71 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>44.8 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>770</td></tr><tr><th scope="row">Codex · local CLI</th>
+   <td class="equal"><span class="cell-key" aria-hidden="true">Result</span><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></svg>71 passed</td>
+   <td><span class="cell-key" aria-hidden="true">Time</span>174.3 s</td>
+   <td><span class="cell-key" aria-hidden="true">Output tokens</span>6,911</td></tr></tbody></table></div>
+ 
+ </section></div>
+    <p class="meta">All but the first route saw the original failure first. Time includes verification. Budgets and token reporting vary. The gateway model identity is unverified.</p>
+    <div class="actions"><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/26-sphinx.md">Sphinx · 35 runs <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/27-xarray.md">xarray · 66 runs <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/28-early-check.md">Early checks · 22 runs <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+    <div class="actions share-result"><button class="text-link" type="button" id="copy-issue"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />
+  <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" />
+  <path d="m9 15 6-6" /></svg>Copy a link to this issue</button><span id="issue-message" role="status"></span></div>
+ </div></details>
+   <div class="studies"><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/20-repairs.md"><span>5 Git repairs</span><div><h3>Flash and Codex each passed all five selected tasks.</h3><p>428 checks passed, 20 skipped per route.</p></div><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/25-reproduce.md"><span>40 repair runs</span><div><h3>The same Flash model recovered seven failed starts.</h3><p>On five familiar projects, retrying with high reasoning passed 10 of 10 runs. Staying off passed 7. Median time rose from 16 to 40 seconds.</p></div><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/23-two-formulas.md"><span>61 tables</span><div><h3>Two formulas caught mistakes. Both could still be wrong.</h3><p>Flash on high reasoning improved from 46 to 52 correct. Six matching answers still missed the reference.</p></div><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/21-numbers.md"><span>120 tables</span><div><h3>Showing the math helped one setting and hurt others.</h3><p>Flash, reasoning off, rose from 94 to 101 of 120. Codex fell from 113 to 108.</p></div><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/19-cross-read.md"><span>SQuAD 2.0</span><div><h3>Independent reading narrowed the gap.</h3><p>Flash on high reasoning scored 129 of 160. The Astra gateway scored 140.</p></div><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+   <div class="limits"><p>Selected tasks, no overall ranking. We cannot independently verify third-party model identities.</p><a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md">Methods and limits<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+  </section></div>
+  <section id="download" class="shell space install">
+    <div><div class="caption"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></svg> Get Arcbolt v4.0.0</div>
+    <h2>Start with your files.</h2>
+    <p>Start offline. Add Git for development. Review what goes to each model before a run. Only run code and commands you trust.</p>
+    <a class="primary" href="./app/?lang=en">Open in browser<svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></div>
+    <div class="files"><a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-windows-x64.zip"><span><b>Windows x64</b><small>Unzip and open Start.cmd. Includes Node.js.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
   <path d="m6 11 6 6 6-6" />
-  <path d="M19 21H5" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-demo.zip"><span><b>Offline browser</b><small>Unzip and open Arcbolt-en.html. No local agents.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+  <path d="M19 21H5" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-portable.zip"><span><b>Portable workspace</b><small>Use your own Node.js 22.19 or newer.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
   <path d="m6 11 6 6 6-6" />
-  <path d="M19 21H5" /></svg></a></div>
- <div class="flex resources"><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md">User guide</a><a href="https://github.com/hebertzhu/arcbolt/releases/tag/v3.0.1">All files & checksums</a></div></div></div></section>
+  <path d="M19 21H5" /></svg></a><a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-demo.zip"><span><b>Offline demo</b><small>Open a local HTML file. No agents or Git.</small></span><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3" />
+  <path d="m6 11 6 6 6-6" />
+  <path d="M19 21H5" /></svg></a>
+    <div><a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/guide.md">User guide</a><a href="https://github.com/hebertzhu/arcbolt/releases/tag/v4.0.0">All downloads & checksums</a></div></div>
+  </section>
 </main>
-<footer><div class="inner flex"><a href="#top" class="brand"><img src="./assets/mark.svg" width="26" height="24" alt="">Arcbolt</a><a href="https://github.com/hebertzhu/arcbolt">GitHub</a><a href="./LICENSE">MIT</a><a href="./licenses/Bundled.txt">Credits</a><a href="press/">Press kit</a></div></footer>
+<footer><div class="shell"><a href="#top" class="brand"><img src="./assets/mark.svg" alt="" width="32" height="30">Arcbolt</a><a href="https://github.com/hebertzhu/arcbolt">GitHub</a><a href="./LICENSE">MIT</a><a href="./licenses/Bundled.txt">Credits</a><a href="press/">Media kit</a></div></footer>
 </body></html>

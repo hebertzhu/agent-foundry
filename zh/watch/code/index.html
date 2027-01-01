@@ -1,62 +1,66 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcbolt · AI 改的代码，能放心用吗？</title>
-<meta name="description" content="同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。">
-<link rel="canonical" href="https://hebertzhu.github.io/arcbolt/zh/watch/code/">
-<meta property="og:type" content="video.other">
-<meta property="og:site_name" content="Arcbolt">
-<meta property="og:title" content="Arcbolt · AI 改的代码，能放心用吗？">
-<meta property="og:description" content="同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。">
-<meta property="og:url" content="https://hebertzhu.github.io/arcbolt/zh/watch/code/">
-<meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/share-zh.jpg">
-<meta property="og:video" content="https://hebertzhu.github.io/arcbolt/media/Arcbolt-code-cn.mp4">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="1920">
-<meta property="og:video:height" content="1080">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../../site.css">
-<link rel="stylesheet" href="../../../watch.css">
-<link rel="icon" href="../../../assets/mark.svg">
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://hebertzhu.github.io; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Arcbolt · 飞机加速那一帧，AI 漏了什么？</title><meta name="description" content="看 DeepSeek Flash 修完两项失败，再进虚幻引擎 5.9 的打包版，看飞行和守塔两种玩法。">
+<link rel="canonical" href="https://hebertzhu.github.io/arcbolt/zh/watch/code/"><link rel="alternate" hreflang="zh-CN" href="https://hebertzhu.github.io/arcbolt/zh/watch/code/"><link rel="alternate" hreflang="en" href="https://hebertzhu.github.io/arcbolt/watch/code/">
+<meta property="og:title" content="Arcbolt · 飞机加速那一帧，AI 漏了什么？"><meta property="og:type" content="video.other">
+<meta property="og:description" content="看 DeepSeek Flash 修完两项失败，再进虚幻引擎 5.9 的打包版，看飞行和守塔两种玩法。"><meta property="og:url" content="https://hebertzhu.github.io/arcbolt/zh/watch/code/">
+<meta property="og:image" content="https://hebertzhu.github.io/arcbolt/assets/code-zh.jpg"><meta property="og:video" content="https://hebertzhu.github.io/arcbolt/media/Arcbolt-code-cn.mp4">
+<meta property="og:video:type" content="video/mp4"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../site.css"><link rel="stylesheet" href="../../../watch.css"><link rel="icon" href="../../../assets/mark.svg">
 <script src="../../../viewer.js" defer></script>
 </head>
-<body class="film landscape">
-<header><nav aria-label="主导航">
- <a href="../../../zh/" class="brand"><img src="../../../assets/mark.svg" width="29" height="28" alt="">Arcbolt</a>
- <a href="../../../zh/" class="back"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" />
-  <path d="M19 12H5" /></svg> 回到首页</a>
- <a href="../../../watch/" lang="en">English · Demo</a>
- <a href="https://github.com/hebertzhu/arcbolt">GitHub <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+<body class="screen landscape">
+<a href="#film" class="skip">跳到影片</a>
+<header><nav class="theater" aria-label="主导航">
+<a class="brand" href="../../../zh/"><img src="../../../assets/mark.svg" width="32" height="30" alt="">Arcbolt</a>
+<a class="kit" href="../../../zh/press/#code">推广素材</a>
+<a href="../../../watch/code/" id="locale" hreflang="en"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" /></svg>English</a>
+<a href="https://github.com/hebertzhu/arcbolt" class="git">GitHub <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" /></svg></a>
 </nav></header>
-<main>
-  <section class="headline">
-   <p class="film-tag"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> 代码实测 <span>24 秒 · 无声</span></p>
-   <h1>AI 改的代码，<br>能放心用吗？</h1>
-   <p class="summary">同一份上游测试，从 14 项到 15 项通过。看 Codex 实际修复 Windows 换行问题，再撤回补丁。</p>
-  </section>
-  <div class="cinema">
-   <video playsinline preload="none" controls muted aria-label="Arcbolt · AI 改的代码，能放心用吗？" aria-describedby="transcript" poster="../../../assets/poster-code-cn.jpg" width="1920" height="1080" src="../../../media/Arcbolt-code-cn.mp4"></video>
-   <button class="play-movie" hidden type="button" aria-label="播放短片"><svg class="icon" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button>
-   <p role="status" id="movie-error" hidden>当前无法播放。 <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-code-cn.mp4">下载 MP4</a></p>
-  </div>
-  <section class="movie-content">
-   <div class="film-actions">
-    <a class="primary" href="../../../zh/#download">下载本机版 <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
-  <path d="m12 5 7 7-7 7" /></svg></a>
-    <a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/evidence.md#code">核对实测记录 <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+<main class="theater">
+ <section id="film">
+  <div class="synopsis">
+   <div class="label"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" /></svg> 32 秒 · 横屏 <span>·</span> 无声字幕</div>
+   <h1>飞机加速那一帧，<br>AI 漏了什么？</h1>
+   <p>看 DeepSeek Flash 修完两项失败，再进虚幻引擎 5.9 的打包版，看飞行和守塔两种玩法。</p>
+   <div class="actions"><a class="primary" href="https://github.com/hebertzhu/arcbolt/tree/main/examples/ue">打开 UE 工程 <svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" /></svg></a>
-   </div>
-   <h2>跳到这一步</h2>
-   <ol id="transcript"><li><button type="button" data-seek="0" aria-label="重现问题"><span>0:00</span><b>重现问题</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>Windows 换行被拆开，原版 15 项检查中有 1 项失败。</p></li><li><button type="button" data-seek="4" aria-label="在独立副本上验收"><span>0:04</span><b>在独立副本上验收</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>Codex 修复后，同一组检查全部通过。本次实际用时 40.5 秒。</p></li><li><button type="button" data-seek="8.5" aria-label="审阅差异"><span>0:08</span><b>审阅差异</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>核对 index.js 里对换行的判断，只有这一个文件发生变化。</p></li><li><button type="button" data-seek="12.5" aria-label="采用后撤回"><span>0:12</span><b>采用后撤回</b><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button><p>确认后写入工作区。撤回后原文件逐字节一致，Git 工作区干净。</p></li></ol>
-   <p class="film-note">实测上游项目 indent-string · 界面画面经剪辑，时长已压缩。</p>
-  </section>
-</main>
-<footer><a href="../../../zh/watch/">下一支 · 一笔漏报改变周报排名 <svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
-  <path d="m12 5 7 7-7 7" /></svg></a>
-   <a href="https://github.com/hebertzhu/arcbolt/releases/download/v3.0.1/Arcbolt-code-cn.mp4"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+   <a class="secondary" href="../../../media/Arcbolt-code-cn.mp4" download="Arcbolt-code-cn.mp4"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  <path d="m7 10 5 5 5-5" /></svg> 下载 MP4</a></footer>
-</body>
-</html>
+  <path d="m7 10 5 5 5-5" /></svg> MP4</a></div>
+  </div>
+  <div class="player">
+   <div class="film-stage">
+    <video controls playsinline muted preload="none" aria-label="飞机加速那一帧，AI 漏了什么？" aria-describedby="chapters" width="1920" height="1080" src="../../../media/Arcbolt-code-cn.mp4" poster="../../../assets/poster-code-cn.jpg"></video>
+    <button class="play-movie" type="button" hidden aria-label="播放影片"><svg class="icon" aria-hidden="true" width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button>
+   </div>
+   <p id="movie-error" role="alert" hidden>无法播放。 <a href="https://github.com/hebertzhu/arcbolt/releases/download/v4.0.0/Arcbolt-code-cn.mp4">下载这条短片</a></p>
+  </div>
+  <div class="transcript">
+   <h2>选一段看</h2>
+   <ol id="chapters">
+    <li><button type="button" data-seek="0"><time datetime="PT0S">0:00</time><span><strong>飞过光环</strong><small>打包版使用 Flash 编写的飞行规则，自动驾驶穿过光环。</small></span></button></li><li><button type="button" data-seek="5"><time datetime="PT5S">0:05</time><span><strong>同一帧里的两个动作</strong><small>同帧拾取和到期再加速两项失败。反馈给同一候选后，26 项全部通过。</small></span></button></li><li><button type="button" data-seek="14"><time datetime="PT14S">0:14</time><span><strong>换成守塔模式</strong><small>守塔玩法首轮通过 28 项检查。</small></span></button></li><li><button type="button" data-seek="20"><time datetime="PT20S">0:20</time><span><strong>守到最后一波</strong><small>编辑器与打包版回放各通过 11 项检查。</small></span></button></li><li><button type="button" data-seek="27"><time datetime="PT27S">0:27</time><span><strong>打开原创工程</strong><small>下载代码、验收和构建说明。运行完整工程需要 UE 5.9。</small></span></button></li>
+   </ol>
+   <p>打包版自动驾驶实录。Flash 编写两个玩法模块。场景、验收、集成与打包由项目维护者完成。 <a href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/16-driftglass.md">实测记录 <svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></p>
+  </div>
+ </section>
+ <section class="next">
+ <h2>接着看</h2>
+ <div><a href="../../../zh/watch/"><img src="../../../assets/order-zh.jpg" alt="" width="1080" height="1440"><div><small>30 秒 · 竖屏</small><h3>AI 这笔订单，少订了 6,210 件。</h3></div><svg class="icon" aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" /></svg></a><a href="../../../zh/watch/budget/"><img src="../../../assets/budget-zh.jpg" alt="" width="1080" height="1440"><div><small>26 秒 · 竖屏</small><h3>多开两家店，预算要多留多少？</h3></div><svg class="icon" aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" /></svg></a></div>
+ </section>
+</main>
+<footer><div class="theater"><a href="../../../zh/">官网首页</a><a href="../../../zh/press/#code">获取海报和配文</a><a href="https://github.com/hebertzhu/arcbolt">GitHub</a></div></footer>
+</body></html>

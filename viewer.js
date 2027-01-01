@@ -15,10 +15,11 @@ async function start(at) {
   clip.controls = true
   try {
     if (Number.isFinite(at)) clip.currentTime = at
+    else if (clip.ended) clip.currentTime = 0
     await clip.play()
   } catch (e) {
     if (e.name !== 'AbortError') error.hidden = false
-    play.hidden = !error.hidden
+    if (e.name !== 'AbortError') play.hidden = false
   }
 }
 clip.addEventListener('timeupdate', highlight)
@@ -40,6 +41,8 @@ for (const button of chapters)
     const rect = clip.getBoundingClientRect()
     if (rect.top < 0 || rect.bottom > innerHeight) clip.scrollIntoView({ block: 'center' })
   })
-clip.controls = false
-play.hidden = false
+if (!clip.error) {
+  clip.controls = false
+  play.hidden = false
+}
 highlight()

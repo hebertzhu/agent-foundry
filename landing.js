@@ -1,2841 +1,766 @@
-(() => {
-  var __create = Object.create;
-  var __defProp = Object.defineProperty;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getProtoOf = Object.getPrototypeOf;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-  var __commonJS = (cb, mod) => function __require() {
-    try {
-      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-    } catch (e) {
-      throw mod = 0, e;
-    }
-  };
-  var __copyProps = (to, from, except, desc) => {
-    if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-    }
-    return to;
-  };
-  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-    // If the importer is in node compatibility mode or this is not an ESM
-    // file that has been converted to a CommonJS file using a Babel-
-    // compatible transform (i.e. "__esModule" has not been set), then set
-    // "default" to the CommonJS "module.exports" for node compatibility.
-    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-    mod
-  ));
-
-  // node_modules/decimal.js-light/decimal.js
-  var require_decimal = __commonJS({
-    "node_modules/decimal.js-light/decimal.js"(exports, module) {
-      /*! decimal.js-light v2.5.1 https://github.com/MikeMcl/decimal.js-light/LICENCE */
-      (function(globalScope) {
-        "use strict";
-        var MAX_DIGITS = 1e9, Decimal2 = {
-          // These values must be integers within the stated ranges (inclusive).
-          // Most of these values can be changed during run-time using `Decimal.config`.
-          // The maximum number of significant digits of the result of a calculation or base conversion.
-          // E.g. `Decimal.config({ precision: 20 });`
-          precision: 20,
-          // 1 to MAX_DIGITS
-          // The rounding mode used by default by `toInteger`, `toDecimalPlaces`, `toExponential`,
-          // `toFixed`, `toPrecision` and `toSignificantDigits`.
-          //
-          // ROUND_UP         0 Away from zero.
-          // ROUND_DOWN       1 Towards zero.
-          // ROUND_CEIL       2 Towards +Infinity.
-          // ROUND_FLOOR      3 Towards -Infinity.
-          // ROUND_HALF_UP    4 Towards nearest neighbour. If equidistant, up.
-          // ROUND_HALF_DOWN  5 Towards nearest neighbour. If equidistant, down.
-          // ROUND_HALF_EVEN  6 Towards nearest neighbour. If equidistant, towards even neighbour.
-          // ROUND_HALF_CEIL  7 Towards nearest neighbour. If equidistant, towards +Infinity.
-          // ROUND_HALF_FLOOR 8 Towards nearest neighbour. If equidistant, towards -Infinity.
-          //
-          // E.g.
-          // `Decimal.rounding = 4;`
-          // `Decimal.rounding = Decimal.ROUND_HALF_UP;`
-          rounding: 4,
-          // 0 to 8
-          // The exponent value at and beneath which `toString` returns exponential notation.
-          // JavaScript numbers: -7
-          toExpNeg: -7,
-          // 0 to -MAX_E
-          // The exponent value at and above which `toString` returns exponential notation.
-          // JavaScript numbers: 21
-          toExpPos: 21,
-          // 0 to MAX_E
-          // The natural logarithm of 10.
-          // 115 digits
-          LN10: "2.302585092994045684017991454684364207601101488628772976033327900967572609677352480235997205089598298341967784042286"
-        }, external = true, decimalError = "[DecimalError] ", invalidArgument = decimalError + "Invalid argument: ", exponentOutOfRange = decimalError + "Exponent out of range: ", mathfloor = Math.floor, mathpow = Math.pow, isDecimal = /^(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i, ONE, BASE = 1e7, LOG_BASE = 7, MAX_SAFE_INTEGER = 9007199254740991, MAX_E = mathfloor(MAX_SAFE_INTEGER / LOG_BASE), P = {};
-        P.absoluteValue = P.abs = function() {
-          var x = new this.constructor(this);
-          if (x.s) x.s = 1;
-          return x;
-        };
-        P.comparedTo = P.cmp = function(y) {
-          var i2, j, xdL, ydL, x = this;
-          y = new x.constructor(y);
-          if (x.s !== y.s) return x.s || -y.s;
-          if (x.e !== y.e) return x.e > y.e ^ x.s < 0 ? 1 : -1;
-          xdL = x.d.length;
-          ydL = y.d.length;
-          for (i2 = 0, j = xdL < ydL ? xdL : ydL; i2 < j; ++i2) {
-            if (x.d[i2] !== y.d[i2]) return x.d[i2] > y.d[i2] ^ x.s < 0 ? 1 : -1;
-          }
-          return xdL === ydL ? 0 : xdL > ydL ^ x.s < 0 ? 1 : -1;
-        };
-        P.decimalPlaces = P.dp = function() {
-          var x = this, w = x.d.length - 1, dp = (w - x.e) * LOG_BASE;
-          w = x.d[w];
-          if (w) for (; w % 10 == 0; w /= 10) dp--;
-          return dp < 0 ? 0 : dp;
-        };
-        P.dividedBy = P.div = function(y) {
-          return divide(this, new this.constructor(y));
-        };
-        P.dividedToIntegerBy = P.idiv = function(y) {
-          var x = this, Ctor = x.constructor;
-          return round(divide(x, new Ctor(y), 0, 1), Ctor.precision);
-        };
-        P.equals = P.eq = function(y) {
-          return !this.cmp(y);
-        };
-        P.exponent = function() {
-          return getBase10Exponent(this);
-        };
-        P.greaterThan = P.gt = function(y) {
-          return this.cmp(y) > 0;
-        };
-        P.greaterThanOrEqualTo = P.gte = function(y) {
-          return this.cmp(y) >= 0;
-        };
-        P.isInteger = P.isint = function() {
-          return this.e > this.d.length - 2;
-        };
-        P.isNegative = P.isneg = function() {
-          return this.s < 0;
-        };
-        P.isPositive = P.ispos = function() {
-          return this.s > 0;
-        };
-        P.isZero = function() {
-          return this.s === 0;
-        };
-        P.lessThan = P.lt = function(y) {
-          return this.cmp(y) < 0;
-        };
-        P.lessThanOrEqualTo = P.lte = function(y) {
-          return this.cmp(y) < 1;
-        };
-        P.logarithm = P.log = function(base) {
-          var r, x = this, Ctor = x.constructor, pr = Ctor.precision, wpr = pr + 5;
-          if (base === void 0) {
-            base = new Ctor(10);
-          } else {
-            base = new Ctor(base);
-            if (base.s < 1 || base.eq(ONE)) throw Error(decimalError + "NaN");
-          }
-          if (x.s < 1) throw Error(decimalError + (x.s ? "NaN" : "-Infinity"));
-          if (x.eq(ONE)) return new Ctor(0);
-          external = false;
-          r = divide(ln(x, wpr), ln(base, wpr), wpr);
-          external = true;
-          return round(r, pr);
-        };
-        P.minus = P.sub = function(y) {
-          var x = this;
-          y = new x.constructor(y);
-          return x.s == y.s ? subtract(x, y) : add2(x, (y.s = -y.s, y));
-        };
-        P.modulo = P.mod = function(y) {
-          var q, x = this, Ctor = x.constructor, pr = Ctor.precision;
-          y = new Ctor(y);
-          if (!y.s) throw Error(decimalError + "NaN");
-          if (!x.s) return round(new Ctor(x), pr);
-          external = false;
-          q = divide(x, y, 0, 1).times(y);
-          external = true;
-          return x.minus(q);
-        };
-        P.naturalExponential = P.exp = function() {
-          return exp(this);
-        };
-        P.naturalLogarithm = P.ln = function() {
-          return ln(this);
-        };
-        P.negated = P.neg = function() {
-          var x = new this.constructor(this);
-          x.s = -x.s || 0;
-          return x;
-        };
-        P.plus = P.add = function(y) {
-          var x = this;
-          y = new x.constructor(y);
-          return x.s == y.s ? add2(x, y) : subtract(x, (y.s = -y.s, y));
-        };
-        P.precision = P.sd = function(z) {
-          var e, sd, w, x = this;
-          if (z !== void 0 && z !== !!z && z !== 1 && z !== 0) throw Error(invalidArgument + z);
-          e = getBase10Exponent(x) + 1;
-          w = x.d.length - 1;
-          sd = w * LOG_BASE + 1;
-          w = x.d[w];
-          if (w) {
-            for (; w % 10 == 0; w /= 10) sd--;
-            for (w = x.d[0]; w >= 10; w /= 10) sd++;
-          }
-          return z && e > sd ? e : sd;
-        };
-        P.squareRoot = P.sqrt = function() {
-          var e, n, pr, r, s, t3, wpr, x = this, Ctor = x.constructor;
-          if (x.s < 1) {
-            if (!x.s) return new Ctor(0);
-            throw Error(decimalError + "NaN");
-          }
-          e = getBase10Exponent(x);
-          external = false;
-          s = Math.sqrt(+x);
-          if (s == 0 || s == 1 / 0) {
-            n = digitsToString(x.d);
-            if ((n.length + e) % 2 == 0) n += "0";
-            s = Math.sqrt(n);
-            e = mathfloor((e + 1) / 2) - (e < 0 || e % 2);
-            if (s == 1 / 0) {
-              n = "5e" + e;
-            } else {
-              n = s.toExponential();
-              n = n.slice(0, n.indexOf("e") + 1) + e;
-            }
-            r = new Ctor(n);
-          } else {
-            r = new Ctor(s.toString());
-          }
-          pr = Ctor.precision;
-          s = wpr = pr + 3;
-          for (; ; ) {
-            t3 = r;
-            r = t3.plus(divide(x, t3, wpr + 2)).times(0.5);
-            if (digitsToString(t3.d).slice(0, wpr) === (n = digitsToString(r.d)).slice(0, wpr)) {
-              n = n.slice(wpr - 3, wpr + 1);
-              if (s == wpr && n == "4999") {
-                round(t3, pr + 1, 0);
-                if (t3.times(t3).eq(x)) {
-                  r = t3;
-                  break;
-                }
-              } else if (n != "9999") {
-                break;
-              }
-              wpr += 4;
-            }
-          }
-          external = true;
-          return round(r, pr);
-        };
-        P.times = P.mul = function(y) {
-          var carry, e, i2, k, r, rL, t3, xdL, ydL, x = this, Ctor = x.constructor, xd = x.d, yd = (y = new Ctor(y)).d;
-          if (!x.s || !y.s) return new Ctor(0);
-          y.s *= x.s;
-          e = x.e + y.e;
-          xdL = xd.length;
-          ydL = yd.length;
-          if (xdL < ydL) {
-            r = xd;
-            xd = yd;
-            yd = r;
-            rL = xdL;
-            xdL = ydL;
-            ydL = rL;
-          }
-          r = [];
-          rL = xdL + ydL;
-          for (i2 = rL; i2--; ) r.push(0);
-          for (i2 = ydL; --i2 >= 0; ) {
-            carry = 0;
-            for (k = xdL + i2; k > i2; ) {
-              t3 = r[k] + yd[i2] * xd[k - i2 - 1] + carry;
-              r[k--] = t3 % BASE | 0;
-              carry = t3 / BASE | 0;
-            }
-            r[k] = (r[k] + carry) % BASE | 0;
-          }
-          for (; !r[--rL]; ) r.pop();
-          if (carry) ++e;
-          else r.shift();
-          y.d = r;
-          y.e = e;
-          return external ? round(y, Ctor.precision) : y;
-        };
-        P.toDecimalPlaces = P.todp = function(dp, rm) {
-          var x = this, Ctor = x.constructor;
-          x = new Ctor(x);
-          if (dp === void 0) return x;
-          checkInt32(dp, 0, MAX_DIGITS);
-          if (rm === void 0) rm = Ctor.rounding;
-          else checkInt32(rm, 0, 8);
-          return round(x, dp + getBase10Exponent(x) + 1, rm);
-        };
-        P.toExponential = function(dp, rm) {
-          var str, x = this, Ctor = x.constructor;
-          if (dp === void 0) {
-            str = toString(x, true);
-          } else {
-            checkInt32(dp, 0, MAX_DIGITS);
-            if (rm === void 0) rm = Ctor.rounding;
-            else checkInt32(rm, 0, 8);
-            x = round(new Ctor(x), dp + 1, rm);
-            str = toString(x, true, dp + 1);
-          }
-          return str;
-        };
-        P.toFixed = function(dp, rm) {
-          var str, y, x = this, Ctor = x.constructor;
-          if (dp === void 0) return toString(x);
-          checkInt32(dp, 0, MAX_DIGITS);
-          if (rm === void 0) rm = Ctor.rounding;
-          else checkInt32(rm, 0, 8);
-          y = round(new Ctor(x), dp + getBase10Exponent(x) + 1, rm);
-          str = toString(y.abs(), false, dp + getBase10Exponent(y) + 1);
-          return x.isneg() && !x.isZero() ? "-" + str : str;
-        };
-        P.toInteger = P.toint = function() {
-          var x = this, Ctor = x.constructor;
-          return round(new Ctor(x), getBase10Exponent(x) + 1, Ctor.rounding);
-        };
-        P.toNumber = function() {
-          return +this;
-        };
-        P.toPower = P.pow = function(y) {
-          var e, k, pr, r, sign, yIsInt, x = this, Ctor = x.constructor, guard = 12, yn = +(y = new Ctor(y));
-          if (!y.s) return new Ctor(ONE);
-          x = new Ctor(x);
-          if (!x.s) {
-            if (y.s < 1) throw Error(decimalError + "Infinity");
-            return x;
-          }
-          if (x.eq(ONE)) return x;
-          pr = Ctor.precision;
-          if (y.eq(ONE)) return round(x, pr);
-          e = y.e;
-          k = y.d.length - 1;
-          yIsInt = e >= k;
-          sign = x.s;
-          if (!yIsInt) {
-            if (sign < 0) throw Error(decimalError + "NaN");
-          } else if ((k = yn < 0 ? -yn : yn) <= MAX_SAFE_INTEGER) {
-            r = new Ctor(ONE);
-            e = Math.ceil(pr / LOG_BASE + 4);
-            external = false;
-            for (; ; ) {
-              if (k % 2) {
-                r = r.times(x);
-                truncate(r.d, e);
-              }
-              k = mathfloor(k / 2);
-              if (k === 0) break;
-              x = x.times(x);
-              truncate(x.d, e);
-            }
-            external = true;
-            return y.s < 0 ? new Ctor(ONE).div(r) : round(r, pr);
-          }
-          sign = sign < 0 && y.d[Math.max(e, k)] & 1 ? -1 : 1;
-          x.s = 1;
-          external = false;
-          r = y.times(ln(x, pr + guard));
-          external = true;
-          r = exp(r);
-          r.s = sign;
-          return r;
-        };
-        P.toPrecision = function(sd, rm) {
-          var e, str, x = this, Ctor = x.constructor;
-          if (sd === void 0) {
-            e = getBase10Exponent(x);
-            str = toString(x, e <= Ctor.toExpNeg || e >= Ctor.toExpPos);
-          } else {
-            checkInt32(sd, 1, MAX_DIGITS);
-            if (rm === void 0) rm = Ctor.rounding;
-            else checkInt32(rm, 0, 8);
-            x = round(new Ctor(x), sd, rm);
-            e = getBase10Exponent(x);
-            str = toString(x, sd <= e || e <= Ctor.toExpNeg, sd);
-          }
-          return str;
-        };
-        P.toSignificantDigits = P.tosd = function(sd, rm) {
-          var x = this, Ctor = x.constructor;
-          if (sd === void 0) {
-            sd = Ctor.precision;
-            rm = Ctor.rounding;
-          } else {
-            checkInt32(sd, 1, MAX_DIGITS);
-            if (rm === void 0) rm = Ctor.rounding;
-            else checkInt32(rm, 0, 8);
-          }
-          return round(new Ctor(x), sd, rm);
-        };
-        P.toString = P.valueOf = P.val = P.toJSON = function() {
-          var x = this, e = getBase10Exponent(x), Ctor = x.constructor;
-          return toString(x, e <= Ctor.toExpNeg || e >= Ctor.toExpPos);
-        };
-        function add2(x, y) {
-          var carry, d, e, i2, k, len, xd, yd, Ctor = x.constructor, pr = Ctor.precision;
-          if (!x.s || !y.s) {
-            if (!y.s) y = new Ctor(x);
-            return external ? round(y, pr) : y;
-          }
-          xd = x.d;
-          yd = y.d;
-          k = x.e;
-          e = y.e;
-          xd = xd.slice();
-          i2 = k - e;
-          if (i2) {
-            if (i2 < 0) {
-              d = xd;
-              i2 = -i2;
-              len = yd.length;
-            } else {
-              d = yd;
-              e = k;
-              len = xd.length;
-            }
-            k = Math.ceil(pr / LOG_BASE);
-            len = k > len ? k + 1 : len + 1;
-            if (i2 > len) {
-              i2 = len;
-              d.length = 1;
-            }
-            d.reverse();
-            for (; i2--; ) d.push(0);
-            d.reverse();
-          }
-          len = xd.length;
-          i2 = yd.length;
-          if (len - i2 < 0) {
-            i2 = len;
-            d = yd;
-            yd = xd;
-            xd = d;
-          }
-          for (carry = 0; i2; ) {
-            carry = (xd[--i2] = xd[i2] + yd[i2] + carry) / BASE | 0;
-            xd[i2] %= BASE;
-          }
-          if (carry) {
-            xd.unshift(carry);
-            ++e;
-          }
-          for (len = xd.length; xd[--len] == 0; ) xd.pop();
-          y.d = xd;
-          y.e = e;
-          return external ? round(y, pr) : y;
-        }
-        __name(add2, "add");
-        function checkInt32(i2, min, max) {
-          if (i2 !== ~~i2 || i2 < min || i2 > max) {
-            throw Error(invalidArgument + i2);
-          }
-        }
-        __name(checkInt32, "checkInt32");
-        function digitsToString(d) {
-          var i2, k, ws, indexOfLastWord = d.length - 1, str = "", w = d[0];
-          if (indexOfLastWord > 0) {
-            str += w;
-            for (i2 = 1; i2 < indexOfLastWord; i2++) {
-              ws = d[i2] + "";
-              k = LOG_BASE - ws.length;
-              if (k) str += getZeroString(k);
-              str += ws;
-            }
-            w = d[i2];
-            ws = w + "";
-            k = LOG_BASE - ws.length;
-            if (k) str += getZeroString(k);
-          } else if (w === 0) {
-            return "0";
-          }
-          for (; w % 10 === 0; ) w /= 10;
-          return str + w;
-        }
-        __name(digitsToString, "digitsToString");
-        var divide = /* @__PURE__ */ (function() {
-          function multiplyInteger(x, k) {
-            var temp, carry = 0, i2 = x.length;
-            for (x = x.slice(); i2--; ) {
-              temp = x[i2] * k + carry;
-              x[i2] = temp % BASE | 0;
-              carry = temp / BASE | 0;
-            }
-            if (carry) x.unshift(carry);
-            return x;
-          }
-          __name(multiplyInteger, "multiplyInteger");
-          function compare2(a, b, aL, bL) {
-            var i2, r;
-            if (aL != bL) {
-              r = aL > bL ? 1 : -1;
-            } else {
-              for (i2 = r = 0; i2 < aL; i2++) {
-                if (a[i2] != b[i2]) {
-                  r = a[i2] > b[i2] ? 1 : -1;
-                  break;
-                }
-              }
-            }
-            return r;
-          }
-          __name(compare2, "compare");
-          function subtract2(a, b, aL) {
-            var i2 = 0;
-            for (; aL--; ) {
-              a[aL] -= i2;
-              i2 = a[aL] < b[aL] ? 1 : 0;
-              a[aL] = i2 * BASE + a[aL] - b[aL];
-            }
-            for (; !a[0] && a.length > 1; ) a.shift();
-          }
-          __name(subtract2, "subtract");
-          return function(x, y, pr, dp) {
-            var cmp, e, i2, k, prod, prodL, q, qd, rem, remL, rem0, sd, t3, xi, xL, yd0, yL, yz, Ctor = x.constructor, sign = x.s == y.s ? 1 : -1, xd = x.d, yd = y.d;
-            if (!x.s) return new Ctor(x);
-            if (!y.s) throw Error(decimalError + "Division by zero");
-            e = x.e - y.e;
-            yL = yd.length;
-            xL = xd.length;
-            q = new Ctor(sign);
-            qd = q.d = [];
-            for (i2 = 0; yd[i2] == (xd[i2] || 0); ) ++i2;
-            if (yd[i2] > (xd[i2] || 0)) --e;
-            if (pr == null) {
-              sd = pr = Ctor.precision;
-            } else if (dp) {
-              sd = pr + (getBase10Exponent(x) - getBase10Exponent(y)) + 1;
-            } else {
-              sd = pr;
-            }
-            if (sd < 0) return new Ctor(0);
-            sd = sd / LOG_BASE + 2 | 0;
-            i2 = 0;
-            if (yL == 1) {
-              k = 0;
-              yd = yd[0];
-              sd++;
-              for (; (i2 < xL || k) && sd--; i2++) {
-                t3 = k * BASE + (xd[i2] || 0);
-                qd[i2] = t3 / yd | 0;
-                k = t3 % yd | 0;
-              }
-            } else {
-              k = BASE / (yd[0] + 1) | 0;
-              if (k > 1) {
-                yd = multiplyInteger(yd, k);
-                xd = multiplyInteger(xd, k);
-                yL = yd.length;
-                xL = xd.length;
-              }
-              xi = yL;
-              rem = xd.slice(0, yL);
-              remL = rem.length;
-              for (; remL < yL; ) rem[remL++] = 0;
-              yz = yd.slice();
-              yz.unshift(0);
-              yd0 = yd[0];
-              if (yd[1] >= BASE / 2) ++yd0;
-              do {
-                k = 0;
-                cmp = compare2(yd, rem, yL, remL);
-                if (cmp < 0) {
-                  rem0 = rem[0];
-                  if (yL != remL) rem0 = rem0 * BASE + (rem[1] || 0);
-                  k = rem0 / yd0 | 0;
-                  if (k > 1) {
-                    if (k >= BASE) k = BASE - 1;
-                    prod = multiplyInteger(yd, k);
-                    prodL = prod.length;
-                    remL = rem.length;
-                    cmp = compare2(prod, rem, prodL, remL);
-                    if (cmp == 1) {
-                      k--;
-                      subtract2(prod, yL < prodL ? yz : yd, prodL);
-                    }
-                  } else {
-                    if (k == 0) cmp = k = 1;
-                    prod = yd.slice();
-                  }
-                  prodL = prod.length;
-                  if (prodL < remL) prod.unshift(0);
-                  subtract2(rem, prod, remL);
-                  if (cmp == -1) {
-                    remL = rem.length;
-                    cmp = compare2(yd, rem, yL, remL);
-                    if (cmp < 1) {
-                      k++;
-                      subtract2(rem, yL < remL ? yz : yd, remL);
-                    }
-                  }
-                  remL = rem.length;
-                } else if (cmp === 0) {
-                  k++;
-                  rem = [0];
-                }
-                qd[i2++] = k;
-                if (cmp && rem[0]) {
-                  rem[remL++] = xd[xi] || 0;
-                } else {
-                  rem = [xd[xi]];
-                  remL = 1;
-                }
-              } while ((xi++ < xL || rem[0] !== void 0) && sd--);
-            }
-            if (!qd[0]) qd.shift();
-            q.e = e;
-            return round(q, dp ? pr + getBase10Exponent(q) + 1 : pr);
-          };
-        })();
-        function exp(x, sd) {
-          var denominator, guard, pow, sum, t3, wpr, i2 = 0, k = 0, Ctor = x.constructor, pr = Ctor.precision;
-          if (getBase10Exponent(x) > 16) throw Error(exponentOutOfRange + getBase10Exponent(x));
-          if (!x.s) return new Ctor(ONE);
-          if (sd == null) {
-            external = false;
-            wpr = pr;
-          } else {
-            wpr = sd;
-          }
-          t3 = new Ctor(0.03125);
-          while (x.abs().gte(0.1)) {
-            x = x.times(t3);
-            k += 5;
-          }
-          guard = Math.log(mathpow(2, k)) / Math.LN10 * 2 + 5 | 0;
-          wpr += guard;
-          denominator = pow = sum = new Ctor(ONE);
-          Ctor.precision = wpr;
-          for (; ; ) {
-            pow = round(pow.times(x), wpr);
-            denominator = denominator.times(++i2);
-            t3 = sum.plus(divide(pow, denominator, wpr));
-            if (digitsToString(t3.d).slice(0, wpr) === digitsToString(sum.d).slice(0, wpr)) {
-              while (k--) sum = round(sum.times(sum), wpr);
-              Ctor.precision = pr;
-              return sd == null ? (external = true, round(sum, pr)) : sum;
-            }
-            sum = t3;
-          }
-        }
-        __name(exp, "exp");
-        function getBase10Exponent(x) {
-          var e = x.e * LOG_BASE, w = x.d[0];
-          for (; w >= 10; w /= 10) e++;
-          return e;
-        }
-        __name(getBase10Exponent, "getBase10Exponent");
-        function getLn10(Ctor, sd, pr) {
-          if (sd > Ctor.LN10.sd()) {
-            external = true;
-            if (pr) Ctor.precision = pr;
-            throw Error(decimalError + "LN10 precision limit exceeded");
-          }
-          return round(new Ctor(Ctor.LN10), sd);
-        }
-        __name(getLn10, "getLn10");
-        function getZeroString(k) {
-          var zs = "";
-          for (; k--; ) zs += "0";
-          return zs;
-        }
-        __name(getZeroString, "getZeroString");
-        function ln(y, sd) {
-          var c, c0, denominator, e, numerator, sum, t3, wpr, x2, n = 1, guard = 10, x = y, xd = x.d, Ctor = x.constructor, pr = Ctor.precision;
-          if (x.s < 1) throw Error(decimalError + (x.s ? "NaN" : "-Infinity"));
-          if (x.eq(ONE)) return new Ctor(0);
-          if (sd == null) {
-            external = false;
-            wpr = pr;
-          } else {
-            wpr = sd;
-          }
-          if (x.eq(10)) {
-            if (sd == null) external = true;
-            return getLn10(Ctor, wpr);
-          }
-          wpr += guard;
-          Ctor.precision = wpr;
-          c = digitsToString(xd);
-          c0 = c.charAt(0);
-          e = getBase10Exponent(x);
-          if (Math.abs(e) < 15e14) {
-            while (c0 < 7 && c0 != 1 || c0 == 1 && c.charAt(1) > 3) {
-              x = x.times(y);
-              c = digitsToString(x.d);
-              c0 = c.charAt(0);
-              n++;
-            }
-            e = getBase10Exponent(x);
-            if (c0 > 1) {
-              x = new Ctor("0." + c);
-              e++;
-            } else {
-              x = new Ctor(c0 + "." + c.slice(1));
-            }
-          } else {
-            t3 = getLn10(Ctor, wpr + 2, pr).times(e + "");
-            x = ln(new Ctor(c0 + "." + c.slice(1)), wpr - guard).plus(t3);
-            Ctor.precision = pr;
-            return sd == null ? (external = true, round(x, pr)) : x;
-          }
-          sum = numerator = x = divide(x.minus(ONE), x.plus(ONE), wpr);
-          x2 = round(x.times(x), wpr);
-          denominator = 3;
-          for (; ; ) {
-            numerator = round(numerator.times(x2), wpr);
-            t3 = sum.plus(divide(numerator, new Ctor(denominator), wpr));
-            if (digitsToString(t3.d).slice(0, wpr) === digitsToString(sum.d).slice(0, wpr)) {
-              sum = sum.times(2);
-              if (e !== 0) sum = sum.plus(getLn10(Ctor, wpr + 2, pr).times(e + ""));
-              sum = divide(sum, new Ctor(n), wpr);
-              Ctor.precision = pr;
-              return sd == null ? (external = true, round(sum, pr)) : sum;
-            }
-            sum = t3;
-            denominator += 2;
-          }
-        }
-        __name(ln, "ln");
-        function parseDecimal(x, str) {
-          var e, i2, len;
-          if ((e = str.indexOf(".")) > -1) str = str.replace(".", "");
-          if ((i2 = str.search(/e/i)) > 0) {
-            if (e < 0) e = i2;
-            e += +str.slice(i2 + 1);
-            str = str.substring(0, i2);
-          } else if (e < 0) {
-            e = str.length;
-          }
-          for (i2 = 0; str.charCodeAt(i2) === 48; ) ++i2;
-          for (len = str.length; str.charCodeAt(len - 1) === 48; ) --len;
-          str = str.slice(i2, len);
-          if (str) {
-            len -= i2;
-            e = e - i2 - 1;
-            x.e = mathfloor(e / LOG_BASE);
-            x.d = [];
-            i2 = (e + 1) % LOG_BASE;
-            if (e < 0) i2 += LOG_BASE;
-            if (i2 < len) {
-              if (i2) x.d.push(+str.slice(0, i2));
-              for (len -= LOG_BASE; i2 < len; ) x.d.push(+str.slice(i2, i2 += LOG_BASE));
-              str = str.slice(i2);
-              i2 = LOG_BASE - str.length;
-            } else {
-              i2 -= len;
-            }
-            for (; i2--; ) str += "0";
-            x.d.push(+str);
-            if (external && (x.e > MAX_E || x.e < -MAX_E)) throw Error(exponentOutOfRange + e);
-          } else {
-            x.s = 0;
-            x.e = 0;
-            x.d = [0];
-          }
-          return x;
-        }
-        __name(parseDecimal, "parseDecimal");
-        function round(x, sd, rm) {
-          var i2, j, k, n, rd, doRound, w, xdi, xd = x.d;
-          for (n = 1, k = xd[0]; k >= 10; k /= 10) n++;
-          i2 = sd - n;
-          if (i2 < 0) {
-            i2 += LOG_BASE;
-            j = sd;
-            w = xd[xdi = 0];
-          } else {
-            xdi = Math.ceil((i2 + 1) / LOG_BASE);
-            k = xd.length;
-            if (xdi >= k) return x;
-            w = k = xd[xdi];
-            for (n = 1; k >= 10; k /= 10) n++;
-            i2 %= LOG_BASE;
-            j = i2 - LOG_BASE + n;
-          }
-          if (rm !== void 0) {
-            k = mathpow(10, n - j - 1);
-            rd = w / k % 10 | 0;
-            doRound = sd < 0 || xd[xdi + 1] !== void 0 || w % k;
-            doRound = rm < 4 ? (rd || doRound) && (rm == 0 || rm == (x.s < 0 ? 3 : 2)) : rd > 5 || rd == 5 && (rm == 4 || doRound || rm == 6 && // Check whether the digit to the left of the rounding digit is odd.
-            (i2 > 0 ? j > 0 ? w / mathpow(10, n - j) : 0 : xd[xdi - 1]) % 10 & 1 || rm == (x.s < 0 ? 8 : 7));
-          }
-          if (sd < 1 || !xd[0]) {
-            if (doRound) {
-              k = getBase10Exponent(x);
-              xd.length = 1;
-              sd = sd - k - 1;
-              xd[0] = mathpow(10, (LOG_BASE - sd % LOG_BASE) % LOG_BASE);
-              x.e = mathfloor(-sd / LOG_BASE) || 0;
-            } else {
-              xd.length = 1;
-              xd[0] = x.e = x.s = 0;
-            }
-            return x;
-          }
-          if (i2 == 0) {
-            xd.length = xdi;
-            k = 1;
-            xdi--;
-          } else {
-            xd.length = xdi + 1;
-            k = mathpow(10, LOG_BASE - i2);
-            xd[xdi] = j > 0 ? (w / mathpow(10, n - j) % mathpow(10, j) | 0) * k : 0;
-          }
-          if (doRound) {
-            for (; ; ) {
-              if (xdi == 0) {
-                if ((xd[0] += k) == BASE) {
-                  xd[0] = 1;
-                  ++x.e;
-                }
-                break;
-              } else {
-                xd[xdi] += k;
-                if (xd[xdi] != BASE) break;
-                xd[xdi--] = 0;
-                k = 1;
-              }
-            }
-          }
-          for (i2 = xd.length; xd[--i2] === 0; ) xd.pop();
-          if (external && (x.e > MAX_E || x.e < -MAX_E)) {
-            throw Error(exponentOutOfRange + getBase10Exponent(x));
-          }
-          return x;
-        }
-        __name(round, "round");
-        function subtract(x, y) {
-          var d, e, i2, j, k, len, xd, xe, xLTy, yd, Ctor = x.constructor, pr = Ctor.precision;
-          if (!x.s || !y.s) {
-            if (y.s) y.s = -y.s;
-            else y = new Ctor(x);
-            return external ? round(y, pr) : y;
-          }
-          xd = x.d;
-          yd = y.d;
-          e = y.e;
-          xe = x.e;
-          xd = xd.slice();
-          k = xe - e;
-          if (k) {
-            xLTy = k < 0;
-            if (xLTy) {
-              d = xd;
-              k = -k;
-              len = yd.length;
-            } else {
-              d = yd;
-              e = xe;
-              len = xd.length;
-            }
-            i2 = Math.max(Math.ceil(pr / LOG_BASE), len) + 2;
-            if (k > i2) {
-              k = i2;
-              d.length = 1;
-            }
-            d.reverse();
-            for (i2 = k; i2--; ) d.push(0);
-            d.reverse();
-          } else {
-            i2 = xd.length;
-            len = yd.length;
-            xLTy = i2 < len;
-            if (xLTy) len = i2;
-            for (i2 = 0; i2 < len; i2++) {
-              if (xd[i2] != yd[i2]) {
-                xLTy = xd[i2] < yd[i2];
-                break;
-              }
-            }
-            k = 0;
-          }
-          if (xLTy) {
-            d = xd;
-            xd = yd;
-            yd = d;
-            y.s = -y.s;
-          }
-          len = xd.length;
-          for (i2 = yd.length - len; i2 > 0; --i2) xd[len++] = 0;
-          for (i2 = yd.length; i2 > k; ) {
-            if (xd[--i2] < yd[i2]) {
-              for (j = i2; j && xd[--j] === 0; ) xd[j] = BASE - 1;
-              --xd[j];
-              xd[i2] += BASE;
-            }
-            xd[i2] -= yd[i2];
-          }
-          for (; xd[--len] === 0; ) xd.pop();
-          for (; xd[0] === 0; xd.shift()) --e;
-          if (!xd[0]) return new Ctor(0);
-          y.d = xd;
-          y.e = e;
-          return external ? round(y, pr) : y;
-        }
-        __name(subtract, "subtract");
-        function toString(x, isExp, sd) {
-          var k, e = getBase10Exponent(x), str = digitsToString(x.d), len = str.length;
-          if (isExp) {
-            if (sd && (k = sd - len) > 0) {
-              str = str.charAt(0) + "." + str.slice(1) + getZeroString(k);
-            } else if (len > 1) {
-              str = str.charAt(0) + "." + str.slice(1);
-            }
-            str = str + (e < 0 ? "e" : "e+") + e;
-          } else if (e < 0) {
-            str = "0." + getZeroString(-e - 1) + str;
-            if (sd && (k = sd - len) > 0) str += getZeroString(k);
-          } else if (e >= len) {
-            str += getZeroString(e + 1 - len);
-            if (sd && (k = sd - e - 1) > 0) str = str + "." + getZeroString(k);
-          } else {
-            if ((k = e + 1) < len) str = str.slice(0, k) + "." + str.slice(k);
-            if (sd && (k = sd - len) > 0) {
-              if (e + 1 === len) str += ".";
-              str += getZeroString(k);
-            }
-          }
-          return x.s < 0 ? "-" + str : str;
-        }
-        __name(toString, "toString");
-        function truncate(arr, len) {
-          if (arr.length > len) {
-            arr.length = len;
-            return true;
-          }
-        }
-        __name(truncate, "truncate");
-        function clone(obj) {
-          var i2, p, ps;
-          function Decimal3(value) {
-            var x = this;
-            if (!(x instanceof Decimal3)) return new Decimal3(value);
-            x.constructor = Decimal3;
-            if (value instanceof Decimal3) {
-              x.s = value.s;
-              x.e = value.e;
-              x.d = (value = value.d) ? value.slice() : value;
-              return;
-            }
-            if (typeof value === "number") {
-              if (value * 0 !== 0) {
-                throw Error(invalidArgument + value);
-              }
-              if (value > 0) {
-                x.s = 1;
-              } else if (value < 0) {
-                value = -value;
-                x.s = -1;
-              } else {
-                x.s = 0;
-                x.e = 0;
-                x.d = [0];
-                return;
-              }
-              if (value === ~~value && value < 1e7) {
-                x.e = 0;
-                x.d = [value];
-                return;
-              }
-              return parseDecimal(x, value.toString());
-            } else if (typeof value !== "string") {
-              throw Error(invalidArgument + value);
-            }
-            if (value.charCodeAt(0) === 45) {
-              value = value.slice(1);
-              x.s = -1;
-            } else {
-              x.s = 1;
-            }
-            if (isDecimal.test(value)) parseDecimal(x, value);
-            else throw Error(invalidArgument + value);
-          }
-          __name(Decimal3, "Decimal");
-          Decimal3.prototype = P;
-          Decimal3.ROUND_UP = 0;
-          Decimal3.ROUND_DOWN = 1;
-          Decimal3.ROUND_CEIL = 2;
-          Decimal3.ROUND_FLOOR = 3;
-          Decimal3.ROUND_HALF_UP = 4;
-          Decimal3.ROUND_HALF_DOWN = 5;
-          Decimal3.ROUND_HALF_EVEN = 6;
-          Decimal3.ROUND_HALF_CEIL = 7;
-          Decimal3.ROUND_HALF_FLOOR = 8;
-          Decimal3.clone = clone;
-          Decimal3.config = Decimal3.set = config;
-          if (obj === void 0) obj = {};
-          if (obj) {
-            ps = ["precision", "rounding", "toExpNeg", "toExpPos", "LN10"];
-            for (i2 = 0; i2 < ps.length; ) if (!obj.hasOwnProperty(p = ps[i2++])) obj[p] = this[p];
-          }
-          Decimal3.config(obj);
-          return Decimal3;
-        }
-        __name(clone, "clone");
-        function config(obj) {
-          if (!obj || typeof obj !== "object") {
-            throw Error(decimalError + "Object expected");
-          }
-          var i2, p, v, ps = [
-            "precision",
-            1,
-            MAX_DIGITS,
-            "rounding",
-            0,
-            8,
-            "toExpNeg",
-            -1 / 0,
-            0,
-            "toExpPos",
-            0,
-            1 / 0
-          ];
-          for (i2 = 0; i2 < ps.length; i2 += 3) {
-            if ((v = obj[p = ps[i2]]) !== void 0) {
-              if (mathfloor(v) === v && v >= ps[i2 + 1] && v <= ps[i2 + 2]) this[p] = v;
-              else throw Error(invalidArgument + p + ": " + v);
-            }
-          }
-          if ((v = obj[p = "LN10"]) !== void 0) {
-            if (v == Math.LN10) this[p] = new this(v);
-            else throw Error(invalidArgument + p + ": " + v);
-          }
-          return this;
-        }
-        __name(config, "config");
-        Decimal2 = clone(Decimal2);
-        Decimal2["default"] = Decimal2.Decimal = Decimal2;
-        ONE = new Decimal2(1);
-        if (typeof define == "function" && define.amd) {
-          define(function() {
-            return Decimal2;
-          });
-        } else if (typeof module != "undefined" && module.exports) {
-          module.exports = Decimal2;
-        } else {
-          if (!globalScope) {
-            globalScope = typeof self != "undefined" && self && self.self == self ? self : Function("return this")();
-          }
-          globalScope.Decimal = Decimal2;
-        }
-      })(exports);
-    }
-  });
-
-  // node_modules/papaparse/papaparse.min.js
-  var require_papaparse_min = __commonJS({
-    "node_modules/papaparse/papaparse.min.js"(exports, module) {
-      /* @license
-      Papa Parse
-      v5.7.2
-      https://github.com/mholt/PapaParse
-      License: MIT
-      */
-      ((e, t3) => {
-        "function" == typeof define && define.amd ? define([], t3) : "object" == typeof module && "undefined" != typeof exports ? module.exports = t3() : e.Papa = t3();
-      })(exports, /* @__PURE__ */ __name(function r() {
-        var n = "undefined" != typeof self ? self : "undefined" != typeof window ? window : void 0 !== n ? n : {};
-        var s = !n.document && !!n.postMessage, a = n.IS_PAPA_WORKER || false, o = {}, h = 0, w = {};
-        function q(e) {
-          return 65279 === e.charCodeAt(0) ? e.slice(1) : e;
-        }
-        __name(q, "q");
-        function u(e) {
-          this._handle = null, this._finished = false, this._completed = false, this._halted = false, this._input = null, this._baseIndex = 0, this._partialLine = "", this._rowCount = 0, this._start = 0, this._nextChunk = null, this.isFirstChunk = true, this._completeResults = { data: [], errors: [], meta: {} }, function(e2) {
-            var t3 = E(e2);
-            t3.chunkSize = parseInt(t3.chunkSize), e2.step || e2.chunk || (t3.chunkSize = null);
-            this._handle = new i2(t3), (this._handle.streamer = this)._config = t3;
-          }.call(this, e), this.parseChunk = function(t3, e2) {
-            var i3 = parseInt(this._config.skipFirstNLines) || 0;
-            if (this.isFirstChunk && 0 < i3) {
-              let e3 = this._config.newline;
-              e3 || (r2 = this._config.quoteChar || '"', e3 = this._handle.guessLineEndings(t3, r2)), t3 = [...t3.split(e3).slice(i3)].join(e3);
-            }
-            this.isFirstChunk && U(this._config.beforeFirstChunk) && void 0 !== (r2 = this._config.beforeFirstChunk(t3)) && (t3 = r2), this.isFirstChunk = false, this._halted = false;
-            var i3 = this._partialLine + t3, r2 = (this._partialLine = "", this._handle.parse(i3, this._baseIndex, !this._finished));
-            if (!this._handle.paused() && !this._handle.aborted()) {
-              t3 = r2.meta.cursor, i3 = (this._finished || (this._partialLine = i3.substring(t3 - this._baseIndex), this._baseIndex = t3), r2 && r2.data && (this._rowCount += r2.data.length), this._finished || this._config.preview && this._rowCount >= this._config.preview);
-              if (a) n.postMessage({ results: r2, workerId: w.WORKER_ID, finished: i3 });
-              else if (U(this._config.chunk) && !e2) {
-                if (this._config.chunk(r2, this._handle), this._handle.paused() || this._handle.aborted()) return void (this._halted = true);
-                this._completeResults = r2 = void 0;
-              }
-              return this._config.step || this._config.chunk || (this._completeResults.data = this._completeResults.data.concat(r2.data), this._completeResults.errors = this._completeResults.errors.concat(r2.errors), this._completeResults.meta = r2.meta), this._completed || !i3 || !U(this._config.complete) || r2 && r2.meta.aborted || (this._config.complete(this._completeResults, this._input), this._completed = true), i3 || r2 && r2.meta.paused || this._nextChunk(), r2;
-            }
-            this._halted = true;
-          }, this._sendError = function(e2) {
-            U(this._config.error) ? this._config.error(e2) : a && this._config.error && n.postMessage({ workerId: w.WORKER_ID, error: e2, finished: false });
-          };
-        }
-        __name(u, "u");
-        function d(e) {
-          var r2;
-          (e = e || {}).chunkSize || (e.chunkSize = w.RemoteChunkSize), u.call(this, e), this._nextChunk = s ? function() {
-            this._readChunk(), this._chunkLoaded();
-          } : function() {
-            this._readChunk();
-          }, this.stream = function(e2) {
-            this._input = e2, this._nextChunk();
-          }, this._readChunk = function() {
-            if (this._finished) this._chunkLoaded();
-            else {
-              if (r2 = new XMLHttpRequest(), this._config.withCredentials && (r2.withCredentials = this._config.withCredentials), s || (r2.onload = m(this._chunkLoaded, this), r2.onerror = m(this._chunkError, this)), r2.ontimeout = m(this._chunkTimeout, this), r2.open(this._config.downloadRequestBody ? "POST" : "GET", this._input, !s), this._config.downloadTimeout && !s && (r2.timeout = this._config.downloadTimeout), this._config.downloadRequestHeaders) {
-                var e2, t3 = this._config.downloadRequestHeaders;
-                for (e2 in t3) r2.setRequestHeader(e2, t3[e2]);
-              }
-              var i3;
-              this._config.chunkSize && (i3 = this._start + this._config.chunkSize - 1, r2.setRequestHeader("Range", "bytes=" + this._start + "-" + i3));
-              try {
-                r2.send(this._config.downloadRequestBody);
-              } catch (e3) {
-                this._chunkError(e3.message);
-              }
-              s && 0 === r2.status && this._chunkError();
-            }
-          }, this._chunkLoaded = function() {
-            4 === r2.readyState && (r2.status < 200 || 400 <= r2.status ? this._chunkError() : (this._start += this._config.chunkSize || r2.responseText.length, this._finished = !this._config.chunkSize || this._start >= ((e2) => null !== (e2 = e2.getResponseHeader("Content-Range")) ? parseInt(e2.substring(e2.lastIndexOf("/") + 1)) : -1)(r2), this.parseChunk(r2.responseText)));
-          }, this._chunkError = function(e2) {
-            e2 = r2.statusText || e2;
-            this._sendError(new Error(e2));
-          }, this._chunkTimeout = function() {
-            this._chunkError("Request timed out after " + this._config.downloadTimeout + "ms");
-          };
-        }
-        __name(d, "d");
-        function l(e) {
-          (e = e || {}).chunkSize || (e.chunkSize = w.LocalChunkSize), u.call(this, e);
-          var i3, r2, n2 = "undefined" != typeof FileReader;
-          this.stream = function(e2) {
-            this._input = e2, r2 = e2.slice || e2.webkitSlice || e2.mozSlice, n2 ? ((i3 = new FileReader()).onload = m(this._chunkLoaded, this), i3.onerror = m(this._chunkError, this)) : i3 = new FileReaderSync(), this._nextChunk();
-          }, this._nextChunk = function() {
-            this._finished || this._config.preview && !(this._rowCount < this._config.preview) || this._readChunk();
-          }, this._readChunk = function() {
-            var e2 = this._input, t3 = (this._config.chunkSize && (t3 = Math.min(this._start + this._config.chunkSize, this._input.size), e2 = r2.call(e2, this._start, t3)), i3.readAsText(e2, this._config.encoding));
-            n2 || this._chunkLoaded({ target: { result: t3 } });
-          }, this._chunkLoaded = function(e2) {
-            this._start += this._config.chunkSize, this._finished = !this._config.chunkSize || this._start >= this._input.size, this.parseChunk(e2.target.result);
-          }, this._chunkError = function() {
-            this._sendError(i3.error);
-          };
-        }
-        __name(l, "l");
-        function f(e) {
-          var i3;
-          u.call(this, e = e || {}), this.stream = function(e2) {
-            return i3 = e2, this._nextChunk();
-          }, this._nextChunk = function() {
-            var e2, t3;
-            if (!this._finished) return e2 = this._config.chunkSize, i3 = e2 ? (t3 = i3.substring(0, e2), i3.substring(e2)) : (t3 = i3, ""), this._finished = !i3, this.parseChunk(t3);
-          };
-        }
-        __name(f, "f");
-        function c(e) {
-          u.call(this, e = e || {});
-          var t3 = [], i3 = true, r2 = false;
-          this.pause = function() {
-            u.prototype.pause.apply(this, arguments), this._input.pause();
-          }, this.resume = function() {
-            u.prototype.resume.apply(this, arguments), this._input.resume();
-          }, this.stream = function(e2) {
-            this._input = e2, this._input.on("data", this._streamData), this._input.on("end", this._streamEnd), this._input.on("error", this._streamError);
-          }, this._checkIsFinished = function() {
-            r2 && 1 === t3.length && (this._finished = true);
-          }, this._nextChunk = function() {
-            this._checkIsFinished(), t3.length ? this.parseChunk(t3.shift()) : i3 = true;
-          }, this._streamData = m(function(e2) {
-            try {
-              t3.push("string" == typeof e2 ? e2 : e2.toString(this._config.encoding)), i3 && (i3 = false, this._checkIsFinished(), this.parseChunk(t3.shift()));
-            } catch (e3) {
-              this._streamError(e3);
-            }
-          }, this), this._streamError = m(function(e2) {
-            this._streamCleanUp(), this._sendError(e2);
-          }, this), this._streamEnd = m(function() {
-            this._streamCleanUp(), r2 = true, this._streamData("");
-          }, this), this._streamCleanUp = m(function() {
-            this._input.removeListener("data", this._streamData), this._input.removeListener("end", this._streamEnd), this._input.removeListener("error", this._streamError);
-          }, this);
-        }
-        __name(c, "c");
-        function i2(m2) {
-          var n2, s2, a2, t3, o2 = Math.pow(2, 53), h2 = -o2, u2 = /^\s*-?(\d+\.?|\.\d+|\d+\.\d+)([eE][-+]?\d+)?\s*$/, d2 = /^((\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z)))$/, i3 = this, r2 = 0, l2 = 0, f2 = false, e = false, c2 = [], p2 = { data: [], errors: [], meta: {} };
-          function y(e2) {
-            return "greedy" === m2.skipEmptyLines ? "" === e2.join("").trim() : 1 === e2.length && 0 === e2[0].length;
-          }
-          __name(y, "y");
-          function _2() {
-            if (p2 && a2 && (k("Delimiter", "UndetectableDelimiter", "Unable to auto-detect delimiting character; defaulted to '" + w.DefaultDelimiter + "'"), a2 = false), m2.skipEmptyLines && (p2.data = p2.data.filter(function(e3) {
-              return !y(e3);
-            })), g2()) {
-              let t5 = function(e3) {
-                c2.push(e3);
-              };
-              var t4 = t5;
-              __name(t5, "t");
-              if (p2) if (Array.isArray(p2.data[0])) {
-                for (var e2 = 0; g2() && e2 < p2.data.length; e2++) p2.data[e2].forEach(t5);
-                p2.data.splice(0, 1);
-              } else p2.data.forEach(t5);
-            }
-            function i4(e3, t5) {
-              for (var i5 = m2.header ? {} : [], r4 = 0; r4 < e3.length; r4++) {
-                var n3 = r4, s3 = e3[r4], s3 = ((e4, t6) => ((e5) => (m2.dynamicTypingFunction && void 0 === m2.dynamicTyping[e5] && (m2.dynamicTyping[e5] = m2.dynamicTypingFunction(e5)), true === (m2.dynamicTyping[e5] || m2.dynamicTyping)))(e4) ? "true" === t6 || "TRUE" === t6 || "false" !== t6 && "FALSE" !== t6 && (((e5) => {
-                  if (u2.test(e5)) {
-                    e5 = parseFloat(e5);
-                    if (h2 < e5 && e5 < o2) return 1;
-                  }
-                })(t6) ? parseFloat(t6) : d2.test(t6) ? new Date(t6) : "" === t6 ? null : t6) : t6)(n3 = m2.header ? r4 >= c2.length ? "__parsed_extra" : c2[r4] : n3, s3 = m2.transform ? m2.transform(s3, n3) : s3);
-                "__parsed_extra" === n3 ? (i5[n3] = i5[n3] || [], i5[n3].push(s3)) : i5[n3] = s3;
-              }
-              return m2.header && (r4 > c2.length ? k("FieldMismatch", "TooManyFields", "Too many fields: expected " + c2.length + " fields but parsed " + r4, l2 + t5) : r4 < c2.length && k("FieldMismatch", "TooFewFields", "Too few fields: expected " + c2.length + " fields but parsed " + r4, l2 + t5)), i5;
-            }
-            __name(i4, "i");
-            var r3;
-            p2 && (m2.header || m2.dynamicTyping || m2.transform) && (r3 = 1, !p2.data.length || Array.isArray(p2.data[0]) ? (p2.data = p2.data.map(i4), r3 = p2.data.length) : p2.data = i4(p2.data, 0), m2.header && p2.meta && (p2.meta.fields = c2), l2 += r3);
-          }
-          __name(_2, "_");
-          function g2() {
-            return m2.header && 0 === c2.length;
-          }
-          __name(g2, "g");
-          function k(e2, t4, i4, r3) {
-            e2 = { type: e2, code: t4, message: i4 };
-            void 0 !== r3 && (e2.row = r3), p2.errors.push(e2);
-          }
-          __name(k, "k");
-          U(m2.step) && (t3 = m2.step, m2.step = function(e2) {
-            p2 = e2, g2() ? _2() : (_2(), 0 !== p2.data.length && (r2 += e2.data.length, m2.preview && r2 > m2.preview ? s2.abort() : (p2.data = p2.data[0], t3(p2, i3))));
-          }), this.parse = function(e2, t4, i4) {
-            var r3 = m2.quoteChar || '"', r3 = (m2.newline || (m2.newline = this.guessLineEndings(e2, r3)), a2 = false, m2.delimiter ? U(m2.delimiter) && (m2.delimiter = m2.delimiter(e2), p2.meta.delimiter = m2.delimiter) : ((r3 = ((e3, t5, i5, r4, n3) => {
-              var s3, a3, o3, h3;
-              n3 = n3 || [",", "	", "|", ";", w.RECORD_SEP, w.UNIT_SEP];
-              for (var u3 = 0; u3 < n3.length; u3++) {
-                for (var d3, l3 = n3[u3], f3 = 0, c3 = 0, p3 = 0, _3 = (o3 = void 0, new b({ comments: r4, delimiter: l3, newline: t5, preview: 10 }).parse(e3)), g3 = 0; g3 < _3.data.length; g3++) i5 && y(_3.data[g3]) ? p3++ : (d3 = _3.data[g3].length, c3 += d3, void 0 === o3 ? o3 = d3 : 0 < d3 && (f3 += Math.abs(d3 - o3), o3 = d3));
-                0 < _3.data.length && (c3 /= _3.data.length - p3), 1.99 < c3 && (void 0 === a3 || f3 < a3 || f3 === a3 && h3 < c3) && (a3 = f3, s3 = l3, h3 = c3);
-              }
-              return { successful: !!(m2.delimiter = s3), bestDelimiter: s3 };
-            })(e2, m2.newline, m2.skipEmptyLines, m2.comments, m2.delimitersToGuess)).successful ? m2.delimiter = r3.bestDelimiter : (a2 = true, m2.delimiter = w.DefaultDelimiter), p2.meta.delimiter = m2.delimiter), E(m2));
-            return r3.header = g2(), m2.preview && m2.header && r3.preview++, n2 = e2, s2 = new b(r3), p2 = s2.parse(n2, t4, i4), _2(), f2 ? { meta: { paused: true } } : p2 || { meta: { paused: false } };
-          }, this.paused = function() {
-            return f2;
-          }, this.pause = function() {
-            f2 = true, s2.abort(), n2 = U(m2.chunk) ? "" : n2.substring(s2.getCharIndex());
-          }, this.resume = function() {
-            i3.streamer._halted ? (f2 = false, i3.streamer.parseChunk(n2, true)) : setTimeout(i3.resume, 3);
-          }, this.aborted = function() {
-            return e;
-          }, this.abort = function() {
-            e = true, s2.abort(), p2.meta.aborted = true, U(m2.complete) && m2.complete(p2), n2 = "";
-          }, this.guessLineEndings = function(e2, t4) {
-            e2 = e2.substring(0, 1048576);
-            var t4 = new RegExp(P(t4) + "([^]*?)" + P(t4), "gm"), i4 = (e2 = e2.replace(t4, "")).split("\r"), t4 = e2.split("\n"), e2 = 1 < t4.length && t4[0].length < i4[0].length;
-            if (1 === i4.length || e2) return "\n";
-            for (var r3 = 0, n3 = 0; n3 < i4.length; n3++) "\n" === i4[n3][0] && r3++;
-            return r3 >= i4.length / 2 ? "\r\n" : "\r";
-          };
-        }
-        __name(i2, "i");
-        function P(e) {
-          return e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        }
-        __name(P, "P");
-        function b(C) {
-          var S = (C = C || {}).delimiter, O = C.newline, x = C.comments, T = C.step, I = C.preview, A = C.fastMode, D = null, L = false, F = null == C.quoteChar ? '"' : C.quoteChar, z = F;
-          if (void 0 !== C.escapeChar && (z = C.escapeChar), ("string" != typeof S || "" === S || -1 < w.BAD_DELIMITERS.indexOf(S)) && (S = ","), x === S) throw new Error("Comment character same as delimiter");
-          true === x ? x = "#" : ("string" != typeof x || -1 < w.BAD_DELIMITERS.indexOf(x)) && (x = false), "\n" !== O && "\r" !== O && "\r\n" !== O && (O = "\n");
-          var M = 0, j = false;
-          this.parse = function(i3, t3, r2) {
-            if ("string" != typeof i3) throw new Error("Input must be a string");
-            var n2 = i3.length, e = S.length, s2 = O.length, a2 = x.length, o2 = U(T), h2 = [], u2 = [], d2 = [], l2 = M = 0;
-            if (!i3) return v();
-            if (A || false !== A && -1 === i3.indexOf(F)) {
-              for (var f2 = i3.split(O), c2 = 0; c2 < f2.length; c2++) {
-                if (d2 = f2[c2], M += d2.length, c2 !== f2.length - 1) M += O.length;
-                else if (r2) return v();
-                if (!x || d2.substring(0, a2) !== x) {
-                  if (o2) {
-                    if (h2 = [], k(d2.split(S)), R(), j) return v();
-                  } else k(d2.split(S));
-                  if (I && I <= c2) return h2 = h2.slice(0, I), v(true);
-                }
-              }
-              return v();
-            }
-            for (var p2 = i3.indexOf(S, M), _2 = i3.indexOf(O, M), g2 = new RegExp(P(z) + P(F), "g"), m2 = i3.indexOf(F, M); ; ) if (i3[M] === F) for (m2 = M, M++; ; ) {
-              if (-1 === (m2 = i3.indexOf(F, m2 + 1))) return r2 || u2.push({ type: "Quotes", code: "MissingQuotes", message: "Quoted field unterminated", row: h2.length, index: M }), b2();
-              if (m2 === n2 - 1) return b2(i3.substring(M, m2).replace(g2, F));
-              if (F === z && i3[m2 + 1] === z) m2++;
-              else if (F === z || 0 === m2 || i3[m2 - 1] !== z) {
-                -1 !== p2 && p2 < m2 + 1 && (p2 = i3.indexOf(S, m2 + 1));
-                var y = w2(-1 === (_2 = -1 !== _2 && _2 < m2 + 1 ? i3.indexOf(O, m2 + 1) : _2) ? p2 : Math.min(p2, _2));
-                if (i3.substr(m2 + 1 + y, e) === S) {
-                  d2.push(i3.substring(M, m2).replace(g2, F)), i3[M = m2 + 1 + y + e] !== F && (m2 = i3.indexOf(F, M)), -1 !== p2 && p2 < M && (p2 = i3.indexOf(S, M)), -1 !== _2 && _2 < M && (_2 = i3.indexOf(O, M));
-                  break;
-                }
-                y = w2(_2);
-                if (i3.substring(m2 + 1 + y, m2 + 1 + y + s2) === O) {
-                  if (d2.push(i3.substring(M, m2).replace(g2, F)), E2(m2 + 1 + y + s2), -1 !== p2 && p2 < M && (p2 = i3.indexOf(S, M)), m2 = i3.indexOf(F, M), o2 && (R(), j)) return v();
-                  if (I && h2.length >= I) return v(true);
-                  break;
-                }
-                u2.push({ type: "Quotes", code: "InvalidQuotes", message: "Trailing quote on quoted field is malformed", row: h2.length, index: M }), m2++;
-              }
-            }
-            else if (x && 0 === d2.length && i3.substring(M, M + a2) === x) {
-              if (-1 === _2) return v();
-              M = _2 + s2, _2 = i3.indexOf(O, M), -1 !== p2 && p2 < M && (p2 = i3.indexOf(S, M));
-            } else if (-1 !== p2 && (p2 < _2 || -1 === _2)) d2.push(i3.substring(M, p2)), M = p2 + e, p2 = i3.indexOf(S, M);
-            else {
-              if (-1 === _2) break;
-              if (d2.push(i3.substring(M, _2)), E2(_2 + s2), o2 && (R(), j)) return v();
-              if (I && h2.length >= I) return v(true);
-            }
-            return b2();
-            function k(e2) {
-              h2.push(e2), l2 = M;
-            }
-            __name(k, "k");
-            function w2(e2) {
-              var t4 = 0;
-              return t4 = -1 !== e2 && (e2 = i3.substring(m2 + 1, e2)) && "" === e2.trimStart() ? e2.length : t4;
-            }
-            __name(w2, "w");
-            function b2(e2) {
-              return r2 || (void 0 === e2 && (e2 = i3.substring(M)), d2.push(e2), M = n2, k(d2), o2 && R()), v();
-            }
-            __name(b2, "b");
-            function E2(e2) {
-              M = e2, k(d2), d2 = [], _2 = i3.indexOf(O, M);
-            }
-            __name(E2, "E");
-            function v(e2) {
-              if (C.header && !t3 && h2.length && !L) {
-                var s3 = h2[0], a3 = /* @__PURE__ */ Object.create(null), o3 = new Set(s3);
-                let n3 = false;
-                for (let r3 = 0; r3 < s3.length; r3++) {
-                  let i4 = q(s3[r3]);
-                  if (a3[i4 = U(C.transformHeader) ? C.transformHeader(i4, r3) : i4]) {
-                    let e3, t4 = a3[i4];
-                    for (; e3 = i4 + "_" + t4, t4++, o3.has(e3); ) ;
-                    o3.add(e3), s3[r3] = e3, a3[i4] = t4, n3 = true, (D = null === D ? {} : D)[e3] = i4;
-                  } else a3[i4] = 1, s3[r3] = i4;
-                  o3.add(i4);
-                }
-                n3 && console.warn("Duplicate headers found and renamed."), L = true;
-              }
-              return { data: h2, errors: u2, meta: { delimiter: S, linebreak: O, aborted: j, truncated: !!e2, cursor: l2 + (t3 || 0), renamedHeaders: D } };
-            }
-            __name(v, "v");
-            function R() {
-              T(v()), h2 = [], u2 = [];
-            }
-            __name(R, "R");
-          }, this.abort = function() {
-            j = true;
-          }, this.getCharIndex = function() {
-            return M;
-          };
-        }
-        __name(b, "b");
-        function p(e) {
-          var t3 = e.data, i3 = o[t3.workerId], r2 = false;
-          if (t3.error) i3.userError(t3.error, t3.file);
-          else if (t3.results && t3.results.data) {
-            var n2 = { abort: /* @__PURE__ */ __name(function() {
-              r2 = true, _(t3.workerId, { data: [], errors: [], meta: { aborted: true } });
-            }, "abort"), pause: g, resume: g };
-            if (U(i3.userStep)) {
-              for (var s2 = 0; s2 < t3.results.data.length && (i3.userStep({ data: t3.results.data[s2], errors: t3.results.errors, meta: t3.results.meta }, n2), !r2); s2++) ;
-              delete t3.results;
-            } else U(i3.userChunk) && (i3.userChunk(t3.results, n2, t3.file), delete t3.results);
-          }
-          t3.finished && !r2 && _(t3.workerId, t3.results);
-        }
-        __name(p, "p");
-        function _(e, t3) {
-          var i3 = o[e];
-          U(i3.userComplete) && i3.userComplete(t3), i3.terminate(), delete o[e];
-        }
-        __name(_, "_");
-        function g() {
-          throw new Error("Not implemented.");
-        }
-        __name(g, "g");
-        function E(e) {
-          if ("object" != typeof e || null === e) return e;
-          var t3, i3 = Array.isArray(e) ? [] : {};
-          for (t3 in e) i3[t3] = E(e[t3]);
-          return i3;
-        }
-        __name(E, "E");
-        function m(e, t3) {
-          return function() {
-            e.apply(t3, arguments);
-          };
-        }
-        __name(m, "m");
-        function U(e) {
-          return "function" == typeof e;
-        }
-        __name(U, "U");
-        return w.parse = function(e, t3) {
-          var i3 = (t3 = t3 || {}).dynamicTyping || false;
-          U(i3) && (t3.dynamicTypingFunction = i3, i3 = {});
-          if (t3.dynamicTyping = i3, t3.transform = !!U(t3.transform) && t3.transform, void 0 !== t3.downloadTimeout) {
-            var i3 = parseInt(t3.downloadTimeout);
-            if (isNaN(i3)) throw new Error("Config downloadTimeout value (" + t3.downloadTimeout + ") not parsable by parseInt(val).");
-            t3.downloadTimeout = i3;
-          }
-          if (!t3.worker || !w.WORKERS_SUPPORTED) return i3 = null, w.NODE_STREAM_INPUT, "string" == typeof e ? (e = q(e), i3 = new (t3.download ? d : f)(t3)) : true === e.readable && U(e.read) && U(e.on) ? i3 = new c(t3) : (n.File && e instanceof File || e instanceof Object) && (i3 = new l(t3)), i3.stream(e);
-          (i3 = (() => {
-            var e2;
-            return !!w.WORKERS_SUPPORTED && (e2 = (() => {
-              var e3 = n.URL || n.webkitURL || null, t4 = r.toString();
-              return w.BLOB_URL || (w.BLOB_URL = e3.createObjectURL(new Blob(["var global = (function() { if (typeof self !== 'undefined') { return self; } if (typeof window !== 'undefined') { return window; } if (typeof global !== 'undefined') { return global; } return {}; })(); global.IS_PAPA_WORKER=true; ", "(", t4, ")();"], { type: "text/javascript" })));
-            })(), (e2 = new n.Worker(e2)).onmessage = p, e2.id = h++, o[e2.id] = e2);
-          })()).userStep = t3.step, i3.userChunk = t3.chunk, i3.userComplete = t3.complete, i3.userError = t3.error, t3.step = U(t3.step), t3.chunk = U(t3.chunk), t3.complete = U(t3.complete), t3.error = U(t3.error), delete t3.worker, i3.postMessage({ input: e, config: t3, workerId: i3.id });
-        }, w.unparse = function(e, t3) {
-          var s2 = false, g2 = true, m2 = ",", y = "\r\n", a2 = '"', o2 = a2 + a2, i3 = false, r2 = null, h2 = false, u2 = ((() => {
-            if ("object" == typeof t3) {
-              if ("string" != typeof t3.delimiter || w.BAD_DELIMITERS.filter(function(e2) {
-                return -1 !== t3.delimiter.indexOf(e2);
-              }).length || (m2 = t3.delimiter), "boolean" != typeof t3.quotes && "function" != typeof t3.quotes && !Array.isArray(t3.quotes) || (s2 = t3.quotes), "boolean" != typeof t3.skipEmptyLines && "string" != typeof t3.skipEmptyLines || (i3 = t3.skipEmptyLines), "string" == typeof t3.newline && (y = t3.newline), "string" == typeof t3.quoteChar && (a2 = t3.quoteChar, o2 = a2 + a2), "boolean" == typeof t3.header && (g2 = t3.header), Array.isArray(t3.columns)) {
-                if (0 === t3.columns.length) throw new Error("Option columns is empty");
-                r2 = t3.columns;
-              }
-              void 0 !== t3.escapeChar && (o2 = t3.escapeChar + a2), t3.escapeFormulae instanceof RegExp ? h2 = t3.escapeFormulae : "boolean" == typeof t3.escapeFormulae && t3.escapeFormulae && (h2 = /^[=+\-@\t\r].*$/);
-            }
-          })(), new RegExp(P(a2), "g"));
-          "string" == typeof e && (e = JSON.parse(e));
-          if (Array.isArray(e)) {
-            if (!e.length) return n2(r2, e, i3);
-            if (Array.isArray(e[0])) return n2(null, e, i3);
-            if ("object" == typeof e[0]) return n2(r2 || Object.keys(e[0]), e, i3);
-          } else if ("object" == typeof e) return "string" == typeof e.data && (e.data = JSON.parse(e.data)), Array.isArray(e.data) && (e.fields || (e.fields = e.meta && e.meta.fields || r2), e.fields || (e.fields = Array.isArray(e.data[0]) ? e.fields : "object" == typeof e.data[0] ? Object.keys(e.data[0]) : []), Array.isArray(e.data[0]) || "object" == typeof e.data[0] || (e.data = [e.data])), n2(e.fields || [], e.data || [], i3);
-          throw new Error("Unable to serialize unrecognized input");
-          function n2(e2, t4, i4) {
-            var r3 = "", n3 = ("string" == typeof e2 && (e2 = JSON.parse(e2)), "string" == typeof t4 && (t4 = JSON.parse(t4)), Array.isArray(e2) && 0 < e2.length), s3 = !Array.isArray(t4[0]);
-            if (n3 && g2) {
-              for (var a3 = 0; a3 < e2.length; a3++) 0 < a3 && (r3 += m2), r3 += k(e2[a3], a3);
-              0 < t4.length && (r3 += y);
-            }
-            for (var o3 = 0; o3 < t4.length; o3++) {
-              var h3 = (n3 ? e2 : t4[o3]).length, u3 = false, d2 = n3 ? 0 === Object.keys(t4[o3]).length : 0 === t4[o3].length;
-              if (i4 && !n3 && (u3 = "greedy" === i4 ? "" === t4[o3].join("").trim() : 1 === t4[o3].length && (null == t4[o3][0] || 0 === t4[o3][0].length)), "greedy" === i4 && n3) {
-                for (var l2 = [], f2 = 0; f2 < h3; f2++) {
-                  var c2 = s3 ? e2[f2] : f2;
-                  l2.push(t4[o3][c2]);
-                }
-                u3 = "" === l2.join("").trim();
-              }
-              if (!u3) {
-                for (var p2 = 0; p2 < h3; p2++) {
-                  0 < p2 && !d2 && (r3 += m2);
-                  var _2 = n3 && s3 ? e2[p2] : p2;
-                  r3 += k(t4[o3][_2], p2);
-                }
-                o3 < t4.length - 1 && (!i4 || 0 < h3 && !d2) && (r3 += y);
-              }
-            }
-            return r3;
-          }
-          __name(n2, "n");
-          function k(e2, t4) {
-            var i4, r3, n3;
-            return null == e2 ? "" : e2.constructor === Date ? isNaN(e2.getTime()) ? "" : e2.toISOString() : (n3 = false, i4 = e2.toString(), h2 && "number" != typeof e2 && "bigint" != typeof e2 && "boolean" != typeof e2 && h2.test(i4) && (e2 = i4 = "'" + i4, n3 = true), r3 = i4.replace(u2, o2), (n3 = n3 || true === s2 || "function" == typeof s2 && s2(e2, t4) || Array.isArray(s2) && s2[t4] || ((e3, t5) => {
-              for (var i5 = 0; i5 < t5.length; i5++) if (-1 < e3.indexOf(t5[i5])) return true;
-              return false;
-            })(r3, w.BAD_DELIMITERS) || -1 < r3.indexOf(m2) || -1 < i4.indexOf(a2) || " " === r3.charAt(0) || " " === r3.charAt(r3.length - 1)) ? a2 + r3 + a2 : r3);
-          }
-          __name(k, "k");
-        }, w.RECORD_SEP = String.fromCharCode(30), w.UNIT_SEP = String.fromCharCode(31), w.BYTE_ORDER_MARK = "\uFEFF", w.BAD_DELIMITERS = ["\r", "\n", '"', w.BYTE_ORDER_MARK], w.WORKERS_SUPPORTED = !s && !!n.Worker, w.NODE_STREAM_INPUT = 1, w.LocalChunkSize = 10485760, w.RemoteChunkSize = 5242880, w.DefaultDelimiter = ",", w.Parser = b, w.ParserHandle = i2, w.NetworkStreamer = d, w.FileStreamer = l, w.StringStreamer = f, w.ReadableStreamStreamer = c, a && (n.onmessage = function(e) {
-          e = e.data;
-          void 0 === w.WORKER_ID && e && (w.WORKER_ID = e.workerId);
-          "string" == typeof e.input ? n.postMessage({ workerId: w.WORKER_ID, results: w.parse(e.input, e.config), finished: true }) : (n.File && e.input instanceof File || e.input instanceof Object) && (e = w.parse(e.input, e.config)) && n.postMessage({ workerId: w.WORKER_ID, results: e, finished: true });
-        }), (d.prototype = Object.create(u.prototype)).constructor = d, (l.prototype = Object.create(u.prototype)).constructor = l, (f.prototype = Object.create(f.prototype)).constructor = f, (c.prototype = Object.create(u.prototype)).constructor = c, w;
-      }, "r"));
-    }
-  });
-
-  // studio/common.mjs
-  var zh = false;
-  function language(cn) {
-    zh = Boolean(cn);
-    if (typeof document !== "undefined") document.documentElement.lang = zh ? "zh-CN" : "en";
-  }
-  __name(language, "language");
-  var t = /* @__PURE__ */ __name((en, cn) => zh ? cn : en, "t");
-  var id = /* @__PURE__ */ __name(() => crypto.randomUUID(), "id");
-  function requireThat(ok, message) {
-    if (!ok) throw new Error(message);
-  }
-  __name(requireThat, "requireThat");
-  var esc = /* @__PURE__ */ __name((s) => String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
-  ), "esc");
-  var cut = /* @__PURE__ */ __name((s, n = 96) => s.length > n ? [...s].slice(0, n - 1).join("") + "…" : s, "cut");
-  var tidy = /* @__PURE__ */ __name((s) => String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim(), "tidy");
-  var size = /* @__PURE__ */ __name((s) => new TextEncoder().encode(s).byteLength, "size");
-  var fmt = /* @__PURE__ */ __name((n, digits = 2) => n == null ? "—" : new Intl.NumberFormat(zh ? "zh-CN" : "en-US", { maximumFractionDigits: digits }).format(n), "fmt");
-  var integer = /* @__PURE__ */ __name((x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi, "integer");
-  var limits = Object.freeze({
-    sources: 20,
-    file: 16 * 1024 * 1024,
-    archive: 48 * 1024 * 1024,
-    rows: 5e4,
-    cols: 256,
-    cells: 4e5,
-    chars: 2e6,
-    records: 5e4,
-    export: 24 * 1024 * 1024,
-    field: 3e4
-  });
-  var displayName = /* @__PURE__ */ __name((src) => src.name + (src.tab ? " · " + src.tab : ""), "displayName");
-  var titleFor = /* @__PURE__ */ __name((kind) => ({
-    table: t("Data report", "数据报告"),
-    actions: t("Action list", "行动清单"),
-    brief: t("Source brief", "资料简报")
-  })[kind] || "Arcbolt", "titleFor");
-
-  // studio/adjustments.mjs
-  function workingTable(report, id2) {
-    const src = report.sources.find((x) => x.id === id2);
-    const edits = report.edits?.filter((e) => e.source === id2);
-    if (!src || !edits?.length) return src;
-    const byLine = /* @__PURE__ */ new Map();
-    for (const e of edits) {
-      if (!byLine.has(e.line)) byLine.set(e.line, []);
-      byLine.get(e.line).push(e);
-    }
-    const rows = src.rows.map((row) => {
-      const updates = byLine.get(row.line);
-      if (!updates) return row;
-      const cells = row.cells.slice();
-      for (const e of updates) cells[e.col] = e.value;
-      return { ...row, cells, updates };
-    });
-    return { ...src, rows, amended: edits.length };
-  }
-  __name(workingTable, "workingTable");
-
-  // studio/categories.mjs
-  function categorySettings(view) {
-    const chart = view.chart ?? "bar";
-    requireThat(["bar", "pie", "trend"].includes(chart), t("Unsupported chart.", "不支持该图表类型。"));
-    const title = tidy(view.title);
-    requireThat(title.length <= 120, t("Shorten the analysis title.", "请缩短分析标题。"));
-    let mapping = null;
-    if (view.mapping) {
-      const { name, pairs } = view.mapping;
-      requireThat(
-        typeof name === "string" && name.trim() && name.length <= 100 && Array.isArray(pairs) && pairs.length && pairs.length <= 300,
-        t("Give the group a name and add at least one assignment.", "请填写新分组名称，至少设置一条分类。")
-      );
-      const saved = /* @__PURE__ */ new Set();
-      mapping = {
-        name: tidy(name),
-        strict: view.mapping.strict !== false,
-        pairs: pairs.map((pair) => {
-          requireThat(
-            Array.isArray(pair) && pair.length === 2 && pair.every((v) => typeof v === "string" && v.trim() && v.length <= 300) && !saved.has(tidy(pair[0])),
-            t("Each value needs a unique mapping.", "每个原值只能设置一次分类，内容不能留空。")
-          );
-          saved.add(tidy(pair[0]));
-          return pair.map(tidy);
-        })
-      };
-    }
-    return { chart, mapping, title };
-  }
-  __name(categorySettings, "categorySettings");
-  function settingsForCalculation(v) {
-    const settings = categorySettings(v);
-    const data = settings.mapping;
-    const values = new Map(data?.pairs || []);
-    if (data)
-      requireThat(
-        v.key >= 0 && v.period === "raw",
-        t("Category mapping needs a column with original values.", "分类需要先选择一列并以原值分组。")
-      );
-    function map(part) {
-      if (!data || !part) return part;
-      if (values.has(part)) return values.get(part);
-      requireThat(!data.strict, t("Choose a category for ", "请补充分组规则 · ") + cut(part, 80));
-      return part;
-    }
-    __name(map, "map");
-    return { ...settings, map };
-  }
-  __name(settingsForCalculation, "settingsForCalculation");
-  function chartIssue(style, op, groups, total) {
-    if (style === "pie") {
-      if (!["sum", "count"].includes(op))
-        return t("Shares require a sum or row count.", "占比图需要求和或记录数。");
-      if (!groups.length || total <= 0 || groups.some((g) => g.value < 0))
-        return t("Shares need non-negative values and a positive total.", "占比图要求各组非负且合计大于零。");
-      if (groups.length > 12)
-        return t(
-          "Combine categories for a pie chart with up to 12 slices.",
-          "饼图最多展示 12 组，请先合并分类。"
-        );
-    }
-    if (style === "trend" && groups.length > 50)
-      return t(
-        "Limit the trend to 50 groups with a filter or a wider time unit.",
-        "折线图最多展示 50 组，请先筛选或扩大日期单位。"
-      );
-    return "";
-  }
-  __name(chartIssue, "chartIssue");
-
-  // studio/analysis.mjs
-  var import_decimal = __toESM(require_decimal(), 1);
-  var Value = import_decimal.default.clone({ precision: 32, rounding: import_decimal.default.ROUND_HALF_UP });
-  var missing = /^(?:\s*|n\/?a|none|null|nan|#n\/a|-+|—|未填|缺失|未知)$/i;
-  var blank = /* @__PURE__ */ __name((v) => v == null || typeof v === "string" && missing.test(v.trim()), "blank");
-  var ops = /* @__PURE__ */ __name(() => ({
-    sum: t("Sum", "求和"),
-    avg: t("Average", "平均值"),
-    count: t("Count rows", "记录数"),
-    distinct: t("Distinct values", "去重计数"),
-    min: t("Minimum", "最小值"),
-    max: t("Maximum", "最大值")
-  }), "ops");
-  var periods = /* @__PURE__ */ __name(() => ({
-    raw: t("As recorded", "原值"),
-    month: t("Month", "按月"),
-    quarter: t("Quarter", "按季度"),
-    year: t("Year", "按年"),
-    day: t("Day", "按日")
-  }), "periods");
-  var tests = /* @__PURE__ */ __name(() => ({
-    ne: t("is not", "排除"),
-    eq: t("is", "等于"),
-    contains: t("contains", "包含"),
-    notContains: t("excludes text", "不包含"),
-    gt: t("greater than", "大于"),
-    ge: t("at least", "不小于"),
-    lt: t("less than", "小于"),
-    le: t("at most", "不大于"),
-    present: t("has a value", "有值"),
-    empty: t("is empty", "为空")
-  }), "tests");
-  function numeric(value) {
-    if (typeof value === "number")
-      return Number.isFinite(value) && Math.abs(value) < 1e100 ? new Value(value) : null;
-    let s = String(value ?? "").trim().normalize("NFKC").replace(/−/g, "-");
-    if (!s || s.length > 100) return null;
-    const accounting = s[0] === "(" && s.endsWith(")");
-    if (accounting) s = s.slice(1, -1);
-    s = s.replace(/^([+-]?)\s*[$¥€£₹]\s*/, "$1").trim();
-    const percent = s.endsWith("%");
-    if (percent) s = s.slice(0, -1).trim();
-    if (accounting && /^[+-]/.test(s)) return null;
-    if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d{1,2})?$/i.test(s)) return null;
-    const n = new Value(s.replace(/,/g, "").replace(/^\+/, "")), result = accounting ? n.neg() : n;
-    if (result.abs().gte("1e100")) return null;
-    return percent ? result.div(100) : result;
-  }
-  __name(numeric, "numeric");
-  function dateKey(value, period) {
-    const s = tidy(value);
-    if (!period || period === "raw") return s;
-    const parts = /^(\d{4})[-/.年](\d{1,2})(?:[-/.月](\d{1,2})日?)?(?:[T\s].*)?月?$/.exec(s);
-    if (!parts) return null;
-    const [, a, b, c] = parts, year = Number(a), month = Number(b), day = Number(c || 1);
-    if (year < 1e3 || month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate() || period === "day" && !c)
-      return null;
-    const prefix = a + "-" + b.padStart(2, "0");
-    return period === "month" ? prefix : period === "quarter" ? a + " Q" + Math.ceil(month / 3) : period === "year" ? a : prefix + "-" + c.padStart(2, "0");
-  }
-  __name(dateKey, "dateKey");
-  var amounts = /销售额|营收|收入|金额|成交额|数量|费用|利润|成本|销量|总价|分数|访问量|订单数|\b(?:sales|revenue|amount|profit|value|score|total|price|cost|qty|quantity)\b/i;
-  var categ = /区域|地区|城市|部门|类别|渠道|产品|品类|负责人|门店|国家|种类|\b(?:region|category|city|country|species|team|product|department|channel|market|segment|store)\b/i;
-  var identifier = /编号|序号|号码|手机|电话|邮编|\b(?:id|code|zip|year|day|month|number|phone)\b/i;
-  function describe(table) {
-    return table.headers.map((name, col) => {
-      const vals = table.rows.slice(0, 500).map((r) => r.cells[col]).filter((v) => !blank(v));
-      const n = vals.length;
-      const date = n > 0 && vals.filter((v) => dateKey(v, "month")).length >= n * 0.75;
-      const number = !date && n > 0 && vals.filter((v) => numeric(v) !== null).length >= n * 0.7;
-      return { name, col, date, number, unique: new Set(vals).size, empty: !n };
-    });
-  }
-  __name(describe, "describe");
-  function exportedSeries(table, goal = "") {
-    if (!/^(analysis|分析)\s*\d+$/i.test(table.tab || "") || table.headers.length !== 3) return "";
-    const [, name, count] = table.headers;
-    if (!/^(Rows|记录数)(?: \(\d+\))?$/i.test(count)) return "";
-    let op;
-    if (/^(Count rows|记录数)$/i.test(name) || / · (Sum|求和)$/i.test(name)) op = "sum";
-    else if (/ · (Minimum|最小值)$/i.test(name)) op = "min";
-    else if (/ · (Maximum|Average|Distinct values|最大值|平均值|去重计数)$/i.test(name)) op = "max";
-    else return "";
-    const lowest = /最低|最小|最少|\b(?:min|minimum|smallest|lowest|fewest)\b/i.test(goal);
-    const highest = /最高|最大|最多|\b(?:max|maximum|largest|highest|most)\b/i.test(goal);
-    return lowest === highest ? op : lowest ? "min" : "max";
-  }
-  __name(exportedSeries, "exportedSeries");
-  function suggest(table, goal = "") {
-    const cols = describe(table), words = goal.toLowerCase();
-    const series = exportedSeries(table, goal);
-    if (series) {
-      return filterSuggestion(table, cols, goal, {
-        id: id(),
-        source: table.id,
-        key: 0,
-        secondary: -1,
-        metric: 1,
-        op: series,
-        period: "raw",
-        filters: [],
-        sort: series === "min" ? "asc" : "desc"
-      });
-    }
-    const countRows = /计数|多少条|记录数|行数|\bcount\b|number of (?:rows|records)/i.test(goal);
-    const distinct = /去重|不重复|\b(?:distinct|unique)\b/i.test(goal);
-    const average = /平均|均值|\b(?:average|mean|avg)\b/i.test(goal);
-    const frequency = countRows && !distinct && !average;
-    const normalized = " " + words.replace(/[^a-z\d_]+/g, " ") + " ";
-    const mentioned2 = /* @__PURE__ */ __name((c) => {
-      const name = c.name.toLowerCase();
-      return /^[a-z\d_ ]+$/.test(name) ? normalized.includes(" " + name + " ") : words.includes(name);
-    }, "mentioned");
-    const groupNames = [
-      ...words.matchAll(
-        /(?:\b(?:by|per|for each)\b|按照?|每个|每种|各个)\s*["“‘'「【]?([^,，。；;?!？！\n]+)/gi
-      )
-    ].map((x) => x[1].trim());
-    const explicit = cols.filter(
-      (c) => !c.empty && mentioned2(c) && groupNames.some((v) => {
-        const name = c.name.toLowerCase();
-        return v.startsWith(name) && !(/[a-z\d_]$/.test(name) && /^[a-z\d_]/.test(v.slice(name.length)));
-      })
-    ).sort((a, b) => b.name.length - a.name.length)[0];
-    const choose = /* @__PURE__ */ __name((a, score) => a.map((c) => ({ c, score: score(c) })).sort((a2, b) => b.score - a2.score)[0]?.c, "choose");
-    const metric = frequency ? void 0 : choose(
-      cols.filter((c) => c !== explicit && (distinct ? !c.empty : c.number)),
-      (c) => (mentioned2(c) ? 50 + c.name.length : 0) + (amounts.test(c.name) ? 20 : 0) - (identifier.test(c.name) && !distinct ? 60 : 0) + Math.min(5, c.unique / 5)
-    );
-    const key = explicit || choose(
-      cols.filter((c) => c !== metric && !c.empty),
-      (c) => (mentioned2(c) ? 60 : 0) + (categ.test(c.name) ? 18 : 0) + (c.date && /月|month|quarter|year|季度/i.test(goal) ? 100 : 0) + (c.unique > 1 && c.unique < 40 ? 7 : 0) - (c.number ? 16 : 0) - (identifier.test(c.name) ? 10 : 0)
-    );
-    const question = ops();
-    const op = average && metric ? "avg" : distinct && metric ? "distinct" : frequency || !metric || identifier.test(metric.name) ? "count" : /最大值|maximum/i.test(goal) ? "max" : /最小值|minimum/i.test(goal) ? "min" : "sum";
-    const period = key?.date ? /季度|quarter/i.test(goal) ? "quarter" : /按年|by year/i.test(goal) ? "year" : /按日|按天|daily/i.test(goal) ? "day" : "month" : "raw";
-    const onePerRow = op === "count" && key && !key.date && !mentioned2(key) && key.unique === table.rows.length && !goal.trim();
-    const view = {
-      id: id(),
-      source: table.id,
-      key: onePerRow ? -1 : key?.col ?? -1,
-      secondary: -1,
-      metric: metric?.col ?? 0,
-      op: Object.hasOwn(question, op) ? op : "count",
-      period,
-      filters: [],
-      sort: op === "min" ? "asc" : "desc"
-    };
-    return filterSuggestion(table, cols, goal, view);
-  }
-  __name(suggest, "suggest");
-  function filterSuggestion(table, cols, goal, view) {
-    for (const match of goal.matchAll(
-      /(?:排除|剔除|不含|exclude|excluding|without)\s*["“']?([\p{L}\d._-]+)/giu
-    )) {
-      const token = match[1].toLowerCase();
-      const hits = cols.filter(
-        (c) => !c.number && table.rows.some((r) => tidy(r.cells[c.col]).toLowerCase() === token)
-      );
-      if (hits.length === 1 && view.filters.length < 6)
-        view.filters.push({ col: hits[0].col, test: "ne", value: match[1] });
-    }
-    return view;
-  }
-  __name(filterSuggestion, "filterSuggestion");
-  function matchFilter(f, cell) {
-    const v = tidy(cell), s = tidy(f.value);
-    const a = v.toLowerCase(), b = s.toLowerCase();
-    switch (f.test) {
-      case "ne":
-        return a !== b;
-      case "eq":
-        return a === b;
-      case "contains":
-        return a.includes(b);
-      case "notContains":
-        return !a.includes(b);
-      case "present":
-        return !blank(v);
-      case "empty":
-        return blank(v);
-      default: {
-        const x = numeric(v), y = numeric(s);
-        if (x === null || y === null) return false;
-        return f.test === "gt" ? x.gt(y) : f.test === "ge" ? x.gte(y) : f.test === "le" ? x.lte(y) : x.lt(y);
-      }
-    }
-  }
-  __name(matchFilter, "matchFilter");
-  function checkView(table, view) {
-    const good = /* @__PURE__ */ __name((i2) => integer(i2, 0, table.headers.length - 1), "good");
-    requireThat(table.kind === "table" && table.id === view.source, t("Select a sheet.", "请选择工作表。"));
-    requireThat(
-      (view.key === -1 || good(view.key)) && (view.secondary === -1 || good(view.secondary)) && good(view.metric),
-      t("Map the missing columns before running.", "请先匹配缺失的列。")
-    );
-    requireThat(
-      view.secondary === -1 || view.key !== view.secondary,
-      t("Choose two different groups.", "两级分组不能相同。")
-    );
-    requireThat(
-      Object.hasOwn(ops(), view.op) && Object.hasOwn(periods(), view.period) && ["asc", "desc", "name", "order"].includes(view.sort) && Array.isArray(view.filters) && view.filters.length <= 6,
-      t("Unsupported analysis settings.", "统计设置不受支持。")
-    );
-    for (const f of view.filters) {
-      requireThat(
-        good(f.col) && Object.hasOwn(tests(), f.test) && typeof f.value === "string" && f.value.length <= 300,
-        t("Invalid filter column.", "筛选列无效。")
-      );
-      if (!["empty", "present"].includes(f.test))
-        requireThat(tidy(f.value), t("Enter a filter value first.", "请先填写筛选值。"));
-      if (["gt", "ge", "lt", "le"].includes(f.test))
-        requireThat(numeric(f.value) !== null, t("The filter requires a number.", "请填写数字作为比较条件。"));
-    }
-  }
-  __name(checkView, "checkView");
-  function emptyGroup() {
-    return { n: 0, sum: new Value(0), min: null, max: null, unique: null };
-  }
-  __name(emptyGroup, "emptyGroup");
-  function add(g, op, value) {
-    g.n++;
-    if (op === "count") return;
-    if (op === "distinct") {
-      ;
-      (g.unique ??= /* @__PURE__ */ new Set()).add(value);
-      return;
-    }
-    if (g.min === null || value.lt(g.min)) g.min = value;
-    if (g.max === null || value.gt(g.max)) g.max = value;
-    g.sum = g.sum.add(value);
-  }
-  __name(add, "add");
-  function finish(g, op) {
-    if (!g.n) return null;
-    const v = op === "count" ? g.n : op === "distinct" ? g.unique.size : op === "avg" ? g.sum.div(g.n) : op === "sum" ? g.sum : g[op];
-    return typeof v === "number" ? v : v.toSignificantDigits(15).toNumber();
-  }
-  __name(finish, "finish");
-  function analyze(table, view) {
-    checkView(table, view);
-    const { chart, title, map: translateCategory, mapping } = settingsForCalculation(view);
-    const map = /* @__PURE__ */ new Map(), all = emptyGroup();
-    const reasons = { used: 0, filtered: 0, missing: 0, invalid: 0, undated: 0 };
-    const { metric, key, secondary, op } = view;
-    const issues = { missingKey: 0 }, records = [];
-    const perc = op !== "distinct" && op !== "count" && table.rows.slice(0, 40).some((r) => String(r.cells[metric]).trim().endsWith("%"));
-    for (const row of table.rows) {
-      const cells = row.cells, raw = cells[metric];
-      let reason = "used", v, group;
-      if (!view.filters.every((f) => matchFilter(f, cells[f.col]))) reason = "filtered";
-      else if (op !== "count" && blank(raw)) reason = "missing";
-      else {
-        v = op === "distinct" ? tidy(raw) : op === "count" ? 1 : numeric(raw);
-        if (v === null) reason = "invalid";
-      }
-      if (reason === "used") {
-        const parts = [];
-        for (const col of [key, secondary]) {
-          if (col === -1) continue;
-          const cell = cells[col];
-          const part = blank(cell) ? "" : dateKey(cell, col === key ? view.period : "raw");
-          if (part === null) {
-            reason = "undated";
-            break;
-          }
-          parts.push(col === key ? translateCategory(part) : part);
-        }
-        if (reason === "used") {
-          if (parts.includes("")) issues.missingKey++;
-          group = JSON.stringify(parts);
-          if (!map.has(group)) map.set(group, { ...emptyGroup(), key: group, parts, lines: [] });
-          const g = map.get(group);
-          g.lines.push(row.line);
-          add(g, op, v);
-          add(all, op, v);
-        }
-      }
-      reasons[reason]++;
-      records.push({ row, reason, group });
-    }
-    const groups = [...map.values()].map((g) => ({
-      key: g.key,
-      parts: g.parts,
-      label: g.parts.map((p) => p || t("(Blank)", "（空白）")).join(" · ") || t("All rows", "全部记录"),
-      n: g.n,
-      lines: g.lines,
-      value: finish(g, op)
-    }));
-    const byName = /* @__PURE__ */ __name((a, b) => a.label.localeCompare(b.label, zh ? "zh" : "en", { numeric: true }), "byName");
-    if (view.sort !== "order")
-      groups.sort(
-        view.sort === "name" ? byName : (a, b) => (view.sort === "asc" ? 1 : -1) * (a.value - b.value) || byName(a, b)
-      );
-    const highest = groups.reduce((a, b) => !a || b.value > a.value ? b : a, null);
-    const lowest = groups.reduce((a, b) => !a || b.value < a.value ? b : a, null);
-    const labels = groups.filter((x) => x.value === highest?.value);
-    const total = finish(all, op);
-    const imported = metric === 1 && exportedSeries(table);
-    const label2 = op === "count" ? ops().count : imported === op && (op === "sum" || table.headers[metric].endsWith(" · " + ops()[op])) ? table.headers[metric] : table.headers[metric] + " · " + ops()[op];
-    const axis = [key, secondary].filter((k) => k >= 0).map((k) => k === key && mapping ? mapping.name : table.headers[k]).join(" / ") || t("All rows", "全部记录");
-    const filters = view.filters.map(
-      (f) => [table.headers[f.col], tests()[f.test], ["empty", "present"].includes(f.test) ? "" : f.value].join(" ").trim()
-    ).join(" · ");
-    const method = [
-      displayName(table),
-      table.amended ? fmt(table.amended) + t(" corrections", " 处修正") : "",
-      mapping ? table.headers[key] + " → " + axis : axis,
-      view.period === "raw" ? "" : periods()[view.period],
-      label2,
-      filters
-    ].filter(Boolean).join("  /  ");
-    const show2 = /* @__PURE__ */ __name((value) => renderValue(value, perc), "show");
-    function describeCount() {
-      const amount2 = show2(highest.value);
-      if (labels.length === groups.length && highest.value === 1)
-        return t(
-          "Each group appears once · " + fmt(groups.length) + " groups",
-          fmt(groups.length) + " 个分组各有 1 条记录"
-        );
-      if (labels.length > 1)
-        return t(
-          fmt(labels.length) + " groups tie at " + amount2 + " rows",
-          fmt(labels.length) + " 组并列最多，每组 " + amount2 + " 条"
-        );
-      return t(
-        highest.label + " appears most often · " + amount2 + " rows",
-        highest.label + " 出现最多，共 " + amount2 + " 条"
-      );
-    }
-    __name(describeCount, "describeCount");
-    function describeMinimum() {
-      const value = show2(lowest.value);
-      const n = groups.filter((g) => g.value === lowest.value).length;
-      return n === 1 ? t(lowest.label + " is lowest at " + value, lowest.label + " 最低，为 " + value) : t(fmt(n) + " groups tie for lowest at " + value, fmt(n) + " 组并列最低，均为 " + value);
-    }
-    __name(describeMinimum, "describeMinimum");
-    const headline = highest === null ? t("No matching records", "没有可统计的记录") : groups.length === 1 ? (key < 0 ? "" : highest.label + " · ") + label2 + " " + show2(total) : op === "min" ? describeMinimum() : op === "count" ? describeCount() : zh ? labels.length > 1 ? labels.length + " 组并列最高，均为 " + show2(highest.value) : highest.label + " 最高，为 " + show2(highest.value) : labels.length > 1 ? labels.length + " groups tie at " + show2(highest.value) : highest.label + " leads at " + show2(highest.value);
-    const issue = chartIssue(chart, op, groups, total);
-    requireThat(!issue, issue);
-    return {
-      groups,
-      chart,
-      title,
-      mapping,
-      total,
-      reasons,
-      issues,
-      records,
-      highest,
-      lowest,
-      ties: labels.length,
-      label: label2,
-      axis,
-      filters,
-      method,
-      headline,
-      perc
-    };
-  }
-  __name(analyze, "analyze");
-  function renderValue(v, percent = false) {
-    if (v === null || v === void 0) return "—";
-    if (percent) return fmt(v * 100, 4) + "%";
-    return v !== 0 && Math.abs(v) < 1e-4 ? v.toPrecision(5) : fmt(v, Math.abs(v) < 1 ? 5 : Math.abs(v) < 1e3 ? 4 : Math.abs(v) < 1e5 ? 3 : 2);
-  }
-  __name(renderValue, "renderValue");
-
-  // studio/sheets.mjs
-  function sheetRole(table) {
-    const tab = table.tab || "";
-    const headers = table.headers.join("|");
-    if (exportedSeries(table)) return "series";
-    if (/^(Report|报告)$/i.test(tab) && ["Field|Details", "项目|内容"].includes(headers)) return "cover";
-    if (/^(Evidence|依据)\s*\d+$/i.test(tab) && /^(?:Row\|Status|行号\|(?:修正后)?计入情况)/i.test(headers))
-      return "evidence";
-    if (/^(?:Sources|来源|Corrections|修正记录|Notes & excerpts|摘录与笔记|Category key \d+|分类对照 \d+|引用原文|Quoted passages)$/i.test(
-      tab
-    ) && /^(?:Material\|Units\|Count|材料\|类型\|数量|Source\|Row\|Column|来源\|行号\|列名|Text\|Source|内容\|来源|来源\|原文|Source\|Quote)/i.test(
-      headers
-    ))
-      return "register";
-    if (/^(?:分类对照|Category key)\s*\d+$/i.test(tab) && table.headers.length === 2) return "register";
-    if (table.headers.some((h) => /^(task|todo|action item|待办|任务|行动项)$/i.test(h)) || table.headers.some((h) => /^(action|item|事项|任务名称|工作项)$/i.test(h)) && table.headers.some((h) => /owner|assignee|due|deadline|负责人|截止|进度/i.test(h)))
-      return "tasks";
-    return "data";
-  }
-  __name(sheetRole, "sheetRole");
-  var profiles = /* @__PURE__ */ new WeakMap();
-  function characteristics(table) {
-    if (profiles.has(table)) return profiles.get(table);
-    const cols = describe(table);
-    const role = sheetRole(table);
-    const metric = cols.some(
-      (c) => c.number && !/^(编号|行号|序号|年份|手机|邮编|电话|row|id|year|phone|zip)$/i.test(c.name)
-    );
-    const repeated = cols.some(
-      (c) => !c.number && !c.date && c.unique > 1 && c.unique < Math.min(500, table.rows.length)
-    );
-    const notes = /^(?:说明|封面|使用说明|目录|read ?me|instructions?|legend|contents|cover|index|notes?)$/i.test(
-      table.tab || ""
-    );
-    const rank = role === "series" ? 9 : role === "tasks" ? 8 : role === "cover" || role === "register" ? -4 : role === "evidence" ? -2 : (metric ? 4 : 0) + (repeated ? 2 : 0) + (table.rows.length > 1 ? 1 : 0) - (notes ? 4 : 0);
-    const fields = cols.map((c) => (role === "series" ? c.name.split(" · ")[0] : c.name).trim().toLowerCase()).filter((x) => x.length >= 2);
-    const v = { rank, role, fields };
-    profiles.set(table, v);
-    return v;
-  }
-  __name(characteristics, "characteristics");
-  function mentioned(words, name) {
-    if (!name || name.length < 2) return false;
-    const token = name.toLowerCase();
-    if (!words.includes(token)) return false;
-    if (!/^[a-z\d_ ]+$/.test(token)) return true;
-    return (" " + words.replace(/[^a-z\d_]+/g, " ") + " ").includes(" " + token + " ");
-  }
-  __name(mentioned, "mentioned");
-  function chooseTable(sources, goal = "", preferred = "") {
-    const tables2 = sources.filter((s) => s.kind === "table");
-    if (tables2.length < 2) return tables2[0];
-    const fixed2 = tables2.find((x) => x.id === preferred);
-    if (fixed2) return fixed2;
-    const text = tidy(goal).toLowerCase().slice(0, 4e3);
-    let best, points = -Infinity;
-    const firstFile = tables2[0].name;
-    for (const table of tables2) {
-      const { rank, role, fields } = characteristics(table);
-      let score = rank;
-      if (table.name === firstFile && rank >= 3) score += 7;
-      if (text) {
-        const file = table.name.replace(/\.[^.]+$/, "");
-        const supporting = ["cover", "register", "evidence"].includes(role);
-        if (!supporting && mentioned(text, table.tab) || mentioned(text, displayName(table))) score += 150;
-        if (mentioned(text, file)) score += 55;
-        if (!supporting) score += Math.min(4, fields.filter((h) => mentioned(text, h)).length) * 18;
-      }
-      if (score > points) {
-        best = table;
-        points = score;
-      }
-    }
-    return best;
-  }
-  __name(chooseTable, "chooseTable");
-  function importedTitle(table, sources) {
-    if (!table || !["series", "tasks"].includes(sheetRole(table))) return "";
-    const covers = sources.filter(
-      (x) => x.kind === "table" && x.name === table.name && sheetRole(x) === "cover"
-    );
-    if (covers.length !== 1) return "";
-    const [cover] = covers;
-    const [first, second] = cover.rows;
-    return first && second && /^(标题|title)$/i.test(first.cells[0]) && /^(类型|type)$/i.test(second.cells[0]) ? tidy(first.cells[1]) : "";
-  }
-  __name(importedTitle, "importedTitle");
-
-  // studio/organize.mjs
-  var flag = /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]|todo\b|action(?: item)?s?\b|follow[- ]up\b|待办|行动项|任务|跟进|下一步|需执行|负责人|安排|请(?=\S))/i;
-  var owner = /(?:负责人|责任人|owner|assignee)\s*[:：=]\s*([\p{L}\p{N}_.-]{1,30})|(?:^|[\s:：,，·])@([\p{L}\p{N}_.-]{1,30})|([\p{L}\p{N}_.-]{1,15})[ \t]*(?:负责|牵头)/iu;
-  var deadline = /(?:\b(?:19|20)\d{2}[-/.]\d\d?[-/.]\d\d?\b|(?:(?:19|20)\d{2}年)?\d{1,2}月\d{1,2}[日号]?|(?:下|本|这)?(?:周|星期)[一二三四五六日天]|今天|明天|后天|月底|(?:by|due)\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today)\b)/i;
-  var decision = /^\s*(?:[-*•#]+\s*)?(?:决定|决议|结论|已定|确认|decision|agreed|resolved|finding|结论摘要|风险|risk|注意|提醒)/i;
-  function candidates(sources) {
-    const items = [];
-    for (const src of sources) {
-      if (src.kind !== "text") continue;
-      for (const { line, text } of src.units) {
-        for (const bit of text.split(/\n+|(?<=[。！？])(?=[^”’])/u)) {
-          const str = tidy(bit);
-          if (!str) continue;
-          items.push({ ref: { source: src.id, line }, text: str });
-          if (items.length >= 1e5) return items;
-        }
-      }
-    }
-    return items;
-  }
-  __name(candidates, "candidates");
-  function ownerOf(text) {
-    const m = owner.exec(text);
-    return m ? m.slice(1).find(Boolean) || "" : "";
-  }
-  __name(ownerOf, "ownerOf");
-  function actionFrom(text, ref = null) {
-    const done = /^\s*(?:[-*•]\s*)?\[[xX✓]\]|^(?:已完成|done)\b/i.test(text);
-    return {
-      id: id(),
-      text: text.replace(
-        /^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]\s*)?(?:(?:todo|action(?: item)?|待办|行动项|任务)\s*[:：]\s*)?/i,
-        ""
-      ).trim() || text,
-      owner: ownerOf(text),
-      due: deadline.exec(text)?.[0] || "",
-      done,
-      ref
-    };
-  }
-  __name(actionFrom, "actionFrom");
-  function extractActions(sources) {
-    const list2 = [];
-    for (const src of sources.filter((x) => x.kind === "table")) {
-      if (["cover", "register", "evidence", "series"].includes(sheetRole(src))) continue;
-      const find = /* @__PURE__ */ __name((re) => src.headers.findIndex((h) => re.test(h)), "find");
-      const task = find(
-        /^(task|action|item|title|todo|action item|事项|任务|工作项|待办|行动项|内容|标题|任务名称)$/i
-      );
-      if (task < 0) continue;
-      const person = find(/负责人|责任人|owner|assignee|跟进人/i);
-      const due = find(/截止|日期|due|deadline/i);
-      const status = find(/完成|状态|进度|status|done/i);
-      for (const row of src.rows) {
-        if (!tidy(row.cells[task])) continue;
-        list2.push({
-          id: id(),
-          text: tidy(row.cells[task]),
-          owner: tidy(row.cells[person]),
-          due: tidy(row.cells[due]),
-          done: /^(done|completed|yes|true|完成|已完成|是|✓|1)$/i.test(tidy(row.cells[status])),
-          ref: { source: src.id, line: row.line }
-        });
-        if (list2.length > 2e3) break;
-      }
-    }
-    for (const { text, ref } of candidates(sources)) {
-      if (!flag.test(text) && !ownerOf(text)) continue;
-      if (decision.test(text) && !flag.test(text)) continue;
-      if (/^(?:待办|跟进|下一步|行动项|tasks|actions?|todo)\s*[:：]?\s*$/i.test(text)) continue;
-      list2.push(actionFrom(text, ref));
-      if (list2.length > 2e3) break;
-    }
-    requireThat(
-      list2.length <= 2e3,
-      t("Split this list into groups of up to 2,000 actions.", "请按每组最多 2,000 条拆分待办。")
-    );
-    return list2;
-  }
-  __name(extractActions, "extractActions");
-  var noteFrom = /* @__PURE__ */ __name((item, tag = "quote") => ({ id: id(), text: item.text, ref: item.ref || null, tag }), "noteFrom");
-  function clips(sources, goal = "", kind = "brief") {
-    const all = candidates(sources);
-    const output = [], seen = /* @__PURE__ */ new Set();
-    const terms = tidy(goal).toLowerCase().split(/[\s,，、。?？]+/u).filter((x) => x.length >= 3);
-    for (const source3 of sources) {
-      const relevant = all.filter((x) => x.ref.source === source3.id && x.text.length > 4);
-      const score = /* @__PURE__ */ __name((s) => (decision.test(s) ? 10 : 0) + (terms.some((k) => s.toLowerCase().includes(k)) ? 6 : 0) + (/\d/.test(s) ? 2 : 0) + (s.length >= 16 && s.length < 240 ? 2 : 0) - (flag.test(s) ? 3 : 0), "score");
-      const best = relevant.filter((x) => kind !== "actions" || decision.test(x.text)).map((item, i2) => ({ item, i: i2, score: score(item.text) })).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, kind === "actions" ? 4 : Math.max(1, Math.min(6, Math.ceil(10 / sources.length)))).sort((a, b) => a.i - b.i);
-      for (const { item } of best) {
-        if (seen.has(item.text)) continue;
-        seen.add(item.text);
-        const block = noteFrom(item);
-        if (block.text.length > 700) block.text = cut(block.text, 700);
-        output.push(block);
-      }
-    }
-    return output;
-  }
-  __name(clips, "clips");
-  function inferKind(sources, goal = "", sheet = chooseTable(sources, goal)) {
-    if (/待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工/i.test(goal)) return "actions";
-    if (sheet && sheetRole(sheet) === "tasks") return "actions";
-    if (sheet) return "table";
-    if (/简报|摘要|研究|调研|报告|brief|research|summary/i.test(goal)) return "brief";
-    return candidates(sources).some((v) => flag.test(v.text) || ownerOf(v.text)) ? "actions" : "brief";
-  }
-  __name(inferKind, "inferKind");
-
-  // studio/inputs.mjs
-  var import_papaparse = __toESM(require_papaparse_min(), 1);
-  var unable = /* @__PURE__ */ __name(() => t(
-    "No readable text. If this is a scan, paste text from OCR first.",
-    "未读到正文。扫描件可先粘贴文字识别结果。"
-  ), "unable");
-  function field(value) {
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-    const s = tidy(value);
-    requireThat(
-      s.length <= limits.field,
-      t("A cell exceeds 30,000 characters. Split it first.", "有单元格超过 3 万字，请先拆分。")
-    );
-    return s;
-  }
-  __name(field, "field");
-  function uniqueHeaders(input) {
-    const seen = /* @__PURE__ */ new Set();
-    return input.map((v, i2) => {
-      const name = tidy(v) || t("Column ", "列 ") + (i2 + 1);
-      let key = name, j = 1;
-      while (seen.has(key.toLowerCase())) key = name + " (" + ++j + ")";
-      seen.add(key.toLowerCase());
-      return key;
-    });
-  }
-  __name(uniqueHeaders, "uniqueHeaders");
-  function makeTable(name, records, tab = "", warnings = [], headerLine = 0) {
-    requireThat(
-      records.length <= limits.rows + 100,
-      t("Keep at most 50,000 rows in one table.", "每张表最多支持 5 万行。")
-    );
-    const available = records.filter((r) => r.cells.some((x) => tidy(x) !== ""));
-    const h = headerLine ? available.findIndex((r) => r.line === headerLine) : 0;
-    requireThat(
-      h >= 0 && available.length > h + 1,
-      t("Choose a header followed by at least one row.", "需要一行表头和至少一行数据。")
-    );
-    const header = available[h], rows = available.slice(h + 1);
-    const width = available.slice(h).reduce((n, r) => Math.max(n, r.cells.length), 0);
-    requireThat(
-      width > 0 && width <= limits.cols && width * rows.length <= limits.cells && rows.length <= limits.rows,
-      t(
-        "Use a smaller table (up to 256 columns and 400,000 cells).",
-        "请缩小表格范围，最多 256 列、40 万个单元格。"
-      )
-    );
-    const headers = uniqueHeaders(Array.from({ length: width }, (_, i2) => field(header.cells[i2])));
-    if (available.length !== records.length)
-      warnings.push(t("Fully blank rows omitted.", "已忽略整行空白的记录。"));
-    if (headers.some((v, i2) => v !== tidy(header.cells[i2])))
-      warnings.push(t("Blank or repeated headers were disambiguated.", "已为缺失或重名的列添加区分标识。"));
-    if (rows.some((r) => r.cells.length > header.cells.length || !tab && r.cells.length < header.cells.length))
-      warnings.push(
-        t(
-          "Some rows have different widths. Check the column mapping.",
-          "有些行的列数不同，请核对列的对应关系。"
-        )
-      );
-    const source3 = {
-      id: id(),
-      kind: "table",
-      unit: "row",
-      name,
-      tab,
-      headers,
-      headerLine: header.line,
-      warnings: [...new Set(warnings)],
-      rows: rows.map((r) => ({
-        line: r.line,
-        cells: Array.from({ length: width }, (_, i2) => field(r.cells[i2]))
-      }))
-    };
-    return source3;
-  }
-  __name(makeTable, "makeTable");
-  function makeText(name, input, unit = "line", warnings = []) {
-    const lines = typeof input === "string" ? input.replace(/\r\n?/g, "\n").split("\n") : input;
-    const units = [];
-    let chars = 0;
-    for (const [i2, value] of lines.entries()) {
-      const text = tidy(value);
-      if (!text) continue;
-      chars += text.length;
-      requireThat(
-        chars <= limits.chars && units.length < limits.records && text.length <= 12e4,
-        t("Split the text into smaller files.", "文本过长，请拆分为较小的文件。")
-      );
-      units.push({ line: i2 + 1, text });
-    }
-    requireThat(units.length > 0, unable());
-    return { id: id(), name, kind: "text", unit, units, warnings };
-  }
-  __name(makeText, "makeText");
-  function parseCSV(name, text, delimiter = "") {
-    const records = [];
-    let previous = 0, line = 1, count = 0, issue = "";
-    const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-    import_papaparse.default.parse(clean, {
-      delimiter,
-      delimitersToGuess: [",", "	", ";", "|"],
-      newline: "\n",
-      skipEmptyLines: false,
-      step(result, parser) {
-        const end = result.meta.cursor;
-        const cells = result.data;
-        const error = result.errors.find((e) => e.code !== "UndetectableDelimiter");
-        if (error) {
-          issue = t("Check the quotation marks near line ", "请检查引号，所在行约为 ") + line;
-          parser.abort();
-          return;
-        }
-        count += cells.length;
-        if (count > limits.cells + limits.cols || cells.length > limits.cols || records.length > limits.rows + 100) {
-          issue = t("Table exceeds the row or cell limit.", "表格超出行数或单元格限制。");
-          parser.abort();
-          return;
-        }
-        if (previous < clean.length) records.push({ line, cells });
-        for (let i2 = previous; i2 < end; i2++) if (clean.charCodeAt(i2) === 10) line++;
-        previous = end;
-      }
-    });
-    requireThat(!issue, issue);
-    return makeTable(name, records);
-  }
-  __name(parseCSV, "parseCSV");
-  function allowSources(sources) {
-    requireThat(
-      sources.length <= limits.sources && size(JSON.stringify(sources)) <= limits.export - 1024 * 1024,
-      t(
-        "Use at most 20 sources and 23 MiB of extracted data per project.",
-        "每份成果最多使用 20 份材料，提取后的内容总量不能超过 23 MiB。"
-      )
-    );
-    const taken = /* @__PURE__ */ new Set();
-    for (const src of sources) {
-      const base = src.name;
-      let i2 = 1;
-      while (taken.has(src.name + "\0" + (src.tab || ""))) src.name = base + " (" + ++i2 + ")";
-      taken.add(src.name + "\0" + (src.tab || ""));
-    }
-    return sources;
-  }
-  __name(allowSources, "allowSources");
-
-  // studio/report.mjs
-  var schema = "arcbolt.work/1";
-  var kinds = ["actions", "brief", "table"];
-  var tables = /* @__PURE__ */ __name((srcs) => srcs.filter((x) => x.kind === "table"), "tables");
-  function draft(sources, goal = "", kind = "auto", title = "", preferred = "") {
-    requireThat(sources.length, t("Add materials or paste text first.", "请先添加文件或粘贴原文。"));
-    allowSources(sources);
-    const table = chooseTable(sources, goal, preferred);
-    if (!kinds.includes(kind)) kind = inferKind(sources, goal, table);
-    if (kind === "table")
-      requireThat(
-        table,
-        t("Choose a CSV, workbook or pasted table for a report.", "数据报告需要 CSV、工作簿或粘贴的表格。")
-      );
-    const focus = kind === "table" && table || sources[0];
-    const name = focus.name.replace(/\.[^. ]+$/, "");
-    const label2 = focus.kind === "text" ? focus.units[0].text.replace(/^[#>*\s]+/, "") : focus.tab && tables(sources).length > 1 ? name + " · " + focus.tab : name;
-    const headline = title || kind !== "brief" && importedTitle(table, sources) || (!label2 || label2.length > 36 || /^\[.|^待办|^action:/i.test(label2) ? titleFor(kind) : label2);
-    const views = kind === "table" ? [suggest(table, goal)] : [];
-    return {
-      schema,
-      id: id(),
-      revision: 0,
-      updated: Date.now(),
-      kind,
-      title: cut(headline, 130),
-      goal: tidy(goal).slice(0, 4e3),
-      sources,
-      body: "",
-      notes: kind === "table" ? [] : clips(sources, goal, kind),
-      actions: kind === "actions" ? extractActions(sources) : [],
-      comments: [],
-      views,
-      edits: [],
-      drafts: [],
-      accepted: []
-    };
-  }
-  __name(draft, "draft");
-
-  // studio/penguins.mjs
-  var penguins_default = "species,island,bill_length_mm,bill_depth_mm,flipper_length_mm,body_mass_g,sex,year\nAdelie,Torgersen,39.1,18.7,181,3750,male,2007\nAdelie,Torgersen,39.5,17.4,186,3800,female,2007\nAdelie,Torgersen,40.3,18,195,3250,female,2007\nAdelie,Torgersen,NA,NA,NA,NA,NA,2007\nAdelie,Torgersen,36.7,19.3,193,3450,female,2007\nAdelie,Torgersen,39.3,20.6,190,3650,male,2007\nAdelie,Torgersen,38.9,17.8,181,3625,female,2007\nAdelie,Torgersen,39.2,19.6,195,4675,male,2007\nAdelie,Torgersen,34.1,18.1,193,3475,NA,2007\nAdelie,Torgersen,42,20.2,190,4250,NA,2007\nAdelie,Torgersen,37.8,17.1,186,3300,NA,2007\nAdelie,Torgersen,37.8,17.3,180,3700,NA,2007\nAdelie,Torgersen,41.1,17.6,182,3200,female,2007\nAdelie,Torgersen,38.6,21.2,191,3800,male,2007\nAdelie,Torgersen,34.6,21.1,198,4400,male,2007\nAdelie,Torgersen,36.6,17.8,185,3700,female,2007\nAdelie,Torgersen,38.7,19,195,3450,female,2007\nAdelie,Torgersen,42.5,20.7,197,4500,male,2007\nAdelie,Torgersen,34.4,18.4,184,3325,female,2007\nAdelie,Torgersen,46,21.5,194,4200,male,2007\nAdelie,Biscoe,37.8,18.3,174,3400,female,2007\nAdelie,Biscoe,37.7,18.7,180,3600,male,2007\nAdelie,Biscoe,35.9,19.2,189,3800,female,2007\nAdelie,Biscoe,38.2,18.1,185,3950,male,2007\nAdelie,Biscoe,38.8,17.2,180,3800,male,2007\nAdelie,Biscoe,35.3,18.9,187,3800,female,2007\nAdelie,Biscoe,40.6,18.6,183,3550,male,2007\nAdelie,Biscoe,40.5,17.9,187,3200,female,2007\nAdelie,Biscoe,37.9,18.6,172,3150,female,2007\nAdelie,Biscoe,40.5,18.9,180,3950,male,2007\nAdelie,Dream,39.5,16.7,178,3250,female,2007\nAdelie,Dream,37.2,18.1,178,3900,male,2007\nAdelie,Dream,39.5,17.8,188,3300,female,2007\nAdelie,Dream,40.9,18.9,184,3900,male,2007\nAdelie,Dream,36.4,17,195,3325,female,2007\nAdelie,Dream,39.2,21.1,196,4150,male,2007\nAdelie,Dream,38.8,20,190,3950,male,2007\nAdelie,Dream,42.2,18.5,180,3550,female,2007\nAdelie,Dream,37.6,19.3,181,3300,female,2007\nAdelie,Dream,39.8,19.1,184,4650,male,2007\nAdelie,Dream,36.5,18,182,3150,female,2007\nAdelie,Dream,40.8,18.4,195,3900,male,2007\nAdelie,Dream,36,18.5,186,3100,female,2007\nAdelie,Dream,44.1,19.7,196,4400,male,2007\nAdelie,Dream,37,16.9,185,3000,female,2007\nAdelie,Dream,39.6,18.8,190,4600,male,2007\nAdelie,Dream,41.1,19,182,3425,male,2007\nAdelie,Dream,37.5,18.9,179,2975,NA,2007\nAdelie,Dream,36,17.9,190,3450,female,2007\nAdelie,Dream,42.3,21.2,191,4150,male,2007\nAdelie,Biscoe,39.6,17.7,186,3500,female,2008\nAdelie,Biscoe,40.1,18.9,188,4300,male,2008\nAdelie,Biscoe,35,17.9,190,3450,female,2008\nAdelie,Biscoe,42,19.5,200,4050,male,2008\nAdelie,Biscoe,34.5,18.1,187,2900,female,2008\nAdelie,Biscoe,41.4,18.6,191,3700,male,2008\nAdelie,Biscoe,39,17.5,186,3550,female,2008\nAdelie,Biscoe,40.6,18.8,193,3800,male,2008\nAdelie,Biscoe,36.5,16.6,181,2850,female,2008\nAdelie,Biscoe,37.6,19.1,194,3750,male,2008\nAdelie,Biscoe,35.7,16.9,185,3150,female,2008\nAdelie,Biscoe,41.3,21.1,195,4400,male,2008\nAdelie,Biscoe,37.6,17,185,3600,female,2008\nAdelie,Biscoe,41.1,18.2,192,4050,male,2008\nAdelie,Biscoe,36.4,17.1,184,2850,female,2008\nAdelie,Biscoe,41.6,18,192,3950,male,2008\nAdelie,Biscoe,35.5,16.2,195,3350,female,2008\nAdelie,Biscoe,41.1,19.1,188,4100,male,2008\nAdelie,Torgersen,35.9,16.6,190,3050,female,2008\nAdelie,Torgersen,41.8,19.4,198,4450,male,2008\nAdelie,Torgersen,33.5,19,190,3600,female,2008\nAdelie,Torgersen,39.7,18.4,190,3900,male,2008\nAdelie,Torgersen,39.6,17.2,196,3550,female,2008\nAdelie,Torgersen,45.8,18.9,197,4150,male,2008\nAdelie,Torgersen,35.5,17.5,190,3700,female,2008\nAdelie,Torgersen,42.8,18.5,195,4250,male,2008\nAdelie,Torgersen,40.9,16.8,191,3700,female,2008\nAdelie,Torgersen,37.2,19.4,184,3900,male,2008\nAdelie,Torgersen,36.2,16.1,187,3550,female,2008\nAdelie,Torgersen,42.1,19.1,195,4000,male,2008\nAdelie,Torgersen,34.6,17.2,189,3200,female,2008\nAdelie,Torgersen,42.9,17.6,196,4700,male,2008\nAdelie,Torgersen,36.7,18.8,187,3800,female,2008\nAdelie,Torgersen,35.1,19.4,193,4200,male,2008\nAdelie,Dream,37.3,17.8,191,3350,female,2008\nAdelie,Dream,41.3,20.3,194,3550,male,2008\nAdelie,Dream,36.3,19.5,190,3800,male,2008\nAdelie,Dream,36.9,18.6,189,3500,female,2008\nAdelie,Dream,38.3,19.2,189,3950,male,2008\nAdelie,Dream,38.9,18.8,190,3600,female,2008\nAdelie,Dream,35.7,18,202,3550,female,2008\nAdelie,Dream,41.1,18.1,205,4300,male,2008\nAdelie,Dream,34,17.1,185,3400,female,2008\nAdelie,Dream,39.6,18.1,186,4450,male,2008\nAdelie,Dream,36.2,17.3,187,3300,female,2008\nAdelie,Dream,40.8,18.9,208,4300,male,2008\nAdelie,Dream,38.1,18.6,190,3700,female,2008\nAdelie,Dream,40.3,18.5,196,4350,male,2008\nAdelie,Dream,33.1,16.1,178,2900,female,2008\nAdelie,Dream,43.2,18.5,192,4100,male,2008\nAdelie,Biscoe,35,17.9,192,3725,female,2009\nAdelie,Biscoe,41,20,203,4725,male,2009\nAdelie,Biscoe,37.7,16,183,3075,female,2009\nAdelie,Biscoe,37.8,20,190,4250,male,2009\nAdelie,Biscoe,37.9,18.6,193,2925,female,2009\nAdelie,Biscoe,39.7,18.9,184,3550,male,2009\nAdelie,Biscoe,38.6,17.2,199,3750,female,2009\nAdelie,Biscoe,38.2,20,190,3900,male,2009\nAdelie,Biscoe,38.1,17,181,3175,female,2009\nAdelie,Biscoe,43.2,19,197,4775,male,2009\nAdelie,Biscoe,38.1,16.5,198,3825,female,2009\nAdelie,Biscoe,45.6,20.3,191,4600,male,2009\nAdelie,Biscoe,39.7,17.7,193,3200,female,2009\nAdelie,Biscoe,42.2,19.5,197,4275,male,2009\nAdelie,Biscoe,39.6,20.7,191,3900,female,2009\nAdelie,Biscoe,42.7,18.3,196,4075,male,2009\nAdelie,Torgersen,38.6,17,188,2900,female,2009\nAdelie,Torgersen,37.3,20.5,199,3775,male,2009\nAdelie,Torgersen,35.7,17,189,3350,female,2009\nAdelie,Torgersen,41.1,18.6,189,3325,male,2009\nAdelie,Torgersen,36.2,17.2,187,3150,female,2009\nAdelie,Torgersen,37.7,19.8,198,3500,male,2009\nAdelie,Torgersen,40.2,17,176,3450,female,2009\nAdelie,Torgersen,41.4,18.5,202,3875,male,2009\nAdelie,Torgersen,35.2,15.9,186,3050,female,2009\nAdelie,Torgersen,40.6,19,199,4000,male,2009\nAdelie,Torgersen,38.8,17.6,191,3275,female,2009\nAdelie,Torgersen,41.5,18.3,195,4300,male,2009\nAdelie,Torgersen,39,17.1,191,3050,female,2009\nAdelie,Torgersen,44.1,18,210,4000,male,2009\nAdelie,Torgersen,38.5,17.9,190,3325,female,2009\nAdelie,Torgersen,43.1,19.2,197,3500,male,2009\nAdelie,Dream,36.8,18.5,193,3500,female,2009\nAdelie,Dream,37.5,18.5,199,4475,male,2009\nAdelie,Dream,38.1,17.6,187,3425,female,2009\nAdelie,Dream,41.1,17.5,190,3900,male,2009\nAdelie,Dream,35.6,17.5,191,3175,female,2009\nAdelie,Dream,40.2,20.1,200,3975,male,2009\nAdelie,Dream,37,16.5,185,3400,female,2009\nAdelie,Dream,39.7,17.9,193,4250,male,2009\nAdelie,Dream,40.2,17.1,193,3400,female,2009\nAdelie,Dream,40.6,17.2,187,3475,male,2009\nAdelie,Dream,32.1,15.5,188,3050,female,2009\nAdelie,Dream,40.7,17,190,3725,male,2009\nAdelie,Dream,37.3,16.8,192,3000,female,2009\nAdelie,Dream,39,18.7,185,3650,male,2009\nAdelie,Dream,39.2,18.6,190,4250,male,2009\nAdelie,Dream,36.6,18.4,184,3475,female,2009\nAdelie,Dream,36,17.8,195,3450,female,2009\nAdelie,Dream,37.8,18.1,193,3750,male,2009\nAdelie,Dream,36,17.1,187,3700,female,2009\nAdelie,Dream,41.5,18.5,201,4000,male,2009\nGentoo,Biscoe,46.1,13.2,211,4500,female,2007\nGentoo,Biscoe,50,16.3,230,5700,male,2007\nGentoo,Biscoe,48.7,14.1,210,4450,female,2007\nGentoo,Biscoe,50,15.2,218,5700,male,2007\nGentoo,Biscoe,47.6,14.5,215,5400,male,2007\nGentoo,Biscoe,46.5,13.5,210,4550,female,2007\nGentoo,Biscoe,45.4,14.6,211,4800,female,2007\nGentoo,Biscoe,46.7,15.3,219,5200,male,2007\nGentoo,Biscoe,43.3,13.4,209,4400,female,2007\nGentoo,Biscoe,46.8,15.4,215,5150,male,2007\nGentoo,Biscoe,40.9,13.7,214,4650,female,2007\nGentoo,Biscoe,49,16.1,216,5550,male,2007\nGentoo,Biscoe,45.5,13.7,214,4650,female,2007\nGentoo,Biscoe,48.4,14.6,213,5850,male,2007\nGentoo,Biscoe,45.8,14.6,210,4200,female,2007\nGentoo,Biscoe,49.3,15.7,217,5850,male,2007\nGentoo,Biscoe,42,13.5,210,4150,female,2007\nGentoo,Biscoe,49.2,15.2,221,6300,male,2007\nGentoo,Biscoe,46.2,14.5,209,4800,female,2007\nGentoo,Biscoe,48.7,15.1,222,5350,male,2007\nGentoo,Biscoe,50.2,14.3,218,5700,male,2007\nGentoo,Biscoe,45.1,14.5,215,5000,female,2007\nGentoo,Biscoe,46.5,14.5,213,4400,female,2007\nGentoo,Biscoe,46.3,15.8,215,5050,male,2007\nGentoo,Biscoe,42.9,13.1,215,5000,female,2007\nGentoo,Biscoe,46.1,15.1,215,5100,male,2007\nGentoo,Biscoe,44.5,14.3,216,4100,NA,2007\nGentoo,Biscoe,47.8,15,215,5650,male,2007\nGentoo,Biscoe,48.2,14.3,210,4600,female,2007\nGentoo,Biscoe,50,15.3,220,5550,male,2007\nGentoo,Biscoe,47.3,15.3,222,5250,male,2007\nGentoo,Biscoe,42.8,14.2,209,4700,female,2007\nGentoo,Biscoe,45.1,14.5,207,5050,female,2007\nGentoo,Biscoe,59.6,17,230,6050,male,2007\nGentoo,Biscoe,49.1,14.8,220,5150,female,2008\nGentoo,Biscoe,48.4,16.3,220,5400,male,2008\nGentoo,Biscoe,42.6,13.7,213,4950,female,2008\nGentoo,Biscoe,44.4,17.3,219,5250,male,2008\nGentoo,Biscoe,44,13.6,208,4350,female,2008\nGentoo,Biscoe,48.7,15.7,208,5350,male,2008\nGentoo,Biscoe,42.7,13.7,208,3950,female,2008\nGentoo,Biscoe,49.6,16,225,5700,male,2008\nGentoo,Biscoe,45.3,13.7,210,4300,female,2008\nGentoo,Biscoe,49.6,15,216,4750,male,2008\nGentoo,Biscoe,50.5,15.9,222,5550,male,2008\nGentoo,Biscoe,43.6,13.9,217,4900,female,2008\nGentoo,Biscoe,45.5,13.9,210,4200,female,2008\nGentoo,Biscoe,50.5,15.9,225,5400,male,2008\nGentoo,Biscoe,44.9,13.3,213,5100,female,2008\nGentoo,Biscoe,45.2,15.8,215,5300,male,2008\nGentoo,Biscoe,46.6,14.2,210,4850,female,2008\nGentoo,Biscoe,48.5,14.1,220,5300,male,2008\nGentoo,Biscoe,45.1,14.4,210,4400,female,2008\nGentoo,Biscoe,50.1,15,225,5000,male,2008\nGentoo,Biscoe,46.5,14.4,217,4900,female,2008\nGentoo,Biscoe,45,15.4,220,5050,male,2008\nGentoo,Biscoe,43.8,13.9,208,4300,female,2008\nGentoo,Biscoe,45.5,15,220,5000,male,2008\nGentoo,Biscoe,43.2,14.5,208,4450,female,2008\nGentoo,Biscoe,50.4,15.3,224,5550,male,2008\nGentoo,Biscoe,45.3,13.8,208,4200,female,2008\nGentoo,Biscoe,46.2,14.9,221,5300,male,2008\nGentoo,Biscoe,45.7,13.9,214,4400,female,2008\nGentoo,Biscoe,54.3,15.7,231,5650,male,2008\nGentoo,Biscoe,45.8,14.2,219,4700,female,2008\nGentoo,Biscoe,49.8,16.8,230,5700,male,2008\nGentoo,Biscoe,46.2,14.4,214,4650,NA,2008\nGentoo,Biscoe,49.5,16.2,229,5800,male,2008\nGentoo,Biscoe,43.5,14.2,220,4700,female,2008\nGentoo,Biscoe,50.7,15,223,5550,male,2008\nGentoo,Biscoe,47.7,15,216,4750,female,2008\nGentoo,Biscoe,46.4,15.6,221,5000,male,2008\nGentoo,Biscoe,48.2,15.6,221,5100,male,2008\nGentoo,Biscoe,46.5,14.8,217,5200,female,2008\nGentoo,Biscoe,46.4,15,216,4700,female,2008\nGentoo,Biscoe,48.6,16,230,5800,male,2008\nGentoo,Biscoe,47.5,14.2,209,4600,female,2008\nGentoo,Biscoe,51.1,16.3,220,6000,male,2008\nGentoo,Biscoe,45.2,13.8,215,4750,female,2008\nGentoo,Biscoe,45.2,16.4,223,5950,male,2008\nGentoo,Biscoe,49.1,14.5,212,4625,female,2009\nGentoo,Biscoe,52.5,15.6,221,5450,male,2009\nGentoo,Biscoe,47.4,14.6,212,4725,female,2009\nGentoo,Biscoe,50,15.9,224,5350,male,2009\nGentoo,Biscoe,44.9,13.8,212,4750,female,2009\nGentoo,Biscoe,50.8,17.3,228,5600,male,2009\nGentoo,Biscoe,43.4,14.4,218,4600,female,2009\nGentoo,Biscoe,51.3,14.2,218,5300,male,2009\nGentoo,Biscoe,47.5,14,212,4875,female,2009\nGentoo,Biscoe,52.1,17,230,5550,male,2009\nGentoo,Biscoe,47.5,15,218,4950,female,2009\nGentoo,Biscoe,52.2,17.1,228,5400,male,2009\nGentoo,Biscoe,45.5,14.5,212,4750,female,2009\nGentoo,Biscoe,49.5,16.1,224,5650,male,2009\nGentoo,Biscoe,44.5,14.7,214,4850,female,2009\nGentoo,Biscoe,50.8,15.7,226,5200,male,2009\nGentoo,Biscoe,49.4,15.8,216,4925,male,2009\nGentoo,Biscoe,46.9,14.6,222,4875,female,2009\nGentoo,Biscoe,48.4,14.4,203,4625,female,2009\nGentoo,Biscoe,51.1,16.5,225,5250,male,2009\nGentoo,Biscoe,48.5,15,219,4850,female,2009\nGentoo,Biscoe,55.9,17,228,5600,male,2009\nGentoo,Biscoe,47.2,15.5,215,4975,female,2009\nGentoo,Biscoe,49.1,15,228,5500,male,2009\nGentoo,Biscoe,47.3,13.8,216,4725,NA,2009\nGentoo,Biscoe,46.8,16.1,215,5500,male,2009\nGentoo,Biscoe,41.7,14.7,210,4700,female,2009\nGentoo,Biscoe,53.4,15.8,219,5500,male,2009\nGentoo,Biscoe,43.3,14,208,4575,female,2009\nGentoo,Biscoe,48.1,15.1,209,5500,male,2009\nGentoo,Biscoe,50.5,15.2,216,5000,female,2009\nGentoo,Biscoe,49.8,15.9,229,5950,male,2009\nGentoo,Biscoe,43.5,15.2,213,4650,female,2009\nGentoo,Biscoe,51.5,16.3,230,5500,male,2009\nGentoo,Biscoe,46.2,14.1,217,4375,female,2009\nGentoo,Biscoe,55.1,16,230,5850,male,2009\nGentoo,Biscoe,44.5,15.7,217,4875,NA,2009\nGentoo,Biscoe,48.8,16.2,222,6000,male,2009\nGentoo,Biscoe,47.2,13.7,214,4925,female,2009\nGentoo,Biscoe,NA,NA,NA,NA,NA,2009\nGentoo,Biscoe,46.8,14.3,215,4850,female,2009\nGentoo,Biscoe,50.4,15.7,222,5750,male,2009\nGentoo,Biscoe,45.2,14.8,212,5200,female,2009\nGentoo,Biscoe,49.9,16.1,213,5400,male,2009\nChinstrap,Dream,46.5,17.9,192,3500,female,2007\nChinstrap,Dream,50,19.5,196,3900,male,2007\nChinstrap,Dream,51.3,19.2,193,3650,male,2007\nChinstrap,Dream,45.4,18.7,188,3525,female,2007\nChinstrap,Dream,52.7,19.8,197,3725,male,2007\nChinstrap,Dream,45.2,17.8,198,3950,female,2007\nChinstrap,Dream,46.1,18.2,178,3250,female,2007\nChinstrap,Dream,51.3,18.2,197,3750,male,2007\nChinstrap,Dream,46,18.9,195,4150,female,2007\nChinstrap,Dream,51.3,19.9,198,3700,male,2007\nChinstrap,Dream,46.6,17.8,193,3800,female,2007\nChinstrap,Dream,51.7,20.3,194,3775,male,2007\nChinstrap,Dream,47,17.3,185,3700,female,2007\nChinstrap,Dream,52,18.1,201,4050,male,2007\nChinstrap,Dream,45.9,17.1,190,3575,female,2007\nChinstrap,Dream,50.5,19.6,201,4050,male,2007\nChinstrap,Dream,50.3,20,197,3300,male,2007\nChinstrap,Dream,58,17.8,181,3700,female,2007\nChinstrap,Dream,46.4,18.6,190,3450,female,2007\nChinstrap,Dream,49.2,18.2,195,4400,male,2007\nChinstrap,Dream,42.4,17.3,181,3600,female,2007\nChinstrap,Dream,48.5,17.5,191,3400,male,2007\nChinstrap,Dream,43.2,16.6,187,2900,female,2007\nChinstrap,Dream,50.6,19.4,193,3800,male,2007\nChinstrap,Dream,46.7,17.9,195,3300,female,2007\nChinstrap,Dream,52,19,197,4150,male,2007\nChinstrap,Dream,50.5,18.4,200,3400,female,2008\nChinstrap,Dream,49.5,19,200,3800,male,2008\nChinstrap,Dream,46.4,17.8,191,3700,female,2008\nChinstrap,Dream,52.8,20,205,4550,male,2008\nChinstrap,Dream,40.9,16.6,187,3200,female,2008\nChinstrap,Dream,54.2,20.8,201,4300,male,2008\nChinstrap,Dream,42.5,16.7,187,3350,female,2008\nChinstrap,Dream,51,18.8,203,4100,male,2008\nChinstrap,Dream,49.7,18.6,195,3600,male,2008\nChinstrap,Dream,47.5,16.8,199,3900,female,2008\nChinstrap,Dream,47.6,18.3,195,3850,female,2008\nChinstrap,Dream,52,20.7,210,4800,male,2008\nChinstrap,Dream,46.9,16.6,192,2700,female,2008\nChinstrap,Dream,53.5,19.9,205,4500,male,2008\nChinstrap,Dream,49,19.5,210,3950,male,2008\nChinstrap,Dream,46.2,17.5,187,3650,female,2008\nChinstrap,Dream,50.9,19.1,196,3550,male,2008\nChinstrap,Dream,45.5,17,196,3500,female,2008\nChinstrap,Dream,50.9,17.9,196,3675,female,2009\nChinstrap,Dream,50.8,18.5,201,4450,male,2009\nChinstrap,Dream,50.1,17.9,190,3400,female,2009\nChinstrap,Dream,49,19.6,212,4300,male,2009\nChinstrap,Dream,51.5,18.7,187,3250,male,2009\nChinstrap,Dream,49.8,17.3,198,3675,female,2009\nChinstrap,Dream,48.1,16.4,199,3325,female,2009\nChinstrap,Dream,51.4,19,201,3950,male,2009\nChinstrap,Dream,45.7,17.3,193,3600,female,2009\nChinstrap,Dream,50.7,19.7,203,4050,male,2009\nChinstrap,Dream,42.5,17.3,187,3350,female,2009\nChinstrap,Dream,52.2,18.8,197,3450,male,2009\nChinstrap,Dream,45.2,16.6,191,3250,female,2009\nChinstrap,Dream,49.3,19.9,203,4050,male,2009\nChinstrap,Dream,50.2,18.8,202,3800,male,2009\nChinstrap,Dream,45.6,19.4,194,3525,female,2009\nChinstrap,Dream,51.9,19.5,206,3950,male,2009\nChinstrap,Dream,46.8,16.5,189,3650,female,2009\nChinstrap,Dream,45.7,17,195,3650,female,2009\nChinstrap,Dream,55.8,19.8,207,4000,male,2009\nChinstrap,Dream,43.5,18.1,202,3400,female,2009\nChinstrap,Dream,49.6,18.2,193,3775,male,2009\nChinstrap,Dream,50.8,19,210,4100,male,2009\nChinstrap,Dream,50.2,18.7,198,3775,female,2009\n";
-
-  // studio/examples.mjs
-  function example(key, station = "") {
-    if (key === "revenue") {
-      const s = parseCSV(
-        t("Weekly stores.csv", "门店周报.csv"),
-        t(
-          "Region,Store,Revenue,Orders,Date\nEast,River,18600,124,2026-06-01\nSouth,Park,12200,87,2026-06-01\nNorth,Old Town,8400,60,2026-06-02\nWest,Hill,6700,54,2026-06-02\nEast,Harbor,15700,112,2026-06-03\nSouth,Palm,9100,64,2026-06-03\nWest,Valley,4400,27,2026-06-04\nNorth,Lake,11500,88,2026-06-04\nEast,Market,10500,76,2026-06-05\nNorth,Central,6900,43,2026-06-05\nSouth,Garden,11500,78,2026-06-06\nWest,Plaza,5500,36,2026-06-06\nNorth,Station,,42,2026-06-07",
-          "区域,门店,销售额,订单数,日期\n华东,滨江店,18600,124,2026-06-01\n华南,公园店,12200,87,2026-06-01\n华北,老城店,8400,60,2026-06-02\n西南,山城店,6700,54,2026-06-02\n华东,海港店,15700,112,2026-06-03\n华南,棕榈店,9100,64,2026-06-03\n西南,溪谷店,4400,27,2026-06-04\n华北,湖畔店,11500,88,2026-06-04\n华东,市集店,10500,76,2026-06-05\n华北,中心店,6900,43,2026-06-05\n华南,花园店,11500,78,2026-06-06\n西南,广场店,5500,36,2026-06-06\n华北,车站店,,42,2026-06-07"
-        )
-      );
-      s.warnings = [t("Fictional stores for practice.", "练习用虚构门店数据。")];
-      const report = draft(
-        [s],
-        t("Sum revenue by region. Flag incomplete records.", "按区域汇总销售额，找出缺报的门店。"),
-        "table",
-        t("Weekly sales review", "门店销售周报")
-      );
-      if (typeof station === "string" && /^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(station)) {
-        report.edits.push({
-          source: s.id,
-          line: s.rows.at(-1).line,
-          col: 2,
-          value: station,
-          note: t("Late sales entry from the interactive example", "交互示例中的门店补报")
-        });
-      }
-      return report;
-    }
-    if (key === "nature") {
-      const s = parseCSV("penguins.csv", penguins_default);
-      s.warnings = [
-        t(
-          "Palmer Station LTER · Gorman et al. · palmerpenguins (CC0). Body mass in grams.",
-          "Palmer Station LTER · Gorman 等 · palmerpenguins（CC0）。体重单位为克。"
-        )
-      ];
-      const d = draft(
-        [s],
-        t(
-          "Compare mean body mass in grams by species. Exclude missing weights.",
-          "按物种比较平均体重，体重单位为克，排除缺失的测量值。"
-        ),
-        "table",
-        t("Palmer penguins · body mass", "帕尔默群岛企鹅 · 平均体重")
-      );
-      Object.assign(d.views[0], { key: 0, metric: 5, op: "avg", period: "raw" });
-      return d;
-    }
-    if (key === "launch") {
-      const s = makeText(
-        t("Launch notes.md", "发布会纪要.md"),
-        t(
-          "Product launch · meeting notes\nDecision: Open the preview to returning customers first.\nAction: @Mina finish the bilingual invitation by 2027-01-04.\nAction: @Sam confirm the venue by 2027-01-05.\n- [x] @Noah confirm the demo laptop.\nAction: prepare a fallback recording by 2027-01-08.\nRisk: The venue has not confirmed the network connection.",
-          "新品发布会 · 项目例会\n决定：先邀请老用户参加小范围体验。\n待办：@林夕 在 1月4日 前交付中英文邀请函。\n待办：@周舟 在 1月5日 前确认场地。\n- [x] @陈曦 确认演示电脑。\n待办：在 1月8日 前准备一份备用录屏。\n风险：场地还没有确认网络条件。"
-        )
-      );
-      s.warnings = [t("Fictional meeting for practice.", "练习用虚构会议。")];
-      return draft(
-        [s],
-        t(
-          "Prepare an action list and identify missing owners or dates.",
-          "整理行动清单，标出缺少负责人或截止日期的事项。"
-        ),
-        "actions",
-        t("Launch checklist", "新品发布 · 行动清单")
-      );
-    }
-    const sources = zh ? [
-      [
-        "门店访谈.txt",
-        "门店负责人访谈\n每天闭店后要花二十分钟对账。\n现在的表格没告诉我漏填了哪笔订单。\n最想要的是直接定位差异。"
-      ],
-      [
-        "运营访谈.txt",
-        "运营负责人访谈\n周报的汇总已经够用了，但月末才发现费用没有分摊。\n希望每项差异都能看到负责人和原始单据。"
-      ]
-    ] : [
-      [
-        "Store interview.txt",
-        "Store lead\nClosing out the books takes twenty minutes each day.\nThe spreadsheet does not show which order is missing.\nI want to jump to the discrepancy."
-      ],
-      [
-        "Operations interview.txt",
-        "Operations lead\nThe weekly totals work, but I only notice unallocated costs at month end.\nI want to see an owner and the source receipt for each discrepancy."
-      ]
-    ];
-    return draft(
-      sources.map(
-        ([name, body]) => makeText(name, body, "line", [t("Fictional interview for practice.", "练习用虚构访谈。")])
-      ),
-      t(
-        "Compare the two accounts. Cite the original observations.",
-        "找出双方共同遇到的问题，保留原话作为依据。"
-      ),
-      "brief",
-      t("Field interviews", "用户访谈摘要")
-    );
-  }
-  __name(example, "example");
-
-  // web/icons.mjs
-  var paths = {
-    plus: '<path d="M5 12h14" />\n  <path d="M12 5v14" />',
-    minus: '<path d="M5 12h14" />',
-    check: '<path d="M20 6 9 17l-5-5" />',
-    "circle-check": '<circle cx="12" cy="12" r="10" />\n  <path d="m16 9-5.5 5.5L8 12" />',
-    "circle-check-big": '<path d="M21.801 10A10 10 0 1 1 17 3.335" />\n  <path d="m9 11 3 3L22 4" />',
-    "circle-x": '<circle cx="12" cy="12" r="10" />\n  <path d="m15 9-6 6" />\n  <path d="m9 9 6 6" />',
-    "circle-alert": '<circle cx="12" cy="12" r="10" />\n  <line x1="12" x2="12" y1="8" y2="12" />\n  <line x1="12" x2="12.01" y1="16" y2="16" />',
-    "circle-dot": '<circle cx="12" cy="12" r="1" />\n  <circle cx="12" cy="12" r="10" />',
-    "circle-pause": '<circle cx="12" cy="12" r="10" />\n  <line x1="10" x2="10" y1="15" y2="9" />\n  <line x1="14" x2="14" y1="15" y2="9" />',
-    "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />',
-    "arrow-up": '<path d="m5 12 7-7 7 7" />\n  <path d="M12 19V5" />',
-    "arrow-right": '<path d="M5 12h14" />\n  <path d="m12 5 7 7-7 7" />',
-    "arrow-left": '<path d="m12 19-7-7 7-7" />\n  <path d="M19 12H5" />',
-    "arrow-up-right": '<path d="M7 7h10v10" />\n  <path d="M7 17 17 7" />',
-    "arrow-down": '<path d="M12 5v14" />\n  <path d="m19 12-7 7-7-7" />',
-    "arrow-right-left": '<path d="m16 3 4 4-4 4" />\n  <path d="M20 7H4" />\n  <path d="m8 21-4-4 4-4" />\n  <path d="M4 17h16" />',
-    "arrow-down-to-line": '<path d="M12 17V3" />\n  <path d="m6 11 6 6 6-6" />\n  <path d="M19 21H5" />',
-    "chevron-right": '<path d="m9 18 6-6-6-6" />',
-    "chevron-down": '<path d="m6 9 6 6 6-6" />',
-    "chevron-left": '<path d="m15 18-6-6 6-6" />',
-    x: '<path d="M18 6 6 18" />\n  <path d="m6 6 12 12" />',
-    "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />\n  <path d="M3 3v5h5" />',
-    "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />\n  <path d="M21 3v5h-5" />\n  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />\n  <path d="M8 16H3v5" />',
-    "rotate-cw": '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />\n  <path d="M21 3v5h-5" />',
-    folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />',
-    "folder-git-2": '<path d="M18 19a5 5 0 0 1-5-5v8" />\n  <path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5" />\n  <circle cx="13" cy="12" r="2" />\n  <circle cx="20" cy="19" r="2" />',
-    "folder-open": '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />',
-    "folder-plus": '<path d="M12 10v6" />\n  <path d="M9 13h6" />\n  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />',
-    folders: '<path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z" />\n  <path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1" />',
-    "git-branch": '<path d="M15 6a9 9 0 0 0-9 9V3" />\n  <circle cx="18" cy="6" r="3" />\n  <circle cx="6" cy="18" r="3" />',
-    "git-fork": '<circle cx="12" cy="18" r="3" />\n  <circle cx="6" cy="6" r="3" />\n  <circle cx="18" cy="6" r="3" />\n  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />\n  <path d="M12 12v3" />',
-    "git-merge": '<circle cx="18" cy="18" r="3" />\n  <circle cx="6" cy="6" r="3" />\n  <path d="M6 21V9a9 9 0 0 0 9 9" />',
-    "git-compare-arrows": '<circle cx="5" cy="6" r="3" />\n  <path d="M12 6h5a2 2 0 0 1 2 2v7" />\n  <path d="m15 9-3-3 3-3" />\n  <circle cx="19" cy="18" r="3" />\n  <path d="M12 18H7a2 2 0 0 1-2-2V9" />\n  <path d="m9 15 3 3-3 3" />',
-    "git-commit-horizontal": '<circle cx="12" cy="12" r="3" />\n  <line x1="3" x2="9" y1="12" y2="12" />\n  <line x1="15" x2="21" y1="12" y2="12" />',
-    "git-pull-request": '<circle cx="18" cy="18" r="3" />\n  <circle cx="6" cy="6" r="3" />\n  <path d="M13 6h3a2 2 0 0 1 2 2v7" />\n  <line x1="6" x2="6" y1="9" y2="21" />',
-    "file-code": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />\n  <path d="M14 2v5a1 1 0 0 0 1 1h5" />\n  <path d="M10 12.5 8 15l2 2.5" />\n  <path d="m14 12.5 2 2.5-2 2.5" />',
-    "file-diff": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />\n  <path d="M9 10h6" />\n  <path d="M12 13V7" />\n  <path d="M9 17h6" />',
-    "file-text": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />\n  <path d="M14 2v5a1 1 0 0 0 1 1h5" />\n  <path d="M10 9H8" />\n  <path d="M16 13H8" />\n  <path d="M16 17H8" />',
-    files: '<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />\n  <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />\n  <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />',
-    logs: '<path d="M3 5h1" />\n  <path d="M3 12h1" />\n  <path d="M3 19h1" />\n  <path d="M8 5h1" />\n  <path d="M8 12h1" />\n  <path d="M8 19h1" />\n  <path d="M13 5h8" />\n  <path d="M13 12h8" />\n  <path d="M13 19h8" />',
-    "list-checks": '<path d="M13 5h8" />\n  <path d="M13 12h8" />\n  <path d="M13 19h8" />\n  <path d="m3 17 2 2 4-4" />\n  <path d="m3 7 2 2 4-4" />',
-    "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1" />\n  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />\n  <path d="M12 11h4" />\n  <path d="M12 16h4" />\n  <path d="M8 11h.01" />\n  <path d="M8 16h.01" />',
-    "clipboard-check": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1" />\n  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />\n  <path d="m9 14 2 2 4-4" />',
-    "shield-check": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />\n  <path d="m9 12 2 2 4-4" />',
-    play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',
-    square: '<rect width="18" height="18" x="3" y="3" rx="2" />',
-    "square-terminal": '<path d="m7 11 2-2-2-2" />\n  <path d="M11 13h4" />\n  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />',
-    terminal: '<path d="M12 19h8" />\n  <path d="m4 17 6-6-6-6" />',
-    "code-xml": '<path d="m18 16 4-4-4-4" />\n  <path d="m6 8-4 4 4 4" />\n  <path d="m14.5 4-5 16" />',
-    "panels-top-left": '<rect width="18" height="18" x="3" y="3" rx="2" />\n  <path d="M3 9h18" />\n  <path d="M9 21V9" />',
-    "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2" />\n  <path d="M9 3v18" />',
-    "panel-right": '<rect width="18" height="18" x="3" y="3" rx="2" />\n  <path d="M15 3v18" />',
-    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />\n  <circle cx="12" cy="12" r="3" />',
-    "settings-2": '<path d="M14 17H5" />\n  <path d="M19 7h-9" />\n  <circle cx="17" cy="17" r="3" />\n  <circle cx="7" cy="7" r="3" />',
-    search: '<path d="m21 21-4.34-4.34" />\n  <circle cx="11" cy="11" r="8" />',
-    "list-filter": '<path d="M2 5h20" />\n  <path d="M6 12h12" />\n  <path d="M9 19h6" />',
-    keyboard: '<path d="M10 8h.01" />\n  <path d="M12 12h.01" />\n  <path d="M14 8h.01" />\n  <path d="M16 12h.01" />\n  <path d="M18 8h.01" />\n  <path d="M6 8h.01" />\n  <path d="M7 16h10" />\n  <path d="M8 12h.01" />\n  <rect width="20" height="16" x="2" y="4" rx="2" />',
-    command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />',
-    network: '<rect x="16" y="16" width="6" height="6" rx="1" />\n  <rect x="2" y="16" width="6" height="6" rx="1" />\n  <rect x="9" y="2" width="6" height="6" rx="1" />\n  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />\n  <path d="M12 12V8" />',
-    cable: '<path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" />\n  <path d="M17 21v-2" />\n  <path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" />\n  <path d="M21 21v-2" />\n  <path d="M3 5V3" />\n  <path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" />\n  <path d="M7 5V3" />',
-    languages: '<path d="m5 8 6 6" />\n  <path d="m4 14 6-6 2-3" />\n  <path d="M2 5h12" />\n  <path d="M7 2h1" />\n  <path d="m22 22-5-10-5 10" />\n  <path d="M14 18h6" />',
-    unplug: '<path d="m19 5 3-3" />\n  <path d="m2 22 3-3" />\n  <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />\n  <path d="M7.5 13.5 10 11" />\n  <path d="M10.5 16.5 13 14" />\n  <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />',
-    plug: '<path d="M12 22v-5" />\n  <path d="M15 8V2" />\n  <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" />\n  <path d="M9 8V2" />',
-    zap: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',
-    cpu: '<path d="M12 20v2" />\n  <path d="M12 2v2" />\n  <path d="M17 20v2" />\n  <path d="M17 2v2" />\n  <path d="M2 12h2" />\n  <path d="M2 17h2" />\n  <path d="M2 7h2" />\n  <path d="M20 12h2" />\n  <path d="M20 17h2" />\n  <path d="M20 7h2" />\n  <path d="M7 20v2" />\n  <path d="M7 2v2" />\n  <rect x="4" y="4" width="16" height="16" rx="2" />\n  <rect x="8" y="8" width="8" height="8" rx="1" />',
-    bot: '<path d="M12 8V4H8" />\n  <rect width="16" height="12" x="4" y="8" rx="2" />\n  <path d="M2 14h2" />\n  <path d="M20 14h2" />\n  <path d="M15 13v2" />\n  <path d="M9 13v2" />',
-    workflow: '<rect width="8" height="8" x="3" y="3" rx="2" />\n  <path d="M7 11v4a2 2 0 0 0 2 2h4" />\n  <rect width="8" height="8" x="13" y="13" rx="2" />',
-    activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
-    "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />\n  <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />',
-    "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />',
-    "message-square-plus": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />\n  <path d="M12 8v6" />\n  <path d="M9 11h6" />',
-    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />\n  <path d="M3 3v5h5" />\n  <path d="M12 7v5l4 2" />',
-    "scroll-text": '<path d="M15 12h-5" />\n  <path d="M15 8h-5" />\n  <path d="M19 17V5a2 2 0 0 0-2-2H4" />\n  <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />',
-    "text-search": '<path d="M21 5H3" />\n  <path d="M10 12H3" />\n  <path d="M10 19H3" />\n  <circle cx="17" cy="15" r="3" />\n  <path d="m21 19-1.9-1.9" />',
-    save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />\n  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />\n  <path d="M7 3v4a1 1 0 0 0 1 1h7" />',
-    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" />\n  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
-    "copy-check": '<path d="m12 15 2 2 4-4" />\n  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />\n  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
-    download: '<path d="M12 15V3" />\n  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />\n  <path d="m7 10 5 5 5-5" />',
-    "external-link": '<path d="M15 3h6v6" />\n  <path d="M10 14 21 3" />\n  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />',
-    "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />\n  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />',
-    "lock-keyhole": '<circle cx="12" cy="16" r="1" />\n  <rect x="3" y="10" width="18" height="12" rx="2" />\n  <path d="M7 10V7a5 5 0 0 1 10 0v3" />',
-    eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />\n  <circle cx="12" cy="12" r="3" />',
-    "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" />\n  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />\n  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />\n  <path d="m2 2 20 20" />',
-    "trash-2": '<path d="M10 11v6" />\n  <path d="M14 11v6" />\n  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />\n  <path d="M3 6h18" />\n  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
-    "undo-2": '<path d="M9 14 4 9l5-5" />\n  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />',
-    pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />\n  <path d="m15 5 4 4" />',
-    "pencil-line": '<path d="M13 21h8" />\n  <path d="m15 5 4 4" />\n  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',
-    "triangle-alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />\n  <path d="M12 9v4" />\n  <path d="M12 17h.01" />',
-    info: '<circle cx="12" cy="12" r="10" />\n  <path d="M12 16v-4" />\n  <path d="M12 8h.01" />',
-    "clock-3": '<circle cx="12" cy="12" r="10" />\n  <path d="M12 6v6h4" />',
-    timer: '<line x1="10" x2="14" y1="2" y2="2" />\n  <line x1="12" x2="15" y1="14" y2="11" />\n  <circle cx="12" cy="14" r="8" />',
-    radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478" />\n  <path d="M19.075 4.933a10 10 0 0 1 0 14.134" />\n  <path d="M4.925 19.067a10 10 0 0 1 0-14.134" />\n  <path d="M7.753 16.239a6 6 0 0 1 0-8.478" />\n  <circle cx="12" cy="12" r="2" />',
-    "circle-help": '<circle cx="12" cy="12" r="10" />\n  <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />\n  <path d="M12 17h.01" />',
-    "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />\n  <circle cx="12" cy="12" r="10" />',
-    laptop: '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" />\n  <path d="M20.054 15.987H3.946" />',
-    ellipsis: '<circle cx="12" cy="12" r="1" />\n  <circle cx="19" cy="12" r="1" />\n  <circle cx="5" cy="12" r="1" />',
-    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0" />\n  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />',
-    "hard-drive": '<path d="M10 16h.01" />\n  <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />\n  <path d="M21.946 12.013H2.054" />\n  <path d="M6 16h.01" />',
-    layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />\n  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />\n  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />',
-    "layers-2": '<path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z" />\n  <path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845" />',
-    "gallery-horizontal-end": '<path d="M2 7v10" />\n  <path d="M6 5v14" />\n  <rect width="12" height="18" x="10" y="3" rx="2" />',
-    split: '<path d="M16 3h5v5" />\n  <path d="M8 3H3v5" />\n  <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />\n  <path d="m15 9 6-6" />',
-    shuffle: '<path d="m18 14 4 4-4 4" />\n  <path d="m18 2 4 4-4 4" />\n  <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />\n  <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />\n  <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />',
-    "chart-no-axes-column": '<path d="M5 21v-6" />\n  <path d="M12 21V3" />\n  <path d="M19 21V9" />',
-    "receipt-text": '<path d="M13 16H8" />\n  <path d="M14 8H8" />\n  <path d="M16 12H8" />\n  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />',
-    tickets: '<path d="m3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8" />\n  <path d="M6 10V8" />\n  <path d="M6 14v1" />\n  <path d="M6 19v2" />\n  <rect x="2" y="8" width="20" height="13" rx="2" />',
-    ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />\n  <path d="M13 5v2" />\n  <path d="M13 17v2" />\n  <path d="M13 11v2" />',
-    "ticket-check": '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />\n  <path d="m9 12 2 2 4-4" />',
-    users: '<path d="M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1" />\n  <path d="M22 16v-1a3 3 0 0 0-3-3h-4" />\n  <circle cx="16" cy="5" r="3" />\n  <circle cx="8" cy="11" r="3" />',
-    "user-round": '<circle cx="12" cy="8" r="5" />\n  <path d="M20 21a8 8 0 0 0-16 0" />',
-    "music-2": '<path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" />\n  <circle cx="9" cy="18" r="4" />',
-    "audio-lines": '<path d="M2 10v3" />\n  <path d="M6 6v11" />\n  <path d="M10 3v18" />\n  <path d="M14 8v7" />\n  <path d="M18 5v13" />\n  <path d="M22 10v3" />',
-    "scan-line": '<path d="M3 7V5a2 2 0 0 1 2-2h2" />\n  <path d="M17 3h2a2 2 0 0 1 2 2v2" />\n  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />\n  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />\n  <path d="M7 12h10" />',
-    sparkle: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />',
-    "book-open": '<path d="M12 5v16" />\n  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
-    package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />\n  <path d="M12 22V12" />\n  <polyline points="3.29 7 12 12 20.71 7" />\n  <path d="m7.5 4.27 9 5.15" />',
-    "maximize-2": '<path d="M15 3h6v6" />\n  <path d="m21 3-7 7" />\n  <path d="m3 21 7-7" />\n  <path d="M9 21H3v-6" />',
-    "minimize-2": '<path d="m14 10 7-7" />\n  <path d="M20 10h-6V4" />\n  <path d="m3 21 7-7" />\n  <path d="M4 14h6v6" />',
-    "badge-check": '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />\n  <path d="m16 9-5.5 5.5L8 12" />',
-    braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />\n  <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />',
-    "align-left": '<path d="M21 5H3" />\n  <path d="M15 12H3" />\n  <path d="M17 19H3" />',
-    "step-forward": '<path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />\n  <path d="M3 4v16" />',
-    "git-graph": '<circle cx="5" cy="6" r="3" />\n  <path d="M5 9v6" />\n  <circle cx="5" cy="18" r="3" />\n  <path d="M12 3v18" />\n  <circle cx="19" cy="6" r="3" />\n  <path d="M16 15.7A9 9 0 0 0 19 9" />',
-    gauge: '<path d="m12 14 4-4" />\n  <path d="M3.34 19a10 10 0 1 1 17.32 0" />',
-    archive: '<rect width="20" height="5" x="2" y="3" rx="1" />\n  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />\n  <path d="M10 12h4" />',
-    library: '<path d="m16 6 4 14" />\n  <path d="M12 6v14" />\n  <path d="M8 8v12" />\n  <path d="M4 4v16" />',
-    "rows-2": '<rect width="18" height="18" x="3" y="3" rx="2" />\n  <path d="M3 12h18" />',
-    "list-tree": '<path d="M8 5h13" />\n  <path d="M13 12h8" />\n  <path d="M13 19h8" />\n  <path d="M3 10a2 2 0 0 0 2 2h3" />\n  <path d="M3 5v12a2 2 0 0 0 2 2h3" />',
-    "layout-grid": '<rect width="7" height="7" x="3" y="3" rx="1" />\n  <rect width="7" height="7" x="14" y="3" rx="1" />\n  <rect width="7" height="7" x="14" y="14" rx="1" />\n  <rect width="7" height="7" x="3" y="14" rx="1" />',
-    hand: '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />\n  <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" />\n  <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />\n  <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />',
-    "play-circle": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />\n  <circle cx="12" cy="12" r="10" />',
-    "file-search": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />\n  <path d="M14 2v5a1 1 0 0 0 1 1h5" />\n  <circle cx="11.5" cy="14.5" r="2.5" />\n  <path d="M13.3 16.3 15 18" />',
-    "sliders-horizontal": '<path d="M10 5H3" />\n  <path d="M12 19H3" />\n  <path d="M14 3v4" />\n  <path d="M16 17v4" />\n  <path d="M21 12h-9" />\n  <path d="M21 19h-5" />\n  <path d="M21 5h-7" />\n  <path d="M8 10v4" />\n  <path d="M8 12H3" />',
-    send: '<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />\n  <path d="M20.7 3.3 9.34 14.66" />',
-    compass: '<circle cx="12" cy="12" r="10" />\n  <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />',
-    "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />\n  <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />',
-    link: '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />\n  <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" />\n  <path d="m9 15 6-6" />',
-    "monitor-smartphone": '<path d="M10 14v4" />\n  <path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" />\n  <path d="M7 18h4" />\n  <rect x="15" y="9" width="7" height="12" rx="2" />',
-    server: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2" />\n  <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />\n  <line x1="6" x2="6.01" y1="6" y2="6" />\n  <line x1="6" x2="6.01" y1="18" y2="18" />',
-    "git-compare": '<circle cx="18" cy="18" r="3" />\n  <circle cx="6" cy="6" r="3" />\n  <path d="M13 6h3a2 2 0 0 1 2 2v7" />\n  <path d="M11 18H8a2 2 0 0 1-2-2V9" />'
-  };
-  function icon(name, size2 = 17) {
-    return `<svg class="icon" aria-hidden="true" width="${size2}" height="${size2}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? paths.info}</svg>`;
-  }
-  __name(icon, "icon");
-
-  // web/tickets.mjs
-  function original2(holder, queue) {
-    return { holder, queue };
-  }
-  __name(original2, "original");
-  function quick(holder, queue) {
-    return { holder: null, queue };
-  }
-  __name(quick, "quick");
-  function firstTry(holder, queue) {
-    const [next, ...rest] = queue;
-    return { holder: next ?? null, queue: rest };
-  }
-  __name(firstTry, "firstTry");
-  function fixed(holder, queue) {
-    const [next, ...rest] = new Set(queue);
-    return { holder: next ?? null, queue: rest };
-  }
-  __name(fixed, "fixed");
-  function evaluate(release) {
-    const first = release("Lin", ["Mia", "Noah"]);
-    const duplicate = release("Lin", ["Mia", "Mia", "Noah"]);
-    const empty2 = release("Lin", []);
-    return [
-      first.holder === "Mia" && first.queue.join(",") === "Noah",
-      duplicate.holder === "Mia" && duplicate.queue.join(",") === "Noah",
-      empty2.holder === null && empty2.queue.length === 0
-    ];
-  }
-  __name(evaluate, "evaluate");
-  function source(fn) {
-    return "export " + String(fn).replace("function " + fn.name, "function release") + "\n";
-  }
-  __name(source, "source");
-
-  // site/demo.mjs
-  var zh2 = document.documentElement.lang === "zh-CN";
-  var t2 = /* @__PURE__ */ __name((en, cn) => zh2 ? cn : en, "t");
-  var el = /* @__PURE__ */ __name((id2) => document.getElementById(id2), "el");
-  var i = icon;
-  var names = { Lin: t2("Lin", "小林"), Mia: t2("Mia", "小米"), Noah: t2("Noah", "阿诺") };
-  var empty = t2("Available", "空座");
-  var start = ["Mia", "Mia", "Noah"];
-  var description = [
-    t2("Next fan gets the seat", "第一位候补拿到票"),
-    t2("Nobody can queue twice", "一个人只能排一次"),
-    t2("No waitlist? Release the seat", "无人候补时释放座位")
-  ];
-  var answers = [
-    t2("A · Free up the seat", "方案 A · 直接放票"),
-    t2("B · Take the first in line", "方案 B · 顺序补位")
-  ];
-  var label = [
-    t2("One seat, three rules", "一张票，三条规则"),
-    t2("Pick a version to inspect", "点一份方案看哪里错了"),
-    t2("B now passes all three checks", "方案 B 修好了"),
-    t2("Mia gets the ticket!", "小米拿到票了！")
-  ];
-  var ctas = [
-    t2("Compare two solutions", "对比两份方案"),
-    t2("Fix the duplicate in B", "修复 B 的重复候补"),
-    t2("Apply B to the ticket", "采用 B，交出这张票"),
-    t2("Undo the change", "撤回这次改动")
-  ];
-  var step = 0;
-  var preview = 1;
-  var run = /* @__PURE__ */ __name((fn) => fn("Lin", start.slice()), "run");
-  var list = /* @__PURE__ */ __name((result) => description.map(
-    (text, j) => `<li class="${result ? result[j] ? "good" : "bad" : ""}">${i(result ? result[j] ? "circle-check" : "circle-x" : "circle-dot", 16)}<span>${text}</span></li>`
-  ).join(""), "list");
-  function compare() {
-    return [quick, firstTry].map((fn, j) => {
-      const passed = evaluate(fn).filter(Boolean).length;
-      const msg = j === 0 ? t2("The ticket is vacant. Nobody moves up.", "座位空了，候补的人没拿到票。") : t2("Mia gets the seat but stays in line.", "小米拿到了票，却还在排队。");
-      return `<button type="button" data-preview="${j}" aria-pressed="${j === preview}">
-      <b>${answers[j]} <em class="bad">${i("circle-x", 15)} ${t2(3 - passed + " failed", 3 - passed + " 项没过")}</em></b><span>${msg}</span></button>`;
-    }).join("");
-  }
-  __name(compare, "compare");
-  function show() {
-    const fn = step === 0 ? original2 : step === 1 ? [quick, firstTry][preview] : fixed;
-    const result = run(fn);
-    el("owner").textContent = names[result.holder] || empty;
-    el("queue").innerHTML = result.queue.map((id2, k) => `<b class="${step === 1 && preview === 1 && k === 0 ? "bad" : ""}">${names[id2]}</b>`).join(i("chevron-right", 14));
-    const initial = t2("Before return", "退票前");
-    const repaired = t2("B · Fixed preview", "方案 B · 修复预览");
-    const status = [
-      initial,
-      answers[preview] + t2(" · Preview", " · 预览"),
-      repaired,
-      t2("Applied in this example", "已在示例中采用")
-    ][step];
-    el("pass").dataset.state = step;
-    el("scene").innerHTML = i(step === 3 ? "ticket-check" : "eye", 15) + status;
-    const body = step === 1 ? `<div class="compare">${compare()}</div>` : step === 3 ? `<p class="complete">${t2("Mia left the waitlist. Noah is next. In the local app, applying a verified solution writes the changes to your project.", "小米退出了候补队列，阿诺成为下一位。在本地工作台里，采用会把验收通过的改动写回你的项目。")}</p>` : `<ul class="checklist">${list(step === 2 ? evaluate(fn) : null)}</ul>`;
-    el("demo-state").innerHTML = `<h3>${label[step]}</h3>${body}`;
-    el("code").textContent = "// " + status + "\n" + source(fn) + "\n" + String(evaluate);
-    el("next").innerHTML = ctas[step] + i(step === 3 ? "undo-2" : step === 2 ? "git-merge" : "arrow-right", 17);
-    el("next").classList.toggle("subtle", step === 3);
-    el("restart").hidden = step === 0 || step === 3;
-    el("download-now").hidden = step !== 3;
-    el("steps").querySelectorAll("span").forEach((part, k) => {
-      part.className = k === Math.max(0, step - 1) ? "on" : k < step - 1 ? "done" : "";
-    });
-  }
-  __name(show, "show");
-  el("demo-state").addEventListener("click", (e) => {
-    const item = e.target.closest("[data-preview]");
-    if (!item) return;
-    preview = Number(item.dataset.preview);
-    show();
-    document.querySelector('[data-preview="' + preview + '"]').focus({ preventScroll: true });
-  });
-  el("next").addEventListener("click", () => {
-    step = (step + 1) % 4;
-    preview = 1;
-    show();
-  });
-  el("restart").addEventListener("click", () => {
-    step = 0;
-    show();
-    el("next").focus({ preventScroll: true });
-  });
-  show();
-
-  // site/landing.mjs
-  language(document.documentElement.lang.startsWith("zh"));
-  var get = /* @__PURE__ */ __name((id2) => document.getElementById(id2), "get");
-  var amount = get("station");
-  var open = get("open-example");
-  var destination = open.href;
-  var chosen = "";
-  var last;
-  function source2(name) {
-    chosen = name;
-    const rows = workingTable(last, last.views[0].source).rows.filter((r) => r.cells[0] === name);
-    const n = rows.filter((r) => r.cells[2] !== "").length;
-    get("detail-label").textContent = t(
-      `${name} · ${n} of ${rows.length} stores included`,
-      `${name} · 计入 ${n} / ${rows.length} 家门店`
-    );
-    get("breakdown").innerHTML = rows.map(
-      ({ line, cells }) => `<li><span>${esc(cells[1])}</span><small>${t("Row ", "第 ") + line + t("", " 行")}</small><b>${cells[2] === "" ? t("Missing", "缺报") : fmt(Number(cells[2]))}</b></li>`
-    ).join("");
-    for (const b of get("bars").querySelectorAll("button"))
-      b.setAttribute("aria-pressed", String(b.dataset.label === name));
-  }
-  __name(source2, "source");
-  function recalc(useNorth = false) {
-    const value = amount.value.trim().replaceAll("，", ",");
-    const normal = /^(?:0|[1-9]\d{0,7}|[1-9]\d{0,2}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/;
-    if (value && (!normal.test(value) || Number(value.replaceAll(",", "")) >= 1e8)) {
-      get("input-warning").hidden = false;
-      amount.setAttribute("aria-invalid", "true");
-      open.removeAttribute("href");
-      return;
-    }
-    amount.removeAttribute("aria-invalid");
-    get("input-warning").hidden = true;
-    const money = value.replaceAll(",", "");
-    last = example("revenue", money);
-    const a = analyze(workingTable(last, last.views[0].source), last.views[0]);
-    const top = a.highest;
-    const names2 = a.groups.filter((g) => g.value === top.value).map((g) => g.label).join(t(" and ", "和"));
-    get("finding").textContent = a.ties > 1 ? t(names2 + " tie for first", names2 + "并列第一") : t(names2 + " takes the lead", names2 + "销售额最高");
-    get("total").textContent = t(
-      `${a.reasons.used} stores · ${fmt(a.total)} in sales`,
-      `已计入 ${a.reasons.used} 家，合计销售额 ${fmt(a.total)} 元`
-    );
-    get("bars").innerHTML = a.groups.map(
-      (g, i2) => `<button type="button" data-label="${esc(g.label)}"><span>${esc(g.label)}</span><svg aria-hidden="true" viewBox="0 0 100 12" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="12" class="track"/><rect x="0" y="0" width="${100 * g.value / top.value}" height="12" class="level${top.value === g.value ? " high" : ""}"/></svg><strong>${fmt(g.value)}</strong>${icon("chevron-right", 15)}</button>`
-    ).join("");
-    const region = last.sources[0].rows.at(-1).cells[0];
-    source2(useNorth ? region : chosen || top.label);
-    open.href = destination + (money ? "#station=" + money : "");
-  }
-  __name(recalc, "recalc");
-  get("bars").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (b) source2(b.dataset.label);
-  });
-  amount.addEventListener("input", () => recalc(true));
-  get("add-sale").onclick = () => {
-    amount.value = "19,800";
-    recalc(true);
-  };
-  get("clear-sale").onclick = () => {
-    amount.value = "";
-    chosen = "";
-    recalc();
-  };
-  recalc();
-  var selectors = [...document.querySelectorAll(".switches button")];
-  function select(index) {
-    const target = selectors[index];
-    for (const x of selectors) x.setAttribute("aria-pressed", String(x === target));
-    for (const p of document.querySelectorAll(".workspace-view"))
-      p.hidden = target.getAttribute("aria-controls") !== p.id;
-  }
-  __name(select, "select");
-  selectors.forEach((b, i2) => {
-    b.onclick = () => select(i2);
-    b.onkeydown = (e) => {
-      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-      e.preventDefault();
-      const next = (i2 + (e.key === "ArrowLeft" ? selectors.length - 1 : 1)) % selectors.length;
-      select(next);
-      selectors[next].focus();
-    };
-  });
-  var locale = get("locale");
-  var address = locale.href;
-  function links() {
-    locale.href = address + location.hash;
-    if (location.hash === "#tickets") get("tickets").open = true;
-  }
-  __name(links, "links");
-  addEventListener("hashchange", links);
-  links();
-  var film = matchMedia("(prefers-reduced-motion: no-preference)");
-  if (film.matches && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting) {
-            e.target.classList.add("arrived");
-            observer.unobserve(e.target);
-          }
-      },
-      { rootMargin: "0px 0px -3% 0px" }
-    );
-    for (const el2 of document.querySelectorAll(".reveal")) observer.observe(el2);
-  }
-})();
+(()=>{var Lt=Object.create;var P1=Object.defineProperty;var Nt=Object.getOwnPropertyDescriptor;var Et=Object.getOwnPropertyNames;var Pt=Object.getPrototypeOf,Ht=Object.prototype.hasOwnProperty;var H1=(e,t)=>()=>{try{return t||e((t={exports:{}}).exports,t),t.exports}catch(n){throw t=0,n}};var Ft=(e,t,n,a)=>{if(t&&typeof t=="object"||typeof t=="function")for(let l of Et(t))!Ht.call(e,l)&&l!==n&&P1(e,l,{get:()=>t[l],enumerable:!(a=Nt(t,l))||a.enumerable});return e};var t1=(e,t,n)=>(n=e!=null?Lt(Pt(e)):{},Ft(t||!e||!e.__esModule?P1(n,"default",{value:e,enumerable:!0}):n,e));var s1=H1((O1,Ue)=>{/*! decimal.js-light v2.5.1 https://github.com/MikeMcl/decimal.js-light/LICENCE */(function(e){"use strict";var t=1e9,n={precision:20,rounding:4,toExpNeg:-7,toExpPos:21,LN10:"2.302585092994045684017991454684364207601101488628772976033327900967572609677352480235997205089598298341967784042286"},a=!0,l="[DecimalError] ",m=l+"Invalid argument: ",h=l+"Exponent out of range: ",x=Math.floor,S=Math.pow,g=/^(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i,B,k=1e7,M=7,A=9007199254740991,E=x(A/M),w={};w.absoluteValue=w.abs=function(){var o=new this.constructor(this);return o.s&&(o.s=1),o},w.comparedTo=w.cmp=function(o){var s,p,i,d,r=this;if(o=new r.constructor(o),r.s!==o.s)return r.s||-o.s;if(r.e!==o.e)return r.e>o.e^r.s<0?1:-1;for(i=r.d.length,d=o.d.length,s=0,p=i<d?i:d;s<p;++s)if(r.d[s]!==o.d[s])return r.d[s]>o.d[s]^r.s<0?1:-1;return i===d?0:i>d^r.s<0?1:-1},w.decimalPlaces=w.dp=function(){var o=this,s=o.d.length-1,p=(s-o.e)*M;if(s=o.d[s],s)for(;s%10==0;s/=10)p--;return p<0?0:p},w.dividedBy=w.div=function(o){return K(this,new this.constructor(o))},w.dividedToIntegerBy=w.idiv=function(o){var s=this,p=s.constructor;return C(K(s,new p(o),0,1),p.precision)},w.equals=w.eq=function(o){return!this.cmp(o)},w.exponent=function(){return L(this)},w.greaterThan=w.gt=function(o){return this.cmp(o)>0},w.greaterThanOrEqualTo=w.gte=function(o){return this.cmp(o)>=0},w.isInteger=w.isint=function(){return this.e>this.d.length-2},w.isNegative=w.isneg=function(){return this.s<0},w.isPositive=w.ispos=function(){return this.s>0},w.isZero=function(){return this.s===0},w.lessThan=w.lt=function(o){return this.cmp(o)<0},w.lessThanOrEqualTo=w.lte=function(o){return this.cmp(o)<1},w.logarithm=w.log=function(o){var s,p=this,i=p.constructor,d=i.precision,r=d+5;if(o===void 0)o=new i(10);else if(o=new i(o),o.s<1||o.eq(B))throw Error(l+"NaN");if(p.s<1)throw Error(l+(p.s?"NaN":"-Infinity"));return p.eq(B)?new i(0):(a=!1,s=K(y(p,r),y(o,r),r),a=!0,C(s,d))},w.minus=w.sub=function(o){var s=this;return o=new s.constructor(o),s.s==o.s?O(s,o):I(s,(o.s=-o.s,o))},w.modulo=w.mod=function(o){var s,p=this,i=p.constructor,d=i.precision;if(o=new i(o),!o.s)throw Error(l+"NaN");return p.s?(a=!1,s=K(p,o,0,1).times(o),a=!0,p.minus(s)):C(new i(p),d)},w.naturalExponential=w.exp=function(){return ee(this)},w.naturalLogarithm=w.ln=function(){return y(this)},w.negated=w.neg=function(){var o=new this.constructor(this);return o.s=-o.s||0,o},w.plus=w.add=function(o){var s=this;return o=new s.constructor(o),s.s==o.s?I(s,o):O(s,(o.s=-o.s,o))},w.precision=w.sd=function(o){var s,p,i,d=this;if(o!==void 0&&o!==!!o&&o!==1&&o!==0)throw Error(m+o);if(s=L(d)+1,i=d.d.length-1,p=i*M+1,i=d.d[i],i){for(;i%10==0;i/=10)p--;for(i=d.d[0];i>=10;i/=10)p++}return o&&s>p?s:p},w.squareRoot=w.sqrt=function(){var o,s,p,i,d,r,b,v=this,D=v.constructor;if(v.s<1){if(!v.s)return new D(0);throw Error(l+"NaN")}for(o=L(v),a=!1,d=Math.sqrt(+v),d==0||d==1/0?(s=U(v.d),(s.length+o)%2==0&&(s+="0"),d=Math.sqrt(s),o=x((o+1)/2)-(o<0||o%2),d==1/0?s="5e"+o:(s=d.toExponential(),s=s.slice(0,s.indexOf("e")+1)+o),i=new D(s)):i=new D(d.toString()),p=D.precision,d=b=p+3;;)if(r=i,i=r.plus(K(v,r,b+2)).times(.5),U(r.d).slice(0,b)===(s=U(i.d)).slice(0,b)){if(s=s.slice(b-3,b+1),d==b&&s=="4999"){if(C(r,p+1,0),r.times(r).eq(v)){i=r;break}}else if(s!="9999")break;b+=4}return a=!0,C(i,p)},w.times=w.mul=function(o){var s,p,i,d,r,b,v,D,F,T=this,N=T.constructor,j=T.d,H=(o=new N(o)).d;if(!T.s||!o.s)return new N(0);for(o.s*=T.s,p=T.e+o.e,D=j.length,F=H.length,D<F&&(r=j,j=H,H=r,b=D,D=F,F=b),r=[],b=D+F,i=b;i--;)r.push(0);for(i=F;--i>=0;){for(s=0,d=D+i;d>i;)v=r[d]+H[i]*j[d-i-1]+s,r[d--]=v%k|0,s=v/k|0;r[d]=(r[d]+s)%k|0}for(;!r[--b];)r.pop();return s?++p:r.shift(),o.d=r,o.e=p,a?C(o,N.precision):o},w.toDecimalPlaces=w.todp=function(o,s){var p=this,i=p.constructor;return p=new i(p),o===void 0?p:(_(o,0,t),s===void 0?s=i.rounding:_(s,0,8),C(p,o+L(p)+1,s))},w.toExponential=function(o,s){var p,i=this,d=i.constructor;return o===void 0?p=z(i,!0):(_(o,0,t),s===void 0?s=d.rounding:_(s,0,8),i=C(new d(i),o+1,s),p=z(i,!0,o+1)),p},w.toFixed=function(o,s){var p,i,d=this,r=d.constructor;return o===void 0?z(d):(_(o,0,t),s===void 0?s=r.rounding:_(s,0,8),i=C(new r(d),o+L(d)+1,s),p=z(i.abs(),!1,o+L(i)+1),d.isneg()&&!d.isZero()?"-"+p:p)},w.toInteger=w.toint=function(){var o=this,s=o.constructor;return C(new s(o),L(o)+1,s.rounding)},w.toNumber=function(){return+this},w.toPower=w.pow=function(o){var s,p,i,d,r,b,v=this,D=v.constructor,F=12,T=+(o=new D(o));if(!o.s)return new D(B);if(v=new D(v),!v.s){if(o.s<1)throw Error(l+"Infinity");return v}if(v.eq(B))return v;if(i=D.precision,o.eq(B))return C(v,i);if(s=o.e,p=o.d.length-1,b=s>=p,r=v.s,b){if((p=T<0?-T:T)<=A){for(d=new D(B),s=Math.ceil(i/M+4),a=!1;p%2&&(d=d.times(v),X(d.d,s)),p=x(p/2),p!==0;)v=v.times(v),X(v.d,s);return a=!0,o.s<0?new D(B).div(d):C(d,i)}}else if(r<0)throw Error(l+"NaN");return r=r<0&&o.d[Math.max(s,p)]&1?-1:1,v.s=1,a=!1,d=o.times(y(v,i+F)),a=!0,d=ee(d),d.s=r,d},w.toPrecision=function(o,s){var p,i,d=this,r=d.constructor;return o===void 0?(p=L(d),i=z(d,p<=r.toExpNeg||p>=r.toExpPos)):(_(o,1,t),s===void 0?s=r.rounding:_(s,0,8),d=C(new r(d),o,s),p=L(d),i=z(d,o<=p||p<=r.toExpNeg,o)),i},w.toSignificantDigits=w.tosd=function(o,s){var p=this,i=p.constructor;return o===void 0?(o=i.precision,s=i.rounding):(_(o,1,t),s===void 0?s=i.rounding:_(s,0,8)),C(new i(p),o,s)},w.toString=w.valueOf=w.val=w.toJSON=function(){var o=this,s=L(o),p=o.constructor;return z(o,s<=p.toExpNeg||s>=p.toExpPos)};function I(o,s){var p,i,d,r,b,v,D,F,T=o.constructor,N=T.precision;if(!o.s||!s.s)return s.s||(s=new T(o)),a?C(s,N):s;if(D=o.d,F=s.d,b=o.e,d=s.e,D=D.slice(),r=b-d,r){for(r<0?(i=D,r=-r,v=F.length):(i=F,d=b,v=D.length),b=Math.ceil(N/M),v=b>v?b+1:v+1,r>v&&(r=v,i.length=1),i.reverse();r--;)i.push(0);i.reverse()}for(v=D.length,r=F.length,v-r<0&&(r=v,i=F,F=D,D=i),p=0;r;)p=(D[--r]=D[r]+F[r]+p)/k|0,D[r]%=k;for(p&&(D.unshift(p),++d),v=D.length;D[--v]==0;)D.pop();return s.d=D,s.e=d,a?C(s,N):s}function _(o,s,p){if(o!==~~o||o<s||o>p)throw Error(m+o)}function U(o){var s,p,i,d=o.length-1,r="",b=o[0];if(d>0){for(r+=b,s=1;s<d;s++)i=o[s]+"",p=M-i.length,p&&(r+=c(p)),r+=i;b=o[s],i=b+"",p=M-i.length,p&&(r+=c(p))}else if(b===0)return"0";for(;b%10===0;)b/=10;return r+b}var K=(function(){function o(i,d){var r,b=0,v=i.length;for(i=i.slice();v--;)r=i[v]*d+b,i[v]=r%k|0,b=r/k|0;return b&&i.unshift(b),i}function s(i,d,r,b){var v,D;if(r!=b)D=r>b?1:-1;else for(v=D=0;v<r;v++)if(i[v]!=d[v]){D=i[v]>d[v]?1:-1;break}return D}function p(i,d,r){for(var b=0;r--;)i[r]-=b,b=i[r]<d[r]?1:0,i[r]=b*k+i[r]-d[r];for(;!i[0]&&i.length>1;)i.shift()}return function(i,d,r,b){var v,D,F,T,N,j,H,Z,R,V,W,$,le,Q,Y,re,ce,ue,ve=i.constructor,de=i.s==d.s?1:-1,ie=i.d,q=d.d;if(!i.s)return new ve(i);if(!d.s)throw Error(l+"Division by zero");for(D=i.e-d.e,ce=q.length,Y=ie.length,H=new ve(de),Z=H.d=[],F=0;q[F]==(ie[F]||0);)++F;if(q[F]>(ie[F]||0)&&--D,r==null?$=r=ve.precision:b?$=r+(L(i)-L(d))+1:$=r,$<0)return new ve(0);if($=$/M+2|0,F=0,ce==1)for(T=0,q=q[0],$++;(F<Y||T)&&$--;F++)le=T*k+(ie[F]||0),Z[F]=le/q|0,T=le%q|0;else{for(T=k/(q[0]+1)|0,T>1&&(q=o(q,T),ie=o(ie,T),ce=q.length,Y=ie.length),Q=ce,R=ie.slice(0,ce),V=R.length;V<ce;)R[V++]=0;ue=q.slice(),ue.unshift(0),re=q[0],q[1]>=k/2&&++re;do T=0,v=s(q,R,ce,V),v<0?(W=R[0],ce!=V&&(W=W*k+(R[1]||0)),T=W/re|0,T>1?(T>=k&&(T=k-1),N=o(q,T),j=N.length,V=R.length,v=s(N,R,j,V),v==1&&(T--,p(N,ce<j?ue:q,j))):(T==0&&(v=T=1),N=q.slice()),j=N.length,j<V&&N.unshift(0),p(R,N,V),v==-1&&(V=R.length,v=s(q,R,ce,V),v<1&&(T++,p(R,ce<V?ue:q,V))),V=R.length):v===0&&(T++,R=[0]),Z[F++]=T,v&&R[0]?R[V++]=ie[Q]||0:(R=[ie[Q]],V=1);while((Q++<Y||R[0]!==void 0)&&$--)}return Z[0]||Z.shift(),H.e=D,C(H,b?r+L(H)+1:r)}})();function ee(o,s){var p,i,d,r,b,v,D=0,F=0,T=o.constructor,N=T.precision;if(L(o)>16)throw Error(h+L(o));if(!o.s)return new T(B);for(s==null?(a=!1,v=N):v=s,b=new T(.03125);o.abs().gte(.1);)o=o.times(b),F+=5;for(i=Math.log(S(2,F))/Math.LN10*2+5|0,v+=i,p=d=r=new T(B),T.precision=v;;){if(d=C(d.times(o),v),p=p.times(++D),b=r.plus(K(d,p,v)),U(b.d).slice(0,v)===U(r.d).slice(0,v)){for(;F--;)r=C(r.times(r),v);return T.precision=N,s==null?(a=!0,C(r,N)):r}r=b}}function L(o){for(var s=o.e*M,p=o.d[0];p>=10;p/=10)s++;return s}function u(o,s,p){if(s>o.LN10.sd())throw a=!0,p&&(o.precision=p),Error(l+"LN10 precision limit exceeded");return C(new o(o.LN10),s)}function c(o){for(var s="";o--;)s+="0";return s}function y(o,s){var p,i,d,r,b,v,D,F,T,N=1,j=10,H=o,Z=H.d,R=H.constructor,V=R.precision;if(H.s<1)throw Error(l+(H.s?"NaN":"-Infinity"));if(H.eq(B))return new R(0);if(s==null?(a=!1,F=V):F=s,H.eq(10))return s==null&&(a=!0),u(R,F);if(F+=j,R.precision=F,p=U(Z),i=p.charAt(0),r=L(H),Math.abs(r)<15e14){for(;i<7&&i!=1||i==1&&p.charAt(1)>3;)H=H.times(o),p=U(H.d),i=p.charAt(0),N++;r=L(H),i>1?(H=new R("0."+p),r++):H=new R(i+"."+p.slice(1))}else return D=u(R,F+2,V).times(r+""),H=y(new R(i+"."+p.slice(1)),F-j).plus(D),R.precision=V,s==null?(a=!0,C(H,V)):H;for(v=b=H=K(H.minus(B),H.plus(B),F),T=C(H.times(H),F),d=3;;){if(b=C(b.times(T),F),D=v.plus(K(b,new R(d),F)),U(D.d).slice(0,F)===U(v.d).slice(0,F))return v=v.times(2),r!==0&&(v=v.plus(u(R,F+2,V).times(r+""))),v=K(v,new R(N),F),R.precision=V,s==null?(a=!0,C(v,V)):v;v=D,d+=2}}function P(o,s){var p,i,d;for((p=s.indexOf("."))>-1&&(s=s.replace(".","")),(i=s.search(/e/i))>0?(p<0&&(p=i),p+=+s.slice(i+1),s=s.substring(0,i)):p<0&&(p=s.length),i=0;s.charCodeAt(i)===48;)++i;for(d=s.length;s.charCodeAt(d-1)===48;)--d;if(s=s.slice(i,d),s){if(d-=i,p=p-i-1,o.e=x(p/M),o.d=[],i=(p+1)%M,p<0&&(i+=M),i<d){for(i&&o.d.push(+s.slice(0,i)),d-=M;i<d;)o.d.push(+s.slice(i,i+=M));s=s.slice(i),i=M-s.length}else i-=d;for(;i--;)s+="0";if(o.d.push(+s),a&&(o.e>E||o.e<-E))throw Error(h+p)}else o.s=0,o.e=0,o.d=[0];return o}function C(o,s,p){var i,d,r,b,v,D,F,T,N=o.d;for(b=1,r=N[0];r>=10;r/=10)b++;if(i=s-b,i<0)i+=M,d=s,F=N[T=0];else{if(T=Math.ceil((i+1)/M),r=N.length,T>=r)return o;for(F=r=N[T],b=1;r>=10;r/=10)b++;i%=M,d=i-M+b}if(p!==void 0&&(r=S(10,b-d-1),v=F/r%10|0,D=s<0||N[T+1]!==void 0||F%r,D=p<4?(v||D)&&(p==0||p==(o.s<0?3:2)):v>5||v==5&&(p==4||D||p==6&&(i>0?d>0?F/S(10,b-d):0:N[T-1])%10&1||p==(o.s<0?8:7))),s<1||!N[0])return D?(r=L(o),N.length=1,s=s-r-1,N[0]=S(10,(M-s%M)%M),o.e=x(-s/M)||0):(N.length=1,N[0]=o.e=o.s=0),o;if(i==0?(N.length=T,r=1,T--):(N.length=T+1,r=S(10,M-i),N[T]=d>0?(F/S(10,b-d)%S(10,d)|0)*r:0),D)for(;;)if(T==0){(N[0]+=r)==k&&(N[0]=1,++o.e);break}else{if(N[T]+=r,N[T]!=k)break;N[T--]=0,r=1}for(i=N.length;N[--i]===0;)N.pop();if(a&&(o.e>E||o.e<-E))throw Error(h+L(o));return o}function O(o,s){var p,i,d,r,b,v,D,F,T,N,j=o.constructor,H=j.precision;if(!o.s||!s.s)return s.s?s.s=-s.s:s=new j(o),a?C(s,H):s;if(D=o.d,N=s.d,i=s.e,F=o.e,D=D.slice(),b=F-i,b){for(T=b<0,T?(p=D,b=-b,v=N.length):(p=N,i=F,v=D.length),d=Math.max(Math.ceil(H/M),v)+2,b>d&&(b=d,p.length=1),p.reverse(),d=b;d--;)p.push(0);p.reverse()}else{for(d=D.length,v=N.length,T=d<v,T&&(v=d),d=0;d<v;d++)if(D[d]!=N[d]){T=D[d]<N[d];break}b=0}for(T&&(p=D,D=N,N=p,s.s=-s.s),v=D.length,d=N.length-v;d>0;--d)D[v++]=0;for(d=N.length;d>b;){if(D[--d]<N[d]){for(r=d;r&&D[--r]===0;)D[r]=k-1;--D[r],D[d]+=k}D[d]-=N[d]}for(;D[--v]===0;)D.pop();for(;D[0]===0;D.shift())--i;return D[0]?(s.d=D,s.e=i,a?C(s,H):s):new j(0)}function z(o,s,p){var i,d=L(o),r=U(o.d),b=r.length;return s?(p&&(i=p-b)>0?r=r.charAt(0)+"."+r.slice(1)+c(i):b>1&&(r=r.charAt(0)+"."+r.slice(1)),r=r+(d<0?"e":"e+")+d):d<0?(r="0."+c(-d-1)+r,p&&(i=p-b)>0&&(r+=c(i))):d>=b?(r+=c(d+1-b),p&&(i=p-d-1)>0&&(r=r+"."+c(i))):((i=d+1)<b&&(r=r.slice(0,i)+"."+r.slice(i)),p&&(i=p-b)>0&&(d+1===b&&(r+="."),r+=c(i))),o.s<0?"-"+r:r}function X(o,s){if(o.length>s)return o.length=s,!0}function J(o){var s,p,i;function d(r){var b=this;if(!(b instanceof d))return new d(r);if(b.constructor=d,r instanceof d){b.s=r.s,b.e=r.e,b.d=(r=r.d)?r.slice():r;return}if(typeof r=="number"){if(r*0!==0)throw Error(m+r);if(r>0)b.s=1;else if(r<0)r=-r,b.s=-1;else{b.s=0,b.e=0,b.d=[0];return}if(r===~~r&&r<1e7){b.e=0,b.d=[r];return}return P(b,r.toString())}else if(typeof r!="string")throw Error(m+r);if(r.charCodeAt(0)===45?(r=r.slice(1),b.s=-1):b.s=1,g.test(r))P(b,r);else throw Error(m+r)}if(d.prototype=w,d.ROUND_UP=0,d.ROUND_DOWN=1,d.ROUND_CEIL=2,d.ROUND_FLOOR=3,d.ROUND_HALF_UP=4,d.ROUND_HALF_DOWN=5,d.ROUND_HALF_EVEN=6,d.ROUND_HALF_CEIL=7,d.ROUND_HALF_FLOOR=8,d.clone=J,d.config=d.set=G,o===void 0&&(o={}),o)for(i=["precision","rounding","toExpNeg","toExpPos","LN10"],s=0;s<i.length;)o.hasOwnProperty(p=i[s++])||(o[p]=this[p]);return d.config(o),d}function G(o){if(!o||typeof o!="object")throw Error(l+"Object expected");var s,p,i,d=["precision",1,t,"rounding",0,8,"toExpNeg",-1/0,0,"toExpPos",0,1/0];for(s=0;s<d.length;s+=3)if((i=o[p=d[s]])!==void 0)if(x(i)===i&&i>=d[s+1]&&i<=d[s+2])this[p]=i;else throw Error(m+p+": "+i);if((i=o[p="LN10"])!==void 0)if(i==Math.LN10)this[p]=new this(i);else throw Error(m+p+": "+i);return this}n=J(n),n.default=n.Decimal=n,B=new n(1),typeof define=="function"&&define.amd?define(function(){return n}):typeof Ue<"u"&&Ue.exports?Ue.exports=n:(e||(e=typeof self<"u"&&self&&self.self==self?self:Function("return this")()),e.Decimal=n)})(O1)});var q1=H1((h1,f1)=>{/* @license
+Papa Parse
+v5.7.2
+https://github.com/mholt/PapaParse
+License: MIT
+*/((e,t)=>{typeof define=="function"&&define.amd?define([],t):typeof f1=="object"&&typeof h1<"u"?f1.exports=t():e.Papa=t()})(h1,function e(){var t=typeof self<"u"?self:typeof window<"u"?window:t!==void 0?t:{},n=!t.document&&!!t.postMessage,a=t.IS_PAPA_WORKER||!1,l={},m=0,h={};function x(u){return u.charCodeAt(0)===65279?u.slice(1):u}function S(u){this._handle=null,this._finished=!1,this._completed=!1,this._halted=!1,this._input=null,this._baseIndex=0,this._partialLine="",this._rowCount=0,this._start=0,this._nextChunk=null,this.isFirstChunk=!0,this._completeResults={data:[],errors:[],meta:{}},function(c){var y=K(c);y.chunkSize=parseInt(y.chunkSize),c.step||c.chunk||(y.chunkSize=null),this._handle=new A(y),(this._handle.streamer=this)._config=y}.call(this,u),this.parseChunk=function(c,y){var P=parseInt(this._config.skipFirstNLines)||0;if(this.isFirstChunk&&0<P){let O=this._config.newline;O||(C=this._config.quoteChar||'"',O=this._handle.guessLineEndings(c,C)),c=[...c.split(O).slice(P)].join(O)}this.isFirstChunk&&L(this._config.beforeFirstChunk)&&(C=this._config.beforeFirstChunk(c))!==void 0&&(c=C),this.isFirstChunk=!1,this._halted=!1;var P=this._partialLine+c,C=(this._partialLine="",this._handle.parse(P,this._baseIndex,!this._finished));if(!this._handle.paused()&&!this._handle.aborted()){if(c=C.meta.cursor,P=(this._finished||(this._partialLine=P.substring(c-this._baseIndex),this._baseIndex=c),C&&C.data&&(this._rowCount+=C.data.length),this._finished||this._config.preview&&this._rowCount>=this._config.preview),a)t.postMessage({results:C,workerId:h.WORKER_ID,finished:P});else if(L(this._config.chunk)&&!y){if(this._config.chunk(C,this._handle),this._handle.paused()||this._handle.aborted())return void(this._halted=!0);this._completeResults=C=void 0}return this._config.step||this._config.chunk||(this._completeResults.data=this._completeResults.data.concat(C.data),this._completeResults.errors=this._completeResults.errors.concat(C.errors),this._completeResults.meta=C.meta),this._completed||!P||!L(this._config.complete)||C&&C.meta.aborted||(this._config.complete(this._completeResults,this._input),this._completed=!0),P||C&&C.meta.paused||this._nextChunk(),C}this._halted=!0},this._sendError=function(c){L(this._config.error)?this._config.error(c):a&&this._config.error&&t.postMessage({workerId:h.WORKER_ID,error:c,finished:!1})}}function g(u){var c;(u=u||{}).chunkSize||(u.chunkSize=h.RemoteChunkSize),S.call(this,u),this._nextChunk=n?function(){this._readChunk(),this._chunkLoaded()}:function(){this._readChunk()},this.stream=function(y){this._input=y,this._nextChunk()},this._readChunk=function(){if(this._finished)this._chunkLoaded();else{if(c=new XMLHttpRequest,this._config.withCredentials&&(c.withCredentials=this._config.withCredentials),n||(c.onload=ee(this._chunkLoaded,this),c.onerror=ee(this._chunkError,this)),c.ontimeout=ee(this._chunkTimeout,this),c.open(this._config.downloadRequestBody?"POST":"GET",this._input,!n),this._config.downloadTimeout&&!n&&(c.timeout=this._config.downloadTimeout),this._config.downloadRequestHeaders){var y,P=this._config.downloadRequestHeaders;for(y in P)c.setRequestHeader(y,P[y])}var C;this._config.chunkSize&&(C=this._start+this._config.chunkSize-1,c.setRequestHeader("Range","bytes="+this._start+"-"+C));try{c.send(this._config.downloadRequestBody)}catch(O){this._chunkError(O.message)}n&&c.status===0&&this._chunkError()}},this._chunkLoaded=function(){c.readyState===4&&(c.status<200||400<=c.status?this._chunkError():(this._start+=this._config.chunkSize||c.responseText.length,this._finished=!this._config.chunkSize||this._start>=(y=>(y=y.getResponseHeader("Content-Range"))!==null?parseInt(y.substring(y.lastIndexOf("/")+1)):-1)(c),this.parseChunk(c.responseText)))},this._chunkError=function(y){y=c.statusText||y,this._sendError(new Error(y))},this._chunkTimeout=function(){this._chunkError("Request timed out after "+this._config.downloadTimeout+"ms")}}function B(u){(u=u||{}).chunkSize||(u.chunkSize=h.LocalChunkSize),S.call(this,u);var c,y,P=typeof FileReader<"u";this.stream=function(C){this._input=C,y=C.slice||C.webkitSlice||C.mozSlice,P?((c=new FileReader).onload=ee(this._chunkLoaded,this),c.onerror=ee(this._chunkError,this)):c=new FileReaderSync,this._nextChunk()},this._nextChunk=function(){this._finished||this._config.preview&&!(this._rowCount<this._config.preview)||this._readChunk()},this._readChunk=function(){var C=this._input,O=(this._config.chunkSize&&(O=Math.min(this._start+this._config.chunkSize,this._input.size),C=y.call(C,this._start,O)),c.readAsText(C,this._config.encoding));P||this._chunkLoaded({target:{result:O}})},this._chunkLoaded=function(C){this._start+=this._config.chunkSize,this._finished=!this._config.chunkSize||this._start>=this._input.size,this.parseChunk(C.target.result)},this._chunkError=function(){this._sendError(c.error)}}function k(u){var c;S.call(this,u=u||{}),this.stream=function(y){return c=y,this._nextChunk()},this._nextChunk=function(){var y,P;if(!this._finished)return y=this._config.chunkSize,c=y?(P=c.substring(0,y),c.substring(y)):(P=c,""),this._finished=!c,this.parseChunk(P)}}function M(u){S.call(this,u=u||{});var c=[],y=!0,P=!1;this.pause=function(){S.prototype.pause.apply(this,arguments),this._input.pause()},this.resume=function(){S.prototype.resume.apply(this,arguments),this._input.resume()},this.stream=function(C){this._input=C,this._input.on("data",this._streamData),this._input.on("end",this._streamEnd),this._input.on("error",this._streamError)},this._checkIsFinished=function(){P&&c.length===1&&(this._finished=!0)},this._nextChunk=function(){this._checkIsFinished(),c.length?this.parseChunk(c.shift()):y=!0},this._streamData=ee(function(C){try{c.push(typeof C=="string"?C:C.toString(this._config.encoding)),y&&(y=!1,this._checkIsFinished(),this.parseChunk(c.shift()))}catch(O){this._streamError(O)}},this),this._streamError=ee(function(C){this._streamCleanUp(),this._sendError(C)},this),this._streamEnd=ee(function(){this._streamCleanUp(),P=!0,this._streamData("")},this),this._streamCleanUp=ee(function(){this._input.removeListener("data",this._streamData),this._input.removeListener("end",this._streamEnd),this._input.removeListener("error",this._streamError)},this)}function A(u){var c,y,P,C,O=Math.pow(2,53),z=-O,X=/^\s*-?(\d+\.?|\.\d+|\d+\.\d+)([eE][-+]?\d+)?\s*$/,J=/^((\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z)))$/,G=this,o=0,s=0,p=!1,i=!1,d=[],r={data:[],errors:[],meta:{}};function b(T){return u.skipEmptyLines==="greedy"?T.join("").trim()==="":T.length===1&&T[0].length===0}function v(){if(r&&P&&(F("Delimiter","UndetectableDelimiter","Unable to auto-detect delimiting character; defaulted to '"+h.DefaultDelimiter+"'"),P=!1),u.skipEmptyLines&&(r.data=r.data.filter(function(Z){return!b(Z)})),D()){let Z=function(R){d.push(R)};var H=Z;if(r)if(Array.isArray(r.data[0])){for(var T=0;D()&&T<r.data.length;T++)r.data[T].forEach(Z);r.data.splice(0,1)}else r.data.forEach(Z)}function N(Z,R){for(var V=u.header?{}:[],W=0;W<Z.length;W++){var $=W,le=Z[W],le=((Q,Y)=>(re=>(u.dynamicTypingFunction&&u.dynamicTyping[re]===void 0&&(u.dynamicTyping[re]=u.dynamicTypingFunction(re)),(u.dynamicTyping[re]||u.dynamicTyping)===!0))(Q)?Y==="true"||Y==="TRUE"||Y!=="false"&&Y!=="FALSE"&&((re=>{if(X.test(re)&&(re=parseFloat(re),z<re&&re<O))return 1})(Y)?parseFloat(Y):J.test(Y)?new Date(Y):Y===""?null:Y):Y)($=u.header?W>=d.length?"__parsed_extra":d[W]:$,le=u.transform?u.transform(le,$):le);$==="__parsed_extra"?(V[$]=V[$]||[],V[$].push(le)):V[$]=le}return u.header&&(W>d.length?F("FieldMismatch","TooManyFields","Too many fields: expected "+d.length+" fields but parsed "+W,s+R):W<d.length&&F("FieldMismatch","TooFewFields","Too few fields: expected "+d.length+" fields but parsed "+W,s+R)),V}var j;r&&(u.header||u.dynamicTyping||u.transform)&&(j=1,!r.data.length||Array.isArray(r.data[0])?(r.data=r.data.map(N),j=r.data.length):r.data=N(r.data,0),u.header&&r.meta&&(r.meta.fields=d),s+=j)}function D(){return u.header&&d.length===0}function F(T,N,j,H){T={type:T,code:N,message:j},H!==void 0&&(T.row=H),r.errors.push(T)}L(u.step)&&(C=u.step,u.step=function(T){r=T,D()?v():(v(),r.data.length!==0&&(o+=T.data.length,u.preview&&o>u.preview?y.abort():(r.data=r.data[0],C(r,G))))}),this.parse=function(T,N,j){var H=u.quoteChar||'"',H=(u.newline||(u.newline=this.guessLineEndings(T,H)),P=!1,u.delimiter?L(u.delimiter)&&(u.delimiter=u.delimiter(T),r.meta.delimiter=u.delimiter):((H=((Z,R,V,W,$)=>{var le,Q,Y,re;$=$||[",","	","|",";",h.RECORD_SEP,h.UNIT_SEP];for(var ce=0;ce<$.length;ce++){for(var ue,ve=$[ce],de=0,ie=0,q=0,pe=(Y=void 0,new w({comments:W,delimiter:ve,newline:R,preview:10}).parse(Z)),Me=0;Me<pe.data.length;Me++)V&&b(pe.data[Me])?q++:(ue=pe.data[Me].length,ie+=ue,Y===void 0?Y=ue:0<ue&&(de+=Math.abs(ue-Y),Y=ue));0<pe.data.length&&(ie/=pe.data.length-q),1.99<ie&&(Q===void 0||de<Q||de===Q&&re<ie)&&(Q=de,le=ve,re=ie)}return{successful:!!(u.delimiter=le),bestDelimiter:le}})(T,u.newline,u.skipEmptyLines,u.comments,u.delimitersToGuess)).successful?u.delimiter=H.bestDelimiter:(P=!0,u.delimiter=h.DefaultDelimiter),r.meta.delimiter=u.delimiter),K(u));return H.header=D(),u.preview&&u.header&&H.preview++,c=T,y=new w(H),r=y.parse(c,N,j),v(),p?{meta:{paused:!0}}:r||{meta:{paused:!1}}},this.paused=function(){return p},this.pause=function(){p=!0,y.abort(),c=L(u.chunk)?"":c.substring(y.getCharIndex())},this.resume=function(){G.streamer._halted?(p=!1,G.streamer.parseChunk(c,!0)):setTimeout(G.resume,3)},this.aborted=function(){return i},this.abort=function(){i=!0,y.abort(),r.meta.aborted=!0,L(u.complete)&&u.complete(r),c=""},this.guessLineEndings=function(Z,H){Z=Z.substring(0,1048576);var H=new RegExp(E(H)+"([^]*?)"+E(H),"gm"),j=(Z=Z.replace(H,"")).split("\r"),H=Z.split(`
+`),Z=1<H.length&&H[0].length<j[0].length;if(j.length===1||Z)return`
+`;for(var R=0,V=0;V<j.length;V++)j[V][0]===`
+`&&R++;return R>=j.length/2?`\r
+`:"\r"}}function E(u){return u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function w(u){var c=(u=u||{}).delimiter,y=u.newline,P=u.comments,C=u.step,O=u.preview,z=u.fastMode,X=null,J=!1,G=u.quoteChar==null?'"':u.quoteChar,o=G;if(u.escapeChar!==void 0&&(o=u.escapeChar),(typeof c!="string"||c===""||-1<h.BAD_DELIMITERS.indexOf(c))&&(c=","),P===c)throw new Error("Comment character same as delimiter");P===!0?P="#":(typeof P!="string"||-1<h.BAD_DELIMITERS.indexOf(P))&&(P=!1),y!==`
+`&&y!=="\r"&&y!==`\r
+`&&(y=`
+`);var s=0,p=!1;this.parse=function(i,d,r){if(typeof i!="string")throw new Error("Input must be a string");var b=i.length,v=c.length,D=y.length,F=P.length,T=L(C),N=[],j=[],H=[],Z=s=0;if(!i)return de();if(z||z!==!1&&i.indexOf(G)===-1){for(var R=i.split(y),V=0;V<R.length;V++){if(H=R[V],s+=H.length,V!==R.length-1)s+=y.length;else if(r)return de();if(!P||H.substring(0,F)!==P){if(T){if(N=[],re(H.split(c)),ie(),p)return de()}else re(H.split(c));if(O&&O<=V)return N=N.slice(0,O),de(!0)}}return de()}for(var W=i.indexOf(c,s),$=i.indexOf(y,s),le=new RegExp(E(o)+E(G),"g"),Q=i.indexOf(G,s);;)if(i[s]===G)for(Q=s,s++;;){if((Q=i.indexOf(G,Q+1))===-1)return r||j.push({type:"Quotes",code:"MissingQuotes",message:"Quoted field unterminated",row:N.length,index:s}),ue();if(Q===b-1)return ue(i.substring(s,Q).replace(le,G));if(G===o&&i[Q+1]===o)Q++;else if(G===o||Q===0||i[Q-1]!==o){W!==-1&&W<Q+1&&(W=i.indexOf(c,Q+1));var Y=ce(($=$!==-1&&$<Q+1?i.indexOf(y,Q+1):$)===-1?W:Math.min(W,$));if(i.substr(Q+1+Y,v)===c){H.push(i.substring(s,Q).replace(le,G)),i[s=Q+1+Y+v]!==G&&(Q=i.indexOf(G,s)),W!==-1&&W<s&&(W=i.indexOf(c,s)),$!==-1&&$<s&&($=i.indexOf(y,s));break}if(Y=ce($),i.substring(Q+1+Y,Q+1+Y+D)===y){if(H.push(i.substring(s,Q).replace(le,G)),ve(Q+1+Y+D),W!==-1&&W<s&&(W=i.indexOf(c,s)),Q=i.indexOf(G,s),T&&(ie(),p))return de();if(O&&N.length>=O)return de(!0);break}j.push({type:"Quotes",code:"InvalidQuotes",message:"Trailing quote on quoted field is malformed",row:N.length,index:s}),Q++}}else if(P&&H.length===0&&i.substring(s,s+F)===P){if($===-1)return de();s=$+D,$=i.indexOf(y,s),W!==-1&&W<s&&(W=i.indexOf(c,s))}else if(W!==-1&&(W<$||$===-1))H.push(i.substring(s,W)),s=W+v,W=i.indexOf(c,s);else{if($===-1)break;if(H.push(i.substring(s,$)),ve($+D),T&&(ie(),p))return de();if(O&&N.length>=O)return de(!0)}return ue();function re(q){N.push(q),Z=s}function ce(q){var pe=0;return pe=q!==-1&&(q=i.substring(Q+1,q))&&q.trimStart()===""?q.length:pe}function ue(q){return r||(q===void 0&&(q=i.substring(s)),H.push(q),s=b,re(H),T&&ie()),de()}function ve(q){s=q,re(H),H=[],$=i.indexOf(y,s)}function de(q){if(u.header&&!d&&N.length&&!J){var pe=N[0],Me=Object.create(null),Ye=new Set(pe);let E1=!1;for(let Ee=0;Ee<pe.length;Ee++){let ye=x(pe[Ee]);if(Me[ye=L(u.transformHeader)?u.transformHeader(ye,Ee):ye]){let Oe,e1=Me[ye];for(;Oe=ye+"_"+e1,e1++,Ye.has(Oe););Ye.add(Oe),pe[Ee]=Oe,Me[ye]=e1,E1=!0,(X=X===null?{}:X)[Oe]=ye}else Me[ye]=1,pe[Ee]=ye;Ye.add(ye)}E1&&console.warn("Duplicate headers found and renamed."),J=!0}return{data:N,errors:j,meta:{delimiter:c,linebreak:y,aborted:p,truncated:!!q,cursor:Z+(d||0),renamedHeaders:X}}}function ie(){C(de()),N=[],j=[]}},this.abort=function(){p=!0},this.getCharIndex=function(){return s}}function I(u){var c=u.data,y=l[c.workerId],P=!1;if(c.error)y.userError(c.error,c.file);else if(c.results&&c.results.data){var C={abort:function(){P=!0,_(c.workerId,{data:[],errors:[],meta:{aborted:!0}})},pause:U,resume:U};if(L(y.userStep)){for(var O=0;O<c.results.data.length&&(y.userStep({data:c.results.data[O],errors:c.results.errors,meta:c.results.meta},C),!P);O++);delete c.results}else L(y.userChunk)&&(y.userChunk(c.results,C,c.file),delete c.results)}c.finished&&!P&&_(c.workerId,c.results)}function _(u,c){var y=l[u];L(y.userComplete)&&y.userComplete(c),y.terminate(),delete l[u]}function U(){throw new Error("Not implemented.")}function K(u){if(typeof u!="object"||u===null)return u;var c,y=Array.isArray(u)?[]:{};for(c in u)y[c]=K(u[c]);return y}function ee(u,c){return function(){u.apply(c,arguments)}}function L(u){return typeof u=="function"}return h.parse=function(u,c){var y=(c=c||{}).dynamicTyping||!1;if(L(y)&&(c.dynamicTypingFunction=y,y={}),c.dynamicTyping=y,c.transform=!!L(c.transform)&&c.transform,c.downloadTimeout!==void 0){var y=parseInt(c.downloadTimeout);if(isNaN(y))throw new Error("Config downloadTimeout value ("+c.downloadTimeout+") not parsable by parseInt(val).");c.downloadTimeout=y}if(!c.worker||!h.WORKERS_SUPPORTED)return y=null,h.NODE_STREAM_INPUT,typeof u=="string"?(u=x(u),y=new(c.download?g:k)(c)):u.readable===!0&&L(u.read)&&L(u.on)?y=new M(c):(t.File&&u instanceof File||u instanceof Object)&&(y=new B(c)),y.stream(u);(y=(()=>{var P;return!!h.WORKERS_SUPPORTED&&(P=(()=>{var C=t.URL||t.webkitURL||null,O=e.toString();return h.BLOB_URL||(h.BLOB_URL=C.createObjectURL(new Blob(["var global = (function() { if (typeof self !== 'undefined') { return self; } if (typeof window !== 'undefined') { return window; } if (typeof global !== 'undefined') { return global; } return {}; })(); global.IS_PAPA_WORKER=true; ","(",O,")();"],{type:"text/javascript"})))})(),(P=new t.Worker(P)).onmessage=I,P.id=m++,l[P.id]=P)})()).userStep=c.step,y.userChunk=c.chunk,y.userComplete=c.complete,y.userError=c.error,c.step=L(c.step),c.chunk=L(c.chunk),c.complete=L(c.complete),c.error=L(c.error),delete c.worker,y.postMessage({input:u,config:c,workerId:y.id})},h.unparse=function(u,c){var y=!1,P=!0,C=",",O=`\r
+`,z='"',X=z+z,J=!1,G=null,o=!1,s=((()=>{if(typeof c=="object"){if(typeof c.delimiter!="string"||h.BAD_DELIMITERS.filter(function(d){return c.delimiter.indexOf(d)!==-1}).length||(C=c.delimiter),typeof c.quotes!="boolean"&&typeof c.quotes!="function"&&!Array.isArray(c.quotes)||(y=c.quotes),typeof c.skipEmptyLines!="boolean"&&typeof c.skipEmptyLines!="string"||(J=c.skipEmptyLines),typeof c.newline=="string"&&(O=c.newline),typeof c.quoteChar=="string"&&(z=c.quoteChar,X=z+z),typeof c.header=="boolean"&&(P=c.header),Array.isArray(c.columns)){if(c.columns.length===0)throw new Error("Option columns is empty");G=c.columns}c.escapeChar!==void 0&&(X=c.escapeChar+z),c.escapeFormulae instanceof RegExp?o=c.escapeFormulae:typeof c.escapeFormulae=="boolean"&&c.escapeFormulae&&(o=/^[=+\-@\t\r].*$/)}})(),new RegExp(E(z),"g"));if(typeof u=="string"&&(u=JSON.parse(u)),Array.isArray(u)){if(!u.length)return p(G,u,J);if(Array.isArray(u[0]))return p(null,u,J);if(typeof u[0]=="object")return p(G||Object.keys(u[0]),u,J)}else if(typeof u=="object")return typeof u.data=="string"&&(u.data=JSON.parse(u.data)),Array.isArray(u.data)&&(u.fields||(u.fields=u.meta&&u.meta.fields||G),u.fields||(u.fields=Array.isArray(u.data[0])?u.fields:typeof u.data[0]=="object"?Object.keys(u.data[0]):[]),Array.isArray(u.data[0])||typeof u.data[0]=="object"||(u.data=[u.data])),p(u.fields||[],u.data||[],J);throw new Error("Unable to serialize unrecognized input");function p(d,r,b){var v="",D=(typeof d=="string"&&(d=JSON.parse(d)),typeof r=="string"&&(r=JSON.parse(r)),Array.isArray(d)&&0<d.length),F=!Array.isArray(r[0]);if(D&&P){for(var T=0;T<d.length;T++)0<T&&(v+=C),v+=i(d[T],T);0<r.length&&(v+=O)}for(var N=0;N<r.length;N++){var j=(D?d:r[N]).length,H=!1,Z=D?Object.keys(r[N]).length===0:r[N].length===0;if(b&&!D&&(H=b==="greedy"?r[N].join("").trim()==="":r[N].length===1&&(r[N][0]==null||r[N][0].length===0)),b==="greedy"&&D){for(var R=[],V=0;V<j;V++){var W=F?d[V]:V;R.push(r[N][W])}H=R.join("").trim()===""}if(!H){for(var $=0;$<j;$++){0<$&&!Z&&(v+=C);var le=D&&F?d[$]:$;v+=i(r[N][le],$)}N<r.length-1&&(!b||0<j&&!Z)&&(v+=O)}}return v}function i(d,r){var b,v,D;return d==null?"":d.constructor===Date?isNaN(d.getTime())?"":d.toISOString():(D=!1,b=d.toString(),o&&typeof d!="number"&&typeof d!="bigint"&&typeof d!="boolean"&&o.test(b)&&(d=b="'"+b,D=!0),v=b.replace(s,X),(D=D||y===!0||typeof y=="function"&&y(d,r)||Array.isArray(y)&&y[r]||((F,T)=>{for(var N=0;N<T.length;N++)if(-1<F.indexOf(T[N]))return!0;return!1})(v,h.BAD_DELIMITERS)||-1<v.indexOf(C)||-1<b.indexOf(z)||v.charAt(0)===" "||v.charAt(v.length-1)===" ")?z+v+z:v)}},h.RECORD_SEP="",h.UNIT_SEP="",h.BYTE_ORDER_MARK="\uFEFF",h.BAD_DELIMITERS=["\r",`
+`,'"',h.BYTE_ORDER_MARK],h.WORKERS_SUPPORTED=!n&&!!t.Worker,h.NODE_STREAM_INPUT=1,h.LocalChunkSize=10485760,h.RemoteChunkSize=5242880,h.DefaultDelimiter=",",h.Parser=w,h.ParserHandle=A,h.NetworkStreamer=g,h.FileStreamer=B,h.StringStreamer=k,h.ReadableStreamStreamer=M,a&&(t.onmessage=function(u){u=u.data,h.WORKER_ID===void 0&&u&&(h.WORKER_ID=u.workerId),typeof u.input=="string"?t.postMessage({workerId:h.WORKER_ID,results:h.parse(u.input,u.config),finished:!0}):(t.File&&u.input instanceof File||u.input instanceof Object)&&(u=h.parse(u.input,u.config))&&t.postMessage({workerId:h.WORKER_ID,results:u,finished:!0})}),(g.prototype=Object.create(S.prototype)).constructor=g,(B.prototype=Object.create(S.prototype)).constructor=B,(k.prototype=Object.create(k.prototype)).constructor=k,(M.prototype=Object.create(S.prototype)).constructor=M,h})});var he=!1;function F1(e){he=!!e,typeof document<"u"&&(document.documentElement.lang=he?"zh-CN":"en")}var f=(e,t)=>he?t:e,ge=()=>crypto.randomUUID();function se(e,t){if(!e)throw new Error(t)}var Pe=e=>String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),be=(e,t=96)=>e.length>t?[...e].slice(0,t-1).join("")+"…":e,te=e=>String(e??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").trim(),n1=e=>new TextEncoder().encode(e).byteLength,me=(e,t=2)=>e==null?"—":new Intl.NumberFormat(he?"zh-CN":"en-US",{maximumFractionDigits:t}).format(e),Ae=(e,t,n)=>Number.isInteger(e)&&e>=t&&e<=n;var Se=Object.freeze({sources:20,file:16*1024*1024,archive:48*1024*1024,rows:5e4,cols:256,cells:4e5,chars:2e6,records:5e4,export:24*1024*1024,field:3e4});var _e=e=>e.name+(e.tab?" · "+e.tab:""),o1=e=>({compare:f("Compare versions","版本对照"),table:f("Data report","数据报告"),actions:f("Action list","行动清单"),brief:f("Source brief","资料简报")})[e]||"Arcbolt";function ze(e,t){let n=e.sources.find(h=>h.id===t),a=e.edits?.filter(h=>h.source===t);if(!n||!a?.length)return n;let l=new Map;for(let h of a)l.has(h.line)||l.set(h.line,[]),l.get(h.line).push(h);let m=n.rows.map(h=>{let x=l.get(h.line);if(!x)return h;let S=h.cells.slice();for(let g of x)S[g.col]=g.value;return{...h,cells:S,updates:x}});return{...n,rows:m,amended:a.length}}var a1=t1(s1(),1);var _1=a1.default.clone({precision:32,rounding:a1.default.ROUND_HALF_UP}),Ot=/^(?:\s*|n\/?a|none|null|nan|#n\/a|-+|—|未填|缺失|未知)$/i,_t=e=>e==null||typeof e=="string"&&Ot.test(e.trim()),Rt=()=>({sum:f("Sum","求和"),avg:f("Average","平均值"),count:f("Count rows","记录数"),distinct:f("Distinct values","去重计数"),min:f("Minimum","最小值"),max:f("Maximum","最大值")});function $t(e){if(typeof e=="number")return Number.isFinite(e)&&Math.abs(e)<1e100?new _1(e):null;let t=String(e??"").trim().normalize("NFKC").replace(/−/g,"-");if(!t||t.length>100)return null;let n=t[0]==="("&&t.endsWith(")");n&&(t=t.slice(1,-1)),t=t.replace(/^([+-]?)\s*[$¥€£₹]\s*/,"$1").trim();let a=t.endsWith("%");if(a&&(t=t.slice(0,-1).trim()),n&&/^[+-]/.test(t)||!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d{1,2})?$/i.test(t))return null;let l=new _1(t.replace(/,/g,"").replace(/^\+/,"")),m=n?l.neg():l;return m.abs().gte("1e100")?null:a?m.div(100):m}function It(e,t){let n=te(e);if(!t||t==="raw")return n;let a=/^(\d{4})[-/.年](\d{1,2})(?:[-/.月](\d{1,2})日?)?(?:[T\s].*)?月?$/.exec(n);if(!a)return null;let[,l,m,h]=a,x=Number(l),S=Number(m),g=Number(h||1);if(x<1e3||S<1||S>12||g<1||g>new Date(Date.UTC(x,S,0)).getUTCDate()||t==="day"&&!h)return null;let B=l+"-"+m.padStart(2,"0");return t==="month"?B:t==="quarter"?l+" Q"+Math.ceil(S/3):t==="year"?l:B+"-"+h.padStart(2,"0")}var Vt=/销售额|营收|收入|金额|成交额|数量|费用|利润|成本|销量|总价|分数|访问量|订单数|\b(?:sales|revenue|amount|profit|value|score|total|price|cost|qty|quantity)\b/i,zt=/区域|地区|城市|部门|类别|渠道|产品|品类|负责人|门店|国家|种类|\b(?:region|category|city|country|species|team|product|department|channel|market|segment|store)\b/i,r1=/编号|序号|号码|手机|电话|邮编|\b(?:id|code|zip|year|day|month|number|phone)\b/i;function i1(e){return e.headers.map((t,n)=>{let a=e.rows.slice(0,500).map(x=>x.cells[n]).filter(x=>!_t(x)),l=a.length,m=l>0&&a.filter(x=>It(x,"month")).length>=l*.75,h=!m&&l>0&&a.filter(x=>$t(x)!==null).length>=l*.7;return{name:t,col:n,date:m,number:h,unique:new Set(a).size,empty:!l}})}function l1(e,t=""){if(!/^(analysis|分析)\s*\d+$/i.test(e.tab||"")||e.headers.length!==3)return"";let[,n,a]=e.headers;if(!/^(Rows|记录数)(?: \(\d+\))?$/i.test(a))return"";let l;if(/^(Count rows|记录数)$/i.test(n)||/ · (Sum|求和)$/i.test(n))l="sum";else if(/ · (Minimum|最小值)$/i.test(n))l="min";else if(/ · (Maximum|Average|Distinct values|最大值|平均值|去重计数)$/i.test(n))l="max";else return"";let m=/最低|最小|最少|\b(?:min|minimum|smallest|lowest|fewest)\b/i.test(t),h=/最高|最大|最多|\b(?:max|maximum|largest|highest|most)\b/i.test(t);return m===h?l:m?"min":"max"}function $1(e,t=""){let n=i1(e),a=t.toLowerCase(),l=l1(e,t);if(l)return R1(e,n,t,{id:ge(),source:e.id,key:0,secondary:-1,metric:1,op:l,period:"raw",filters:[],sort:l==="min"?"asc":"desc"});let m=/计数|多少条|记录数|行数|\bcount\b|number of (?:rows|records)/i.test(t),h=/去重|不重复|\b(?:distinct|unique)\b/i.test(t),x=/平均|均值|\b(?:average|mean|avg)\b/i.test(t),S=m&&!h&&!x,g=" "+a.replace(/[^a-z\d_]+/g," ")+" ",B=L=>{let u=L.name.toLowerCase();return/^[a-z\d_ ]+$/.test(u)?g.includes(" "+u+" "):a.includes(u)},k=[...a.matchAll(/(?:\b(?:by|per|for each)\b|按照?|每个|每种|各个)\s*["“‘'「【]?([^,，。；;?!？！\n]+)/gi)].map(L=>L[1].trim()),M=n.filter(L=>!L.empty&&B(L)&&k.some(u=>{let c=L.name.toLowerCase();return u.startsWith(c)&&!(/[a-z\d_]$/.test(c)&&/^[a-z\d_]/.test(u.slice(c.length)))})).sort((L,u)=>u.name.length-L.name.length)[0],A=(L,u)=>L.map(c=>({c,score:u(c)})).sort((c,y)=>y.score-c.score)[0]?.c,E=S?void 0:A(n.filter(L=>L!==M&&(h?!L.empty:L.number)),L=>(B(L)?50+L.name.length:0)+(Vt.test(L.name)?20:0)-(r1.test(L.name)&&!h?60:0)+Math.min(5,L.unique/5)),w=M||A(n.filter(L=>L!==E&&!L.empty),L=>(B(L)?60:0)+(zt.test(L.name)?18:0)+(L.date&&/月|month|quarter|year|季度/i.test(t)?100:0)+(L.unique>1&&L.unique<40?7:0)-(L.number?16:0)-(r1.test(L.name)?10:0)),I=Rt(),_=x&&E?"avg":h&&E?"distinct":S||!E||r1.test(E.name)?"count":/最大值|maximum/i.test(t)?"max":/最小值|minimum/i.test(t)?"min":"sum",U=w?.date?/季度|quarter/i.test(t)?"quarter":/按年|by year/i.test(t)?"year":/按日|按天|daily/i.test(t)?"day":"month":"raw",K=_==="count"&&w&&!w.date&&!B(w)&&w.unique===e.rows.length&&!t.trim(),ee={id:ge(),source:e.id,key:K?-1:w?.col??-1,secondary:-1,metric:E?.col??0,op:Object.hasOwn(I,_)?_:"count",period:U,filters:[],sort:_==="min"?"asc":"desc"};return R1(e,n,t,ee)}function R1(e,t,n,a){for(let l of n.matchAll(/(?:排除|剔除|不含|exclude|excluding|without)\s*["“']?([\p{L}\d._-]+)/giu)){let m=l[1].toLowerCase(),h=t.filter(x=>!x.number&&e.rows.some(S=>te(S.cells[x.col]).toLowerCase()===m));h.length===1&&a.filters.length<6&&a.filters.push({col:h[0].col,test:"ne",value:l[1]})}return a}function He(e){let t=e.tab||"",n=e.headers.join("|");return l1(e)?"series":/^(Report|报告)$/i.test(t)&&["Field|Details","项目|内容"].includes(n)?"cover":/^(Evidence|依据)\s*\d+$/i.test(t)&&/^(?:Row\|Status|行号\|(?:修正后)?计入情况)/i.test(n)?"evidence":/^(?:Sources|来源|Corrections|修正记录|Notes & excerpts|摘录与笔记|Category key \d+|分类对照 \d+|引用原文|Quoted passages)$/i.test(t)&&/^(?:Material\|Units\|Count|材料\|类型\|数量|Source\|Row\|Column|来源\|行号\|列名|Text\|Source|内容\|来源|来源\|原文|Source\|Quote)/i.test(n)||/^(?:分类对照|Category key)\s*\d+$/i.test(t)&&e.headers.length===2?"register":e.headers.some(a=>/^(task|todo|action item|待办|任务|行动项)$/i.test(a))||e.headers.some(a=>/^(action|item|事项|任务名称|工作项)$/i.test(a))&&e.headers.some(a=>/owner|assignee|due|deadline|负责人|截止|进度/i.test(a))?"tasks":"data"}var d1=new WeakMap;function Ut(e){if(d1.has(e))return d1.get(e);let t=i1(e),n=He(e),a=t.some(g=>g.number&&!/^(编号|行号|序号|年份|手机|邮编|电话|row|id|year|phone|zip)$/i.test(g.name)),l=t.some(g=>!g.number&&!g.date&&g.unique>1&&g.unique<Math.min(500,e.rows.length)),m=/^(?:说明|封面|使用说明|目录|read ?me|instructions?|legend|contents|cover|index|notes?)$/i.test(e.tab||""),h=n==="series"?9:n==="tasks"?8:n==="cover"||n==="register"?-4:n==="evidence"?-2:(a?4:0)+(l?2:0)+(e.rows.length>1?1:0)-(m?4:0),x=t.map(g=>(n==="series"?g.name.split(" · ")[0]:g.name).trim().toLowerCase()).filter(g=>g.length>=2),S={rank:h,role:n,fields:x};return d1.set(e,S),S}function je(e,t){if(!t||t.length<2)return!1;let n=t.toLowerCase();return e.includes(n)?/^[a-z\d_ ]+$/.test(n)?(" "+e.replace(/[^a-z\d_]+/g," ")+" ").includes(" "+n+" "):!0:!1}function Ge(e,t="",n=""){let a=e.filter(g=>g.kind==="table");if(a.length<2)return a[0];let l=a.find(g=>g.id===n);if(l)return l;let m=te(t).toLowerCase().slice(0,4e3),h,x=-1/0,S=a[0].name;for(let g of a){let{rank:B,role:k,fields:M}=Ut(g),A=B;if(g.name===S&&B>=3&&(A+=7),m){let E=g.name.replace(/\.[^.]+$/,""),w=["cover","register","evidence"].includes(k);(!w&&je(m,g.tab)||je(m,_e(g)))&&(A+=150),je(m,E)&&(A+=55),w||(A+=Math.min(4,M.filter(I=>je(m,I)).length)*18)}A>x&&(h=g,x=A)}return h}function I1(e,t){if(!e||!["series","tasks"].includes(He(e)))return"";let n=t.filter(h=>h.kind==="table"&&h.name===e.name&&He(h)==="cover");if(n.length!==1)return"";let[a]=n,[l,m]=a.rows;return l&&m&&/^(标题|title)$/i.test(l.cells[0])&&/^(类型|type)$/i.test(m.cells[0])?te(l.cells[1]):""}var V1=/^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]|todo\b|action(?: item)?s?\b|follow[- ]up\b|待办|行动项|任务|跟进|下一步|需执行|负责人|安排|请(?=\S))/i,jt=/(?:负责人|责任人|owner|assignee)\s*[:：=]\s*([\p{L}\p{N}_.-]{1,30})|(?:^|[\s:：,，·])@([\p{L}\p{N}_.-]{1,30})|([\p{L}\p{N}_.-]{1,15})[ \t]*(?:负责|牵头)/iu,Gt=/(?:\b(?:19|20)\d{2}[-/.]\d\d?[-/.]\d\d?\b|(?:(?:19|20)\d{2}年)?\d{1,2}月\d{1,2}[日号]?|(?:下|本|这)?(?:周|星期)[一二三四五六日天]|今天|明天|后天|月底|(?:by|due)\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today)\b)/i,c1=/^\s*(?:[-*•#]+\s*)?(?:决定|决议|结论|已定|确认|decision|agreed|resolved|finding|结论摘要|风险|risk|注意|提醒)/i;function u1(e){let t=[];for(let n of e)if(n.kind==="text")for(let{line:a,text:l}of n.units)for(let m of l.split(/\n+|(?<=[。！？])(?=[^”’])/u)){let h=te(m);if(h&&(t.push({ref:{source:n.id,line:a},text:h}),t.length>=1e5))return t}return t}function z1(e){let t=jt.exec(e);return t&&t.slice(1).find(Boolean)||""}function U1(e){if(V1.test(e))return!0;if(c1.test(e)||/^#{1,6}\s/.test(e)||/\bversion\s+v?\d+\.\d+|\/commit\/[\da-f]{7,}/i.test(e))return!1;let t=z1(e);return!!t&&!e.includes("@"+t+"/")}function Wt(e,t=null){let n=/^\s*(?:[-*•]\s*)?\[[xX✓]\]|^(?:已完成|done)\b/i.test(e);return{id:ge(),text:e.replace(/^\s*(?:[-*•]\s*)?(?:\[[xX ✓]?\]\s*)?(?:(?:todo|action(?: item)?|待办|行动项|任务)\s*[:：]\s*)?/i,"").trim()||e,owner:z1(e),due:Gt.exec(e)?.[0]||"",done:n,ref:t}}function j1(e){let t=[];for(let n of e.filter(a=>a.kind==="table")){if(["cover","register","evidence","series"].includes(He(n)))continue;let a=S=>n.headers.findIndex(g=>S.test(g)),l=a(/^(task|action|item|title|todo|action item|事项|任务|工作项|待办|行动项|内容|标题|任务名称)$/i);if(l<0)continue;let m=a(/负责人|责任人|owner|assignee|跟进人/i),h=a(/截止|日期|due|deadline/i),x=a(/完成|状态|进度|status|done/i);for(let S of n.rows)if(te(S.cells[l])&&(t.push({id:ge(),text:te(S.cells[l]),owner:te(S.cells[m]),due:te(S.cells[h]),done:/^(done|completed|yes|true|完成|已完成|是|✓|1)$/i.test(te(S.cells[x])),ref:{source:n.id,line:S.line}}),t.length>2e3))break}for(let{text:n,ref:a}of u1(e))if(U1(n)&&!/^(?:待办|跟进|下一步|行动项|tasks|actions?|todo)\s*[:：]?\s*$/i.test(n)&&(t.push(Wt(n,a)),t.length>2e3))break;return se(t.length<=2e3,f("Split this list into groups of up to 2,000 actions.","请按每组最多 2,000 条拆分待办。")),t}var qt=(e,t="quote")=>({id:ge(),text:e.text,ref:e.ref||null,tag:t});function G1(e,t="",n="brief"){let a=u1(e),l=[],m=new Set,h=te(t).toLowerCase().split(/[\s,，、。?？]+/u).filter(x=>x.length>=3);for(let x of e){let S=a.filter(k=>k.ref.source===x.id&&k.text.length>4),g=k=>(c1.test(k)?10:0)+(h.some(M=>k.toLowerCase().includes(M))?6:0)+(/\d/.test(k)?2:0)+(k.length>=16&&k.length<240?2:0)-(V1.test(k)?3:0),B=S.filter(k=>n!=="actions"||c1.test(k.text)).map((k,M)=>({item:k,i:M,score:g(k.text)})).sort((k,M)=>M.score-k.score||k.i-M.i).slice(0,n==="actions"?4:Math.max(1,Math.min(6,Math.ceil(10/e.length)))).sort((k,M)=>k.i-M.i);for(let{item:k}of B){if(m.has(k.text))continue;m.add(k.text);let M=qt(k);M.text.length>700&&(M.text=be(M.text,700)),l.push(M)}}return l}function W1(e,t="",n=Ge(e,t)){return/待办|行动项|任务清单|to[ -]?do|action items|minutes|会议纪要|分工/i.test(t)||n&&He(n)==="tasks"?"actions":n?"table":/简报|摘要|研究|调研|报告|brief|research|summary/i.test(t)?"brief":u1(e).some(a=>U1(a.text))?"actions":"brief"}var J1=t1(q1(),1);var Xt=()=>f("No readable text. If this is a scan, paste text from OCR first.","未读到正文。扫描件可先粘贴文字识别结果。");function X1(e){if(typeof e=="number"&&Number.isFinite(e))return e;let t=String(e??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"");return se(t.length<=Se.field,f("A cell exceeds 30,000 characters. Split it first.","有单元格超过 3 万字，请先拆分。")),t}function Jt(e){let t=new Set;return e.map((n,a)=>{let l=te(n)||f("Column ","列 ")+(a+1),m=l,h=1;for(;t.has(m.toLowerCase());)m=l+" ("+ ++h+")";return t.add(m.toLowerCase()),m})}function Qt(e,t,n="",a=[],l=0,m=Se){se(t.length<=m.rows+100,m.message||f("Keep at most 50,000 rows in one table.","每张表最多支持 5 万行。"));let h=t.filter(A=>A.cells.some(E=>te(E)!=="")),x=l?h.findIndex(A=>A.line===l):0;se(x>=0&&h.length>x+1,f("Choose a header followed by at least one row.","需要一行表头和至少一行数据。"));let S=h[x],g=h.slice(x+1),B=h.slice(x).reduce((A,E)=>Math.max(A,E.cells.length),0);se(B>0&&B<=Se.cols&&B*g.length<=m.cells&&g.length<=m.rows,m.message||f("Use a smaller table (up to 256 columns and 400,000 cells).","请缩小表格范围，最多 256 列、40 万个单元格。"));let k=Jt(Array.from({length:B},(A,E)=>X1(S.cells[E])));return h.length!==t.length&&a.push(f("Fully blank rows omitted.","已忽略整行空白的记录。")),k.some((A,E)=>A!==te(S.cells[E]))&&a.push(f("Blank or repeated headers were disambiguated.","已为缺失或重名的列添加区分标识。")),g.some(A=>A.cells.length>S.cells.length||!n&&A.cells.length<S.cells.length)&&a.push(f("Some rows have different widths. Check the column mapping.","有些行的列数不同，请核对列的对应关系。")),{id:ge(),kind:"table",unit:"row",name:e,tab:n,headers:k,headerLine:S.line,warnings:[...new Set(a)],rows:g.map(A=>({line:A.line,cells:Array.from({length:B},(E,w)=>X1(A.cells[w]))}))}}function Fe(e,t,n="line",a=[]){let l=typeof t=="string"?t.replace(/\r\n?/g,`
+`).split(`
+`):t,m=[],h=0;for(let[x,S]of l.entries()){let g=te(S);g&&(h+=g.length,se(h<=Se.chars&&m.length<Se.records&&g.length<=12e4,f("Split the text into smaller files.","文本过长，请拆分为较小的文件。")),m.push({line:x+1,text:g}))}return se(m.length>0,Xt()),{id:ge(),name:e,kind:"text",unit:n,units:m,warnings:a}}function We(e,t,n="",a=Se){let l=[],m=0,h=1,x=0,S="",g=t.replace(/^\uFEFF/,"").replace(/\r\n?/g,`
+`);return J1.default.parse(g,{delimiter:n,delimitersToGuess:[",","	",";","|"],newline:`
+`,skipEmptyLines:!1,step(B,k){let M=B.meta.cursor,A=B.data;if(B.errors.find(w=>w.code!=="UndetectableDelimiter")){S=f("Check the quotation marks near line ","请检查引号，所在行约为 ")+h,k.abort();return}if(x+=A.length,x>a.cells+Se.cols||A.length>Se.cols||l.length>a.rows+100){S=a.message||f("Table exceeds the row or cell limit.","表格超出行数或单元格限制。"),k.abort();return}m<g.length&&l.push({line:h,cells:A});for(let w=m;w<M;w++)g.charCodeAt(w)===10&&h++;m=M}}),se(!S,S),Qt(e,l,"",[],0,a)}function p1(e){se(e.length<=Se.sources&&n1(JSON.stringify(e))<=Se.export-1024*1024,f("Use at most 20 sources and 23 MiB of extracted data per project.","每份成果最多使用 20 份材料，提取后的内容总量不能超过 23 MiB。"));let t=new Set;for(let n of e){let a=n.name,l=1;for(;t.has(n.name+"\0"+(n.tab||""));)n.name=a+" ("+ ++l+")";t.add(n.name+"\0"+(n.tab||""))}return e}var Kt=0,Q1=0;function qe(e){if(++Kt%10==0&&Date.now()-Q1>=50){Q1=Date.now(),setTimeout(e,0);return}let{port1:t,port2:n}=new MessageChannel;t.onmessage=()=>{t.close(),e()},n.postMessage(void 0)}var Re=class e{diff(t,n,a={}){let l;typeof a=="function"?(l=a,a={}):"callback"in a&&(l=a.callback);let m=this.castInput(t,a),h=this.castInput(n,a),x=this.removeEmpty(this.tokenize(m,a)),S=this.removeEmpty(this.tokenize(h,a));return this.diffWithOptionsObj(x,S,a,l)}diffWithOptionsObj(t,n,a,l){var m;let h=P=>{let C=[];for(let z=P;z;){let X=z.previousComponent;delete z.previousComponent,C.push(z),z=X}C.reverse(),A&&(C=this.expandDiscarded(C,A,a));let O=this.buildValues(C,n,t);if(O=this.postProcess(O,a),l){qe(function(){l(O)});return}else return O},x=1,S=t.length+n.length;a.maxEditLength!=null&&(S=Math.min(S,a.maxEditLength));let g=(m=a.timeout)!==null&&m!==void 0?m:1/0,B=Date.now()+g,k=t.map(P=>this.normalizeToken(P,a)),M=n.map(P=>this.normalizeToken(P,a)),A=this.buildDiscardPlan(t,n,k,M,a),E=A?A.discard.oldSkNorm:k,w=A?A.discard.newSkNorm:M,I=w.length,_=E.length;if(A&&(S-=A.discard.discardedOld+A.discard.discardedNew),S<0){l&&qe(function(){l(void 0)});return}let U={oldPos:-1,lastComponent:void 0},K=this.extractCommon(U,w,E,0,a);if(U.oldPos+1>=_&&K+1>=I)return h(U.lastComponent);let ee=I+1,L=new Array(_+I+3);L[ee]=U;let u=-1/0,c=1/0;U.oldPos+1>=_&&(c=-1),K+1>=I&&(u=1);let y=()=>{for(let P=Math.max(u,-x);P<=Math.min(c,x);P+=2){let C,O=L[ee+P-1],z=L[ee+P+1];O&&(L[ee+P-1]=void 0);let X=z&&z.oldPos-P<I,J=O&&O.oldPos+1<_;if(!X&&!J){L[ee+P]=void 0;continue}if(!J||X&&O.oldPos<z.oldPos?C=this.addToPath(z,!0,!1,0,a):C=this.addToPath(O,!1,!0,1,a),K=this.extractCommon(C,w,E,P,a),C.oldPos+1>=_&&K+1>=I)return h(C.lastComponent)||!0;L[ee+P]=C,C.oldPos+1>=_&&(c=Math.min(c,P-1)),K+1>=I&&(u=Math.max(u,P+1))}x++};if(l)(function P(){qe(function(){if(x>S||Date.now()>B)return l(void 0);y()||P()})})();else for(;x<=S&&Date.now()<=B;){let P=y();if(P)return P}}addToPath(t,n,a,l,m){let h=t.lastComponent;return h&&!m.oneChangePerToken&&h.added===n&&h.removed===a?{oldPos:t.oldPos+l,lastComponent:{count:h.count+1,added:n,removed:a,previousComponent:h.previousComponent}}:{oldPos:t.oldPos+l,lastComponent:{count:1,added:n,removed:a,previousComponent:h}}}extractCommon(t,n,a,l,m){let h=n.length,x=a.length,S=t.oldPos,g=S-l,B=0;for(;g+1<h&&S+1<x&&this.equals(a[S+1],n[g+1],m);)g++,S++,B++,m.oneChangePerToken&&(t.lastComponent={count:1,previousComponent:t.lastComponent,added:!1,removed:!1});return B&&!m.oneChangePerToken&&(t.lastComponent={count:B,previousComponent:t.lastComponent,added:!1,removed:!1}),t.oldPos=S,g}equals(t,n,a){return a.comparator?a.comparator(t,n):t===n}normalizeToken(t,n){return n.ignoreCase&&typeof t=="string"?t.toLowerCase():t}buildDiscardPlan(t,n,a,l,m){if(m.comparator||this.equals!==e.prototype.equals)return;let h=Math.min(a.length,l.length),x=0;for(;x<h&&a[x]===l[x];)x++;let S=new Set;for(let A=x;A<a.length;A++)S.add(a[A]);let g=new Set;for(let A=x;A<l.length;A++)g.add(l[A]);function B(A,E){let w=[],I=[];for(let _=x;_<A.length;_++)!Number.isNaN(A[_])&&E.has(A[_])&&(w.push(A[_]),I.push(_));return{skNorm:w,skToOrig:I}}let k=B(a,g),M=B(l,S);return{prefixLen:x,discard:{oldSkNorm:k.skNorm,newSkNorm:M.skNorm,oldSkToOrig:k.skToOrig,newSkToOrig:M.skToOrig,discardedOld:a.length-x-k.skNorm.length,discardedNew:l.length-x-M.skNorm.length}}}expandDiscarded(t,n,a){let{prefixLen:l,discard:m}=n,h=l+m.discardedOld+m.oldSkNorm.length,x=l+m.discardedNew+m.newSkNorm.length,S=[];function g(E,w,I){if(a.oneChangePerToken)for(let _=0;_<E;_++)S.push({added:w,removed:I,count:1});else E&&S.push({added:w,removed:I,count:E})}g(l,!1,!1);let B=0,k=0,M=l,A=l;for(let E of t)if(E.added)k+=E.count;else if(E.removed)B+=E.count;else{let w=0;for(let I=0;I<E.count;I++){let _=m.oldSkToOrig[B++],U=m.newSkToOrig[k++];(_!==M||U!==A)&&(g(w,!1,!1),w=0,g(_-M,!1,!0),g(U-A,!0,!1)),w++,M=_+1,A=U+1}g(w,!1,!1)}return g(h-M,!1,!0),g(x-A,!0,!1),S}removeEmpty(t){let n=[];for(let a=0;a<t.length;a++)t[a]&&n.push(t[a]);return n}castInput(t,n){return t}tokenize(t,n){return Array.from(t)}join(t){return t.join("")}postProcess(t,n){return t}get useLongestToken(){return!1}buildValues(t,n,a){let l=t.length,m=0,h=0,x=0;for(;m<l;m++){let S=t[m];if(S.removed)S.value=this.join(a.slice(x,x+S.count)),x+=S.count;else{if(!S.added&&this.useLongestToken){let g=n.slice(h,h+S.count);g=g.map(function(B,k){let M=a[x+k];return M.length>B.length?M:B}),S.value=this.join(g)}else S.value=this.join(n.slice(h,h+S.count));h+=S.count,S.added||(x+=S.count)}}return t}};var m1=class extends Re{tokenize(t){return t.slice()}join(t){return t}removeEmpty(t){return t}},K1=new m1;function g1(e,t,n){return K1.diff(e,t,n)}var S1=t1(s1(),1);var ke=S1.default.clone({precision:38,rounding:S1.default.ROUND_HALF_UP}),Zt=()=>f("Check the comparison settings.","请检查对照设置。"),xe=e=>se(e,Zt()),Yt=(e,t)=>[t?.before,t?.after].map(n=>e.find(a=>a.id===n));function x1(e,t){let[n,a]=Yt(t,e);xe(n&&a&&n!==a&&n.kind===a.kind);let l={before:n.id,after:a.id};if(n.kind==="text")return l;let m=new Set,h=new Set,x=(B,k,M)=>(xe(Array.isArray(B)&&Ae(B.length,k,M)),B.map(A=>{xe(Array.isArray(A)&&A.length===2);let[E,w]=A;return xe(Ae(E,0,n.headers.length-1)&&Ae(w,0,a.headers.length-1)&&!m.has(E)&&!h.has(w)),m.add(E),h.add(w),[E,w]})),S=x(e.keys,1,16),g=x(e.values,0,256);return xe(typeof e.digits=="boolean"&&typeof e.fold=="boolean"),xe(e.trim===void 0||typeof e.trim=="boolean"),{...l,keys:S,values:g,digits:e.digits,fold:e.fold,...e.trim?{trim:!0}:{}}}function v1(e){if(e==null)return null;let t=(n,a,l=0,m=!1)=>{let h=String(n??"");return se((typeof n=="number"||typeof n=="string")&&/^\d{1,10}(?:\.\d{1,4})?$/.test(h)&&Number(n)>=l&&Number(n)<=a&&(!m||Number.isInteger(+h)),f("Check quantities and prices. Use up to four decimal places.","请检查数量与单价，最多保留四位小数。")),h};return xe(["USD","CNY","EUR","GBP","JPY","HKD","CAD","AUD","INR"].includes(e.currency)),xe(["round","ceil","floor"].includes(e.round)),{currency:e.currency,round:e.round,quantity:t(e.quantity,1e5,1,!0),reserve:t(e.reserve,1e3),old:t(e.old,1e9),now:t(e.now,1e9)}}var Z1=(e,t)=>{let n=String(e??"");return n.trim()?(t.trim&&(n=n.trim()),t.digits&&/^[0-9]+$/.test(n)&&(n=n.replace(/^0+(?=\d)/,"")),t.fold?n.toLowerCase():n):""};function w1(e,t,n){if(t.length===1)return Z1(e.cells[t[0]],n);let a=t.map(l=>Z1(e.cells[l],n));return a.includes("")?"":JSON.stringify(a)}function Y1(e,t,n){let a=new Map;for(let l of e){let m=w1(l,t,n);if(!m)continue;let h=a.get(m);h?Array.isArray(h)?h.push(l):a.set(m,[h,l]):a.set(m,l)}return a}function tt(){return{added:0,removed:0,changed:0,uncertain:0,same:0,unpairedBefore:0,unpairedAfter:0,matched:0,modifiedCells:0}}function e0(e,t,n,a=!1){let l=x1(n,[e,t]);xe(e.id===l.before&&t.id===l.after&&e.kind==="table");let m=l.keys.map(M=>M[0]),h=l.keys.map(M=>M[1]),x=Y1(e.rows,m,l),S=Y1(t.rows,h,l),g=tt(),B=[];function k(M,A,E,w,I){g[M]++,A&&E&&g.matched++,M==="uncertain"&&g[A?"unpairedBefore":"unpairedAfter"]++,w&&(g.modifiedCells+=w.length),a||B.push({type:M,from:A,to:E,fields:w,reason:I})}for(let M of e.rows){let A=w1(M,m,l),E=S.get(A);if(!A||Array.isArray(x.get(A))||Array.isArray(E))k("uncertain",M,null,null,A?"duplicate":"missing");else if(!E)k("removed",M,null);else{let w;for(let I=0;I<l.values.length;I++){let[_,U]=l.values[I];String(M.cells[_]??"")!==String(E.cells[U]??"")&&(w??=[]).push(I)}k(w?"changed":"same",M,E,w)}}for(let M of t.rows){let A=w1(M,h,l),E=x.get(A);!A||Array.isArray(E)||Array.isArray(S.get(A))?k("uncertain",null,M,null,A?"duplicate":"missing"):E||k("added",null,M)}return{before:e,after:t,rule:l,counts:g,entries:B}}function t0(e,t,n={}){xe(e.kind==="text"&&t.kind==="text"&&e.id!==t.id);let a=g1(e.units.map(g=>g.text),t.units.map(g=>g.text),{maxEditLength:1800,timeout:900,...n});se(a,f("Too many edits for a reliable comparison. Compare shorter sections.","变化太多，无法可靠完成对照。请分段比较。"));let l=[],m=tt(),h=0,x=0;function S(g,B,k){m[g]++,B&&k&&m.matched++,l.push({type:g,from:B,to:k})}for(let g=0;g<a.length;){let B=a[g];if(!B.removed&&!B.added){for(let A=0;A<B.count;A++)S("same",e.units[h++],t.units[x++]);g++;continue}let k=0,M=0;for(;g<a.length&&(a[g].removed||a[g].added);){let A=a[g++];A.removed?k+=A.count:M+=A.count}for(let A=0;A<Math.max(k,M);A++){let E=A<k?e.units[h++]:null,w=A<M?t.units[x++]:null;S(E&&w?"changed":E?"removed":"added",E,w)}}return xe(h===e.units.length&&x===t.units.length),{before:e,after:t,rule:{before:e.id,after:t.id},counts:m,entries:l}}function n0(e,t,n){return e.kind==="text"?t0(e,t):e0(e,t,n)}var et=new WeakMap;function Xe(e){let t=e.comparison;if(!t)return null;let n=JSON.stringify([t,e.edits]),a=et.get(e);if(a?.token===n&&a.sources===e.sources)return a.value;let l=n0(ze(e,t.before),ze(e,t.after),t);return et.set(e,{token:n,sources:e.sources,value:l}),l}function y1(e,t){if(!t)return null;let n=v1(t);xe(e.before.kind==="table");let a={round:ke.ROUND_HALF_UP,ceil:ke.ROUND_CEIL,floor:ke.ROUND_FLOOR}[n.round],l=(k,M)=>{let A=new ke(k).times(n.quantity).times(new ke(n.reserve).div(100).plus(1)).toDecimalPlaces(0,a),E=A.times(M).toDecimalPlaces(2);return se(E.lt("1000000000000"),f("Total exceeds the supported range.","金额过大，请缩小范围。")),{n:k,units:A.toNumber(),rate:new ke(M).toNumber(),total:E.toFixed(2)}},m=e.counts.matched+e.counts.removed,h=e.counts.matched+e.counts.added,x=l(m,n.old),S=l(h,n.now),g=l(h,n.old),B=(k,M)=>new ke(k).minus(M).toFixed(2);return{before:x,after:S,unitDelta:S.units-x.units,priceDelta:new ke(n.now).minus(n.old).toString(),delta:B(S.total,x.total),volume:B(g.total,x.total),rate:B(S.total,g.total),excluded:e.counts.uncertain,price:n}}var o0="arcbolt.work/2",nt="arcbolt.work/1",s0=["actions","brief","table"];function b1(e,t,n="",a="",l=null){p1(e);let m=x1(t,e),h={...a0(n.trim()||o1("compare")),kind:"compare",schema:o0,goal:te(n).slice(0,4e3),sources:e,comparison:m,price:m.keys?v1(l):null,reviewed:[],previous:null},x=Xe(h);return h.title=be(a||[x.before.tab||x.before.name,x.after.tab||x.after.name].join(" → "),130),h}var r0=e=>e.filter(t=>t.kind==="table");function a0(e){return se(te(e)&&e.length<=4e3,f("Describe the task in up to 4,000 characters.","请在 4,000 字内描述需求。")),{schema:nt,id:ge(),revision:0,updated:Date.now(),kind:"brief",title:be(te(e).split(`
+`)[0],65),goal:te(e),sources:[],body:"",notes:[],actions:[],comments:[],views:[],edits:[],drafts:[],accepted:[]}}function $e(e,t="",n="auto",a="",l=""){se(e.length,f("Add materials or paste text first.","请先添加文件或粘贴原文。")),p1(e);let m=Ge(e,t,l);s0.includes(n)||(n=W1(e,t,m)),n==="table"&&se(m,f("Choose a CSV, workbook or pasted table for a report.","数据报告需要 CSV、工作簿或粘贴的表格。"));let h=n==="table"&&m||e[0],x=h.name.replace(/\.[^. ]+$/,""),S=h.kind==="text"?h.units[0].text.replace(/^[#>*\s]+/,""):h.tab&&r0(e).length>1?x+" · "+h.tab:x,g=a||n!=="brief"&&I1(m,e)||(!S||S.length>36||/^\[.|^待办|^action:/i.test(S)?o1(n):S),B=n==="table"?[$1(m,t)]:[];return{schema:nt,id:ge(),revision:0,updated:Date.now(),kind:n,title:be(g,130),goal:te(t).slice(0,4e3),sources:e,body:"",notes:n==="table"?[]:G1(e,t,n),actions:n==="actions"?j1(e):[],comments:[],views:B,edits:[],drafts:[],accepted:[]}}var ot=`species,island,bill_length_mm,bill_depth_mm,flipper_length_mm,body_mass_g,sex,year
+Adelie,Torgersen,39.1,18.7,181,3750,male,2007
+Adelie,Torgersen,39.5,17.4,186,3800,female,2007
+Adelie,Torgersen,40.3,18,195,3250,female,2007
+Adelie,Torgersen,NA,NA,NA,NA,NA,2007
+Adelie,Torgersen,36.7,19.3,193,3450,female,2007
+Adelie,Torgersen,39.3,20.6,190,3650,male,2007
+Adelie,Torgersen,38.9,17.8,181,3625,female,2007
+Adelie,Torgersen,39.2,19.6,195,4675,male,2007
+Adelie,Torgersen,34.1,18.1,193,3475,NA,2007
+Adelie,Torgersen,42,20.2,190,4250,NA,2007
+Adelie,Torgersen,37.8,17.1,186,3300,NA,2007
+Adelie,Torgersen,37.8,17.3,180,3700,NA,2007
+Adelie,Torgersen,41.1,17.6,182,3200,female,2007
+Adelie,Torgersen,38.6,21.2,191,3800,male,2007
+Adelie,Torgersen,34.6,21.1,198,4400,male,2007
+Adelie,Torgersen,36.6,17.8,185,3700,female,2007
+Adelie,Torgersen,38.7,19,195,3450,female,2007
+Adelie,Torgersen,42.5,20.7,197,4500,male,2007
+Adelie,Torgersen,34.4,18.4,184,3325,female,2007
+Adelie,Torgersen,46,21.5,194,4200,male,2007
+Adelie,Biscoe,37.8,18.3,174,3400,female,2007
+Adelie,Biscoe,37.7,18.7,180,3600,male,2007
+Adelie,Biscoe,35.9,19.2,189,3800,female,2007
+Adelie,Biscoe,38.2,18.1,185,3950,male,2007
+Adelie,Biscoe,38.8,17.2,180,3800,male,2007
+Adelie,Biscoe,35.3,18.9,187,3800,female,2007
+Adelie,Biscoe,40.6,18.6,183,3550,male,2007
+Adelie,Biscoe,40.5,17.9,187,3200,female,2007
+Adelie,Biscoe,37.9,18.6,172,3150,female,2007
+Adelie,Biscoe,40.5,18.9,180,3950,male,2007
+Adelie,Dream,39.5,16.7,178,3250,female,2007
+Adelie,Dream,37.2,18.1,178,3900,male,2007
+Adelie,Dream,39.5,17.8,188,3300,female,2007
+Adelie,Dream,40.9,18.9,184,3900,male,2007
+Adelie,Dream,36.4,17,195,3325,female,2007
+Adelie,Dream,39.2,21.1,196,4150,male,2007
+Adelie,Dream,38.8,20,190,3950,male,2007
+Adelie,Dream,42.2,18.5,180,3550,female,2007
+Adelie,Dream,37.6,19.3,181,3300,female,2007
+Adelie,Dream,39.8,19.1,184,4650,male,2007
+Adelie,Dream,36.5,18,182,3150,female,2007
+Adelie,Dream,40.8,18.4,195,3900,male,2007
+Adelie,Dream,36,18.5,186,3100,female,2007
+Adelie,Dream,44.1,19.7,196,4400,male,2007
+Adelie,Dream,37,16.9,185,3000,female,2007
+Adelie,Dream,39.6,18.8,190,4600,male,2007
+Adelie,Dream,41.1,19,182,3425,male,2007
+Adelie,Dream,37.5,18.9,179,2975,NA,2007
+Adelie,Dream,36,17.9,190,3450,female,2007
+Adelie,Dream,42.3,21.2,191,4150,male,2007
+Adelie,Biscoe,39.6,17.7,186,3500,female,2008
+Adelie,Biscoe,40.1,18.9,188,4300,male,2008
+Adelie,Biscoe,35,17.9,190,3450,female,2008
+Adelie,Biscoe,42,19.5,200,4050,male,2008
+Adelie,Biscoe,34.5,18.1,187,2900,female,2008
+Adelie,Biscoe,41.4,18.6,191,3700,male,2008
+Adelie,Biscoe,39,17.5,186,3550,female,2008
+Adelie,Biscoe,40.6,18.8,193,3800,male,2008
+Adelie,Biscoe,36.5,16.6,181,2850,female,2008
+Adelie,Biscoe,37.6,19.1,194,3750,male,2008
+Adelie,Biscoe,35.7,16.9,185,3150,female,2008
+Adelie,Biscoe,41.3,21.1,195,4400,male,2008
+Adelie,Biscoe,37.6,17,185,3600,female,2008
+Adelie,Biscoe,41.1,18.2,192,4050,male,2008
+Adelie,Biscoe,36.4,17.1,184,2850,female,2008
+Adelie,Biscoe,41.6,18,192,3950,male,2008
+Adelie,Biscoe,35.5,16.2,195,3350,female,2008
+Adelie,Biscoe,41.1,19.1,188,4100,male,2008
+Adelie,Torgersen,35.9,16.6,190,3050,female,2008
+Adelie,Torgersen,41.8,19.4,198,4450,male,2008
+Adelie,Torgersen,33.5,19,190,3600,female,2008
+Adelie,Torgersen,39.7,18.4,190,3900,male,2008
+Adelie,Torgersen,39.6,17.2,196,3550,female,2008
+Adelie,Torgersen,45.8,18.9,197,4150,male,2008
+Adelie,Torgersen,35.5,17.5,190,3700,female,2008
+Adelie,Torgersen,42.8,18.5,195,4250,male,2008
+Adelie,Torgersen,40.9,16.8,191,3700,female,2008
+Adelie,Torgersen,37.2,19.4,184,3900,male,2008
+Adelie,Torgersen,36.2,16.1,187,3550,female,2008
+Adelie,Torgersen,42.1,19.1,195,4000,male,2008
+Adelie,Torgersen,34.6,17.2,189,3200,female,2008
+Adelie,Torgersen,42.9,17.6,196,4700,male,2008
+Adelie,Torgersen,36.7,18.8,187,3800,female,2008
+Adelie,Torgersen,35.1,19.4,193,4200,male,2008
+Adelie,Dream,37.3,17.8,191,3350,female,2008
+Adelie,Dream,41.3,20.3,194,3550,male,2008
+Adelie,Dream,36.3,19.5,190,3800,male,2008
+Adelie,Dream,36.9,18.6,189,3500,female,2008
+Adelie,Dream,38.3,19.2,189,3950,male,2008
+Adelie,Dream,38.9,18.8,190,3600,female,2008
+Adelie,Dream,35.7,18,202,3550,female,2008
+Adelie,Dream,41.1,18.1,205,4300,male,2008
+Adelie,Dream,34,17.1,185,3400,female,2008
+Adelie,Dream,39.6,18.1,186,4450,male,2008
+Adelie,Dream,36.2,17.3,187,3300,female,2008
+Adelie,Dream,40.8,18.9,208,4300,male,2008
+Adelie,Dream,38.1,18.6,190,3700,female,2008
+Adelie,Dream,40.3,18.5,196,4350,male,2008
+Adelie,Dream,33.1,16.1,178,2900,female,2008
+Adelie,Dream,43.2,18.5,192,4100,male,2008
+Adelie,Biscoe,35,17.9,192,3725,female,2009
+Adelie,Biscoe,41,20,203,4725,male,2009
+Adelie,Biscoe,37.7,16,183,3075,female,2009
+Adelie,Biscoe,37.8,20,190,4250,male,2009
+Adelie,Biscoe,37.9,18.6,193,2925,female,2009
+Adelie,Biscoe,39.7,18.9,184,3550,male,2009
+Adelie,Biscoe,38.6,17.2,199,3750,female,2009
+Adelie,Biscoe,38.2,20,190,3900,male,2009
+Adelie,Biscoe,38.1,17,181,3175,female,2009
+Adelie,Biscoe,43.2,19,197,4775,male,2009
+Adelie,Biscoe,38.1,16.5,198,3825,female,2009
+Adelie,Biscoe,45.6,20.3,191,4600,male,2009
+Adelie,Biscoe,39.7,17.7,193,3200,female,2009
+Adelie,Biscoe,42.2,19.5,197,4275,male,2009
+Adelie,Biscoe,39.6,20.7,191,3900,female,2009
+Adelie,Biscoe,42.7,18.3,196,4075,male,2009
+Adelie,Torgersen,38.6,17,188,2900,female,2009
+Adelie,Torgersen,37.3,20.5,199,3775,male,2009
+Adelie,Torgersen,35.7,17,189,3350,female,2009
+Adelie,Torgersen,41.1,18.6,189,3325,male,2009
+Adelie,Torgersen,36.2,17.2,187,3150,female,2009
+Adelie,Torgersen,37.7,19.8,198,3500,male,2009
+Adelie,Torgersen,40.2,17,176,3450,female,2009
+Adelie,Torgersen,41.4,18.5,202,3875,male,2009
+Adelie,Torgersen,35.2,15.9,186,3050,female,2009
+Adelie,Torgersen,40.6,19,199,4000,male,2009
+Adelie,Torgersen,38.8,17.6,191,3275,female,2009
+Adelie,Torgersen,41.5,18.3,195,4300,male,2009
+Adelie,Torgersen,39,17.1,191,3050,female,2009
+Adelie,Torgersen,44.1,18,210,4000,male,2009
+Adelie,Torgersen,38.5,17.9,190,3325,female,2009
+Adelie,Torgersen,43.1,19.2,197,3500,male,2009
+Adelie,Dream,36.8,18.5,193,3500,female,2009
+Adelie,Dream,37.5,18.5,199,4475,male,2009
+Adelie,Dream,38.1,17.6,187,3425,female,2009
+Adelie,Dream,41.1,17.5,190,3900,male,2009
+Adelie,Dream,35.6,17.5,191,3175,female,2009
+Adelie,Dream,40.2,20.1,200,3975,male,2009
+Adelie,Dream,37,16.5,185,3400,female,2009
+Adelie,Dream,39.7,17.9,193,4250,male,2009
+Adelie,Dream,40.2,17.1,193,3400,female,2009
+Adelie,Dream,40.6,17.2,187,3475,male,2009
+Adelie,Dream,32.1,15.5,188,3050,female,2009
+Adelie,Dream,40.7,17,190,3725,male,2009
+Adelie,Dream,37.3,16.8,192,3000,female,2009
+Adelie,Dream,39,18.7,185,3650,male,2009
+Adelie,Dream,39.2,18.6,190,4250,male,2009
+Adelie,Dream,36.6,18.4,184,3475,female,2009
+Adelie,Dream,36,17.8,195,3450,female,2009
+Adelie,Dream,37.8,18.1,193,3750,male,2009
+Adelie,Dream,36,17.1,187,3700,female,2009
+Adelie,Dream,41.5,18.5,201,4000,male,2009
+Gentoo,Biscoe,46.1,13.2,211,4500,female,2007
+Gentoo,Biscoe,50,16.3,230,5700,male,2007
+Gentoo,Biscoe,48.7,14.1,210,4450,female,2007
+Gentoo,Biscoe,50,15.2,218,5700,male,2007
+Gentoo,Biscoe,47.6,14.5,215,5400,male,2007
+Gentoo,Biscoe,46.5,13.5,210,4550,female,2007
+Gentoo,Biscoe,45.4,14.6,211,4800,female,2007
+Gentoo,Biscoe,46.7,15.3,219,5200,male,2007
+Gentoo,Biscoe,43.3,13.4,209,4400,female,2007
+Gentoo,Biscoe,46.8,15.4,215,5150,male,2007
+Gentoo,Biscoe,40.9,13.7,214,4650,female,2007
+Gentoo,Biscoe,49,16.1,216,5550,male,2007
+Gentoo,Biscoe,45.5,13.7,214,4650,female,2007
+Gentoo,Biscoe,48.4,14.6,213,5850,male,2007
+Gentoo,Biscoe,45.8,14.6,210,4200,female,2007
+Gentoo,Biscoe,49.3,15.7,217,5850,male,2007
+Gentoo,Biscoe,42,13.5,210,4150,female,2007
+Gentoo,Biscoe,49.2,15.2,221,6300,male,2007
+Gentoo,Biscoe,46.2,14.5,209,4800,female,2007
+Gentoo,Biscoe,48.7,15.1,222,5350,male,2007
+Gentoo,Biscoe,50.2,14.3,218,5700,male,2007
+Gentoo,Biscoe,45.1,14.5,215,5000,female,2007
+Gentoo,Biscoe,46.5,14.5,213,4400,female,2007
+Gentoo,Biscoe,46.3,15.8,215,5050,male,2007
+Gentoo,Biscoe,42.9,13.1,215,5000,female,2007
+Gentoo,Biscoe,46.1,15.1,215,5100,male,2007
+Gentoo,Biscoe,44.5,14.3,216,4100,NA,2007
+Gentoo,Biscoe,47.8,15,215,5650,male,2007
+Gentoo,Biscoe,48.2,14.3,210,4600,female,2007
+Gentoo,Biscoe,50,15.3,220,5550,male,2007
+Gentoo,Biscoe,47.3,15.3,222,5250,male,2007
+Gentoo,Biscoe,42.8,14.2,209,4700,female,2007
+Gentoo,Biscoe,45.1,14.5,207,5050,female,2007
+Gentoo,Biscoe,59.6,17,230,6050,male,2007
+Gentoo,Biscoe,49.1,14.8,220,5150,female,2008
+Gentoo,Biscoe,48.4,16.3,220,5400,male,2008
+Gentoo,Biscoe,42.6,13.7,213,4950,female,2008
+Gentoo,Biscoe,44.4,17.3,219,5250,male,2008
+Gentoo,Biscoe,44,13.6,208,4350,female,2008
+Gentoo,Biscoe,48.7,15.7,208,5350,male,2008
+Gentoo,Biscoe,42.7,13.7,208,3950,female,2008
+Gentoo,Biscoe,49.6,16,225,5700,male,2008
+Gentoo,Biscoe,45.3,13.7,210,4300,female,2008
+Gentoo,Biscoe,49.6,15,216,4750,male,2008
+Gentoo,Biscoe,50.5,15.9,222,5550,male,2008
+Gentoo,Biscoe,43.6,13.9,217,4900,female,2008
+Gentoo,Biscoe,45.5,13.9,210,4200,female,2008
+Gentoo,Biscoe,50.5,15.9,225,5400,male,2008
+Gentoo,Biscoe,44.9,13.3,213,5100,female,2008
+Gentoo,Biscoe,45.2,15.8,215,5300,male,2008
+Gentoo,Biscoe,46.6,14.2,210,4850,female,2008
+Gentoo,Biscoe,48.5,14.1,220,5300,male,2008
+Gentoo,Biscoe,45.1,14.4,210,4400,female,2008
+Gentoo,Biscoe,50.1,15,225,5000,male,2008
+Gentoo,Biscoe,46.5,14.4,217,4900,female,2008
+Gentoo,Biscoe,45,15.4,220,5050,male,2008
+Gentoo,Biscoe,43.8,13.9,208,4300,female,2008
+Gentoo,Biscoe,45.5,15,220,5000,male,2008
+Gentoo,Biscoe,43.2,14.5,208,4450,female,2008
+Gentoo,Biscoe,50.4,15.3,224,5550,male,2008
+Gentoo,Biscoe,45.3,13.8,208,4200,female,2008
+Gentoo,Biscoe,46.2,14.9,221,5300,male,2008
+Gentoo,Biscoe,45.7,13.9,214,4400,female,2008
+Gentoo,Biscoe,54.3,15.7,231,5650,male,2008
+Gentoo,Biscoe,45.8,14.2,219,4700,female,2008
+Gentoo,Biscoe,49.8,16.8,230,5700,male,2008
+Gentoo,Biscoe,46.2,14.4,214,4650,NA,2008
+Gentoo,Biscoe,49.5,16.2,229,5800,male,2008
+Gentoo,Biscoe,43.5,14.2,220,4700,female,2008
+Gentoo,Biscoe,50.7,15,223,5550,male,2008
+Gentoo,Biscoe,47.7,15,216,4750,female,2008
+Gentoo,Biscoe,46.4,15.6,221,5000,male,2008
+Gentoo,Biscoe,48.2,15.6,221,5100,male,2008
+Gentoo,Biscoe,46.5,14.8,217,5200,female,2008
+Gentoo,Biscoe,46.4,15,216,4700,female,2008
+Gentoo,Biscoe,48.6,16,230,5800,male,2008
+Gentoo,Biscoe,47.5,14.2,209,4600,female,2008
+Gentoo,Biscoe,51.1,16.3,220,6000,male,2008
+Gentoo,Biscoe,45.2,13.8,215,4750,female,2008
+Gentoo,Biscoe,45.2,16.4,223,5950,male,2008
+Gentoo,Biscoe,49.1,14.5,212,4625,female,2009
+Gentoo,Biscoe,52.5,15.6,221,5450,male,2009
+Gentoo,Biscoe,47.4,14.6,212,4725,female,2009
+Gentoo,Biscoe,50,15.9,224,5350,male,2009
+Gentoo,Biscoe,44.9,13.8,212,4750,female,2009
+Gentoo,Biscoe,50.8,17.3,228,5600,male,2009
+Gentoo,Biscoe,43.4,14.4,218,4600,female,2009
+Gentoo,Biscoe,51.3,14.2,218,5300,male,2009
+Gentoo,Biscoe,47.5,14,212,4875,female,2009
+Gentoo,Biscoe,52.1,17,230,5550,male,2009
+Gentoo,Biscoe,47.5,15,218,4950,female,2009
+Gentoo,Biscoe,52.2,17.1,228,5400,male,2009
+Gentoo,Biscoe,45.5,14.5,212,4750,female,2009
+Gentoo,Biscoe,49.5,16.1,224,5650,male,2009
+Gentoo,Biscoe,44.5,14.7,214,4850,female,2009
+Gentoo,Biscoe,50.8,15.7,226,5200,male,2009
+Gentoo,Biscoe,49.4,15.8,216,4925,male,2009
+Gentoo,Biscoe,46.9,14.6,222,4875,female,2009
+Gentoo,Biscoe,48.4,14.4,203,4625,female,2009
+Gentoo,Biscoe,51.1,16.5,225,5250,male,2009
+Gentoo,Biscoe,48.5,15,219,4850,female,2009
+Gentoo,Biscoe,55.9,17,228,5600,male,2009
+Gentoo,Biscoe,47.2,15.5,215,4975,female,2009
+Gentoo,Biscoe,49.1,15,228,5500,male,2009
+Gentoo,Biscoe,47.3,13.8,216,4725,NA,2009
+Gentoo,Biscoe,46.8,16.1,215,5500,male,2009
+Gentoo,Biscoe,41.7,14.7,210,4700,female,2009
+Gentoo,Biscoe,53.4,15.8,219,5500,male,2009
+Gentoo,Biscoe,43.3,14,208,4575,female,2009
+Gentoo,Biscoe,48.1,15.1,209,5500,male,2009
+Gentoo,Biscoe,50.5,15.2,216,5000,female,2009
+Gentoo,Biscoe,49.8,15.9,229,5950,male,2009
+Gentoo,Biscoe,43.5,15.2,213,4650,female,2009
+Gentoo,Biscoe,51.5,16.3,230,5500,male,2009
+Gentoo,Biscoe,46.2,14.1,217,4375,female,2009
+Gentoo,Biscoe,55.1,16,230,5850,male,2009
+Gentoo,Biscoe,44.5,15.7,217,4875,NA,2009
+Gentoo,Biscoe,48.8,16.2,222,6000,male,2009
+Gentoo,Biscoe,47.2,13.7,214,4925,female,2009
+Gentoo,Biscoe,NA,NA,NA,NA,NA,2009
+Gentoo,Biscoe,46.8,14.3,215,4850,female,2009
+Gentoo,Biscoe,50.4,15.7,222,5750,male,2009
+Gentoo,Biscoe,45.2,14.8,212,5200,female,2009
+Gentoo,Biscoe,49.9,16.1,213,5400,male,2009
+Chinstrap,Dream,46.5,17.9,192,3500,female,2007
+Chinstrap,Dream,50,19.5,196,3900,male,2007
+Chinstrap,Dream,51.3,19.2,193,3650,male,2007
+Chinstrap,Dream,45.4,18.7,188,3525,female,2007
+Chinstrap,Dream,52.7,19.8,197,3725,male,2007
+Chinstrap,Dream,45.2,17.8,198,3950,female,2007
+Chinstrap,Dream,46.1,18.2,178,3250,female,2007
+Chinstrap,Dream,51.3,18.2,197,3750,male,2007
+Chinstrap,Dream,46,18.9,195,4150,female,2007
+Chinstrap,Dream,51.3,19.9,198,3700,male,2007
+Chinstrap,Dream,46.6,17.8,193,3800,female,2007
+Chinstrap,Dream,51.7,20.3,194,3775,male,2007
+Chinstrap,Dream,47,17.3,185,3700,female,2007
+Chinstrap,Dream,52,18.1,201,4050,male,2007
+Chinstrap,Dream,45.9,17.1,190,3575,female,2007
+Chinstrap,Dream,50.5,19.6,201,4050,male,2007
+Chinstrap,Dream,50.3,20,197,3300,male,2007
+Chinstrap,Dream,58,17.8,181,3700,female,2007
+Chinstrap,Dream,46.4,18.6,190,3450,female,2007
+Chinstrap,Dream,49.2,18.2,195,4400,male,2007
+Chinstrap,Dream,42.4,17.3,181,3600,female,2007
+Chinstrap,Dream,48.5,17.5,191,3400,male,2007
+Chinstrap,Dream,43.2,16.6,187,2900,female,2007
+Chinstrap,Dream,50.6,19.4,193,3800,male,2007
+Chinstrap,Dream,46.7,17.9,195,3300,female,2007
+Chinstrap,Dream,52,19,197,4150,male,2007
+Chinstrap,Dream,50.5,18.4,200,3400,female,2008
+Chinstrap,Dream,49.5,19,200,3800,male,2008
+Chinstrap,Dream,46.4,17.8,191,3700,female,2008
+Chinstrap,Dream,52.8,20,205,4550,male,2008
+Chinstrap,Dream,40.9,16.6,187,3200,female,2008
+Chinstrap,Dream,54.2,20.8,201,4300,male,2008
+Chinstrap,Dream,42.5,16.7,187,3350,female,2008
+Chinstrap,Dream,51,18.8,203,4100,male,2008
+Chinstrap,Dream,49.7,18.6,195,3600,male,2008
+Chinstrap,Dream,47.5,16.8,199,3900,female,2008
+Chinstrap,Dream,47.6,18.3,195,3850,female,2008
+Chinstrap,Dream,52,20.7,210,4800,male,2008
+Chinstrap,Dream,46.9,16.6,192,2700,female,2008
+Chinstrap,Dream,53.5,19.9,205,4500,male,2008
+Chinstrap,Dream,49,19.5,210,3950,male,2008
+Chinstrap,Dream,46.2,17.5,187,3650,female,2008
+Chinstrap,Dream,50.9,19.1,196,3550,male,2008
+Chinstrap,Dream,45.5,17,196,3500,female,2008
+Chinstrap,Dream,50.9,17.9,196,3675,female,2009
+Chinstrap,Dream,50.8,18.5,201,4450,male,2009
+Chinstrap,Dream,50.1,17.9,190,3400,female,2009
+Chinstrap,Dream,49,19.6,212,4300,male,2009
+Chinstrap,Dream,51.5,18.7,187,3250,male,2009
+Chinstrap,Dream,49.8,17.3,198,3675,female,2009
+Chinstrap,Dream,48.1,16.4,199,3325,female,2009
+Chinstrap,Dream,51.4,19,201,3950,male,2009
+Chinstrap,Dream,45.7,17.3,193,3600,female,2009
+Chinstrap,Dream,50.7,19.7,203,4050,male,2009
+Chinstrap,Dream,42.5,17.3,187,3350,female,2009
+Chinstrap,Dream,52.2,18.8,197,3450,male,2009
+Chinstrap,Dream,45.2,16.6,191,3250,female,2009
+Chinstrap,Dream,49.3,19.9,203,4050,male,2009
+Chinstrap,Dream,50.2,18.8,202,3800,male,2009
+Chinstrap,Dream,45.6,19.4,194,3525,female,2009
+Chinstrap,Dream,51.9,19.5,206,3950,male,2009
+Chinstrap,Dream,46.8,16.5,189,3650,female,2009
+Chinstrap,Dream,45.7,17,195,3650,female,2009
+Chinstrap,Dream,55.8,19.8,207,4000,male,2009
+Chinstrap,Dream,43.5,18.1,202,3400,female,2009
+Chinstrap,Dream,49.6,18.2,193,3775,male,2009
+Chinstrap,Dream,50.8,19,210,4100,male,2009
+Chinstrap,Dream,50.2,18.7,198,3775,female,2009
+`;function st(e,t="",n=""){if(e==="budget"){let l=/^(?:[3-5][0-9]|60)$/.test(n)?Number(n):45,m=f("Pier,Orchard,West Gate,East Market,River,Central,Union,Lake,Harbor,Station,Park,Meadow","码头店,果园店,西门店,东市店,滨江店,中心店,广场店,湖畔店,海港店,车站店,公园店,草地店").split(","),h=B=>{let k=f("Store ID,Store,Delivery","店号,门店,送达日期"),A=(B?[1,2,4,5,6,7,8,9,10,11,12]:[1,2,3,4,5,6,7,8,9]).map(E=>[B?String(E).padStart(4,"0"):String(E),m[E-1],E===4&&B?"03-18":"03-16"].join(","));return We(B?f("Confirmed.csv","确认名单.csv"):f("Initial.csv","原始名单.csv"),[k,...A].join(`
+`))},x=h(!1),S=h(!0),g=Fe(f("Procurement.txt","采购通知.txt"),f(`Each location gets 10 sets. Order 5% extra and round to the nearest set. The previous price was $40 per set. The new quote is $${l}. Store IDs are the same with or without zeros on the left.`,`每家门店配 10 套，额外预留 5%，按套四舍五入。原单价 40 元，最新报价 ${l} 元。店号左侧补零不影响识别。`));return b1([x,S,g],{before:x.id,after:S.id,keys:[[0,0]],values:[[1,1],[2,2]],digits:!0,fold:!1},f("Fictional example · Check the changed stores, then update the budget and draft an email.","虚构练习 · 核对门店变化，更新预算，起草一封通知。"),f("Spring displays","春季门店陈列预算"),{old:40,now:l,reserve:5,quantity:10,currency:f("USD","CNY"),round:"round"})}if(e==="agreement"){let l=Fe(f("Draft.txt","草案.txt"),f(`Exhibition plan
+Install by 12 April.
+Free admission for students.
+Tours run every hour.`,`展览方案
+4月12日完成布展。
+学生免票。
+每小时安排一次讲解。`)),m=Fe(f("Revised.txt","修订案.txt"),f(`Exhibition plan
+Install by 14 April.
+Free admission for students.
+Tours run every 30 minutes.
+Arrange a sign language interpreter for opening day.`,`展览方案
+4月14日完成布展。
+学生免票。
+每半小时安排一次讲解。
+开幕当天安排手语翻译。`));return b1([l,m],{before:l.id,after:m.id},f("Fictional example · Check delivery dates and assign follow-up.","虚构练习 · 核对布展日期，把变更内容转成待办。"),f("Exhibition plan","展览方案修订"))}if(e==="revenue"){let l=We(f("Weekly stores.csv","门店周报.csv"),f(`Region,Store,Revenue,Orders,Date
+East,River,18600,124,2026-06-01
+South,Park,12200,87,2026-06-01
+North,Old Town,8400,60,2026-06-02
+West,Hill,6700,54,2026-06-02
+East,Harbor,15700,112,2026-06-03
+South,Palm,9100,64,2026-06-03
+West,Valley,4400,27,2026-06-04
+North,Lake,11500,88,2026-06-04
+East,Market,10500,76,2026-06-05
+North,Central,6900,43,2026-06-05
+South,Garden,11500,78,2026-06-06
+West,Plaza,5500,36,2026-06-06
+North,Station,,42,2026-06-07`,`区域,门店,销售额,订单数,日期
+华东,滨江店,18600,124,2026-06-01
+华南,公园店,12200,87,2026-06-01
+华北,老城店,8400,60,2026-06-02
+西南,山城店,6700,54,2026-06-02
+华东,海港店,15700,112,2026-06-03
+华南,棕榈店,9100,64,2026-06-03
+西南,溪谷店,4400,27,2026-06-04
+华北,湖畔店,11500,88,2026-06-04
+华东,市集店,10500,76,2026-06-05
+华北,中心店,6900,43,2026-06-05
+华南,花园店,11500,78,2026-06-06
+西南,广场店,5500,36,2026-06-06
+华北,车站店,,42,2026-06-07`));l.warnings=[f("Fictional stores for practice.","练习用虚构门店数据。")];let m=$e([l],f("Sum revenue by region. Flag incomplete records.","按区域汇总销售额，找出缺报的门店。"),"table",f("Weekly sales review","门店销售周报"));return typeof t=="string"&&/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(t)&&m.edits.push({source:l.id,line:l.rows.at(-1).line,col:2,value:t,note:f("Late sales entry from the interactive example","交互示例中的门店补报")}),m}if(e==="nature"){let l=We("penguins.csv",ot);l.warnings=[f("Palmer Station LTER · Gorman et al. · palmerpenguins (CC0). Body mass in grams.","Palmer Station LTER · Gorman 等 · palmerpenguins（CC0）。体重单位为克。")];let m=$e([l],f("Compare mean body mass in grams by species. Exclude missing weights.","按物种比较平均体重，体重单位为克，排除缺失的测量值。"),"table",f("Palmer penguins · body mass","帕尔默群岛企鹅 · 平均体重"));return Object.assign(m.views[0],{key:0,metric:5,op:"avg",period:"raw"}),m}if(e==="launch"){let l=Fe(f("Launch notes.md","发布会纪要.md"),f(`Product launch · meeting notes
+Decision: Open the preview to returning customers first.
+Action: @Mina finish the bilingual invitation by 2027-01-04.
+Action: @Sam confirm the venue by 2027-01-05.
+- [x] @Noah confirm the demo laptop.
+Action: prepare a fallback recording by 2027-01-08.
+Risk: The venue has not confirmed the network connection.`,`新品发布会 · 项目例会
+决定：先邀请老用户参加小范围体验。
+待办：@林夕 在 1月4日 前交付中英文邀请函。
+待办：@周舟 在 1月5日 前确认场地。
+- [x] @陈曦 确认演示电脑。
+待办：在 1月8日 前准备一份备用录屏。
+风险：场地还没有确认网络条件。`));return l.warnings=[f("Fictional meeting for practice.","练习用虚构会议。")],$e([l],f("Prepare an action list and identify missing owners or dates.","整理行动清单，标出缺少负责人或截止日期的事项。"),"actions",f("Launch checklist","新品发布 · 行动清单"))}return $e((he?[["门店访谈.txt",`门店负责人访谈
+每天闭店后要花二十分钟对账。
+现在的表格没告诉我漏填了哪笔订单。
+最想要的是直接定位差异。`],["运营访谈.txt",`运营负责人访谈
+周报的汇总已经够用了，但月末才发现费用没有分摊。
+希望每项差异都能看到负责人和原始单据。`]]:[["Store interview.txt",`Store lead
+Closing out the books takes twenty minutes each day.
+The spreadsheet does not show which order is missing.
+I want to jump to the discrepancy.`],["Operations interview.txt",`Operations lead
+The weekly totals work, but I only notice unallocated costs at month end.
+I want to see an owner and the source receipt for each discrepancy.`]]).map(([l,m])=>Fe(l,m,"line",[f("Fictional interview for practice.","练习用虚构访谈。")])),f("Compare the two accounts. Cite the original observations.","找出双方共同遇到的问题，保留原话作为依据。"),"brief",f("Field interviews","用户访谈摘要"))}var rt={plus:`<path d="M5 12h14" />
+  <path d="M12 5v14" />`,minus:'<path d="M5 12h14" />',check:'<path d="M20 6 9 17l-5-5" />',"circle-check":`<circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" />`,"circle-check-big":`<path d="M21.801 10A10 10 0 1 1 17 3.335" />
+  <path d="m9 11 3 3L22 4" />`,"circle-x":`<circle cx="12" cy="12" r="10" />
+  <path d="m15 9-6 6" />
+  <path d="m9 9 6 6" />`,"circle-alert":`<circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />`,"circle-dot":`<circle cx="12" cy="12" r="1" />
+  <circle cx="12" cy="12" r="10" />`,"circle-pause":`<circle cx="12" cy="12" r="10" />
+  <line x1="10" x2="10" y1="15" y2="9" />
+  <line x1="14" x2="14" y1="15" y2="9" />`,"loader-circle":'<path d="M21 12a9 9 0 1 1-6.219-8.56" />',"arrow-up":`<path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" />`,"arrow-right":`<path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />`,"arrow-left":`<path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" />`,"arrow-up-right":`<path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />`,"arrow-down":`<path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" />`,"arrow-right-left":`<path d="m16 3 4 4-4 4" />
+  <path d="M20 7H4" />
+  <path d="m8 21-4-4 4-4" />
+  <path d="M4 17h16" />`,"arrow-down-to-line":`<path d="M12 17V3" />
+  <path d="m6 11 6 6 6-6" />
+  <path d="M19 21H5" />`,"chevron-right":'<path d="m9 18 6-6-6-6" />',"chevron-down":'<path d="m6 9 6 6 6-6" />',"chevron-left":'<path d="m15 18-6-6 6-6" />',x:`<path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />`,"rotate-ccw":`<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />`,"refresh-cw":`<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />`,"rotate-cw":`<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />`,folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />',"folder-git-2":`<path d="M18 19a5 5 0 0 1-5-5v8" />
+  <path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5" />
+  <circle cx="13" cy="12" r="2" />
+  <circle cx="20" cy="19" r="2" />`,"folder-open":'<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />',"folder-plus":`<path d="M12 10v6" />
+  <path d="M9 13h6" />
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />`,folders:`<path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z" />
+  <path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1" />`,"git-branch":`<path d="M15 6a9 9 0 0 0-9 9V3" />
+  <circle cx="18" cy="6" r="3" />
+  <circle cx="6" cy="18" r="3" />`,"git-fork":`<circle cx="12" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <circle cx="18" cy="6" r="3" />
+  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+  <path d="M12 12v3" />`,"git-merge":`<circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M6 21V9a9 9 0 0 0 9 9" />`,"git-compare-arrows":`<circle cx="5" cy="6" r="3" />
+  <path d="M12 6h5a2 2 0 0 1 2 2v7" />
+  <path d="m15 9-3-3 3-3" />
+  <circle cx="19" cy="18" r="3" />
+  <path d="M12 18H7a2 2 0 0 1-2-2V9" />
+  <path d="m9 15 3 3-3 3" />`,"git-commit-horizontal":`<circle cx="12" cy="12" r="3" />
+  <line x1="3" x2="9" y1="12" y2="12" />
+  <line x1="15" x2="21" y1="12" y2="12" />`,"git-pull-request":`<circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+  <line x1="6" x2="6" y1="9" y2="21" />`,"file-code":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 12.5 8 15l2 2.5" />
+  <path d="m14 12.5 2 2.5-2 2.5" />`,"file-diff":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M9 10h6" />
+  <path d="M12 13V7" />
+  <path d="M9 17h6" />`,"file-text":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />`,files:`<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
+  <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />
+  <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />`,logs:`<path d="M3 5h1" />
+  <path d="M3 12h1" />
+  <path d="M3 19h1" />
+  <path d="M8 5h1" />
+  <path d="M8 12h1" />
+  <path d="M8 19h1" />
+  <path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />`,"list-checks":`<path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="m3 17 2 2 4-4" />
+  <path d="m3 7 2 2 4-4" />`,"clipboard-list":`<rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="M12 11h4" />
+  <path d="M12 16h4" />
+  <path d="M8 11h.01" />
+  <path d="M8 16h.01" />`,"clipboard-check":`<rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" />`,"shield-check":`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />`,play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',square:'<rect width="18" height="18" x="3" y="3" rx="2" />',"square-terminal":`<path d="m7 11 2-2-2-2" />
+  <path d="M11 13h4" />
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />`,terminal:`<path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />`,"code-xml":`<path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" />`,"panels-top-left":`<rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M9 21V9" />`,"panel-left":`<rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />`,"panel-right":`<rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" />`,settings:`<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />`,"settings-2":`<path d="M14 17H5" />
+  <path d="M19 7h-9" />
+  <circle cx="17" cy="17" r="3" />
+  <circle cx="7" cy="7" r="3" />`,search:`<path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />`,"list-filter":`<path d="M2 5h20" />
+  <path d="M6 12h12" />
+  <path d="M9 19h6" />`,keyboard:`<path d="M10 8h.01" />
+  <path d="M12 12h.01" />
+  <path d="M14 8h.01" />
+  <path d="M16 12h.01" />
+  <path d="M18 8h.01" />
+  <path d="M6 8h.01" />
+  <path d="M7 16h10" />
+  <path d="M8 12h.01" />
+  <rect width="20" height="16" x="2" y="4" rx="2" />`,command:'<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />',network:`<rect x="16" y="16" width="6" height="6" rx="1" />
+  <rect x="2" y="16" width="6" height="6" rx="1" />
+  <rect x="9" y="2" width="6" height="6" rx="1" />
+  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+  <path d="M12 12V8" />`,cable:`<path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" />
+  <path d="M17 21v-2" />
+  <path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" />
+  <path d="M21 21v-2" />
+  <path d="M3 5V3" />
+  <path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" />
+  <path d="M7 5V3" />`,languages:`<path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" />`,unplug:`<path d="m19 5 3-3" />
+  <path d="m2 22 3-3" />
+  <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />
+  <path d="M7.5 13.5 10 11" />
+  <path d="M10.5 16.5 13 14" />
+  <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />`,plug:`<path d="M12 22v-5" />
+  <path d="M15 8V2" />
+  <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" />
+  <path d="M9 8V2" />`,zap:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',cpu:`<path d="M12 20v2" />
+  <path d="M12 2v2" />
+  <path d="M17 20v2" />
+  <path d="M17 2v2" />
+  <path d="M2 12h2" />
+  <path d="M2 17h2" />
+  <path d="M2 7h2" />
+  <path d="M20 12h2" />
+  <path d="M20 17h2" />
+  <path d="M20 7h2" />
+  <path d="M7 20v2" />
+  <path d="M7 2v2" />
+  <rect x="4" y="4" width="16" height="16" rx="2" />
+  <rect x="8" y="8" width="8" height="8" rx="1" />`,bot:`<path d="M12 8V4H8" />
+  <rect width="16" height="12" x="4" y="8" rx="2" />
+  <path d="M2 14h2" />
+  <path d="M20 14h2" />
+  <path d="M15 13v2" />
+  <path d="M9 13v2" />`,workflow:`<rect width="8" height="8" x="3" y="3" rx="2" />
+  <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+  <rect width="8" height="8" x="13" y="13" rx="2" />`,activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',"messages-square":`<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />`,"message-square":'<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />',"message-square-plus":`<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+  <path d="M12 8v6" />
+  <path d="M9 11h6" />`,history:`<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M12 7v5l4 2" />`,"scroll-text":`<path d="M15 12h-5" />
+  <path d="M15 8h-5" />
+  <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+  <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />`,"text-search":`<path d="M21 5H3" />
+  <path d="M10 12H3" />
+  <path d="M10 19H3" />
+  <circle cx="17" cy="15" r="3" />
+  <path d="m21 19-1.9-1.9" />`,save:`<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+  <path d="M7 3v4a1 1 0 0 0 1 1h7" />`,copy:`<rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />`,"copy-check":`<path d="m12 15 2 2 4-4" />
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />`,download:`<path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />`,"external-link":`<path d="M15 3h6v6" />
+  <path d="M10 14 21 3" />
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />`,"key-round":`<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />`,"lock-keyhole":`<circle cx="12" cy="16" r="1" />
+  <rect x="3" y="10" width="18" height="12" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 10 0v3" />`,eye:`<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" />`,"eye-off":`<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" />
+  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+  <path d="m2 2 20 20" />`,"trash-2":`<path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />`,"undo-2":`<path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />`,pencil:`<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" />`,"pencil-line":`<path d="M13 21h8" />
+  <path d="m15 5 4 4" />
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />`,"triangle-alert":`<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" />`,info:`<circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />`,"clock-3":`<circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" />`,timer:`<line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />`,radio:`<path d="M16.247 7.761a6 6 0 0 1 0 8.478" />
+  <path d="M19.075 4.933a10 10 0 0 1 0 14.134" />
+  <path d="M4.925 19.067a10 10 0 0 1 0-14.134" />
+  <path d="M7.753 16.239a6 6 0 0 1 0-8.478" />
+  <circle cx="12" cy="12" r="2" />`,"circle-help":`<circle cx="12" cy="12" r="10" />
+  <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+  <path d="M12 17h.01" />`,"circle-play":`<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" />`,laptop:`<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" />
+  <path d="M20.054 15.987H3.946" />`,ellipsis:`<circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" />`,bell:`<path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />`,"hard-drive":`<path d="M10 16h.01" />
+  <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+  <path d="M21.946 12.013H2.054" />
+  <path d="M6 16h.01" />`,layers:`<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />`,"layers-2":`<path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z" />
+  <path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845" />`,"gallery-horizontal-end":`<path d="M2 7v10" />
+  <path d="M6 5v14" />
+  <rect width="12" height="18" x="10" y="3" rx="2" />`,split:`<path d="M16 3h5v5" />
+  <path d="M8 3H3v5" />
+  <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+  <path d="m15 9 6-6" />`,shuffle:`<path d="m18 14 4 4-4 4" />
+  <path d="m18 2 4 4-4 4" />
+  <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+  <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+  <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />`,"chart-no-axes-column":`<path d="M5 21v-6" />
+  <path d="M12 21V3" />
+  <path d="M19 21V9" />`,"receipt-text":`<path d="M13 16H8" />
+  <path d="M14 8H8" />
+  <path d="M16 12H8" />
+  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />`,tickets:`<path d="m3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8" />
+  <path d="M6 10V8" />
+  <path d="M6 14v1" />
+  <path d="M6 19v2" />
+  <rect x="2" y="8" width="20" height="13" rx="2" />`,ticket:`<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  <path d="M13 5v2" />
+  <path d="M13 17v2" />
+  <path d="M13 11v2" />`,"ticket-check":`<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  <path d="m9 12 2 2 4-4" />`,users:`<path d="M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1" />
+  <path d="M22 16v-1a3 3 0 0 0-3-3h-4" />
+  <circle cx="16" cy="5" r="3" />
+  <circle cx="8" cy="11" r="3" />`,"user-round":`<circle cx="12" cy="8" r="5" />
+  <path d="M20 21a8 8 0 0 0-16 0" />`,"music-2":`<path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" />
+  <circle cx="9" cy="18" r="4" />`,"audio-lines":`<path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />`,"scan-line":`<path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <path d="M7 12h10" />`,sparkle:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />',"book-open":`<path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />`,package:`<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+  <path d="M12 22V12" />
+  <polyline points="3.29 7 12 12 20.71 7" />
+  <path d="m7.5 4.27 9 5.15" />`,"maximize-2":`<path d="M15 3h6v6" />
+  <path d="m21 3-7 7" />
+  <path d="m3 21 7-7" />
+  <path d="M9 21H3v-6" />`,"minimize-2":`<path d="m14 10 7-7" />
+  <path d="M20 10h-6V4" />
+  <path d="m3 21 7-7" />
+  <path d="M4 14h6v6" />`,"badge-check":`<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />
+  <path d="m16 9-5.5 5.5L8 12" />`,braces:`<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+  <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />`,"align-left":`<path d="M21 5H3" />
+  <path d="M15 12H3" />
+  <path d="M17 19H3" />`,"step-forward":`<path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />
+  <path d="M3 4v16" />`,"git-graph":`<circle cx="5" cy="6" r="3" />
+  <path d="M5 9v6" />
+  <circle cx="5" cy="18" r="3" />
+  <path d="M12 3v18" />
+  <circle cx="19" cy="6" r="3" />
+  <path d="M16 15.7A9 9 0 0 0 19 9" />`,gauge:`<path d="m12 14 4-4" />
+  <path d="M3.34 19a10 10 0 1 1 17.32 0" />`,archive:`<rect width="20" height="5" x="2" y="3" rx="1" />
+  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+  <path d="M10 12h4" />`,library:`<path d="m16 6 4 14" />
+  <path d="M12 6v14" />
+  <path d="M8 8v12" />
+  <path d="M4 4v16" />`,"rows-2":`<rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 12h18" />`,"list-tree":`<path d="M8 5h13" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="M3 10a2 2 0 0 0 2 2h3" />
+  <path d="M3 5v12a2 2 0 0 0 2 2h3" />`,"layout-grid":`<rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="14" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" />`,hand:`<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+  <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" />
+  <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />
+  <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />`,"play-circle":`<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
+  <circle cx="12" cy="12" r="10" />`,"file-search":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <circle cx="11.5" cy="14.5" r="2.5" />
+  <path d="M13.3 16.3 15 18" />`,"sliders-horizontal":`<path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />`,send:`<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
+  <path d="M20.7 3.3 9.34 14.66" />`,compass:`<circle cx="12" cy="12" r="10" />
+  <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />`,"square-pen":`<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+  <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />`,link:`<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />
+  <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" />
+  <path d="m9 15 6-6" />`,"monitor-smartphone":`<path d="M10 14v4" />
+  <path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" />
+  <path d="M7 18h4" />
+  <rect x="15" y="9" width="7" height="12" rx="2" />`,server:`<rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+  <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+  <line x1="6" x2="6.01" y1="6" y2="6" />
+  <line x1="6" x2="6.01" y1="18" y2="18" />`,"git-compare":`<circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+  <path d="M11 18H8a2 2 0 0 1-2-2V9" />`};function Te(e,t=17){return`<svg class="icon" aria-hidden="true" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${rt[e]??rt.info}</svg>`}var at={schema:"arcbolt.new-orders/1",program:"17c0f07",seed:24907527,python:"3.12.10",criteria:{paragraphs:1,columns:7,separator:"|",numeric:!0},cases:[[3371,3368,25,"21.079","round","116.9975","177.4048"],[712,1276,5,"18.893","floor","40.1663","18.0823"],[1901,220,18,"4.078","ceil","127.8748","29.3658"],[3728,3532,27,"7.143","round","173.0048","4.3132"],[3040,1390,24,"10.021","floor","60.1253","144.6539"],[3024,1578,27,"15.396","ceil","55.3599","153.4811"],[1191,3395,22,"4.681","round","141.6247","112.6071"],[1124,731,24,"7.618","floor","163.7583","155.0209"],[3253,111,2,"19.802","ceil","5.6686","152.6663"],[1285,1313,16,"5.020","round","123.9284","50.2525"],[1147,368,16,"15.664","floor","79.2832","74.4943"],[1146,3416,22,"11.190","ceil","169.8575","55.5548"],[915,3197,4,"2.353","round","42.3135","89.9794"],[1435,1537,1,"16.979","floor","125.0528","103.4260"],[792,203,16,"10.266","ceil","56.5747","26.8494"],[1256,392,19,"18.459","round","92.7857","100.9493"],[1321,629,1,"21.516","floor","110.9062","163.2421"],[2819,3672,4,"13.132","ceil","137.3823","174.2529"],[2792,445,26,"9.265","round","80.4134","38.1278"],[3165,1708,7,"0.791","floor","145.1413","86.0649"],[1779,3751,28,"4.261","ceil","110.7171","173.7298"],[1903,2955,19,"9.103","round","88.5681","14.6670"],[2929,3132,14,"16.277","floor","167.2317","52.0442"],[567,788,28,"19.530","ceil","18.3618","166.7998"]]};var it={schema:"arcbolt.orders/1",groups:{"1":"initial","2":"revised original cases","3":"holdout","4":"additional comparisons on the holdout"},routes:{"deep-off":"deepseek-flash / thinking off","deep-high":"deepseek-flash / high",pro:"deepseek-v4-pro / high",sol:"gpt-6.2-sol via a third party",astra:"gpt-6.3-astra via a third party",codex:"local CLI, model not independently verified"},row:["run","case (one-based)","wall ms","attempts"],attempt:["state or issue","numeric-only paragraph or null","source IDs","local review flag","ms","input tokens","output tokens"],records:[["1-codex-alone",1,8301,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1"],!0,8287,19968,194]]],["1-codex-alone",2,7284,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1"],!0,7264,19968,204]]],["1-codex-alone",3,7419,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1"],!0,7377,19966,198]]],["1-codex-alone",4,12752,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1"],!0,12729,19966,302]]],["1-codex-alone",5,9695,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1"],!0,9649,19968,344]]],["1-codex-alone",6,7901,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1"],!0,7855,19968,221]]],["1-codex-alone",7,10512,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1"],!0,10491,19969,417]]],["1-codex-alone",8,7912,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1"],!0,7843,19968,250]]],["1-codex-alone",9,7784,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1"],!0,7745,19968,246]]],["1-codex-alone",10,8027,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1"],!0,7985,19968,239]]],["1-codex-alone",11,6785,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1"],!0,6760,19967,170]]],["1-codex-alone",12,7459,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1"],!0,7392,19970,195]]],["1-codex-assisted",1,6431,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1","S2"],!1,6403,20138,119]]],["1-codex-assisted",2,6165,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,6121,20131,136]]],["1-codex-assisted",3,11951,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!0,5526,20136,91],["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!0,6344,20185,145]]],["1-codex-assisted",4,13305,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!0,6488,20141,156],["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!0,6787,20190,180]]],["1-codex-assisted",5,7409,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,7344,20146,199]]],["1-codex-assisted",6,15206,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!0,8665,20141,138],["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!0,6500,20190,159]]],["1-codex-assisted",7,13484,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!0,7075,20147,194],["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!0,6329,20196,159]]],["1-codex-assisted",8,6909,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,6875,20142,177]]],["1-codex-assisted",9,6987,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,6951,20141,158]]],["1-codex-assisted",10,5968,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,5917,20137,131]]],["1-codex-assisted",11,6168,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,6126,20134,132]]],["1-codex-assisted",12,5912,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,5852,20141,130]]],["1-deep-high-alone",1,3093,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1"],!0,3017,488,691]]],["1-deep-high-alone",2,2694,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1"],!0,2687,486,586]]],["1-deep-high-alone",3,2830,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1"],!0,2818,486,628]]],["1-deep-high-alone",4,2683,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1"],!0,2655,488,625]]],["1-deep-high-alone",5,3450,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1"],!0,3436,490,838]]],["1-deep-high-alone",6,3251,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1"],!0,3201,490,732]]],["1-deep-high-alone",7,3813,[["done","10024 | 10261 | 187449.80 | 187150.38 | -299.42 | 4431.93 | -4731.35",["S1"],!0,3780,491,895]]],["1-deep-high-alone",8,2686,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1"],!0,2672,488,567]]],["1-deep-high-alone",9,3501,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1"],!0,3442,490,752]]],["1-deep-high-alone",10,2935,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1"],!0,2898,488,626]]],["1-deep-high-alone",11,2960,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1"],!0,2931,489,669]]],["1-deep-high-alone",12,2816,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1"],!0,2779,490,661]]],["1-deep-high-assisted",1,2444,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1","S2"],!1,2436,660,520]]],["1-deep-high-assisted",2,3238,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,3207,657,671]]],["1-deep-high-assisted",3,5088,[["done","1257|1228|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!0,2664,660,543],["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!0,2359,709,527]]],["1-deep-high-assisted",4,6283,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!0,3259,665,788],["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!0,2957,714,677]]],["1-deep-high-assisted",5,3049,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,3013,668,770]]],["1-deep-high-assisted",6,6361,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!0,3035,665,762],["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!0,3296,714,681]]],["1-deep-high-assisted",7,6868,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!0,3314,669,872],["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!0,3528,718,838]]],["1-deep-high-assisted",8,2375,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,2318,664,564]]],["1-deep-high-assisted",9,2618,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,2567,665,568]]],["1-deep-high-assisted",10,2189,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,2177,661,502]]],["1-deep-high-assisted",11,2866,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,2848,658,651]]],["1-deep-high-assisted",12,2436,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,2395,661,520]]],["1-deep-off-alone",1,1077,[["done",null,["S1"],!0,1054,462,253]]],["1-deep-off-alone",2,1443,[["done",null,["S1"],!0,1432,460,247]]],["1-deep-off-alone",3,1241,[["done",null,["S1"],!0,1198,460,207]]],["1-deep-off-alone",4,1194,[["done",null,["S1"],!0,1188,462,260]]],["1-deep-off-alone",5,1369,[["done",null,["S1"],!0,1313,464,317]]],["1-deep-off-alone",6,512,[["done","1228|7|17|5|9|2|3",["S1"],!0,506,464,31]]],["1-deep-off-alone",7,1318,[["done",null,["S1"],!0,1267,465,263]]],["1-deep-off-alone",8,1009,[["done",null,["S1"],!0,961,462,159]]],["1-deep-off-alone",9,1631,[["done",null,["S1"],!0,1609,464,335]]],["1-deep-off-alone",10,1074,[["done",null,["S1"],!0,1036,462,228]]],["1-deep-off-alone",11,961,[["done",null,["S1"],!0,914,463,175]]],["1-deep-off-alone",12,1329,[["done",null,["S1"],!0,1316,464,292]]],["1-deep-off-assisted",1,2376,[["done",null,["S1","S2"],!0,925,634,237],["done",null,["S1","S2"],!0,1414,683,328]]],["1-deep-off-assisted",2,566,[["done","1228|1257|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,530,631,49]]],["1-deep-off-assisted",3,2804,[["done",null,["S1","S2"],!0,1525,634,248],["done",null,["S1","S2"],!0,1267,686,294]]],["1-deep-off-assisted",4,1394,[["done",null,["S1","S2"],!0,880,639,172],["done",null,["S1","S2"],!0,504,688,75]]],["1-deep-off-assisted",5,820,[["done",null,["S1","S2"],!1,788,642,179]]],["1-deep-off-assisted",6,2202,[["done",null,["S1","S2"],!0,938,639,185],["done",null,["S1","S2"],!0,1227,688,264]]],["1-deep-off-assisted",7,1880,[["done",null,["S1","S2"],!0,1092,643,217],["done",null,["S1","S2"],!0,765,692,158]]],["1-deep-off-assisted",8,1877,[["done",null,["S1","S2"],!0,832,638,158],["done",null,["S1","S2"],!0,1033,687,267]]],["1-deep-off-assisted",9,948,[["done",null,["S1","S2"],!1,885,639,176]]],["1-deep-off-assisted",10,3003,[["done",null,["S1","S2"],!0,1431,635,344],["done",null,["S1","S2"],!0,1548,684,368]]],["1-deep-off-assisted",11,573,[["done",null,["S1","S2"],!1,504,632,81]]],["1-deep-off-assisted",12,1942,[["done",null,["S1","S2"],!0,1202,635,218],["done",null,["S1","S2"],!0,696,684,76]]],["1-sol-alone",1,3915,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1"],!0,3870,5518,154]]],["1-sol-alone",2,3245,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1"],!0,3208,5516,147]]],["1-sol-alone",3,3323,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1"],!0,3291,5516,148]]],["1-sol-alone",4,4587,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1"],!0,4558,5518,233]]],["1-sol-alone",5,3946,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1"],!0,3931,5520,192]]],["1-sol-alone",6,3984,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1"],!0,3942,5520,197]]],["1-sol-alone",7,4559,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1"],!0,4521,5521,237]]],["1-sol-alone",8,3486,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1"],!0,3423,5518,158]]],["1-sol-alone",9,4252,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1"],!0,4246,5520,186]]],["1-sol-alone",10,3483,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1"],!0,3451,5518,126]]],["1-sol-alone",11,3240,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1"],!0,3199,5519,141]]],["1-sol-alone",12,3430,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1"],!0,3371,5520,160]]],["1-sol-assisted",1,2002,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1","S2"],!1,1959,5688,50]]],["1-sol-assisted",2,2254,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,2245,5685,50]]],["1-sol-assisted",3,4716,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!0,2043,5688,64],["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!0,2637,5737,101]]],["1-sol-assisted",4,5063,[["done","3952 | 4045 | 69910.88 | 64598.65 | -5312.23 | 1645.17 | -6957.40",["S1","S2"],!0,1999,5693,57],["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!0,3049,5742,126]]],["1-sol-assisted",5,3132,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,3066,5696,125]]],["1-sol-assisted",6,6102,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!0,3034,5693,124],["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!0,3054,5742,106]]],["1-sol-assisted",7,7812,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!0,4143,5697,204],["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!0,3659,5746,174]]],["1-sol-assisted",8,2762,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,2742,5692,109]]],["1-sol-assisted",9,1963,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,1929,5693,50]]],["1-sol-assisted",10,1952,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,1888,5689,50]]],["1-sol-assisted",11,3637,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,3594,5686,100]]],["1-sol-assisted",12,1989,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,1963,5689,48]]],["2-codex-assisted",1,7448,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1","S2"],!1,7382,20313,135]]],["2-codex-assisted",2,5727,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,5686,20306,125]]],["2-codex-assisted",3,6299,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!1,6260,19918,141]]],["2-codex-assisted",4,7172,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!1,7123,20317,156]]],["2-codex-assisted",5,6983,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,6920,20318,166]]],["2-codex-assisted",6,5075,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!1,5009,20314,97]]],["2-codex-assisted",7,5616,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!1,5600,20320,123]]],["2-codex-assisted",8,5819,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,5764,20316,125]]],["2-codex-assisted",9,5855,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,5839,20316,125]]],["2-codex-assisted",10,5684,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,5619,20310,125]]],["2-codex-assisted",11,5737,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,5723,20303,133]]],["2-codex-assisted",12,5611,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,5558,20310,110]]],["2-deep-high-assisted",1,1929,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1","S2"],!1,1851,834,375]]],["2-deep-high-assisted",2,1539,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,1472,831,332]]],["2-deep-high-assisted",3,826,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!1,806,834,181]]],["2-deep-high-assisted",4,1910,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!1,1896,840,445]]],["2-deep-high-assisted",5,2377,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,2359,843,643]]],["2-deep-high-assisted",6,2068,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!1,2021,839,466]]],["2-deep-high-assisted",7,1132,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!1,1076,843,186]]],["2-deep-high-assisted",8,2124,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,2098,839,450]]],["2-deep-high-assisted",9,2317,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,2311,839,565]]],["2-deep-high-assisted",10,1442,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,1395,835,235]]],["2-deep-high-assisted",11,1514,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,1447,828,346]]],["2-deep-high-assisted",12,1750,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,1722,833,460]]],["2-deep-off-assisted",1,709,[["done","1289|1320|22802.41|24670.80|+1868.39|+548.39|+1320.00",["S1","S2"],!1,623,808,52]]],["2-deep-off-assisted",2,386,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,346,805,49]]],["2-deep-off-assisted",3,387,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!1,375,808,49]]],["2-deep-off-assisted",4,525,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!1,471,814,50]]],["2-deep-off-assisted",5,515,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,450,817,50]]],["2-deep-off-assisted",6,575,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!1,566,813,49]]],["2-deep-off-assisted",7,372,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!1,357,817,49]]],["2-deep-off-assisted",8,451,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,408,813,50]]],["2-deep-off-assisted",9,515,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,450,813,49]]],["2-deep-off-assisted",10,450,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,438,809,49]]],["2-deep-off-assisted",11,388,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,375,802,45]]],["2-deep-off-assisted",12,512,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,491,807,47]]],["2-sol-assisted",1,2823,[["done","1289|1320|22802.41|24670.80|1868.39|548.39|1320.00",["S1","S2"],!1,2742,5859,50]]],["2-sol-assisted",2,2115,[["done","1290|1320|22820.10|24670.80|1850.70|530.70|1320.00",["S1","S2"],!1,2088,5856,50]]],["2-sol-assisted",3,1961,[["done","1319|1289|24652.11|22802.41|-1849.70|-560.70|-1289.00",["S1","S2"],!1,1927,5859,50]]],["2-sol-assisted",4,1998,[["done","3952|4045|69910.88|64598.65|-5312.23|1645.17|-6957.40",["S1","S2"],!1,1959,5865,51]]],["2-sol-assisted",5,1884,[["done","13744|14068|151342.06|190057.27|38715.21|3567.72|35147.49",["S1","S2"],!1,1814,5868,51]]],["2-sol-assisted",6,2622,[["done","9160|8948|148199.64|148089.40|-110.24|-3429.95|3319.71",["S1","S2"],!1,2586,5864,93]]],["2-sol-assisted",7,3572,[["done","10024|10261|187449.80|187150.38|-299.42|4431.93|-4731.35",["S1","S2"],!1,3535,5868,164]]],["2-sol-assisted",8,1885,[["done","6443|6294|122739.15|126666.75|3927.60|-2838.45|6766.05",["S1","S2"],!1,1869,5864,51]]],["2-sol-assisted",9,1940,[["done","16941|17341|167707.43|171667.23|3959.80|3959.80|0.00",["S1","S2"],!1,1881,5864,50]]],["2-sol-assisted",10,2008,[["done","2514|2456|27968.25|29447.44|1479.19|-645.25|2124.44",["S1","S2"],!1,1960,5860,50]]],["2-sol-assisted",11,1949,[["done","30854|31583|771.35|773.78|2.43|18.23|-15.80",["S1","S2"],!1,1918,5853,46]]],["2-sol-assisted",12,1946,[["done","1414|1382|1406.93|1408.26|1.33|-31.84|33.17",["S1","S2"],!1,1900,5858,48]]],["3-codex-alone",1,11384,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1"],!0,11365,20010,446]]],["3-codex-alone",2,10377,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1"],!0,10337,20009,366]]],["3-codex-alone",3,9472,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1"],!0,9406,20011,373]]],["3-codex-alone",4,11434,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1"],!0,11372,20014,483]]],["3-codex-alone",5,9846,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1"],!0,9837,20012,406]]],["3-codex-alone",6,11855,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1"],!0,11798,20006,535]]],["3-codex-alone",7,13583,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1"],!0,13571,20012,647]]],["3-codex-alone",8,11711,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1"],!0,11672,20009,531]]],["3-codex-alone",9,9299,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1"],!0,9272,20007,360]]],["3-codex-alone",10,10510,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1"],!0,10496,20010,450]]],["3-codex-alone",11,11753,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1"],!0,11740,20007,494]]],["3-codex-alone",12,10900,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1"],!0,10854,20010,448]]],["3-codex-alone",13,9347,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1"],!0,9296,20009,354]]],["3-codex-alone",14,8476,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1"],!0,8449,20008,304]]],["3-codex-alone",15,10758,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1"],!0,10735,20008,460]]],["3-codex-alone",16,11686,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1"],!0,11638,20009,505]]],["3-codex-alone",17,8534,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1"],!0,8500,20009,301]]],["3-codex-alone",18,11547,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1"],!0,11477,20010,518]]],["3-codex-alone",19,12158,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1"],!0,12129,20011,555]]],["3-codex-alone",20,9288,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1"],!0,9260,20008,352]]],["3-codex-alone",21,11862,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1"],!0,11817,20008,562]]],["3-codex-alone",22,10176,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1"],!0,10135,20014,416]]],["3-codex-alone",23,11737,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1"],!0,11700,20010,503]]],["3-codex-alone",24,10665,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1"],!0,10603,20008,385]]],["3-codex-assisted",1,5379,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,5332,20364,108]]],["3-codex-assisted",2,5177,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,5130,20346,91]]],["3-codex-assisted",3,6346,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,6301,20358,155]]],["3-codex-assisted",4,5786,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,5748,20365,103]]],["3-codex-assisted",5,5872,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,5844,20363,107]]],["3-codex-assisted",6,5556,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,5510,20368,102]]],["3-codex-assisted",7,5053,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,5035,20372,65]]],["3-codex-assisted",8,5578,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,5556,20360,116]]],["3-codex-assisted",9,5787,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,5761,20345,111]]],["3-codex-assisted",10,5675,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,5636,20367,106]]],["3-codex-assisted",11,6552,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,6506,20359,155]]],["3-codex-assisted",12,5444,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1","S2"],!1,5420,20366,101]]],["3-codex-assisted",13,5487,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,5425,20356,108]]],["3-codex-assisted",14,6367,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,6300,20351,134]]],["3-codex-assisted",15,5009,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,4956,20349,63]]],["3-codex-assisted",16,5273,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,5206,20356,104]]],["3-codex-assisted",17,5811,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1","S2"],!1,5791,20343,104]]],["3-codex-assisted",18,5640,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1","S2"],!1,5620,20359,98]]],["3-codex-assisted",19,5318,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1","S2"],!1,5299,20366,104]]],["3-codex-assisted",20,5311,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1","S2"],!1,5248,20367,114]]],["3-codex-assisted",21,5689,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1","S2"],!1,5672,20369,104]]],["3-codex-assisted",22,5496,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1","S2"],!1,5425,20370,106]]],["3-codex-assisted",23,5427,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1","S2"],!1,5390,20366,105]]],["3-codex-assisted",24,5497,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1","S2"],!1,5432,20354,103]]],["3-deep-high-alone",1,4435,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1"],!0,4371,529,1181]]],["3-deep-high-alone",2,3274,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1"],!0,3229,526,872]]],["3-deep-high-alone",3,3643,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1"],!0,3599,526,1015]]],["3-deep-high-alone",4,4244,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1"],!0,4184,529,1156]]],["3-deep-high-alone",5,3317,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1"],!0,3289,527,992]]],["3-deep-high-alone",6,3896,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1"],!0,3865,527,1075]]],["3-deep-high-alone",7,3438,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1"],!0,3433,529,974]]],["3-deep-high-alone",8,3824,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1"],!0,3780,526,998]]],["3-deep-high-alone",9,3795,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1"],!0,3748,526,926]]],["3-deep-high-alone",10,3492,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1"],!0,3471,529,964]]],["3-deep-high-alone",11,4365,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1"],!0,4331,526,1221]]],["3-deep-high-alone",12,3634,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1"],!0,3610,527,1052]]],["3-deep-high-alone",13,3061,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1"],!0,3034,528,836]]],["3-deep-high-alone",14,3341,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1"],!0,3298,527,839]]],["3-deep-high-alone",15,4428,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1"],!0,4381,525,1098]]],["3-deep-high-alone",16,4028,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1"],!0,3964,528,1091]]],["3-deep-high-alone",17,3831,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1"],!0,3776,526,991]]],["3-deep-high-alone",18,4621,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1"],!0,4564,527,1133]]],["3-deep-high-alone",19,7840,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1"],!0,7805,528,1140]]],["3-deep-high-alone",20,3185,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1"],!0,3180,527,853]]],["3-deep-high-alone",21,3851,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1"],!0,3842,527,1068]]],["3-deep-high-alone",22,4995,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1"],!0,4982,529,1286]]],["3-deep-high-alone",23,4613,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1"],!0,4549,527,1174]]],["3-deep-high-alone",24,4e3,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1"],!0,3977,525,1029]]],["3-deep-high-assisted",1,1974,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,1930,886,475]]],["3-deep-high-assisted",2,1228,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,1200,868,232]]],["3-deep-high-assisted",3,898,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,843,880,169]]],["3-deep-high-assisted",4,2540,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,2507,887,678]]],["3-deep-high-assisted",5,2776,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,2726,887,726]]],["3-deep-high-assisted",6,1128,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,1091,890,251]]],["3-deep-high-assisted",7,2609,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,2549,894,712]]],["3-deep-high-assisted",8,1570,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,1543,882,333]]],["3-deep-high-assisted",9,2191,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,2139,867,570]]],["3-deep-high-assisted",10,1444,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,1430,887,363]]],["3-deep-high-assisted",11,822,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,798,879,185]]],["3-deep-high-assisted",12,2554,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1","S2"],!1,2488,888,640]]],["3-deep-high-assisted",13,3319,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,3301,878,821]]],["3-deep-high-assisted",14,1007,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,949,871,214]]],["3-deep-high-assisted",15,2941,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,2875,869,679]]],["3-deep-high-assisted",16,3246,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,3196,880,859]]],["3-deep-high-assisted",17,2317,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1","S2"],!1,2251,863,513]]],["3-deep-high-assisted",18,2748,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1","S2"],!1,2714,881,726]]],["3-deep-high-assisted",19,1014,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1","S2"],!1,991,884,162]]],["3-deep-high-assisted",20,2072,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1","S2"],!1,2053,889,484]]],["3-deep-high-assisted",21,1011,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1","S2"],!1,969,889,181]]],["3-deep-high-assisted",22,1132,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1","S2"],!1,1067,890,225]]],["3-deep-high-assisted",23,1073,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1","S2"],!1,1022,886,198]]],["3-deep-high-assisted",24,2006,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1","S2"],!1,1963,874,525]]],["3-deep-off-alone",1,1498,[["done",null,["S1"],!0,1478,503,309]]],["3-deep-off-alone",2,562,[["done","712|1375|143032.03|24862.53|-118169.50|-87911.53|-30257.97",["S1"],!0,531,500,46]]],["3-deep-off-alone",3,1633,[["done",null,["S1"],!0,1573,500,268]]],["3-deep-off-alone",4,700,[["done","4149|4023|717981.91|17351.22|-700630.69|-21655.13|-678975.56",["S1"],!0,677,503,47]]],["3-deep-off-alone",5,513,[["done","1789|33|107563.37|4776.45|-102786.92|-102579.87|-207.05",["S1"],!0,473,501,45]]],["3-deep-off-alone",6,1564,[["done",null,["S1"],!0,1499,501,211]]],["3-deep-off-alone",7,635,[["done","401.68|748.48|56889.92|84266.50|27376.58|49167.84|-21791.26",["S1"],!0,620,503,49]]],["3-deep-off-alone",8,897,[["done","1147|741|187764.32|114864.52|-72899.80|-44881.80|-28018.00",["S1"],!0,871,500,46]]],["3-deep-off-alone",9,694,[["done","23425|264|132862.69|40291.90|-92570.79|-132202.42|39631.63",["S1"],!0,689,500,46]]],["3-deep-off-alone",10,945,[["done","1283|1318|158989.24|66228.48|-92760.76|4338.72|-97099.48",["S1"],!0,925,503,47]]],["3-deep-off-alone",11,512,[["done","1147|368|1138474.15|373284.06|-764971.36|-764722.29|-249.07",["S1"],!0,488,500,46]]],["3-deep-off-alone",12,1131,[["done",null,["S1"],!0,1071,501,293]]],["3-deep-off-alone",13,571,[["done",null,["S1"],!0,509,502,80]]],["3-deep-off-alone",14,713,[["done","1435|1537|179487.77|169812.02|-9675.75|12800.97|-22476.72",["S1"],!0,657,501,47]]],["3-deep-off-alone",15,452,[["done","792|203|717112.20|58978.56|-658133.64|-642254.64|-15879.00",["S1"],!0,409,499,45]]],["3-deep-off-alone",16,756,[["done","1285|941|119238.55|94993.29|-24245.26|-31569.82|7324.56",["S1"],!0,726,502,46]]],["3-deep-off-alone",17,575,[["done","1321|629|146558.09|123412.55|-23145.54|-19888.55|-3256.99",["S1"],!0,512,500,46]]],["3-deep-off-alone",18,681,[["done","14545|16605|1998245.56|2893661.40|895415.84|447315.50|448100.34",["S1"],!0,656,501,49]]],["3-deep-off-alone",19,574,[["done","1503|1987|30210.00|56816.25|18021.25|5106.25|12915.00",["S1"],!0,541,502,47]]],["3-deep-off-alone",20,809,[["done","3165|1708|3211579.69|2885260.70|-326318.99|-143288.66|-183030.33",["S1"],!0,788,501,49]]],["3-deep-off-alone",21,636,[["done","49812|109488|5514972.51|19021217.53|13506245.02|6610204.94|6896040.08",["S1"],!0,575,501,52]]],["3-deep-off-alone",22,1376,[["done",null,["S1"],!0,1323,503,254]]],["3-deep-off-alone",23,570,[["done","2929|3132|6843905.67|2038634.04|-4805271.63|-4805271.63|0.00",["S1"],!0,506,501,50]]],["3-deep-off-alone",24,992,[["done","22043|26346|404797.75|4395288.10|3990490.35|795975.91|3194514.44",["S1"],!0,945,499,50]]],["3-deep-off-assisted",1,531,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,476,860,54]]],["3-deep-off-assisted",2,450,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,423,842,50]]],["3-deep-off-assisted",3,700,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,658,854,53]]],["3-deep-off-assisted",4,451,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,397,861,53]]],["3-deep-off-assisted",5,451,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,413,861,54]]],["3-deep-off-assisted",6,387,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,376,864,55]]],["3-deep-off-assisted",7,450,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,422,868,55]]],["3-deep-off-assisted",8,574,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,545,856,54]]],["3-deep-off-assisted",9,328,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,319,841,49]]],["3-deep-off-assisted",10,325,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,312,861,54]]],["3-deep-off-assisted",11,510,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,447,853,53]]],["3-deep-off-assisted",12,450,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1","S2"],!1,419,862,54]]],["3-deep-off-assisted",13,387,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,356,852,52]]],["3-deep-off-assisted",14,387,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,349,845,50]]],["3-deep-off-assisted",15,465,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,443,843,50]]],["3-deep-off-assisted",16,389,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,374,854,53]]],["3-deep-off-assisted",17,634,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1","S2"],!1,573,837,49]]],["3-deep-off-assisted",18,698,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1","S2"],!1,678,855,53]]],["3-deep-off-assisted",19,637,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1","S2"],!1,605,858,53]]],["3-deep-off-assisted",20,452,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1","S2"],!1,404,863,54]]],["3-deep-off-assisted",21,451,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1","S2"],!1,444,863,55]]],["3-deep-off-assisted",22,509,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1","S2"],!1,480,864,54]]],["3-deep-off-assisted",23,574,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1","S2"],!1,541,860,54]]],["3-deep-off-assisted",24,388,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1","S2"],!1,345,848,53]]],["3-sol-alone",1,11620,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1"],!0,11591,5558,337]]],["3-sol-alone",2,5286,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1"],!0,5240,5555,279]]],["3-sol-alone",3,12917,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1"],!0,12872,5555,416]]],["3-sol-alone",4,13614,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1"],!0,13554,5558,392]]],["3-sol-alone",5,5208,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1"],!0,5189,5556,263]]],["3-sol-alone",6,7816,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1"],!0,7766,5556,443]]],["3-sol-alone",7,18430,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1"],!0,18395,5558,541]]],["3-sol-alone",8,12477,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1"],!0,12454,5555,331]]],["3-sol-alone",9,5154,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1"],!0,5137,5555,286]]],["3-sol-alone",10,12668,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1"],!0,12641,5558,329]]],["3-sol-alone",11,6744,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1"],!0,6692,5555,392]]],["3-sol-alone",12,13091,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1"],!0,13036,5556,325]]],["3-sol-alone",13,5695,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1"],!0,5657,5557,317]]],["3-sol-alone",14,9011,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1"],!0,8954,5556,216]]],["3-sol-alone",15,12505,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1"],!0,12488,5554,302]]],["3-sol-alone",16,18764,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1"],!0,18723,5557,523]]],["3-sol-alone",17,5202,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1"],!0,5137,5555,271]]],["3-sol-alone",18,14787,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1"],!0,14754,5556,400]]],["3-sol-alone",19,14534,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1"],!0,14524,5557,388]]],["3-sol-alone",20,12697,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1"],!0,12569,5556,316]]],["3-sol-alone",21,7851,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1"],!0,7814,5556,462]]],["3-sol-alone",22,15277,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1"],!0,15237,5558,423]]],["3-sol-alone",23,16669,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1"],!0,16633,5556,443]]],["3-sol-alone",24,12920,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1"],!0,12890,5554,294]]],["3-sol-assisted",1,4168,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,4127,5912,176]]],["3-sol-assisted",2,5056,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,4994,5894,51]]],["3-sol-assisted",3,4380,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,4359,5906,54]]],["3-sol-assisted",4,4438,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,4381,5913,54]]],["3-sol-assisted",5,4121,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,4082,5913,55]]],["3-sol-assisted",6,1947,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,1935,5916,56]]],["3-sol-assisted",7,2129,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,2079,5920,56]]],["3-sol-assisted",8,4184,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,4166,5908,55]]],["3-sol-assisted",9,6846,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,6815,5893,140]]],["3-sol-assisted",10,6921,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,6861,5913,141]]],["3-sol-assisted",11,2128,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,2110,5905,54]]],["3-sol-assisted",12,4077,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1","S2"],!1,4066,5914,55]]],["3-sol-assisted",13,4424,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,4364,5904,53]]],["3-sol-assisted",14,2570,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,2559,5897,51]]],["3-sol-assisted",15,1969,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,1931,5895,51]]],["3-sol-assisted",16,3096,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,3065,5906,134]]],["3-sol-assisted",17,5385,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1","S2"],!1,5326,5889,50]]],["3-sol-assisted",18,1943,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1","S2"],!1,1906,5907,54]]],["3-sol-assisted",19,1954,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1","S2"],!1,1923,5910,54]]],["3-sol-assisted",20,2e3,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1","S2"],!1,1941,5915,55]]],["3-sol-assisted",21,4756,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1","S2"],!1,4698,5915,56]]],["3-sol-assisted",22,4756,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1","S2"],!1,4714,5916,55]]],["3-sol-assisted",23,2077,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1","S2"],!1,2033,5912,55]]],["3-sol-assisted",24,2254,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1","S2"],!1,2221,5900,54]]],["4-astra-alone",1,5613,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1"],!0,5545,3970,242]]],["4-astra-alone",2,4690,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1"],!0,4663,3967,213]]],["4-astra-alone",3,5479,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1"],!0,5458,3967,268]]],["4-astra-alone",4,5397,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1"],!0,5376,3970,278]]],["4-astra-alone",5,5130,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1"],!0,5120,3968,229]]],["4-astra-alone",6,5353,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1"],!0,5334,3968,280]]],["4-astra-alone",7,7118,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1"],!0,7058,3970,303]]],["4-astra-alone",8,4842,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1"],!0,4828,3967,242]]],["4-astra-alone",9,4755,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1"],!0,4702,3967,210]]],["4-astra-alone",10,4885,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1"],!0,4852,3970,251]]],["4-astra-alone",11,5557,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1"],!0,5531,3967,297]]],["4-astra-alone",12,4937,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1"],!0,4920,3968,255]]],["4-astra-alone",13,4418,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1"],!0,4366,3969,204]]],["4-astra-alone",14,4241,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1"],!0,4215,3968,192]]],["4-astra-alone",15,4431,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1"],!0,4379,3966,203]]],["4-astra-alone",16,5538,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1"],!0,5484,3969,286]]],["4-astra-alone",17,4238,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1"],!0,4222,3967,192]]],["4-astra-alone",18,4862,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1"],!0,4852,3968,253]]],["4-astra-alone",19,5165,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1"],!0,5144,3969,271]]],["4-astra-alone",20,4795,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1"],!0,4762,3968,250]]],["4-astra-alone",21,6520,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1"],!0,6492,3968,368]]],["4-astra-alone",22,5556,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1"],!0,5512,3970,286]]],["4-astra-alone",23,5570,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1"],!0,5510,3968,262]]],["4-astra-alone",24,5603,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1"],!0,5565,3966,275]]],["4-astra-assisted",1,2237,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,2193,4324,55]]],["4-astra-assisted",2,2225,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,2189,4306,51]]],["4-astra-assisted",3,2176,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,2165,4318,54]]],["4-astra-assisted",4,2520,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,2480,4325,54]]],["4-astra-assisted",5,2819,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,2769,4325,55]]],["4-astra-assisted",6,2508,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,2465,4328,56]]],["4-astra-assisted",7,2320,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,2283,4332,56]]],["4-astra-assisted",8,2192,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,2147,4320,55]]],["4-astra-assisted",9,2196,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,2176,4305,50]]],["4-astra-assisted",10,2199,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,2182,4325,55]]],["4-astra-assisted",11,2259,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,2251,4317,54]]],["4-astra-assisted",12,2818,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1","S2"],!1,2803,4326,55]]],["4-astra-assisted",13,2320,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,2279,4316,53]]],["4-astra-assisted",14,2323,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,2275,4309,51]]],["4-astra-assisted",15,2095,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,2054,4307,51]]],["4-astra-assisted",16,2807,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,2755,4318,54]]],["4-astra-assisted",17,2185,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1","S2"],!1,2136,4301,50]]],["4-astra-assisted",18,2379,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1","S2"],!1,2311,4319,54]]],["4-astra-assisted",19,2193,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1","S2"],!1,2143,4322,54]]],["4-astra-assisted",20,2628,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1","S2"],!1,2565,4327,55]]],["4-astra-assisted",21,2629,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1","S2"],!1,2621,4327,56]]],["4-astra-assisted",22,2700,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1","S2"],!1,2652,4328,55]]],["4-astra-assisted",23,2758,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1","S2"],!1,2734,4324,55]]],["4-astra-assisted",24,2254,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1","S2"],!1,2197,4312,54]]],["4-pro-alone",1,29518,[["output",null,[],!1,29450,582,4096]]],["4-pro-alone",2,18797,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1"],!0,18778,579,2577]]],["4-pro-alone",3,18142,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1"],!0,18104,579,2438]]],["4-pro-alone",4,24357,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1"],!0,24335,582,3238]]],["4-pro-alone",5,19854,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1"],!0,19820,580,2816]]],["4-pro-alone",6,27679,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1"],!0,27662,580,3956]]],["4-pro-alone",7,27787,[["output",null,[],!1,27779,582,4096]]],["4-pro-alone",8,18102,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1"],!0,18038,579,2531]]],["4-pro-alone",9,17976,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1"],!0,17923,579,2342]]],["4-pro-alone",10,20888,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1"],!0,20873,582,3029]]],["4-pro-alone",11,24250,[["done","21126|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1"],!0,24231,579,3494]]],["4-pro-alone",12,28500,[["output",null,[],!1,28482,580,4096]]],["4-pro-alone",13,21640,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1"],!0,21591,581,3064]]],["4-pro-alone",14,18399,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1"],!0,18348,580,2656]]],["4-pro-alone",15,25107,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1"],!0,25075,578,3629]]],["4-pro-alone",16,28442,[["output",null,[],!1,28380,581,4096]]],["4-pro-alone",17,30833,[["output",null,[],!1,30778,579,4096]]],["4-pro-assisted",1,4696,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,4680,939,496]]],["4-pro-assisted",2,3566,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,3535,921,368]]],["4-pro-assisted",3,3510,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,3475,933,426]]],["4-pro-assisted",4,3145,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,3097,940,272]]],["4-pro-assisted",5,3244,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,3215,940,352]]],["4-pro-assisted",6,2441,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,2396,943,255]]],["4-pro-assisted",7,4e3,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,3965,947,405]]],["4-pro-assisted",8,4744,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,4688,935,534]]],["4-pro-assisted",9,2257,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,2189,920,245]]],["4-pro-assisted",10,8866,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,8823,940,1123]]],["4-pro-assisted",11,4443,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,4413,932,463]]],["4-pro-assisted",12,3752,[["done","28034|83562|4761785.16|4642270.20|-119514.96|9431847.26|-9551362.22",["S1","S2"],!1,3704,941,354]]],["4-pro-assisted",13,3066,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,3017,931,326]]],["4-pro-assisted",14,4689,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,4676,924,492]]],["4-pro-assisted",15,3024,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,3016,922,313]]],["4-pro-assisted",16,5004,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,4948,933,495]]],["4-deep-off-format",1,820,[["done","84275|81526|9858377.94|14464692.83|4606314.89|-3217989.07|7824303.96",["S1"],!0,757,592,52]]],["4-deep-off-format",2,575,[["done","6555|10116|263293.24|182920.14|-80373.10|-100150.78|19777.68",["S1"],!0,558,589,47]]],["4-deep-off-format",3,818,[["done","34218|4108|4375801.41|120634.76|-4255166.65|-3858666.06|-396500.59",["S1"],!0,774,589,50]]],["4-deep-off-format",4,512,[["done","3728|3532|173.00|21.84|-151.16|-0.10|-151.06",["S1"],!0,491,592,42]]],["4-deep-off-format",5,498,[["done","73064|30679|4393061.21|4437644.47|44583.26|-39549.19|84132.45",["S1"],!0,479,590,49]]],["4-deep-off-format",6,497,[["done","81578|50987|4516411.82|7827176.06|3310764.24|2822815.32|487948.92",["S1"],!0,483,590,51]]],["4-deep-off-format",7,576,[["done","108900|202965|15424173.10|22848822.35|7424649.25|13162331.70|-5737682.45",["S1"],!0,510,592,52]]],["4-deep-off-format",8,826,[["done","17600|8640|2882158.08|1339380.58|-1542777.50|-1414532.96|-128244.54",["S1"],!0,787,589,51]]],["4-deep-off-format",9,450,[["done","6464|266|36633.03|40514.31|3881.28|1507.20|2374.08",["S1"],!0,405,589,46]]],["4-deep-off-format",10,621,[["done","20560|22058|2547555.90|1108586.40|-1438969.50|-185618.23|-1253351.27",["S1"],!0,601,592,51]]],["4-deep-off-format",11,624,[["done","19944|5293|1581225.31|394295.94|-1186929.37|-1164424.05|-22505.32",["S1"],!0,560,589,50]]],["4-deep-off-format",12,577,[["done","25234|83445|4286555.35|4635808.32|349252.97|988224.29|-638971.32",["S1"],!0,518,590,49]]],["4-deep-off-format",13,390,[["done","14140|29922|598333.39|2690599.81|2092266.42|667959.74|1424306.68",["S1"],!0,384,591,50]]],["4-deep-off-format",14,574,[["done","1434|1491|179325.72|154208.17|-25117.55|-7125.01|-17992.54",["S1"],!0,552,590,47]]],["4-deep-off-format",15,640,[["done","12672|3654|716889.88|98106.61|-618783.27|-509956.80|-108826.47",["S1"],!0,577,588,47]]],["4-deep-off-format",16,809,[["done","19071|7473|1770037.94|754430.27|-1015607.67|-1075131.33|59523.66",["S1"],!0,787,591,50]]],["4-deep-off-format",17,886,[["done","1605|764|177994.66|124716.96|-53277.70|-93271.09|39993.39",["S1"],!0,865,589,46]]],["4-deep-off-format",18,573,[["done","11276|16600|1549204.06|2892598.14|1343394.08|732318.90|611075.18",["S1"],!0,558,590,50]]],["4-deep-off-format",19,514,[["done","71292|11758|5734771.73|448309.12|-5286462.61|-4795729.72|-490732.89",["S1"],!0,450,591,50]]],["4-deep-off-format",20,715,[["done","22155|11956|3215321.18|1029001.80|-2186319.38|-1468254.53|-718064.85",["S1"],!0,651,590,51]]],["4-deep-off-format",21,512,[["done","104292|118070|11547584.04|20512294.76|8964710.72|1525413.72|7439297.00",["S1"],!0,486,590,52]]],["4-deep-off-format",22,617,[["done","74208|62952|6570468.48|923315.44|-5647153.04|-1667781.12|-3979371.92",["S1"],!0,612,592,51]]],["4-deep-off-format",23,562,[["done","41104|50676|6875695.20|2637388.37|-4238306.83|1601196.54|-5839503.37",["S1"],!0,554,590,52]]],["4-deep-off-format",24,639,[["done","15876|26467|291458.33|4414449.01|4122990.68|1944515.91|2178474.77",["S1"],!0,573,588,51]]],["4-deep-off-summary",1,525,[["done","102039|101949|11938307.90|18086241.96|6147934.06|-10529.77|6158463.83",["S1","S2"],!1,473,771,54]]],["4-deep-off-summary",2,389,[["done","4232|7585|169983.78|137154.25|-32829.53|134677.61|-167507.14",["S1","S2"],!1,371,753,50]]],["4-deep-off-summary",3,451,[["done","35614|4122|4554133.13|121045.83|-4433087.30|-4027033.20|-406054.10",["S1","S2"],!1,393,765,53]]],["4-deep-off-summary",4,514,[["done","107846|102176|18657875.66|440705.52|-18217170.14|-980937.22|-17236232.92",["S1","S2"],!1,452,772,53]]],["4-deep-off-summary",5,578,[["done","80271|36703|4826317.96|5309232.09|482914.13|-2619539.07|3102453.20",["S1","S2"],!1,525,772,54]]],["4-deep-off-summary",6,384,[["done","94219|49166|5215954.42|7546051.76|2330097.34|-2494129.58|4824226.92",["S1","S2"],!1,364,775,55]]],["4-deep-off-summary",7,512,[["done","27429|78186|3884623.90|8804298.72|4919674.82|7188444.89|-2268770.07",["S1","S2"],!1,505,779,55]]],["4-deep-off-summary",8,808,[["done","29031|18880|4754067.21|2926794.59|-1827272.62|-1662310.51|-164962.11",["S1","S2"],!1,766,767,54]]],["4-deep-off-summary",9,451,[["done","7795|266|44186.74|40609.24|-3577.50|-42678.89|39101.39",["S1","S2"],!1,407,752,49]]],["4-deep-off-summary",10,702,[["done","21592|22063|2675862.01|1108720.91|-1567141.10|58370.28|-1625511.38",["S1","S2"],!1,641,772,54]]],["4-deep-off-summary",11,448,[["done","21226|6810|1682865.20|507306.18|-1175559.02|-1142946.61|-32612.41",["S1","S2"],!1,429,764,53]]],["4-deep-off-summary",12,955,[["done",null,["S1","S2"],!1,924,773,212]]],["4-deep-off-summary",13,451,[["done","3746|13089|158506.37|1177740.37|1019234.00|395335.03|623898.97",["S1","S2"],!1,409,763,52]]],["4-deep-off-summary",14,452,[["done","1678|1797|209838.60|185856.52|-23982.08|14881.28|-38863.36",["S1","S2"],!1,383,756,50]]],["4-deep-off-summary",15,577,[["done","13973|3582|790518.28|96174.55|-694343.73|-587867.70|-106476.03",["S1","S2"],!1,516,754,50]]],["4-deep-off-summary",16,450,[["done","28269|8823|2622958.95|890675.67|-1732283.28|-1804310.72|72027.44",["S1","S2"],!1,443,765,53]]],["4-deep-off-summary",17,515,[["done","1605|764|178004.45|124716.96|-53287.49|-93272.11|39984.62",["S1","S2"],!1,468,748,49]]],["4-deep-off-summary",18,450,[["done","12757|16617|1752586.00|2895560.44|1142974.44|530295.68|612678.76",["S1","S2"],!1,399,766,53]]],["4-deep-off-summary",19,450,[["done","79318|12642|6378230.06|482011.65|-5896218.41|-5361643.86|-534574.55",["S1","S2"],!1,430,769,53]]],["4-deep-off-summary",20,701,[["done","22330|12050|3241005.23|1037082.05|-2203923.18|-1492052.56|-711870.62",["S1","S2"],!1,683,774,54]]],["4-deep-off-summary",21,512,[["done","51935|109504|5750092.59|19024108.02|13274015.43|6373872.73|6900142.70",["S1","S2"],!1,455,774,55]]],["4-deep-off-summary",22,390,[["done","39448|61256|3493834.41|898441.75|-2595392.66|1931493.12|-4526885.78",["S1","S2"],!1,331,775,54]]],["4-deep-off-summary",23,822,[["done","47680|50985|7973607.46|2653473.54|-5320133.92|552700.76|-5872834.68",["S1","S2"],!1,763,771,54]]],["4-deep-off-summary",24,512,[["done","18977|26374|348451.88|4399177.93|4050726.05|135822.23|3914903.82",["S1","S2"],!1,445,759,53]]]]};var De=e=>(Number(e)<0?"−":"")+f("$","¥")+me(Math.abs(e)),lt=e=>(e>0?"+":"")+De(e);function ut(e){let t=st("budget","",String(e)),n=Xe(t),a=y1(n,t.price),{before:l,after:m,volume:h,rate:x,delta:S,unitDelta:g}=a,B=M=>n.entries.filter(A=>A.type===M).map(A=>Pe((A.to||A.from).cells[1])).join(f(", ","、")),k=S>0?f("Increase the budget by","预算要多留"):S<0?f("Save on the order","预算可以少留"):f("No change","预算不变");return{value:De(m.rate),notice:Pe(t.sources[2].units[0].text),stores:[[f("Added","新增"),B("added")],[f("Removed","移除"),B("removed")],[f("Rescheduled","改期"),B("changed")+" · 03/16 → 03/18"]].map(([M,A])=>`<li><span>${M}</span>${A}</li>`).join(""),summary:`<div class="decision">
+    <span>${k}</span><strong>${De(Math.abs(S))}</strong>
+    <p>${f("Total order","订单总额")} <b>${De(l.total)}</b> ${Te("arrow-right",16)} <b>${De(m.total)}</b></p>
+    </div>
+    <div class="components">
+      <div><span>${f("More sets","数量变化")}</span>
+      <strong>${lt(h)}</strong><small>${g} × ${De(l.rate)}</small></div>
+      <div><span>${f("New price","单价变化")}</span>
+      <strong>${lt(x)}</strong><small>${m.units} × (${De(m.rate)} − ${De(l.rate)})</small></div>
+    </div>`,details:`<p>${f("Original","原订单")} · ${l.n} × 10 × 1.05 = 94.5 → ${l.units} ${f("sets","套")}</p>
+    <p>${f("Confirmed","新订单")} · ${m.n} × 10 × 1.05 = 115.5 → ${m.units} ${f("sets","套")}</p>
+    <p>${f("The extra sets use the old price. The new price applies to all 116 sets.","先用原价算多订的 21 套，再算全部 116 套的价差。")}</p>`}}function dt(e,t){let n=it.records.find(([l,m])=>l===e&&m===t+1),a=n[3].findLast(l=>l[0]==="done");return{ms:n[2],values:a?.[1]?.split("|")??[],refs:a?.[2]??[]}}var ct=(e,t=!1)=>new Intl.NumberFormat(he?"zh-CN":"en-US",{minimumFractionDigits:t?0:2,maximumFractionDigits:t?6:2}).format(e);function ht(e,t){let[n,a,l,m,h,x,S]=at.cases[t],g={floor:f("round down","向下取整"),ceil:f("round up","向上取整"),round:f("round to nearest","四舍五入")}[h],B=y1({before:{kind:"table"},counts:{matched:0,removed:n,added:a}},{old:x,now:S,quantity:l,reserve:m,round:h,currency:"USD"}),{before:k,after:M,delta:A,volume:E,rate:w}=B,I=[k.units,M.units,k.total,M.total,A,E,w].map(String),_=[f("Previous units","原数量"),f("New units","新数量"),f("Previous spend","原总额"),f("New spend","新总额"),f("Change","总差额"),f("Quantity effect","数量影响"),f("Price effect","价格影响")],U=dt(e+"-alone",t),K=dt(e+"-assisted",t),ee=(X,J)=>X.values.join("|")===I.join("|")&&[...X.refs].sort().join(" ")===J,L=ee(U,"S1"),u=ee(K,"S1 S2"),c=[f("Direct","直接回答"),f("With Arcbolt","加上 Arcbolt"),f("Computed now","现场复算")],y=X=>`<span aria-hidden="true" class="cell-key">${c[X]}</span>`,P=(X,J)=>{let G=y(X===U?0:1),o=X.values[J];if(o==null)return`<td class="missing">${G}—</td>`;let s=o===I[J];return`<td class="${s?"equal":"diff"}">${G}<span class="sr">${s?f("Match","一致"):f("Differs","不符")} </span>${s?"":Te("circle-alert",14)}${Pe(Number.isFinite(Number(o))?ct(Number(o),J<2):o)}</td>`},C=X=>X?f("Passed","通过"):f("Needs review","需核对"),O=_.map((X,J)=>`<tr><th scope="row">${X}</th>${P(U,J)}${P(K,J)}<td>${y(2)}${ct(I[J],J<2)}</td></tr>`).join("");return`<div class="case-summary"><h4>${u?L?f("Both deliveries passed.","两种做法都通过。"):U.values.length?f("The direct run missed a check. The assisted run passed.","直问没有全部答对。加入本机复算后通过。"):f("No usable numeric row in the direct run. The assisted run passed.","直问未留下可评分的数字行。加入本机复算后通过。"):f("Review both runs.","两份结果都需要核对。")}</h4><p>${f(`${me(n)} to ${me(a)} stores · ${l} each · ${m}% extra · ${g} · USD ${x} to ${S}`,`${me(n)} → ${me(a)} 家店 · 每店 ${l} 件 · 预留 ${m}% · ${g} · 单价 ${x} → ${S} 美元`)}</p></div>
+ <div class="data-scroll" role="region" aria-label="${f("Order checks","订单验算明细")}" tabindex="0"><table>
+ <thead><tr><th scope="col">${f("Field","核对项")}</th><th scope="col">${f("Direct","直接回答")}</th><th scope="col">${f("With Arcbolt","加上 Arcbolt")}</th><th scope="col">${f("Computed now","现场复算")}</th></tr></thead>
+ <tbody>${O}</tbody>
+ <tfoot><tr><th scope="row">${f("Delivery","交付判定")}</th><td>${y(0)}${C(L)}</td><td>${y(1)}${C(u)}</td><td>${y(2)}${f("Reference","参考值")}</td></tr></tfoot></table></div>
+ <p class="meta">${f("Direct run","直问")} ${U.ms.toLocaleString("en-US")} ms · ${f("Assisted run","辅助")} ${K.ms.toLocaleString("en-US")} ms · ${f("Includes formatting and source checks. A dash means no numeric row was retained.","还检查格式与引用。横线表示没有留下可评分的数字行。")}</p>`}var Be={dual:{total:61,"flash-high":[{correct:[0,3,4,5,6,7,9,11,12,13,14,15,16,17,18,19,22,23,24,25,27,29,30,32,33,34,35,36,38,39,40,41,43,44,45,46,47,48,49,50,53,55,56,58,59,60],calls:61,medianMs:1041},{correct:[0,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,27,29,30,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,55,56,57,58,59,60],calls:131,medianMs:2118}],"flash-off":[{correct:[3,5,6,7,9,11,12,13,14,16,17,19,22,25,27,29,30,32,33,34,35,36,37,38,39,41,43,44,45,46,47,48,49,50,51,53,54,55,56,59,60],calls:61,medianMs:305},{correct:[0,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,22,23,24,25,27,29,30,32,33,34,35,36,38,39,40,41,43,44,45,46,47,48,49,50,51,53,55,56,59,60],calls:130,medianMs:572}],codex:[{correct:[0,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,27,29,30,32,33,34,35,36,39,40,41,43,44,45,46,47,48,49,50,51,52,53,55,56,57,59,60],calls:61,medianMs:5494},{correct:[0,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,27,29,30,32,33,34,35,36,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,55,56,57,59,60],calls:124,medianMs:5848}],astra:[{correct:[0,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,27,29,30,32,33,34,35,36,39,40,41,43,44,45,46,47,48,49,50,51,52,53,55,56,59,60],calls:61,medianMs:1813},{correct:[0,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,27,29,30,32,33,34,35,36,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,55,56,59,60],calls:124,medianMs:2555}]},single:{total:120,"flash-high":[{correct:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,37,38,41,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,96,97,98,99,102,103,104,105,106,108,109,110,111,113,114,115,116,117,118,119],calls:120,medianMs:1132.5},{correct:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,37,38,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,105,106,108,110,111,113,114,115,116,117,118,119],calls:120,medianMs:1721.5}],"flash-off":[{correct:[0,2,3,4,6,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,29,30,31,32,33,34,35,36,37,38,41,42,43,44,46,47,48,49,50,51,53,54,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,72,73,74,75,76,78,79,80,82,83,84,85,86,87,88,89,90,91,92,93,94,96,97,102,103,104,105,108,109,110,111,116,118,119],calls:120,medianMs:349},{correct:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,31,32,33,34,35,36,37,38,41,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,76,77,78,79,80,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,105,106,108,110,111,113,115,116,118,119],calls:121,medianMs:444.5}],codex:[{correct:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,108,109,110,111,113,114,115,116,117,118,119],calls:120,medianMs:4827},{correct:[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,105,106,108,110,111,113,114,115,116,117,118,119],calls:120,medianMs:4879.5}],astra:[{correct:[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,108,109,110,111,113,114,115,116,117,118,119],calls:120,medianMs:1868},{correct:[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,105,106,108,110,111,113,114,115,116,117,118,119],calls:120,medianMs:1930.5}]},estimate:{total:96,"flash-high":[{correct:[0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,19,20,21,24,25,26,27,28,29,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,76,78,79,80,81,82,84,85,86,87,88,89,90,91,92,93,94,95]},{correct:[0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,19,20,21,23,24,25,26,28,29,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,78,79,80,81,82,84,85,86,87,88,89,90,91,92,93,94,95],calls:197,medianMs:1913.5}],"flash-off":[{correct:[0,1,4,7,8,9,10,14,15,17,18,19,20,21,22,24,25,26,28,29,32,33,34,36,37,38,39,40,42,45,46,47,48,49,50,51,52,56,57,58,60,61,62,63,64,67,68,69,70,72,74,75,76,78,79,81,85,86,88,89,90,91,92,93,94,95]},{correct:[0,1,2,3,4,8,9,10,14,15,16,17,18,19,20,21,23,24,25,26,28,29,31,32,33,34,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,76,78,79,81,82,84,85,86,87,88,89,90,91,92,93,94,95],calls:219,medianMs:882.5}],astra:[{correct:[0,1,2,3,4,5,7,8,9,10,11,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,78,80,81,82,84,85,86,87,88,89,90,91,92,93,94,95]},{correct:[0,1,2,3,4,5,7,8,9,10,11,14,15,16,17,18,19,20,21,23,24,25,26,28,29,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,63,64,67,68,69,70,71,72,73,74,75,78,80,81,82,84,85,86,87,88,89,90,91,92,93,94,95],calls:196,medianMs:2315}]},reading:{total:160,"flash-high":[{correct:[0,1,3,4,6,8,9,10,11,16,17,18,20,21,22,23,25,26,27,29,30,31,33,34,35,36,37,38,39,40,41,42,43,44,49,50,52,53,54,55,56,57,58,60,63,65,66,67,68,69,70,71,72,74,75,77,79,80,81,83,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,112,113,114,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,136,137,138,139,140,142,143,145,147,148,149,150,152,153,156,157,159],calls:40,medianMs:2687.5},{correct:[0,1,2,3,4,6,8,9,10,11,13,14,15,16,17,18,20,21,22,23,24,26,27,29,30,31,33,34,35,36,37,38,39,40,41,42,43,44,49,50,52,53,54,56,57,58,63,65,66,67,68,69,70,71,72,74,75,77,78,79,81,82,83,84,85,86,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,112,113,114,116,117,118,119,120,121,122,123,124,125,126,127,129,130,131,132,133,134,135,136,137,138,139,140,142,143,145,148,149,150,152,153,154,155,156,157,159],calls:111,medianMs:4468}],"flash-off":[{correct:[1,2,4,6,8,9,11,13,17,20,21,22,23,24,25,26,27,29,30,31,33,35,36,37,38,40,41,42,43,47,50,52,53,55,56,57,58,60,63,66,68,69,70,71,72,74,77,79,80,81,82,83,85,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,110,111,116,117,118,119,120,122,125,126,127,128,130,131,132,133,136,138,139,140,143,145,147,149,150,153,159],calls:40,medianMs:405.5},{correct:[1,4,6,8,9,10,11,12,16,17,18,20,21,22,23,25,26,27,29,30,31,33,35,36,37,38,40,41,42,43,45,47,50,53,57,58,60,63,64,65,66,68,69,70,71,72,74,75,77,79,80,81,82,83,88,89,90,91,92,93,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,113,115,116,118,119,120,121,122,124,125,126,127,131,132,133,134,136,138,139,140,143,145,147,149,150,153,155,156,159],calls:119,medianMs:915.5}],astra:[{correct:[0,1,2,3,4,6,8,9,10,11,13,14,15,16,17,18,20,21,22,23,24,25,26,27,29,30,31,33,34,35,36,37,38,39,40,41,42,43,44,49,50,52,53,54,55,56,57,58,59,60,63,64,65,66,67,68,69,70,71,72,73,74,75,77,79,80,81,83,84,85,86,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,112,113,114,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,134,135,136,137,138,139,140,141,142,143,144,145,147,148,149,150,151,152,153,155,156,157,159],calls:40,medianMs:2828.5},{correct:[0,1,2,3,4,6,8,9,10,11,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40,41,43,44,45,46,49,50,52,53,54,55,56,57,58,59,60,63,64,65,66,67,68,69,70,71,72,73,74,75,77,78,79,80,82,83,84,85,86,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,112,113,114,116,117,118,119,120,121,122,123,124,125,126,127,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,147,148,149,150,151,152,153,155,156,157,159],calls:100,medianMs:4963}]}};var ft=Object.entries(Be).flatMap(([e,t])=>["flash-high","flash-off"].flatMap(n=>["codex","astra"].filter(a=>t[a]&&t[n]).map(a=>[e,n,a]))),M1=e=>"?compare="+e.join(".")+"#compare",A1=e=>"?issue="+e+"#repairs",Je=(e,t)=>"https://hebertzhu.github.io/arcbolt/"+(e?"zh/":"")+t;var pt={"https://hebertzhu.github.io/arcbolt/?compare=dual.flash-high.codex#compare":[37,"f4RZxD8oEA4KdiWSJt2uUZmt2+WjW3WDKGeO4F9VVfUHiP5uAEGHSWfux6O8cb0TpjTkEDyuYvnvWVEsDTx7NZXbORHqxA3LIPZT1ERq/UJqVFPVryUiW9bUKPhpTXRgV1YE1R1Kk+vc83ZYe0ofS1Aa2fiQxR9FdPUOPeFCtQxI04cqdH8Acjsx0p+xf1UMsk3gyF0iVP+1SwbZj3ap2QDgIOhgqvm3lQApAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=dual.flash-high.astra#compare":[37,"f3yC0j9IAAoLdgWSJt2utqGj29WjW3WDaiae4F9VVfUHuPgvAH3SScdntZsyko0VpjDkEHG+Zpg87zT3P3g6JRFTMBHqpBRHw85KoURr/SZyUBINOUj9bVaR+PwoxXRgV07KNiVEF+Lc8zZYfQsP50jBbjX13RsEdJcOPeEOUjTGkI8qdH8AMnoh1p9zSVQPqkqh2F1TVP61Kz3XbHat2QDgIKHwrvj3I2XyAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=dual.flash-off.codex#compare":[37,"f4CW0j+ILwkJdq3xRt2uc6Wn27WBWXWDRqqe4F9VVfUH2MIPAH1CXMNHBTwQkqXVwHDkALnyamhFZTT3BwA+JZFYppjrRMF2w85Rj0Fv/WfXehKVFy/97QJdvPx4n/hoV0KvciHEnnLN8nacTSkPQirEbnX1exAEJJdJOeHWjjjGXG8jdH8A7n4l1p/iyFUPenqj2F1bQf+165ZfbHZ9nwTgIHw0rvh3LmXyAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=dual.flash-off.astra#compare":[37,"f5CW0j+ILwkJdq31Rt2uN6Wn25WBWXWDwqqe4F9VVfUH2MEPAH1wXMMHlDUQkrXTwHDkhrHyamhFZTT3J0Q+JdHcv5jrXPF1w85RmUFvfUPVehKVNS/57YBZvPw4F/hgV0CrciEEkmtN8n6sTykPYwvEb/XEeZAEBJFJPeGUjvjGXGcjdH8Arn4h1h/ryFQPSnmj2F0/Qf61a5XfbHYdnwTgIHA0rvj3LmXyAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=single.flash-high.codex#compare":[37,"f4LG0j/IPwoLdpXQYN2uUaGj29W9eXWDrmWS4F9VVfUHaPsNAH0ECcdHBJMTgM0XhzTiF0Q2ZpjWbjTXAfl6JdFQOAHqxNxF48xmqFRvHRR0U1JdSUj5cdmzcPDYHXDod2xHdiHEcuHE+6bgfCsM2BPBf7V12RPStLUOeefaS/BGmPYt9P8A5jol1p9sUVQPGkqD2F15VPu16z1XrHbt2AT4IJR4nvg3oW30AQ=="],"https://hebertzhu.github.io/arcbolt/?compare=single.flash-high.astra#compare":[37,"f5qH0j/IHCoLdrXWZt2uUaGj29W9e3WD4mWS4F9VVfUHePsPAH12CcZHJZETgN1ThzTik0g2ZpjebjTXAfl6JdFUKQHqzM1H48xu3VRuXQR2U1JNK0j5cVmz8PCYFXDgd25HdiEEfunE+ybwfSsMwlfBfjXk2hPStNUOeecYS7BGmP4t9P8A5jol1h9sUVQPOkmD2F19VPu1az5XrHbN2AT4IJx4nvi3oW30AQ=="],"https://hebertzhu.github.io/arcbolt/?compare=single.flash-off.codex#compare":[37,"f9qX0z/IBykLdhXwZN2uo+Wj29WXe3WDTiie4F9VVfUHqM8vAH0ETMbn8T8QgKVLwDDiGps6ZshPYjTXJf9+IVGwuIDr9HR2w8xuu0FvvWHfU1KJuQ798VVzNPAovnvgdzByMiHEm37V+271TAsM/mXUe/UgdxPSdMtJeefYmHBGFPwk/H8Aoj4l1h/g2FUP6nmD2F1bQf+1a55frHblnwD4IFPwnvhXKGX0AQ=="],"https://hebertzhu.github.io/arcbolt/?compare=single.flash-off.astra#compare":[37,"f8qX0z/IJwkLdlXyZN2up6Wj29WXe3WDTiie4F9VVfUHqM4vAH0yTMenQD4QgJUrwDTimJP6ZsjPYjTXJft+IZEwoIDrfFV2w8xVuEFufWHWU1KJ2w798ZN3NPBotnvgdxJyMiFEl2fV++71TgsM5nHUevWkfRPSRKtJeedakPBGFPQk9H8A4j4l1p/g2FUP+niD2F17Qf6165dfrHalnwD4IFuwnvjXKGX0AQ=="],"https://hebertzhu.github.io/arcbolt/?compare=estimate.flash-high.astra#compare":[37,"fxza0j+INQoLdg2VBt2uhaGn27WJe3WDau+S4F9VVfUHGOQNAH02S9KnxZgblt3rh3DijWayJnjcabT3IUZ6JdG4LgD75FhE4c54vlRv3TP1UxJxo0m9YwyVePzItPNoVzyadiUE++1M+raZfwsPbnuBT3WR3TNSxO9OPfNUWbyKkG2q/N8A6nol1p9+QVQPmkuj2F1LRP+16zxXLHZV2ADoILN0nvgXJ2XwAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=estimate.flash-off.astra#compare":[37,"fyTf0j9ICSgLduWyAN2uRKGn29WLe3WDjiOS4F9VVfUHSMwNAH22XNLH4LYTlsUvwXDima7yJogtY7T3Oz5+JdGzoAj7DLx3485rxQFuXdLSUxLZzw6541hVsPzYZn9gVxL7ciVE+nTF+25NTysP2AzUTzUkchNShK1JPfPOiXiKHA2j/N8Acn4h1p/2wFUPWnqD2F1VQf+1K5x3LHal3gToIG58nvgXqmXwAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=reading.flash-high.astra#compare":[37,"f2jfwj9IKSgJduW2IN2uRKGj2/WLe3WDjiOa4F9VVfUHSM0tAH2mXMZH8L8TksVLwXDkW6ry4oglY7TXOzp+JZG3oQj6lLx3w81a4gFencLTU1L5zw75+5xRsLSYZn/gdzD/ciXE/nVF6u5NTCsM8gjUb/WQchMShM1JPeHIhXhOHI2jfP8ANn4h1h/3wFUPanmj2F1nQf+1K5V3bHaF3gTgIGK8vvgXqm3wAQ=="],"https://hebertzhu.github.io/arcbolt/?compare=reading.flash-off.astra#compare":[37,"f5KHwj/IHioJdtXWJt2uFaGj29W9e3WDImWa4F9VVfUHaPgvAH0wCcaHkZkTku0Th3TkV0g24phebrTXA7l6JdHUMYH7XPxG481sjFReXbB2U1JdCUj5e9+38LTYlXDgd0xDdiEE9unE6z7BfQsM+HTBbrVU0RMShNcOOeHaT7BO2P4tdP8A5joh1h9l0VUPKkiD2F1JVPu16zxXbHbt2ATgIJx4vvi3oW3wAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=dual.flash-high.codex#compare":[37,"f4Kfwj9IIigJdpW2IN2unqGj27WNe3WDzuGa4F9VVfUHqM8vAH0QXMcnVL0bUm3zwXDiT6xyItj3YrzXfzw+JYGR5wjq1mRwwY5cqQFf1UfaU1LJSw75ex5v8HRYrSzgd3CHciWU33ZF6pb5SCvMYh3U7y3gchMSFO1ZPeHahHpO3Re3fN8ARnwhxp/mwFUPqnijWF01Qf+t69d3rHbd1gTgIGa+vvh36G3wAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=dual.flash-high.astra#compare":[37,"f8Lfwj9IMigJdtW0IN2u3qGj25WPe3WDTiGa4F9VVfUHqM4tAH0GXMbn1LcTUm2RwXDiT6TyItj/YrTXfTh+JcER7gjqTmVww45M7wFeFVLbU1LJTw75e1xnsHQYrSzgd1CDciVU329F6hbYSivMagzU7+1lcxMSFO1ZPeHeiHpOnRe3fN8ABnwhxh//wFUPunmjWF0lQf+t69Z3rHa91gTgIGK+vvj36G3wAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=dual.flash-off.codex#compare":[37,"fyDGwj/IJgoJdsXSIN2uj6Gj27W5eXWDrmea4F9VVfUHmPstAH3iCccnlJMTUlWNh3Tix0o2IsiMb7TXRbt6JYF2b4HrjjRD445y9FRflTB8U1J960j5+5+BcHQYViPody4/diFU2/vE60ZEegvMejTB7y0w0xMSFJceOeEOQvJOWWw5dN8A1jghxp9t0VUP2kuDWF0PVPutq3xXrHb10ATgIJR6vvjX423wAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=dual.flash-off.astra#compare":[37,"fziHwj/IBSoJduXUJt2uj6Gj27W5e3WD4mea4F9VVfUHiPsvAH2QCcYntZETUkXJh3TiQ0Y2IsiEb7TXRbt6JYFyfoHrhiVB4456gVRe1SB+U1JtiUj5+x+B8HRYXiPgdyw/diGU1/PE68ZUewvMYHDB7q2h0BMSFPceOeHMQrJOWWQ5dN8A1jghxh9t0VUP+kiDWF0LVPutK39XrHbV0ATgIJx6vvhX423wAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=single.flash-high.codex#compare":[37,"f8Ce1j8IKggLdg2XJt2uDqGn29WZWXWDTquW4F9VVfUH2MMvAH1QWseHhD0TUn1LwTTkE4Z67jh95TzXX8N6JUFx4Bn65vFgwY1z6kNrFfDSc1L1pU+9ewlFvLhIhK/odwIeciXU1mNc656wSivO93LEb60E9xsSZJVZOefWmnYKlYQwdN8ASjwlxh/kSFQPCnqBWF0nAf+ta9RXrHYl1gDgIEG2vvhXbu3WAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=single.flash-high.astra#compare":[37,"f3Pn2D9IJs8KdnmNY92uxEKv2/UXuHWDTlqK4F9VVfUHGPuhANGXYulTcSDcI5kf3fMVjQCZ1pbNa9/vQUALOcb9P2jmYRFbT27nHHvlVpDPvCMRs1N6itXLX4CmtCELTzzZAzlTWrU19wFBcactcqX84S7R49RjoKVF/haMFJUye7S+l/8Ajg05wt8rOVQI0kKNuF3nOfGvi8KQ3XZxyseRIM9VhvZ34A7uAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=single.flash-off.codex#compare":[37,"fy6b1j+IPAoLdl2VIt2uH+Gn2/WPW3WDKu2W4F9VVfUH+OUtAH3gS8dHwZMTUnUzhzDkn2zy7igGaDTXRUB6JQGecRj6ppFBw41WpVRrFYb+W1JxYUm9+86veLgIf6Dod3ymNiUUWvdM614MeSnOzwuBb23h1jMSdKlePedEUH4KEXe+dN8A2nglxp92wVUPWkujWF1rRP+tq3xXrHYt0ATgILd2vvh3ZeXWAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=single.flash-off.astra#compare":[37,"f27b1j+IPAoLdl2RJt2uW6Gn2/WNW3WD5u2W4F9VVfUH+OctAH3US8bH9JsbUkVxhzDk32Cy7iiGaDTXRQB6JQESaAD6NqFDwY1901RrFaf9U1JhI0m9+4yreLgI/6Dod1zmdiVU0v5M694deyvO3ymBb61A1DMSdKlePecGUH4KEXe+dN8Amnglxp9nwVUPakujWF0JRP+tq31XrHYN0ATgILt2vvj3ZeXWAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=estimate.flash-high.astra#compare":[37,"fy6f0z+IOSoJdjX0RN2uL+Wn29W5eXWDWqOa4F9VVfUHyMkNAH2ISscnBD0TUg0FwTDgFq92amjeYzTXW/Z6IYEwbgnilgFi449z+kPvlVfY21DFKU/5/41ctDxIxCvodyynciEUEnLF6vYFSCvP7SrC7y0keRkSBBlYPePOmrJOHa82/F8Bhnglxp/gWVQPCmiBWF1BQvut69hfrHd1lwDgIMo2qvhXaG32AQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=estimate.flash-off.astra#compare":[37,"f1ia0j8ILCoJdgXWQt2uPuWn2/WPe3WDsmma4F9VVfUH+OwPAH0YS8dncJg7UjUZxzTg2kV+angl7jTXYXV6IYFXfwHiTnBB449k5kLv1QR+21BBiUn9f4q2dDxINyTgd3AbciHUmv7d6ia4aynP91PD7y3A0hsSNENfOeMYXHZO2VQ4/F8BFnglxp9yQFQPSkmBWF1bRPutq/BVrHc90QDgILgyqvj3Y232AQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=reading.flash-high.astra#compare":[37,"f4ia0j8IDCoJdmXUYt2uOuWj2/WPW3WD/mmS4F9VVfUH6O0vAH0KS8dn1Zm7UgU7xzTinEW+Kjit7rzXYXV6IcHfb4H6VlFA445mpEJvVRR2W1JxyUm5e0i2dHhItyRgd3IfciUUFvdd4i6paQnP9mLDa63l0RsQBEVfeeWYULYK2VQ4/F8BVnglxh97QFUPWkihWF1PRP+tK/JVrHc90QTgILSynvj3Y23QAQ=="],"https://hebertzhu.github.io/arcbolt/zh/?compare=reading.flash-off.astra#compare":[37,"f1Te0j8IOwgJdg2XZN2uDqGj29WbW3WDiiuS4F9VVfUHyMEvAH0kWsfHtT2bUk0pwTTiUYp6Kjh15bzXX8N6IcH9+Zn6/uFg4Y56jUNvFcHSe1LFo0+9e8tBfHhIhK9gdwJaciUUXnpE4p6gSAnP1SHEa20B/RMQZNVZfeVSmnYKlYww9N8ADnwlxh/tSFUPKnmjWF0zAf+t69dXrHZl1gDgIEV2nvhXbm3QAQ=="]};function u0(e,t){let[n,a]=pt[t],l=atob(a),m=Math.floor(270/(n+8)),h=(n+8)*m,x=1002-h,S=1386-h;e.fillStyle="#fff",e.fillRect(x,S,h,h),e.fillStyle="#000e25";for(let g=0;g<n*n;g++)l.charCodeAt(g>>3)&1<<(g&7)&&e.fillRect(x+(4+g%n)*m,S+(4+Math.floor(g/n))*m,m,m)}async function mt({task:e,key:t,title:n,peer:a,pairs:l,total:m,comparison:h,link:x}){let S=document.createElement("canvas");S.width=1080,S.height=1440;let g=S.getContext("2d");if(!g)throw Error("Canvas unavailable");let B=(O,z)=>O+" "+z+'px Inter,Noto,"Microsoft YaHei",sans-serif';await Promise.all([450,650].map(O=>document.fonts.load(B(O,36),"Arcbolt 复算实测")));let k=g.createLinearGradient(130,0,900,1440);k.addColorStop(0,"#050b18"),k.addColorStop(.6,"#0a1d3a"),k.addColorStop(1,"#092a64"),g.fillStyle=k,g.fillRect(0,0,S.width,S.height);let M="#81bcff",A="#b4c8e4",E="#fff",w=(O,z,X,J,G=E,o=450,s=920,p=!1)=>{for(g.fillStyle=G,g.textAlign=p?"right":"left",g.font=B(o,J);g.measureText(O).width>s&&J>20;)g.font=B(o,--J);g.fillText(O,z,X,s)},I=(O,z=2,X="#2a476f",J=920,G=80)=>{g.fillStyle=X,g.fillRect(G,O,J,z)};g.save(),g.translate(76,61),g.scale(1.42,1.42),g.fillStyle=E,g.fill(new Path2D("M1 41 19 3h10l18 38H36L24 16 12 41Z")),g.strokeStyle="#071225",g.lineWidth=2,g.lineJoin="round",g.fillStyle="#4d99ff";let _=new Path2D("M29.5 10.5 13.4 30.2h8.1L18.4 42l17.2-19.3h-9Z");g.fill(_),g.stroke(_),g.restore(),w("Arcbolt",158,113,54,E,650),w(f("RECORDED RUNS    /    4.0","真实模型实测    /    4.0"),1e3,105,26,M,650,540,!0),I(158),w(f("Can DeepSeek catch up?","DeepSeek 能追上吗？"),76,265,79,E,650),w((t==="reading"?"SQuAD 2.0":"TAT-QA")+"    /    "+e.name,80,327,36,M,550);for(let[O,z]of l.entries()){let X=421+O*300;w(O?a:n,80,X,41,E,650,755),w(f("Correct","答对题数"),1e3,X,26,A,450,150,!0);for(let[J,G]of z.entries()){let o=X+70+94*J;w(e.labels[J],80,o,32,E,550,302),w(G.calls==null?f("Included below","用量与耗时计入下一行"):G.calls+f(" calls   ·   "," 次调用   ·   ")+me(G.medianMs/1e3,3)+f(" s"," 秒"),405,o,28,A,450,365),w(G.correct.length+" / "+m,1e3,o,43,J?M:E,650,229,!0),I(o+23,12,"#203b63"),I(o+23,12,J?"#519fff":"#a9bfda",920*G.correct.length/m)}}I(984),w(f("Same workflow, same questions","同样的流程，同一批题"),80,1042,31,E,650);let U=a.split(" ")[0],{onlyA:K,onlyB:ee,both:L,neither:u}=h,c=f("Flash only "+K+"    /    "+U+" only "+ee+"    /    Both "+L+"    /    Neither "+u,"仅 Flash 答对 "+K+" 题    /    仅 "+U+" 答对 "+ee+" 题    /    都对 "+L+" 题    /    都错 "+u+" 题");w(c,80,1099,30,M,550);let y=t==="reading"?f("four-question passage","每段 4 题"):f("question","每题"),P=[f("Total calls. Median time per "+y+".","调用为整组累计，时间为"+y+"的中位耗时。"),a.startsWith("Codex")?f("One CLI run can make multiple requests.","本机 Codex 每次启动可能有多次内部请求。"):f("Gateway model identity unverified.","第三方网关提供的型号未经独立核实。"),f("Budgets vary. Results cover this sample only.","调用预算不同，成绩仅限本组样本。")];t==="dual"&&n.includes(f("High","高推理"))&&P.push(f("Both formulas agreed on six wrong answers.","Flash 有 6 题两份算式一致，仍然答错。")),t==="reading"&&n.includes(f("High","高推理"))&&P.push(f("12 direct Flash answers were unavailable.","Flash 直答有 12 题未取得可用结果。")),P.forEach((O,z)=>w(O,80,1177+41*z,27,A,450,638)),w(f("Scan to compare   ·   github.com/hebertzhu/arcbolt","扫码看原记录   ·   github.com/hebertzhu/arcbolt"),80,1370,26,E,600,638),u0(g,x);let C=await new Promise(O=>S.toBlob(O,"image/png"));if(!C)throw Error("Could not save this chart");return C}function gt(){let e=f("Direct answer","直接回答");return{dual:{name:f("61 tables · two formulas","61 张财报表 · 双算式"),labels:[e,f("Two formulas","两份算式")],text:f("Two independent sessions wrote formulas. Arcbolt checked the inputs, did the math locally and sent disagreements back for review. The amount and unit both had to match.","让两个独立会话各写一份算式。Arcbolt 在本机取数、复算，把分歧交回模型核对。数字和单位都对才算答对。"),page:"23-two-formulas"},single:{name:f("120 tables · one formula","120 张财报表 · 单算式"),labels:[e,f("One formula","一份算式")],text:f("One session chose the figures and wrote a formula. Arcbolt calculated the answer. On half the questions, the model also needed the accompanying text. Units count.","让模型选数列式，由 Arcbolt 计算。半数问题还需读表格旁的正文。单位答错也会失分。"),page:"21-numbers"},estimate:{name:f("96 tables · second opinion","96 张财报表 · 独立试算"),labels:[f("Estimate alone","独立试算"),f("After review","合并复核")],text:f("One session estimated the answer while another wrote a formula. Disagreements went back for review. Both results come from one run. Its time and calls are counted once.","一个会话独立试算，另一个会话列式。答案不同再复核。两项成绩取自同一次执行，只统计整次的时间和调用。"),page:"22-independent"},reading:{name:f("160 questions · source text","160 道原文问答 · 两次阅读"),labels:[e,f("Two readings","独立读两遍")],text:f("Two sessions separately marked the source or left a blank. Disagreements went back for review. Each passage has four questions. A blank only scores if the source lacks an answer.","两个会话分别标出原文或留空，意见不同时再核对。每段有 4 题，只有原文找不到答案时，主动留空才得分。"),page:"19-cross-read"}}}var Qe=()=>({"flash-high":f("High","高推理"),"flash-off":f("Off","关推理"),codex:f("Codex · local CLI","Codex · 本机"),astra:f("Astra · gateway","Astra · 网关")});function k1(e,t,n){let a=e.correct.filter(l=>t.correct.includes(l)).length;return{both:a,neither:n-e.correct.length-t.correct.length+a,onlyA:e.correct.length-a,onlyB:t.correct.length-a}}function h0(e,t,n){let a=gt()[e],l=Be[e],m=l.total,h=l[t],x=l[n],S=n==="codex"?"Codex":"Astra",g=(L,u)=>{let c=L.correct.length,y=L.calls==null?f("Included below","计入下一行"):f(L.calls+" calls · "+me(L.medianMs/1e3,3)+" s",L.calls+" 次调用 · "+me(L.medianMs/1e3,3)+" 秒");return`<div class="score-line">
+     <span>${a.labels[u]}</span><span class="score-track" aria-hidden="true"><span style="width:${100*c/m}%"></span></span>
+     <strong>${c} <small>/ ${m}</small></strong><span class="score-cost">${y}</span></div>`},B=(L,u)=>{let{onlyA:c,onlyB:y}=k1(...u,m),P=c&&y?f(y+" newly correct · "+c+" lost","新答对 "+y+" 题，另有 "+c+" 题从对变错"):c?f(c+" lost with no gains","原先答对的有 "+c+" 题丢分，没有新增得分"):y?f("Kept all correct answers and gained "+y,"保住原有得分，多答对 "+y+" 题"):f("Same correct answers","答对的题目相同");return`<section class="score-group"><h4>${L}<small>${P}</small></h4>${u.map(g).join("")}</section>`},{both:k,neither:M,onlyA:A,onlyB:E}=k1(h[1],x[1],m),w=[[A,f("Flash only","仅 Flash 答对")],[E,f(S+" only","仅 "+S+" 答对")],[k,f("Both correct","双方都答对")],[M,f("Both missed","双方都失分")]],I=e==="reading"?f("per four-question passage","每段 4 题"):f("per question","每题"),_=f("Calls are totals. Time is the median "+I+". A CLI call can include several requests. Budgets differ. We cannot verify the model behind a third-party gateway.","调用按整组累计，时间为"+I+"的中位耗时。一次命令行启动可能包含多次请求。各连接预算不同，第三方网关型号无法独立核验。"),U=e==="reading"&&t==="flash-high"?f("Direct Flash returned no usable result for three passages, affecting 12 questions.","Flash 直问有三段未返回可用结果，涉及 12 题。"):e==="dual"&&t==="flash-high"?f("On six questions, the two Flash formulas agreed and still missed the answer.","Flash 有 6 题两份算式一致，依然失分。"):"",K=f("After the workflow · same questions","用上同一套流程后，逐题对照");return`<p class="score-about"><strong>${f("With the same workflow, Flash got "+h[1].correct.length+" of "+m+" right. "+S+" got "+x[1].correct.length+".","同样用「"+a.labels[1]+"」，"+m+" 题中 Flash 答对 "+h[1].correct.length+" 题，"+S+" 答对 "+x[1].correct.length+" 题。")}</strong> ${a.text}</p>
+  <div class="score-lines">
+   ${B("DeepSeek Flash · "+Qe()[t],h)}${B(Qe()[n],x)}
+  </div>
+  <div class="score-breakdown"><h4>${K}</h4>
+    <dl>${w.map(([L,u])=>`<div><dt>${u}</dt><dd>${L}</dd></div>`).join("")}</dl>
+  </div>
+  <p class="meta">${U} ${_}</p>
+  <a class="text-link" href="https://github.com/hebertzhu/arcbolt/blob/main/docs/product/4/${a.page}.md">${f("Method and recorded results","查看方法与记录")} ${Te("arrow-up-right",16)}</a>`}function St(e){let t=e("study"),n=e("effort"),a=e("peer"),l=e("share-message"),m=()=>[t.value,n.value,a.value],h=new URLSearchParams(location.search).get("compare"),x=ft.find(k=>k.join(".")===h);x&&([t.value,n.value,a.value]=x);let S=()=>{for(let k of a.options)k.disabled=!Be[t.value][k.value];Be[t.value][a.value]||(a.value="astra"),e("comparison-chart").innerHTML=h0(...m()),l.textContent=""};t.onchange=n.onchange=a.onchange=S,S();let g=()=>Je(he,M1(m()));D1(e("copy-comparison"),g,l);let B=e("save-comparison");return B.onclick=async()=>{let[k,M,A]=m(),E=Be[k],w=[E[M],E[A]],I=g();B.disabled=!0,l.textContent=f("Drawing the chart…","正在生成对照图…");try{let _=await mt({key:k,task:gt()[k],title:"DeepSeek Flash · "+(he?Qe()[M]:M==="flash-high"?"High reasoning":"Reasoning off"),peer:Qe()[A],pairs:w,total:E.total,comparison:k1(w[0][1],w[1][1],E.total),link:I}),U=document.createElement("a"),K=URL.createObjectURL(_);U.href=K,U.download=["Arcbolt",k,M,A,he?"zh":"en"].join("-")+".png",document.body.append(U),U.click(),U.remove(),setTimeout(()=>URL.revokeObjectURL(K),6e4),g()===I&&(l.textContent=f("Chart ready · PNG · 1080 × 1440","对照图已生成 · PNG · 1080 × 1440"))}catch{l.textContent=f("Image unavailable. Copy the link instead.","生成图片失败，请复制链接。")}finally{B.disabled=!1}},()=>M1(m())}function D1(e,t,n){e.onclick=async()=>{let a=t();try{await navigator.clipboard.writeText(a),n.textContent=f("Link copied","已复制链接")}catch{let l=document.createElement("input");l.value=a,l.readOnly=!0,l.className="share-address",l.setAttribute("aria-label",f("Share link","分享链接")),n.replaceChildren(f("Copy the selected link","请复制已选中的链接"),l),l.focus(),l.select()}}}function wt(e,t){return{holder:e,queue:t}}function C1(e,t){return{holder:null,queue:t}}function T1(e,t){let[n,...a]=t;return{holder:n??null,queue:a}}function xt(e,t){let[n,...a]=new Set(t);return{holder:n??null,queue:a}}function Ke(e){let t=e("Lin",["Mia","Noah"]),n=e("Lin",["Mia","Mia","Noah"]),a=e("Lin",[]);return[t.holder==="Mia"&&t.queue.join(",")==="Noah",n.holder==="Mia"&&n.queue.join(",")==="Noah",a.holder===null&&a.queue.length===0]}function vt(e){return"export "+String(e).replace("function "+e.name,"function release")+`
+`}var f0=document.documentElement.lang==="zh-CN",oe=(e,t)=>f0?t:e,fe=e=>document.getElementById(e),Ie=Te,yt={Lin:oe("Lin","小林"),Mia:oe("Mia","小米"),Noah:oe("Noah","阿诺")},p0=oe("Available","空座"),m0=["Mia","Mia","Noah"],g0=[oe("Next fan gets the seat","第一位候补拿到票"),oe("Nobody can queue twice","一个人只能排一次"),oe("No waitlist? Release the seat","无人候补时释放座位")],bt=[oe("A · Free up the seat","方案 A · 直接放票"),oe("B · Take the first in line","方案 B · 顺序补位")],S0=[oe("One seat, three rules","一张票，三条规则"),oe("Pick a version to inspect","点一份方案看哪里错了"),oe("B now passes all three checks","方案 B 修好了"),oe("Mia gets the ticket!","小米拿到票了！")],w0=[oe("Compare two solutions","对比两份方案"),oe("Fix the duplicate in B","修复 B 的重复候补"),oe("Apply B to the ticket","采用 B，交出这张票"),oe("Undo the change","撤回这次改动")],ae=0,Le=1,x0=e=>e("Lin",m0.slice()),v0=e=>g0.map((t,n)=>`<li class="${e?e[n]?"good":"bad":""}">${Ie(e?e[n]?"circle-check":"circle-x":"circle-dot",16)}<span>${t}</span></li>`).join("");function y0(){return[C1,T1].map((e,t)=>{let n=Ke(e).filter(Boolean).length,a=t===0?oe("The ticket is vacant. Nobody moves up.","座位空了，候补的人没拿到票。"):oe("Mia gets the seat but stays in line.","小米拿到了票，却还在排队。");return`<button type="button" data-preview="${t}" aria-pressed="${t===Le}">
+      <b>${bt[t]} <em class="bad">${Ie("circle-x",15)} ${oe(3-n+" failed",3-n+" 项没过")}</em></b><span>${a}</span></button>`}).join("")}function Ze(){let e=ae===0?wt:ae===1?[C1,T1][Le]:xt,t=x0(e);fe("owner").textContent=yt[t.holder]||p0,fe("queue").innerHTML=t.queue.map((h,x)=>`<b class="${ae===1&&Le===1&&x===0?"bad":""}">${yt[h]}</b>`).join(Ie("chevron-right",14));let n=oe("Before return","退票前"),a=oe("B · Fixed preview","方案 B · 修复预览"),l=[n,bt[Le]+oe(" · Preview"," · 预览"),a,oe("Applied in this example","已在示例中采用")][ae];fe("pass").dataset.state=ae,fe("scene").innerHTML=Ie(ae===3?"ticket-check":"eye",15)+l;let m=ae===1?`<div class="compare">${y0()}</div>`:ae===3?`<p class="complete">${oe("Mia left the waitlist. Noah is next. In the local app, applying a verified solution writes the changes to your project.","小米退出了候补队列，阿诺成为下一位。在本地工作台里，采用会把验收通过的改动写回你的项目。")}</p>`:`<ul class="checklist">${v0(ae===2?Ke(e):null)}</ul>`;fe("demo-state").innerHTML=`<h3>${S0[ae]}</h3>${m}`,fe("code").textContent="// "+l+`
+`+vt(e)+`
+`+String(Ke),fe("next").innerHTML=w0[ae]+Ie(ae===3?"undo-2":ae===2?"git-merge":"arrow-right",17),fe("next").classList.toggle("subtle",ae===3),fe("restart").hidden=ae===0||ae===3,fe("download-now").hidden=ae!==3,fe("steps").querySelectorAll("span").forEach((h,x)=>{h.className=x===Math.max(0,ae-1)?"on":x<ae-1?"done":""})}fe("demo-state").addEventListener("click",e=>{let t=e.target.closest("[data-preview]");t&&(Le=Number(t.dataset.preview),Ze(),document.querySelector('[data-preview="'+Le+'"]').focus({preventScroll:!0}))});fe("next").addEventListener("click",()=>{ae=(ae+1)%4,Le=1,Ze()});fe("restart").addEventListener("click",()=>{ae=0,Ze(),fe("next").focus({preventScroll:!0})});Ze();F1(document.documentElement.lang.startsWith("zh"));var ne=e=>document.getElementById(e),we=ne("price"),B1=ne("open-example"),b0=B1.href.split("#")[0];function Ve(e){we.value=e;let t=ut(we.value);ne("rate").textContent=t.value,we.setAttribute("aria-valuetext",t.value),ne("less").disabled=we.value===we.min,ne("more").disabled=we.value===we.max,ne("impact").innerHTML=t.summary,ne("notice").textContent=t.notice,ne("explain").innerHTML=t.details,B1.href=b0+"#price="+we.value,ne("export-example").href=B1.href+"&preview=xlsx"}ne("less").onclick=()=>Ve(we.valueAsNumber-1);ne("more").onclick=()=>Ve(we.valueAsNumber+1);ne("restore").onclick=()=>Ve(45);we.oninput=()=>Ve(we.value);Ve(we.value);var At=ne("route"),kt=ne("order");function Dt(){ne("comparison").innerHTML=ht(At.value,Number(kt.value))}At.onchange=kt.onchange=Dt;Dt();var Ce=Array.from(document.querySelectorAll(".switches button"));function L1(e){for(let t of Ce)t.setAttribute("aria-pressed",String(t===e)),ne(t.getAttribute("aria-controls")).hidden=t!==e}for(let[e,t]of Ce.entries())t.onclick=()=>L1(t),t.onkeydown=n=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(n.key))return;n.preventDefault();let a=n.key==="Home"?0:n.key==="End"?Ce.length-1:(e+(n.key==="ArrowLeft"?-1:1)+Ce.length)%Ce.length;L1(Ce[a]),Ce[a].focus()};var M0=St(ne),Ne=ne("issue"),Mt=new URLSearchParams(location.search).get("issue");Array.from(Ne.options).some(e=>e.value===Mt)&&(Ne.value=Mt);var Ct=ne("issue-message");D1(ne("copy-issue"),()=>Je(he,A1(Ne.value)),Ct);function Tt(){Ct.textContent="";for(let e of ne("repair-results").children)e.hidden=e.dataset.issue!==Ne.value}Ne.onchange=Tt;Tt();var Bt=ne("locale"),A0=Bt.href;function N1(){let e=location.hash.slice(1),t=e==="repairs"?A1(Ne.value):e==="compare"?M0():location.hash;Bt.href=A0+t,["tickets","runs","repairs","compare"].includes(e)&&(ne(e).open=!0),["view-budget","view-calculation","view-desk"].includes(e)&&(L1(Ce.find(n=>n.getAttribute("aria-controls")===e)),ne(e).scrollIntoView())}for(let e of[Ne,ne("study"),ne("effort"),ne("peer")])e.addEventListener("change",N1);addEventListener("hashchange",N1);N1();})();
