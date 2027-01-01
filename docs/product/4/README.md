@@ -34,3 +34,4 @@
 | 如何把失败交回同一款模型 | [25 先复现再修复](25-reproduce.md) | [五个仓库 40 次任务](../../../records/4/reproduction.json) · [复算](../../../records/4/reproduction.py) |
 | 未练过的代码题还能提升多少 | [26 七道 Sphinx 任务](26-sphinx.md) | [同题五条路线](../../../records/4/sphinx.json) · [复算](../../../records/4/sphinx.py) |
 | 换一个仓库，先复现有什么用 | [27 xarray 的 11 道真题](27-xarray.md) | [固定的题目和验收](../../../records/4/xarray-set.json) · [66 次实测](../../../records/4/xarray.json) · [复算](../../../records/4/xarray.py) |
+| 写好补丁后要不要提前验收 | [28 中途验收与文件限制](28-early-check.md) | [22 次复验](../../../records/4/xarray-early.json) · [复算](../../../records/4/xarray-early.py) |
